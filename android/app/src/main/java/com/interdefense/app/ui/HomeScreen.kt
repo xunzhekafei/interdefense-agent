@@ -64,8 +64,11 @@ fun HomeScreen(controller: AppController) {
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
-            if (controller.authEnabled) {
-                TextButton(onClick = { controller.logout() }) { Text("退出") }
+            Row {
+                TextButton(onClick = { controller.openHistory() }) { Text("练习记录") }
+                if (controller.authEnabled) {
+                    TextButton(onClick = { controller.logout() }) { Text("退出") }
+                }
             }
         }
 
@@ -102,6 +105,24 @@ fun HomeScreen(controller: AppController) {
                         label = { Text(value) },
                     )
                 }
+            }
+            Spacer(Modifier.height(16.dp))
+            Text("面试岗位", style = MaterialTheme.typography.labelLarge)
+            Spacer(Modifier.height(6.dp))
+            listOf(
+                listOf("AI / ML 工程师", "前端工程师", "后端工程师"),
+                listOf("Android 工程师", "DevOps 工程师", "数据工程师", "产品经理"),
+            ).forEach { rowRoles ->
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    rowRoles.forEach { value ->
+                        FilterChip(
+                            selected = controller.role == value,
+                            onClick = { controller.role = value },
+                            label = { Text(value) },
+                        )
+                    }
+                }
+                Spacer(Modifier.height(4.dp))
             }
             Spacer(Modifier.height(10.dp))
             Text(

@@ -13,3 +13,13 @@ data class SummaryRow(val unitRef: String, val text: String)
 
 /** 报告里的一个维度。 */
 data class DimensionRow(val name: String, val score: Double)
+
+/** 练习记录列表的一行。 */
+data class HistoryItem(
+    val id: String,
+    val role: String,
+    val candidate: String,
+    val createdAt: String,
+    val status: String,
+    val scene: String,
+)

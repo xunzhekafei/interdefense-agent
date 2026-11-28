@@ -7,6 +7,7 @@ import androidx.activity.enableEdgeToEdge
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.remember
 import com.interdefense.app.ui.ChatScreen
+import com.interdefense.app.ui.HistoryScreen
 import com.interdefense.app.ui.HomeScreen
 import com.interdefense.app.ui.InterDefenseTheme
 import com.interdefense.app.ui.LoginScreen
@@ -32,6 +33,7 @@ class MainActivity : ComponentActivity() {
                     Screen.Summary -> SummaryScreen(controller)
                     Screen.Chat -> ChatScreen(controller)
                     Screen.Report -> ReportScreen(controller)
+                    Screen.History -> HistoryScreen(controller)
                 }
             }
         }

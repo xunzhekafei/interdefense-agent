@@ -8,6 +8,7 @@ import okhttp3.RequestBody.Companion.toRequestBody
 import okhttp3.Response
 import okhttp3.WebSocket
 import okhttp3.WebSocketListener
+import org.json.JSONArray
 import org.json.JSONObject
 import java.util.UUID
 import java.util.concurrent.TimeUnit
@@ -81,15 +82,16 @@ object Api {
         script: String,
         rounds: Int,
         pressure: String = "标准",
+        role: String? = null,
     ): JSONObject {
-        val role = when (scene) {
+        val effectiveRole = role ?: when (scene) {
             "defense" -> "毕业设计答辩"
             "presentation" -> "课程汇报"
             else -> "软件工程师"
         }
         return call(base, "/api/sessions", token, "POST", JSONObject()
             .put("candidate", "本机练习")
-            .put("role", role)
+            .put("role", effectiveRole)
             .put("scene", scene)
             .put("script", script)
             .put("rounds", rounds)
@@ -152,6 +154,22 @@ object Api {
                 )
             }
             return JSONObject(text)
+        }
+    }
+
+    /** 练习记录列表（后端只回摘要字段）。 */
+    fun sessions(base: String, token: String?): JSONArray {
+        val request = Request.Builder()
+            .url(base.trimEnd('/') + "/api/sessions")
+            .apply { if (token != null) header("Authorization", "Bearer $token") }
+            .get()
+            .build()
+        client.newCall(request).execute().use { response ->
+            val text = response.body?.string().orEmpty()
+            if (!response.isSuccessful) {
+                throw ApiException("获取练习记录失败（HTTP ${response.code}）", response.code)
+            }
+            return JSONArray(text)
         }
     }
 

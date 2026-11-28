@@ -13,6 +13,7 @@ import com.interdefense.app.data.Api
 import com.interdefense.app.data.ApiException
 import com.interdefense.app.data.ChatMessage
 import com.interdefense.app.data.DimensionRow
+import com.interdefense.app.data.HistoryItem
 import com.interdefense.app.data.Prefs
 import com.interdefense.app.data.SessionSocket
 import com.interdefense.app.data.SummaryRow
@@ -26,7 +27,7 @@ import kotlinx.coroutines.withContext
 import org.json.JSONArray
 import org.json.JSONObject
 
-enum class Screen { Login, Home, Summary, Chat, Report }
+enum class Screen { Login, Home, Summary, Chat, Report, History }
 
 /**
  * 整个练习流程的状态机：登录 → 首页 → 摘要卡 → 对话 → 报告。
@@ -57,6 +58,9 @@ class AppController(context: Context) {
     var script by mutableStateOf("")
     var rounds by mutableStateOf(15)
     var pressure by mutableStateOf("标准")
+    /** 求职面试的岗位；答辩/汇报不使用 */
+    var role by mutableStateOf("AI / ML 工程师")
+    var history by mutableStateOf<List<HistoryItem>>(emptyList())
     /** 文件导入的结果提示（成功字数或失败原因） */
     var scriptNote by mutableStateOf<String?>(null)
 
@@ -150,7 +154,10 @@ class AppController(context: Context) {
                 prefs.baseUrl = baseUrl
                 val body = if (scene == "interview") "" else script.trim()
                 val created = withContext(Dispatchers.IO) {
-                    Api.createSession(prefs.baseUrl, prefs.token, scene, body, rounds, pressure)
+                    Api.createSession(
+                        prefs.baseUrl, prefs.token, scene, body, rounds, pressure,
+                        role = if (scene == "interview") role else null,
+                    )
                 }
                 val id = created.optString("id")
                 sessionId = id
@@ -252,8 +259,8 @@ class AppController(context: Context) {
 
     // ---- 对话 ----
 
-    private fun openChat(id: String) {
-        messages = emptyList()
+    private fun openChat(id: String, sendStart: Boolean = true) {
+        if (sendStart) messages = emptyList()
         connected = false
         streaming = false
         error = null
@@ -271,12 +278,11 @@ class AppController(context: Context) {
             },
         ).also { it.connect() }
         screen = Screen.Chat
-        // 讲稿已经提交，不需要自我介绍，直接进入追问
-        socket?.send("start")
+        // 新场次才需要发 start；从历史恢复时以快照里的消息为准
+        if (sendStart) socket?.send("start")
     }
 
-    private fun applySnapshot(data: JSONObject) {
-        connected = true
+    private fun parseMessages(data: JSONObject): List<ChatMessage> {
         val array = data.optJSONArray("messages") ?: JSONArray()
         val list = ArrayList<ChatMessage>(array.length())
         for (index in 0 until array.length()) {
@@ -290,6 +296,12 @@ class AppController(context: Context) {
                 ),
             )
         }
+        return list
+    }
+
+    private fun applySnapshot(data: JSONObject) {
+        connected = true
+        val list = parseMessages(data)
         messages = list
         streaming = !data.isNull("active_turn") && data.optString("active_turn").isNotBlank()
         // 后端失败（例如一题没答就结束）会把原因写进 error；客户端必须据此退出等待，
@@ -379,6 +391,64 @@ class AppController(context: Context) {
             .toList()
     }
 
+    fun openHistory() {
+        screen = Screen.History
+        if (busy) return
+        busy = true
+        error = null
+        scope.launch {
+            try {
+                val array = withContext(Dispatchers.IO) {
+                    Api.sessions(prefs.baseUrl, prefs.token)
+                }
+                history = (0 until array.length()).mapNotNull { index ->
+                    val item = array.optJSONObject(index) ?: return@mapNotNull null
+                    HistoryItem(
+                        id = item.optString("id"),
+                        role = item.optString("role"),
+                        candidate = item.optString("candidate"),
+                        createdAt = item.optString("created_at"),
+                        status = item.optString("status"),
+                        scene = item.optString("scene"),
+                    )
+                }
+            } catch (reason: Exception) {
+                error = reason.message
+            } finally {
+                busy = false
+            }
+        }
+    }
+
+    /** 打开一条历史：有报告看报告，没完成就接着聊（不重发 start）。 */
+    fun openHistoryItem(item: HistoryItem) {
+        if (busy) return
+        busy = true
+        error = null
+        scope.launch {
+            try {
+                val data = withContext(Dispatchers.IO) {
+                    Api.session(prefs.baseUrl, prefs.token, item.id)
+                }
+                sessionId = item.id
+                val loadedScene = data.optString("scene")
+                if (loadedScene.isNotBlank()) scene = loadedScene
+                messages = parseMessages(data)
+                val report = data.optJSONObject("report")
+                if (report != null) {
+                    applyReport(report)
+                    screen = Screen.Report
+                } else {
+                    openChat(item.id, sendStart = false)
+                }
+            } catch (reason: Exception) {
+                error = reason.message
+            } finally {
+                busy = false
+            }
+        }
+    }
+
     /** 录音上传服务端转写；成功后交回界面填进输入框。 */
     fun transcribeAudio(bytes: ByteArray, mimeType: String, onText: (String) -> Unit) {
         val id = sessionId ?: return
@@ -410,6 +480,7 @@ class AppController(context: Context) {
         reportSummary = ""
         summaryRows = emptyList()
         transcribing = false
+        history = emptyList()
         screen = Screen.Home
     }
 

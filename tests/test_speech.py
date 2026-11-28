@@ -345,3 +345,11 @@ def test_av_open_patch_tolerates_metadata_errors(tmp_path):
     with pytest.raises(Exception) as info:
         av.open(tmp_path / "missing.wav", mode="r", metadata_errors="ignore")
     assert not isinstance(info.value, TypeError)
+
+
+def test_zh_prompt_covers_colloquial_and_technical():
+    """small 模型把「喂喂」听成同音字；提示词必须同时给语气词和技术术语。"""
+    from backend.whisper_asr import ZH_PROMPT
+
+    assert "喂" in ZH_PROMPT
+    assert "检索增强生成" in ZH_PROMPT
