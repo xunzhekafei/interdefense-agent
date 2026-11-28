@@ -26,7 +26,8 @@
   - 试用工具链（§17）
   - 线上部署（双站点，§18）
   - AI 交互日志导出与两份参赛文档草稿（§19）
-- 正在做：参赛材料（计划书/测试文档已起稿；交互记录文档待写）。
+  - Android 首次编译通过（§20）
+- 正在做：真机连接与运行验证（Reno8）。
 - 待验证：
   - PWA 在 Android Chrome / iOS Safari 上的安装与竖屏布局；手机端录音依赖服务端 ASR。
   - `android/` 未编译：需 Android Studio + SDK 跑一次 `:app:assembleDebug`。
@@ -602,6 +603,34 @@
   每条写「提示词 / AI 回复要点 / 团队判断」。
 - 按 v5 重跑 `evals/`，建立答辩四维的评测基线。
 - 试用数据出来后补进测试文档 4.4。
+
+## 2026-11-29 Android 首次编译通过（已完成，真机待验证）
+
+**结果**：`assembleDebug` 成功，APK 9.7MB：
+`android/app/build/outputs/apk/debug/app-debug.apk`。
+
+**修掉的问题**
+- `AppController.openChat()` 调用 `SessionSocket(baseUrl = ...)`，而构造参数是 `base` ——
+  两个编译错误，已改。
+- `local.properties` 的 SDK 路径用了反斜杠，被 properties 当作转义符吞掉，
+  AGP 报「文件名、目录名或卷标语法不正确」。改用正斜杠。
+  **教训**：最初误判成「中文路径导致」，为此试过 `subst P:` 和复制到 `D:/build`，
+  都没解决；看栈追踪指向 `SdkLocator.validateSdkPath` 才定位到真正原因。
+- 中文路径本身可以编译：`gradle.properties` 加 `android.overridePathCheck=true` 即可。
+- Gradle 发行版从 services.gradle.org 下载不通（winget 也没有包）；用腾讯镜像下载 8.9，
+  生成 wrapper 并把 `distributionUrl` 指向镜像。
+
+**环境事实（重装时用）**
+- JDK 17：`D:/Java`（64 位）；Android Studio 在 `D:/Android Studio`（自带 JBR 是 Java 25，
+  不适合 Gradle 8.9）。
+- SDK：`C:/Users/18137/AppData/Local/Android/Sdk`（platform 37.0、build-tools 36.0.0）。
+- 构建命令：`JAVA_HOME=D:/Java gradlew.bat :app:assembleDebug`。
+
+**待办**
+- 手机未被 adb 识别（`adb devices` 为空）：优先用无线调试；USB 需换数据线并打开 OPPO 的「USB 安装」。
+- 真机运行后验证：登录 → 摘要卡 → 对话（文字/系统语音）→ 报告。
+- 临时目录 `D:/build/interdefense-android`（编译副本）与 `D:/tools/gradle-8.9` 可删除，
+  但 rm 被安全策略拦截，留给用户手动清理。
 
 ## 用户/产品决定（代码里看不到的）
 

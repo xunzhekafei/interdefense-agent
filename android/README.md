@@ -56,8 +56,17 @@ cd android
 
 Android Studio 也可以直接 Open 本目录（`android/`）然后 Run；首次同步会通过镜像
 下载 Gradle 8.9 与依赖。
-adb install -r app/build/outputs/apk/debug/app-debug.apk
+
+## 安装到手机
+
+```powershell
+$ADB = "$env:LOCALAPPDATA/Android/Sdk/platform-tools/adb.exe"
+& $ADB devices          # 先确认手机是 device 状态
+& $ADB install -r app/build/outputs/apk/debug/app-debug.apk
 ```
+
+USB 调试不通时用无线调试：开发者选项 → 无线调试 → 使用配对码配对，
+`adb pair IP:端口` 后 `adb connect IP:端口`。OPPO 手机还需打开开发者选项里的「USB 安装」。
 
 ## 连接后端
 
