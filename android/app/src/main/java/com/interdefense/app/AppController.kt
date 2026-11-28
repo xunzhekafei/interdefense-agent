@@ -202,7 +202,7 @@ class AppController(context: Context) {
         streaming = false
         error = null
         socket = SessionSocket(
-            baseUrl = prefs.baseUrl,
+            base = prefs.baseUrl,
             token = prefs.token,
             sessionId = id,
             onSnapshot = { data -> main.post { applySnapshot(data) } },

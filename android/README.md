@@ -11,9 +11,17 @@
 
 ## 当前状态
 
-**未编译验证。** 写这份代码的机器上没有 Android SDK，无法执行 Gradle 构建。
-第一次在 Android Studio 里同步时，可能会遇到少量 API 版本差异（版本号集中在两个
-`build.gradle.kts` 里，改起来很快）。这一点已记在开发台账 §14。
+**已在本机 Windows 上编译通过（2026-11-29），APK 9.7MB**；真机运行尚待验证。
+首次编译时修掉了一个构造参数命名错误（`SessionSocket.base`）。
+
+构建环境的三个坑（都已处理，重装时注意）：
+
+1. `local.properties` 里的 SDK 路径**必须用正斜杠**：`sdk.dir=C:/Users/.../Android/Sdk`。
+   写成反斜杠会被 properties 转义吞掉，报「文件名、目录名或卷标语法不正确」。
+2. 项目路径含中文时，AGP 会拒绝；`gradle.properties` 里已有
+   `android.overridePathCheck=true` 放行，实测编译正常。
+3. Gradle 发行版走腾讯镜像（`gradle/wrapper/gradle-wrapper.properties`），
+   services.gradle.org 在国内不可达。
 
 已实现：
 
@@ -36,13 +44,18 @@
 
 ## 打开与构建
 
-```bash
-# 1. Android Studio → Open → 选择本目录（android/）
-# 2. 如果提示缺少 Gradle wrapper：
-#    在 android/ 下执行一次  gradle wrapper --gradle-version 8.9
-#    （需要本机有 Gradle；或用 Android Studio 提示的「使用默认 Gradle」）
-# 3. 同步完成后：
-./gradlew :app:assembleDebug
+```powershell
+# 命令行构建（Windows，需 JDK 17；wrapper 已随仓库提交）
+$env:JAVA_HOME = "D:\Java"          # 任意 64 位 JDK 17
+cd android
+.\gradlew.bat :app:assembleDebug
+
+# 产物
+# app/build/outputs/apk/debug/app-debug.apk
+```
+
+Android Studio 也可以直接 Open 本目录（`android/`）然后 Run；首次同步会通过镜像
+下载 Gradle 8.9 与依赖。
 adb install -r app/build/outputs/apk/debug/app-debug.apk
 ```
 
