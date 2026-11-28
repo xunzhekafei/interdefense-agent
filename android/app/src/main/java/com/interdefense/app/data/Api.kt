@@ -127,6 +127,34 @@ object Api {
         }
     }
 
+
+    /**
+     * 上传一段录音，返回服务端转写文字。
+     *
+     * 手机端只负责录音：OPPO 等国产 ROM 未必提供系统语音识别服务，
+     * 而服务端已经有 faster-whisper，走这条路任何手机都能用。
+     * 接口收的是原始请求体，不是 multipart。
+     */
+    fun transcribe(base: String, token: String?, sessionId: String,
+                   audio: ByteArray, mimeType: String = "audio/mp4"): JSONObject {
+        val request = Request.Builder()
+            .url(base.trimEnd('/') + "/api/sessions/$sessionId/transcribe")
+            .apply { if (token != null) header("Authorization", "Bearer $token") }
+            .post(audio.toRequestBody(mimeType.toMediaType()))
+            .build()
+        client.newCall(request).execute().use { response ->
+            val text = response.body?.string().orEmpty()
+            if (!response.isSuccessful) {
+                val detail = runCatching { JSONObject(text).optString("detail") }.getOrNull()
+                throw ApiException(
+                    detail?.takeIf { it.isNotBlank() } ?: "语音识别失败（HTTP ${response.code}）",
+                    response.code,
+                )
+            }
+            return JSONObject(text)
+        }
+    }
+
     fun session(base: String, token: String?, id: String): JSONObject =
         call(base, "/api/sessions/$id", token, "GET")
 

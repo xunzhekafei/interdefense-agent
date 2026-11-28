@@ -66,6 +66,7 @@ class AppController(context: Context) {
     var messages by mutableStateOf<List<ChatMessage>>(emptyList())
     var connected by mutableStateOf(false)
     var streaming by mutableStateOf(false)
+    var transcribing by mutableStateOf(false)
     var summaryRows by mutableStateOf<List<SummaryRow>>(emptyList())
 
     // 报告
@@ -291,6 +292,15 @@ class AppController(context: Context) {
         }
         messages = list
         streaming = !data.isNull("active_turn") && data.optString("active_turn").isNotBlank()
+        // 后端失败（例如一题没答就结束）会把原因写进 error；客户端必须据此退出等待，
+        // 否则「正在生成报告」会一直转，直到轮询超时。
+        val failure = data.optString("error")
+        if (failure.isNotBlank()) {
+            error = failure
+            busy = false
+            streaming = false
+            transcribing = false
+        }
         val report = data.optJSONObject("report")
         if (report != null && data.optString("status") == "completed") {
             applyReport(report)
@@ -327,6 +337,11 @@ class AppController(context: Context) {
     fun finishSession() {
         val id = sessionId ?: return
         if (busy) return
+        val answered = messages.count { it.role == "user" && it.status == "completed" }
+        if (answered == 0) {
+            error = "还没有回答任何问题，先答一题再结束"
+            return
+        }
         socket?.send("finish")
         busy = true
         error = null
@@ -336,6 +351,12 @@ class AppController(context: Context) {
                 val data = runCatching {
                     withContext(Dispatchers.IO) { Api.session(prefs.baseUrl, prefs.token, id) }
                 }.getOrNull()
+                val failure = data?.optString("error").orEmpty()
+                if (failure.isNotBlank()) {
+                    busy = false
+                    error = failure
+                    return@launch
+                }
                 val report = data?.optJSONObject("report")
                 if (report != null) {
                     applyReport(report)
@@ -358,6 +379,27 @@ class AppController(context: Context) {
             .toList()
     }
 
+    /** 录音上传服务端转写；成功后交回界面填进输入框。 */
+    fun transcribeAudio(bytes: ByteArray, mimeType: String, onText: (String) -> Unit) {
+        val id = sessionId ?: return
+        if (transcribing) return
+        transcribing = true
+        error = null
+        scope.launch {
+            try {
+                val result = withContext(Dispatchers.IO) {
+                    Api.transcribe(prefs.baseUrl, prefs.token, id, bytes, mimeType)
+                }
+                val text = result.optString("text").trim()
+                if (text.isBlank()) error = "没有听清，请重试" else onText(text)
+            } catch (reason: Exception) {
+                error = reason.message
+            } finally {
+                transcribing = false
+            }
+        }
+    }
+
     fun backHome() {
         socket?.close()
         socket = null
@@ -367,6 +409,7 @@ class AppController(context: Context) {
         overall = null
         reportSummary = ""
         summaryRows = emptyList()
+        transcribing = false
         screen = Screen.Home
     }
 
