@@ -173,6 +173,23 @@ object Api {
         }
     }
 
+    fun deleteSession(base: String, token: String?, id: String) {
+        val request = Request.Builder()
+            .url(base.trimEnd('/') + "/api/sessions/$id")
+            .apply { if (token != null) header("Authorization", "Bearer $token") }
+            .delete()
+            .build()
+        client.newCall(request).execute().use { response ->
+            if (response.isSuccessful) return
+            val text = response.body?.string().orEmpty()
+            val detail = runCatching { JSONObject(text).optString("detail") }.getOrNull()
+            throw ApiException(
+                detail?.takeIf { it.isNotBlank() } ?: "删除失败（HTTP ${response.code}）",
+                response.code,
+            )
+        }
+    }
+
     fun session(base: String, token: String?, id: String): JSONObject =
         call(base, "/api/sessions/$id", token, "GET")
 

@@ -152,6 +152,7 @@ fun ChatScreen(controller: AppController) {
                 modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 12.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
+                TextButton(onClick = { controller.backHome() }) { Text("←") }
                 Column(Modifier.weight(1f)) {
                     val title = when (controller.scene) {
                         "interview" -> "模拟面试"

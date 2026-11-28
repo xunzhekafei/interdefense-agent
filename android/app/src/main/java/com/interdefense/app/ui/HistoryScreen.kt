@@ -15,12 +15,17 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Card
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
@@ -44,6 +49,8 @@ private fun statusLabel(status: String): String = when (status) {
 /** 练习记录：点进去有报告看报告，没完成就接着聊。 */
 @Composable
 fun HistoryScreen(controller: AppController) {
+    var pendingDelete by remember { mutableStateOf<HistoryItem?>(null) }
+
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -62,7 +69,7 @@ fun HistoryScreen(controller: AppController) {
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
-            TextButton(onClick = { controller.backHome() }) { Text("返回") }
+            TextButton(onClick = { controller.backHome() }) { Text("返回主页") }
         }
 
         controller.error?.let { message ->
@@ -95,36 +102,67 @@ fun HistoryScreen(controller: AppController) {
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 items(controller.history) { item ->
-                    HistoryCard(item) { controller.openHistoryItem(item) }
+                    HistoryCard(
+                        item = item,
+                        onOpen = { controller.openHistoryItem(item) },
+                        onDelete = { pendingDelete = item },
+                    )
                 }
             }
         }
     }
+
+    pendingDelete?.let { target ->
+        AlertDialog(
+            onDismissRequest = { pendingDelete = null },
+            title = { Text("删除这条记录？") },
+            text = {
+                Text("${target.role} · ${target.createdAt.take(10)}。删除后无法恢复。")
+            },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        controller.deleteHistoryItem(target)
+                        pendingDelete = null
+                    },
+                ) { Text("删除") }
+            },
+            dismissButton = {
+                TextButton(onClick = { pendingDelete = null }) { Text("取消") }
+            },
+        )
+    }
 }
 
 @Composable
-private fun HistoryCard(item: HistoryItem, onClick: () -> Unit) {
+private fun HistoryCard(item: HistoryItem, onOpen: () -> Unit, onDelete: () -> Unit) {
     Card(
-        modifier = Modifier.fillMaxWidth().clickable(onClick = onClick),
+        modifier = Modifier.fillMaxWidth().clickable(onClick = onOpen),
     ) {
-        Column(Modifier.padding(14.dp)) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-            ) {
-                Text(item.role, style = MaterialTheme.typography.titleSmall)
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(14.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Column(Modifier.weight(1f)) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                ) {
+                    Text(item.role, style = MaterialTheme.typography.titleSmall)
+                    Text(
+                        statusLabel(item.status),
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.secondary,
+                    )
+                }
+                Spacer(Modifier.height(4.dp))
                 Text(
-                    statusLabel(item.status),
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.secondary,
+                    "${sceneLabel(item.scene)} · ${item.createdAt.take(10)} · ${item.candidate}",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
-            Spacer(Modifier.height(4.dp))
-            Text(
-                "${sceneLabel(item.scene)} · ${item.createdAt.take(10)} · ${item.candidate}",
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
+            TextButton(onClick = onDelete) { Text("删除") }
         }
     }
 }

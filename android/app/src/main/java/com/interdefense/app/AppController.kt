@@ -449,6 +449,26 @@ class AppController(context: Context) {
         }
     }
 
+    /** 删除一条练习记录；删掉的正是当前打开的场次时，一并清空本地状态。 */
+    fun deleteHistoryItem(item: HistoryItem) {
+        scope.launch {
+            try {
+                withContext(Dispatchers.IO) {
+                    Api.deleteSession(prefs.baseUrl, prefs.token, item.id)
+                }
+                history = history.filterNot { it.id == item.id }
+                if (sessionId == item.id) {
+                    sessionId = null
+                    messages = emptyList()
+                    socket?.close()
+                    socket = null
+                }
+            } catch (reason: Exception) {
+                error = reason.message
+            }
+        }
+    }
+
     /** 录音上传服务端转写；成功后交回界面填进输入框。 */
     fun transcribeAudio(bytes: ByteArray, mimeType: String, onText: (String) -> Unit) {
         val id = sessionId ?: return
