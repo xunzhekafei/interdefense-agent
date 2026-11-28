@@ -1,8 +1,11 @@
 package com.interdefense.app
 
+import android.content.ContentResolver
 import android.content.Context
+import android.net.Uri
 import android.os.Handler
 import android.os.Looper
+import android.provider.OpenableColumns
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -53,6 +56,9 @@ class AppController(context: Context) {
     var scene by mutableStateOf("defense")
     var script by mutableStateOf("")
     var rounds by mutableStateOf(15)
+    var pressure by mutableStateOf("标准")
+    /** 文件导入的结果提示（成功字数或失败原因） */
+    var scriptNote by mutableStateOf<String?>(null)
 
     // 当前场次
     var sessionId by mutableStateOf<String?>(null)
@@ -131,7 +137,8 @@ class AppController(context: Context) {
 
     fun startSession() {
         if (busy) return
-        if (script.trim().length < 50) {
+        // 求职面试不需要讲稿；答辩/汇报必须有陈述内容
+        if (scene != "interview" && script.trim().length < 50) {
             error = "讲稿太短了：至少粘贴一段正文（50 字以上）"
             return
         }
@@ -140,11 +147,17 @@ class AppController(context: Context) {
         scope.launch {
             try {
                 prefs.baseUrl = baseUrl
+                val body = if (scene == "interview") "" else script.trim()
                 val created = withContext(Dispatchers.IO) {
-                    Api.createSession(prefs.baseUrl, prefs.token, scene, script.trim(), rounds)
+                    Api.createSession(prefs.baseUrl, prefs.token, scene, body, rounds, pressure)
                 }
                 val id = created.optString("id")
                 sessionId = id
+                if (scene == "interview") {
+                    // 面试没有陈述单元，不需要摘要卡，直接开始
+                    openChat(id)
+                    return@launch
+                }
                 val card = withContext(Dispatchers.IO) {
                     Api.summaryCard(prefs.baseUrl, prefs.token, id)
                 }.optJSONObject("summary_card")
@@ -156,6 +169,47 @@ class AppController(context: Context) {
                 busy = false
             }
         }
+    }
+
+    /** 从系统文件选择器导入讲稿；解析在服务端完成。 */
+    fun importScript(context: Context, uri: Uri) {
+        if (busy) return
+        busy = true
+        error = null
+        scriptNote = null
+        scope.launch {
+            try {
+                val result = withContext(Dispatchers.IO) { readAndUpload(context, uri) }
+                val text = result.optString("text")
+                if (text.isBlank()) throw IllegalStateException("文件里没有提取到文字")
+                script = text
+                val chars = result.optInt("chars", text.length)
+                val truncated = result.optBoolean("truncated")
+                scriptNote = "已导入 $chars 字" + if (truncated) "（超出 2 万字，已截断）" else ""
+            } catch (reason: Exception) {
+                error = reason.message
+            } finally {
+                busy = false
+            }
+        }
+    }
+
+    private fun readAndUpload(context: Context, uri: Uri): JSONObject {
+        val resolver = context.contentResolver
+        val name = displayName(resolver, uri) ?: "讲稿"
+        val bytes = resolver.openInputStream(uri)?.use { it.readBytes() }
+            ?: throw IllegalStateException("无法读取这个文件")
+        if (bytes.size > 10 * 1024 * 1024) {
+            throw IllegalArgumentException("文件超过 10 MB，请只上传讲稿正文")
+        }
+        return Api.importScript(prefs.baseUrl, prefs.token, name, bytes)
+    }
+
+    private fun displayName(resolver: ContentResolver, uri: Uri): String? {
+        resolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)?.use { cursor ->
+            if (cursor.moveToFirst()) return cursor.getString(0)
+        }
+        return null
     }
 
     private fun parseSummary(card: JSONObject?): List<SummaryRow> {
@@ -191,6 +245,7 @@ class AppController(context: Context) {
         sessionId = null
         summaryRows = emptyList()
         script = ""
+        scriptNote = null
         screen = Screen.Home
     }
 

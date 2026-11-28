@@ -1,6 +1,7 @@
 package com.interdefense.app.data
 
 import okhttp3.MediaType.Companion.toMediaType
+import okhttp3.MultipartBody
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import okhttp3.RequestBody.Companion.toRequestBody
@@ -79,14 +80,52 @@ object Api {
         scene: String,
         script: String,
         rounds: Int,
-    ): JSONObject = call(base, "/api/sessions", token, "POST", JSONObject()
-        .put("candidate", "本机练习")
-        .put("role", if (scene == "defense") "毕业设计答辩" else "课程汇报")
-        .put("scene", scene)
-        .put("script", script)
-        .put("rounds", rounds)
-        .put("pressure", "标准")
-        .put("mode", "text"))
+        pressure: String = "标准",
+    ): JSONObject {
+        val role = when (scene) {
+            "defense" -> "毕业设计答辩"
+            "presentation" -> "课程汇报"
+            else -> "软件工程师"
+        }
+        return call(base, "/api/sessions", token, "POST", JSONObject()
+            .put("candidate", "本机练习")
+            .put("role", role)
+            .put("scene", scene)
+            .put("script", script)
+            .put("rounds", rounds)
+            .put("pressure", pressure)
+            .put("mode", "text"))
+    }
+
+    /**
+     * 上传讲稿文件（.docx / .pptx / .txt / .md）。
+     *
+     * 解析在服务端完成：手机不必装解析库，结果也和网页端一致；
+     * 返回的是纯文本，先落进输入框让学生确认再开始。
+     */
+    fun importScript(base: String, token: String?, filename: String, bytes: ByteArray): JSONObject {
+        val body = MultipartBody.Builder()
+            .setType(MultipartBody.FORM)
+            .addFormDataPart("file", filename,
+                bytes.toRequestBody("application/octet-stream".toMediaType()))
+            .build()
+        val request = Request.Builder()
+            .url(base.trimEnd('/') + "/api/import-script")
+            .apply { if (token != null) header("Authorization", "Bearer $token") }
+            .post(body)
+            .build()
+        client.newCall(request).execute().use { response ->
+            val text = response.body?.string().orEmpty()
+            if (!response.isSuccessful) {
+                val detail = runCatching { JSONObject(text).optString("detail") }.getOrNull()
+                throw ApiException(
+                    detail?.takeIf { it.isNotBlank() } ?: "上传失败（HTTP ${response.code}）",
+                    response.code,
+                )
+            }
+            return JSONObject(text)
+        }
+    }
 
     fun session(base: String, token: String?, id: String): JSONObject =
         call(base, "/api/sessions/$id", token, "GET")

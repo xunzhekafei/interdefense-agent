@@ -110,12 +110,17 @@ fun ChatScreen(controller: AppController) {
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Column(Modifier.weight(1f)) {
+                    val title = when (controller.scene) {
+                        "interview" -> "模拟面试"
+                        "presentation" -> "课程汇报"
+                        else -> "答辩追问"
+                    }
                     Text(
-                        if (controller.connected) "答辩追问" else "正在连接…",
+                        if (controller.connected) title else "正在连接…",
                         style = MaterialTheme.typography.titleMedium,
                     )
                     Text(
-                        "一次一题 · 答完再继续",
+                        if (controller.scene == "interview") "一次一题 · 先做自我介绍" else "一次一题 · 答完再继续",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )

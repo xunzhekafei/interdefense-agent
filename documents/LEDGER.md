@@ -626,6 +626,13 @@
 - SDK：`C:/Users/18137/AppData/Local/Android/Sdk`（platform 37.0、build-tools 36.0.0）。
 - 构建命令：`JAVA_HOME=D:/Java gradlew.bat :app:assembleDebug`。
 
+**补充：真机首轮试用发现的缺口（已修）**
+- 首页只有答辩/汇报两个场景，求职面试入口缺失 → 加第三个场景；面试不需要讲稿与摘要卡，
+  创建后直接进入对话，并增加温和/标准/压力三档。
+- 手机端不能上传讲稿文件 → 用系统文件选择器（`OpenDocument`）+ 服务端 `/api/import-script`，
+  支持 .docx/.pptx/.txt/.md，10MB 上限，解析结果填进输入框并显示字数。
+- 对话页标题随场景切换（模拟面试 / 答辩追问 / 课程汇报）。
+
 **待办**
 - 手机未被 adb 识别（`adb devices` 为空）：优先用无线调试；USB 需换数据线并打开 OPPO 的「USB 安装」。
 - 真机运行后验证：登录 → 摘要卡 → 对话（文字/系统语音）→ 报告。
