@@ -23,6 +23,20 @@ cd frontend && npm ci && npm run build && cd ..
 **不装** `requirements-speech.txt`：语音依赖约 2.3 GB、模型 1.6 GB；不装时
 纯语音会话自动隐藏，文字面试完全正常。评审先用文字模式即可。
 
+只装生产运行依赖时，把上面的 `requirements-lock.txt` 换成
+`requirements-web-lock.txt`（不含 pytest 等开发工具）。
+
+### Docker（可选，推荐用于换机复现）
+
+```bash
+cp .env.example .env
+# 编辑 .env：填 ANTHROPIC_API_KEY；公网部署把 WEB_ALLOWED_HOSTS 改成域名
+docker compose up --build -d
+```
+
+镜像里默认 `APP_ENV=prod`，`/docs`、`/redoc`、`/openapi.json` 关闭；数据目录
+`./.web-data` 挂载到宿主机。升级时 `git pull && docker compose up --build -d`。
+
 ## 三、建评审账号
 
 ```bash
@@ -36,6 +50,7 @@ cd frontend && npm ci && npm run build && cd ..
 ## 四、启动
 
 ```bash
+export APP_ENV="prod"                  # 关闭 /docs、/redoc、/openapi.json
 export PROVIDER="deepseek"             # 默认值，写出来只是让配置一目了然
 export ANTHROPIC_API_KEY="你的密钥"    # DeepSeek 使用 x-api-key；切到 Kimi 时自动改用 Bearer
 export WEB_ALLOWED_HOSTS="你的域名或隧道地址"
@@ -46,6 +61,7 @@ export WEB_ALLOWED_HOSTS="你的域名或隧道地址"
 
 | 变量 | 作用 |
 | --- | --- |
+| `APP_ENV` | 设 `prod` 关闭 `/docs`、`/redoc`、`/openapi.json`；默认开发模式保留 Swagger |
 | `PROVIDER` | `deepseek`（默认）/ `kimi` / `custom` |
 | `MODEL` | 默认 `claude-haiku-4-5`；一般不用改 |
 | `REASONING_EFFORT` | Kimi 推理深度（仅 `PROVIDER=kimi` 时生效），默认 `low`；报告质量不够时设 `high`。若接口报 400 且提到 `output_config`，设 `off` 关闭该字段 |
@@ -75,6 +91,7 @@ After=network.target
 
 [Service]
 WorkingDirectory=/opt/myagent
+Environment=APP_ENV=prod
 Environment=PROVIDER=deepseek
 Environment=ANTHROPIC_API_KEY=你的密钥
 Environment=WEB_ALLOWED_HOSTS=你的域名

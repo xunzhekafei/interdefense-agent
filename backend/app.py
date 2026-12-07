@@ -122,7 +122,16 @@ def create_app(directory=None, adapter=None, recognizer=_AUTO):
         finally:
             await asyncio.to_thread(app.state.service.close)
 
-    app = FastAPI(title="Interview Studio", lifespan=lifespan)
+    # 公网/容器生产环境关闭 Swagger/OpenAPI，避免把完整 API 结构暴露出去。
+    # 本地开发仍然保留 /docs，便于调试。
+    _production = (os.environ.get("APP_ENV") or "").strip().lower() == "prod"
+    app = FastAPI(
+        title="Interview Studio",
+        lifespan=lifespan,
+        docs_url=None if _production else "/docs",
+        redoc_url=None if _production else "/redoc",
+        openapi_url=None if _production else "/openapi.json",
+    )
     # 部署到公网时用 WEB_ALLOWED_HOSTS 放行域名/隧道地址；默认只允许本机。
     allowed_hosts = [h.strip() for h in os.environ.get(
         "WEB_ALLOWED_HOSTS", "localhost,127.0.0.1,testserver").split(",") if h.strip()]

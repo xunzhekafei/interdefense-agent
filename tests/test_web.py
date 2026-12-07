@@ -63,6 +63,21 @@ def ws_done(ws):
     pytest.fail("No terminal snapshot")
 
 
+def test_production_disables_api_docs(tmp_path, monkeypatch):
+    monkeypatch.setenv("APP_ENV", "prod")
+    with TestClient(create_app(tmp_path, FakeAgent(), recognizer=None)) as client:
+        assert client.get("/docs").status_code == 404
+        assert client.get("/redoc").status_code == 404
+        assert client.get("/openapi.json").status_code == 404
+
+
+def test_dev_keeps_api_docs(tmp_path, monkeypatch):
+    monkeypatch.delenv("APP_ENV", raising=False)
+    with TestClient(create_app(tmp_path, FakeAgent(), recognizer=None)) as client:
+        assert client.get("/docs").status_code == 200
+        assert client.get("/openapi.json").status_code == 200
+
+
 def test_web_interview_and_report_reconnect(tmp_path):
     app = create_app(tmp_path, FakeAgent(), recognizer=None)
     with TestClient(app) as client:

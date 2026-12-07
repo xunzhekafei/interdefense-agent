@@ -1,0 +1,12 @@
+services:
+  app:
+    build: .
+    ports:
+      - "8000:8000"
+    # .env 可选：没有时使用镜像里的默认值（APP_ENV=prod，仅允许本机 Host）。
+    env_file:
+      - path: .env
+        required: false
+    volumes:
+      - ./.web-data:/app/.web-data
+    restart: unless-stopped

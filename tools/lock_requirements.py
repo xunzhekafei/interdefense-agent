@@ -24,6 +24,7 @@ ROOTS = [
     ("anthropic", ()),
     ("fastapi", ()),
     ("uvicorn", ("standard",)),
+    ("reportlab", ()),
     ("pytest", ()),
     ("httpx", ()),
     ("pyyaml", ()),
@@ -33,6 +34,7 @@ WEB_ROOTS = [
     ("anthropic", ()),
     ("fastapi", ()),
     ("uvicorn", ("standard",)),
+    ("reportlab", ()),
 ]
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent

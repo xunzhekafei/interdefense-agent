@@ -50,3 +50,8 @@ evals/calibration-data/
 # 评审账号与登录签名密钥（部署时生成）
 auth.json
 auth_secret
+
+# 个人记忆/临时对话，不入库
+memory.md
+conversation.txt
+config.txt

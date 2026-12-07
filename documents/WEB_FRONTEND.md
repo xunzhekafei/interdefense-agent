@@ -14,7 +14,7 @@
 | `requirements-speech.txt` | 语音依赖（可选；不装则 `speech.asr` 为 false、麦克风按钮不出现） |
 | `agent.py` | 缺少密钥时可导入；增加事件回调、取消信号、隔离模式和可注入客户端；评分可分批解析全部记录 |
 | `tests/test_web.py` | WebSocket 链路、场次隔离、取消与迟到回复、重试去重、重启、校验、流式输出与完整评分覆盖 |
-| `requirements-web.txt` / `requirements-lock.txt` / `requirements-dev.txt` | Web 运行依赖（部署用锁文件）与测试依赖 |
+| `requirements-web.txt` / `requirements-web-lock.txt` / `requirements-lock.txt` / `requirements-dev.txt` | Web 运行依赖（`requirements-web-lock.txt` 为不含开发工具的生产锁文件）与测试依赖 |
 | `start-web.ps1` | 构建完成后启动本地服务 |
 | `.gitignore` | 忽略数据库、依赖目录、前端产物与测试缓存 |
 
@@ -28,6 +28,8 @@ Python 3.10+；Node.js 建议 22.12+ 或 24。项目根目录执行：
 ```powershell
 python -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements-web.txt -r requirements-dev.txt
+# 或生产环境只装运行依赖：
+# .\.venv\Scripts\python.exe -m pip install -r requirements-web-lock.txt
 cd frontend
 npm install
 npm run build

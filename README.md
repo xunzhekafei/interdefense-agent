@@ -64,6 +64,8 @@ python -m venv .venv
 ```powershell
 # 评审/生产环境用锁文件；想要最新版时再换 requirements-web.txt
 .\.venv\Scripts\python.exe -m pip install -r requirements-lock.txt
+# 只装 Web 运行依赖（不含 pytest 等开发工具）时用：
+# .\.venv\Scripts\python.exe -m pip install -r requirements-web-lock.txt
 ```
 
 安装前端依赖并构建页面：
@@ -103,6 +105,18 @@ python -m uvicorn backend.app:app --host 127.0.0.1 --port 8000
 ```
 
 没有密钥也能启动 Web 服务并查看已有记录，但不能开始模型对话。修改密钥后需重启后端。
+
+### Docker（可选）
+
+```bash
+cp .env.example .env
+# 编辑 .env，至少填入 ANTHROPIC_API_KEY；公网部署还要改 WEB_ALLOWED_HOSTS
+docker compose up --build
+```
+
+打开 `http://127.0.0.1:8000`。`.env.example` 默认 `APP_ENV=prod`，会关闭
+`/docs`、`/redoc` 和 `/openapi.json`；本地想调试 Swagger 时设 `APP_ENV=dev`。
+数据保存在宿主机的 `./.web-data/`，删除容器不会丢。
 
 ### 3. 终端模式
 
@@ -376,6 +390,7 @@ npm run format
 
 | 配置 | 作用 |
 | --- | --- |
+| `APP_ENV` | 设 `prod` 时关闭 `/docs`、`/redoc`、`/openapi.json`；默认开发模式保留 Swagger |
 | `PROVIDER` | 模型提供商，默认 `deepseek`；现有评审服务器用 `/etc/myagent.env` 的 `PROVIDER=kimi` 覆盖；可选 `kimi`、`custom`（Ollama / 代理 / 国际站） |
 | `ANTHROPIC_API_KEY` | 模型密钥，Kimi 和 DeepSeek 都填这里 |
 | `ANTHROPIC_AUTH_TOKEN` | 显式 Bearer token（Kimi 官方推荐写法）；设置后优先于 `ANTHROPIC_API_KEY` |
