@@ -1,0 +1,11 @@
+[Unit]
+Description=Interview Studio data backup
+After=network.target
+
+[Service]
+Type=oneshot
+User=myagent
+Group=myagent
+WorkingDirectory=/opt/myagent
+Nice=10
+ExecStart=/opt/myagent/.venv/bin/python tools/backup.py --keep 14

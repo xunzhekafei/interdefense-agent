@@ -4,13 +4,14 @@ import json
 import logging
 import os
 import shutil
+import time
 from contextlib import asynccontextmanager
 from pathlib import Path
 from typing import Literal
 
 from fastapi import FastAPI, HTTPException, Request, Response, WebSocket, WebSocketDisconnect
 from fastapi.middleware.trustedhost import TrustedHostMiddleware
-from fastapi.responses import FileResponse, JSONResponse
+from fastapi.responses import FileResponse, JSONResponse, PlainTextResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
@@ -19,6 +20,7 @@ from logging_setup import new_request_id, request_id_var, setup as setup_logging
 from settings import env_flag, env_int
 
 from .auth import COOKIE, TTL_SECONDS, AuthStore
+from .metrics import Metrics
 from .profile import build_profile
 from .ratelimit import RateLimiter
 from .report_export import to_markdown, to_pdf
@@ -160,6 +162,7 @@ def create_app(directory=None, adapter=None, recognizer=_AUTO):
         per_minute=env_int("RATE_LIMIT_PER_MINUTE", 60),
         per_session_hour=env_int("RATE_LIMIT_SESSION_PER_HOUR", 30),
     )
+    app.state.metrics = Metrics()
 
     def _allowed_origins(request) -> set:
         """同源请求永远放行；WEB_ALLOWED_ORIGINS 只用于额外的跨源来源。"""
@@ -213,6 +216,17 @@ def create_app(directory=None, adapter=None, recognizer=_AUTO):
                 headers={"Retry-After": str(retry)},
             )
         return await call_next(request)
+
+    @app.middleware("http")
+    async def metrics_middleware(request: Request, call_next):
+        started = time.perf_counter()
+        response = await call_next(request)
+        path = request.url.path
+        if path.startswith("/api/") or path == "/readyz":
+            request.app.state.metrics.record(
+                request.method, path, response.status_code,
+                time.perf_counter() - started)
+        return response
 
     @app.middleware("http")
     async def request_context(request: Request, call_next):
@@ -270,6 +284,14 @@ def create_app(directory=None, adapter=None, recognizer=_AUTO):
         }
         ok = all(checks.values())
         return JSONResponse({"ok": ok, "checks": checks}, status_code=200 if ok else 503)
+
+    @app.get("/metrics")
+    def metrics():
+        """Prometheus 文本格式；不暴露内容，只暴露计数、延迟和运行时间。"""
+        return PlainTextResponse(
+            app.state.metrics.render(),
+            media_type="text/plain; version=0.0.4; charset=utf-8",
+        )
 
     @app.post("/api/login")
     def login(body: LoginInput, request: Request, response: Response):

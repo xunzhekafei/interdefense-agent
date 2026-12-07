@@ -149,6 +149,8 @@ location / {
 
 - [ ] `curl https://你的地址/api/health` 返回 200
 - [ ] `curl https://你的地址/readyz` 返回 200（库可写、磁盘够、模型已配置）
+- [ ] `curl https://你的地址/metrics` 返回 200（Prometheus 文本格式）
+- [ ] 需要容量数据时：`python tools/load_test.py --url https://你的地址/api/health`
 - [ ] 浏览器打开地址 → 出现登录页
 - [ ] 用评审账号登录 → 能看到界面
 - [ ] 界面里**没有**学校、姓名、指导教师
@@ -194,6 +196,27 @@ python tools/backup.py --keep 14          # 只保留最近 14 份
 每份备份包含 `interviews.sqlite3`、`auth.json`、`auth_secret`（存在时）。
 POSIX 上备份目录自动设为 0700、文件 0600；`.web-data` 已被 gitignore，
 不要把备份上传到仓库或网盘。
+
+### 定时备份（systemd timer）
+
+仓库带了 `deploy/myagent-backup.service` 和 `.timer`，默认每天 03:30 备份、保留 14 份：
+
+```bash
+sudo cp deploy/myagent-backup.service deploy/myagent-backup.timer /etc/systemd/system/
+sudo systemctl daemon-reload
+sudo systemctl enable --now myagent-backup.timer
+systemctl list-timers myagent-backup.timer
+```
+
+手动验证一次：
+
+```bash
+sudo systemctl start myagent-backup.service
+ls -lt .web-data/backups | head
+```
+
+如果项目不在 `/opt/myagent` 或运行用户不是 `myagent`，先改这两个 unit 里的
+`WorkingDirectory` / `User` / `ExecStart`。`Persistent=true` 会在关机错过时间后补跑。
 
 恢复前**必须先停服务**，否则运行中的进程会继续写旧库：
 

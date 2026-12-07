@@ -374,7 +374,7 @@ npm run build
 npm run format
 ```
 
-最近一次验证（2026-12-07）：离线测试连续 3 次全绿（321 collected / 319 passed / 2 slow skipped），覆盖率 71%；Playwright 冒烟 5/5；前端 eslint 0 警告、vitest 10 通过、TypeScript/build 通过。
+最近一次验证（2026-12-07）：离线测试连续 3 次全绿（323 collected / 321 passed / 2 slow skipped），覆盖率 71%；Playwright 冒烟 5/5；前端 eslint 0 警告、vitest 10 通过、TypeScript/build 通过。
 
 | 测试文件 | 覆盖 |
 | --- | --- |
@@ -439,6 +439,12 @@ npm run format
 **`/readyz` 与 `/api/health` 的区别**：`/api/health` 只表示进程活着；`/readyz` 还会检查 SQLite 可写、磁盘剩余空间大于 100 MB、模型密钥已配置。任一项失败返回 503，排查线上问题时先看它。
 
 **日志**：应用日志是 JSON 行，带 `request_id`；响应头 `X-Request-ID` 可把一次请求的日志串起来。uvicorn 自身的 access/error log 仍是默认格式。`/api/` 默认每 IP 60 次/分钟、每场次 30 次/小时，超限返回 429 和 `Retry-After`；反代后所有用户可能共享 127.0.0.1 这个 IP，单用户评审场景可接受。
+
+**指标与压测**：`/metrics` 暴露 Prometheus 文本格式的请求计数、延迟和 uptime。轻量压测（只打只读接口，不调用模型）：
+
+```bash
+python tools/load_test.py --url http://127.0.0.1:8000/api/health --concurrency 20 --seconds 15
+```
 
 **提示前端未构建**：在 `frontend/` 运行 `npm ci`、`npm run build`，然后重启后端。
 如果 PowerShell 不允许执行 `npm.ps1`，可将命令中的 `npm` 改为 `npm.cmd`。

@@ -59,10 +59,11 @@ Ollama 从 v0.13 起原生支持 Anthropic `/v1/messages`，设 `PROVIDER=custom
 | 11-21 | WebSocket 稳定性 | 快照去重、关闭时的 CancelledError、测试按对象记录 seq；离线测试连续 3 次全绿（2 slow skipped） |
 | 12-07 | P0 加固 | 删除根目录隐私/临时文件；补 reportlab 依赖契约与 web lock；`APP_ENV=prod` 关闭 `/docs`；新增 Dockerfile/compose/.env.example（本机 Docker 未能构建，待有 Docker 的机器实测）；314 测试通过 |
 | 12-07 | P1 加固 | `/readyz` 就绪检查；JSON 日志 + request_id；IP/session 滑动窗口限流；覆盖率下限 65%、pip-audit、Dependabot、生产 npm audit；Playwright 5 条浏览器冒烟；`httpx2/httpcore2` 核对为 anthropic 真实依赖，保留；321 测试 + 5 条 e2e |
+| 12-07 | P2 运维能力 | 定时备份 systemd timer（每日 03:30、保留 14 份）；`/metrics` Prometheus 文本指标；`tools/load_test.py` 只读压测脚本；CD 与日志轮转不做（部署暂缓 / journald 已轮转） |
 
 ## 当前状态速览
 
-- **提交**：基线 `c78b01f` + 功能提交 + P0/P1 加固提交；**测试**：离线测试 321 collected / 319 passed / 2 slow skipped，覆盖率 71%，Playwright 5/5；**评测用例**：26 条
+- **提交**：基线 `c78b01f` + 功能提交 + P0/P1 加固提交；**测试**：离线测试 323 collected / 321 passed / 2 slow skipped，覆盖率 71%，Playwright 5/5；**评测用例**：26 条
 - **未完成**：Docker 构建实测（本机 Docker Desktop 无法启动）、公网重新部署、区域赛材料；WebSocket 稳定性已复验
 - **评测基线**（DeepSeek flash，旧用例规模）：追问 17/17、行为 5/5、评分 4/4。**Kimi 尚未重跑**；当前用例已扩到 26 条，换模型后需重新建立基线
 - **评分区分度**（v3 加权）：优秀 8.07 / 较好 6.87 / 空洞 2.58 / 事实错误 1.32（0–10）
