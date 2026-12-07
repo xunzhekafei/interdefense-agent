@@ -55,3 +55,10 @@ auth_secret
 memory.md
 conversation.txt
 config.txt
+
+# 浏览器冒烟测试的临时数据
+.e2e-data/
+
+# 覆盖率产物
+.coverage
+htmlcov/

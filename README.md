@@ -346,13 +346,24 @@ API 文档位于 [FastAPI Docs](http://127.0.0.1:8000/docs)。
 
 CI 用 `requirements-lock.txt` 安装固定版本，避免上游更新让 CI 突然变红。
 锁文件由 `python tools/lock_requirements.py` 从**验证过测试的环境**生成；
-升级依赖后请重新生成并跑一遍测试。
+升级依赖后请重新生成并跑一遍测试。`httpx2/httpcore2` 是 `anthropic==1.8.0`
+的真实依赖，不是 typosquatting，**不要从锁文件删除**。
 
 默认只运行离线测试，不需要真实密钥。真实 API 冒烟测试单独执行，会消耗模型 token：
 
 ```powershell
 .\.venv\Scripts\python.exe -m pytest -m slow
 ```
+
+浏览器冒烟测试单独执行（需要 `pytest-playwright`、Chromium 和已构建的 `frontend/dist`）：
+
+```powershell
+.\.venv\Scripts\python.exe -m playwright install chromium
+.\.venv\Scripts\python.exe -m pytest tests/e2e -m e2e -o addopts=""
+```
+
+CI 除了双平台 pytest、ruff、前端 lint/test/build，还会跑覆盖率（下限 65%）、
+`pip-audit`、生产依赖 `npm audit` 和 5 条 Playwright 冒烟。
 
 前端类型检查与生产构建：
 
@@ -363,7 +374,7 @@ npm run build
 npm run format
 ```
 
-最近一次验证（2026-11-21）：离线测试连续 3 次全绿（2 slow skipped）；前端 eslint 0 警告、vitest 9 通过、TypeScript/build 通过。
+最近一次验证（2026-12-07）：离线测试连续 3 次全绿（321 collected / 319 passed / 2 slow skipped），覆盖率 71%；Playwright 冒烟 5/5；前端 eslint 0 警告、vitest 10 通过、TypeScript/build 通过。
 
 | 测试文件 | 覆盖 |
 | --- | --- |
@@ -377,6 +388,10 @@ npm run format
 | `test_providers.py` | 提供商默认值、环境变量覆盖、Bearer / x-api-key 切换 |
 | `test_streaming.py` | 增量批量落库、流式快照、摘要/报告轻量读取、旧库迁移、事件裁剪 |
 | `test_security.py` | 登出吊销、登录限流、安全头、候选人资料隔离、auth 文件权限 |
+| `test_readyz.py` | 就绪检查、数据库可写探测 |
+| `test_logging_setup.py` | JSON 日志字段、request_id 透传 |
+| `test_ratelimit.py` | IP 分钟窗口、session 小时窗口、健康检查豁免 |
+| `tests/e2e/test_smoke.py` | Playwright：登录、错密码、建面试、一轮问答、报告 |
 | `test_settings.py` | 环境变量布尔/数字解析 |
 | `test_backup.py` | 备份一致快照、恢复、保留策略 |
 | `test_role_banks.py` | 七类新增岗位题库结构、来源与检索 |
@@ -408,6 +423,8 @@ npm run format
 | `MODEL` | 主模型请求名。DeepSeek 默认 `claude-haiku-4-5`（映射到 `deepseek-v4-flash`，成本低）；Kimi 默认 `kimi-k3.1-pro`。DeepSeek 下评测脚本强制用 flash |
 | `REASONING_EFFORT` | Kimi 推理深度：`low`（默认）/ `medium` / `high` / `xhigh` / `max`；设 `off` 不发送该字段 |
 | `WORKFLOW_MAX_PARALLEL` | 报告 workflow 的并发上限，默认 8。Kimi 未充值到 Tier1 时并发只有 1 路，设 `1` 可避免 429 |
+| `RATE_LIMIT_PER_MINUTE` | 每个 IP 每分钟的 `/api/` 请求上限，默认 60 |
+| `RATE_LIMIT_SESSION_PER_HOUR` | 每个面试场次每小时的请求上限，默认 30 |
 | `ANTHROPIC_BASE_URL` | 接口地址，**只在 `PROVIDER=custom` 时生效**；接 Ollama 时设 `http://localhost:11434` |
 | `LOCAL_MODEL` | 设 `on` 时每轮只带最近 1.2 万字符历史，避免本地模型的 KV cache 爆显存 |
 | `HISTORY_CHAR_LIMIT` | 显式指定每轮历史字符上限，优先于 `LOCAL_MODEL` |
@@ -418,6 +435,10 @@ npm run format
 密钥不会写入前端或浏览器；默认启动命令直接读取进程环境，不会自动加载 `.env`。
 
 **页面提示未配置密钥或鉴权失败（401）**：检查启动后端的同一终端是否设置了有效的模型密钥，然后重启服务。`/api/health` 仅检查密钥是否存在，不验证有效性。
+
+**`/readyz` 与 `/api/health` 的区别**：`/api/health` 只表示进程活着；`/readyz` 还会检查 SQLite 可写、磁盘剩余空间大于 100 MB、模型密钥已配置。任一项失败返回 503，排查线上问题时先看它。
+
+**日志**：应用日志是 JSON 行，带 `request_id`；响应头 `X-Request-ID` 可把一次请求的日志串起来。uvicorn 自身的 access/error log 仍是默认格式。`/api/` 默认每 IP 60 次/分钟、每场次 30 次/小时，超限返回 429 和 `Retry-After`；反代后所有用户可能共享 127.0.0.1 这个 IP，单用户评审场景可接受。
 
 **提示前端未构建**：在 `frontend/` 运行 `npm ci`、`npm run build`，然后重启后端。
 如果 PowerShell 不允许执行 `npm.ps1`，可将命令中的 `npm` 改为 `npm.cmd`。

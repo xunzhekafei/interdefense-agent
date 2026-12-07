@@ -66,6 +66,8 @@ export WEB_ALLOWED_HOSTS="你的域名或隧道地址"
 | `MODEL` | 默认 `claude-haiku-4-5`；一般不用改 |
 | `REASONING_EFFORT` | Kimi 推理深度（仅 `PROVIDER=kimi` 时生效），默认 `low`；报告质量不够时设 `high`。若接口报 400 且提到 `output_config`，设 `off` 关闭该字段 |
 | `WORKFLOW_MAX_PARALLEL` | 报告并发，默认 8。Kimi 未到 Tier1 时并发只有 1，设 `1` 避免 429 |
+| `RATE_LIMIT_PER_MINUTE` | 每个 IP 每分钟的 `/api/` 请求上限，默认 60 |
+| `RATE_LIMIT_SESSION_PER_HOUR` | 每场次每小时的请求上限，默认 30 |
 | `AUTH_SECRET` | 签名登录 cookie 的密钥；不设会自动生成 `.web-data/auth_secret` |
 | `AUTH_TTL_DAYS` | 登录有效期，默认 7 天 |
 | `WEB_ALLOWED_HOSTS` | 允许的 Host，逗号分隔；公网部署**必须**加上域名/隧道地址 |
@@ -81,6 +83,9 @@ export WEB_ALLOWED_HOSTS="你的域名或隧道地址"
 - 所有 HTTP 响应带 `X-Content-Type-Options`、`X-Frame-Options`、`Referrer-Policy`
   与 CSP；HTTPS 请求（或 `X-Forwarded-Proto: https`）额外带 HSTS。
   `/docs` 豁免 CSP，因为 Swagger UI 从 CDN 加载。nginx 自己加同名头时后端不覆盖。
+- 应用日志为 JSON 行，带 `request_id`；响应头 `X-Request-ID` 可直接用于串联一次请求。
+- `/api/` 默认每 IP 60 次/分钟、每场次 30 次/小时；超限返回 429 和 `Retry-After`。
+  经 nginx / Tunnel 反代后 `client.host` 通常是 127.0.0.1，IP 维度会退化为全局计数。
 
 用 systemd 托管（示例）：
 
@@ -143,6 +148,7 @@ location / {
 ## 六、部署前检查
 
 - [ ] `curl https://你的地址/api/health` 返回 200
+- [ ] `curl https://你的地址/readyz` 返回 200（库可写、磁盘够、模型已配置）
 - [ ] 浏览器打开地址 → 出现登录页
 - [ ] 用评审账号登录 → 能看到界面
 - [ ] 界面里**没有**学校、姓名、指导教师

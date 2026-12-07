@@ -32,7 +32,7 @@ def env_int(name: str, default: int) -> int:
     if raw is None or not raw.strip():
         return default
     try:
-        return int(raw)
+        return int(raw.strip())
     except ValueError:
         return default
 
@@ -42,6 +42,6 @@ def env_float(name: str, default: float) -> float:
     if raw is None or not raw.strip():
         return default
     try:
-        return float(raw)
+        return float(raw.strip())
     except ValueError:
         return default

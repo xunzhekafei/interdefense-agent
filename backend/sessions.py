@@ -49,6 +49,19 @@ class SessionStore:
         with self.lock:
             return int(self.db.execute("PRAGMA user_version").fetchone()[0])
 
+    def writable(self) -> bool:
+        """检查数据库可读且能开启写事务；立即回滚，不写入数据。"""
+        with self.lock:
+            try:
+                row = self.db.execute("PRAGMA quick_check").fetchone()
+                if not row or row[0] != "ok":
+                    return False
+                self.db.execute("BEGIN IMMEDIATE")
+                self.db.rollback()
+                return True
+            except sqlite3.Error:
+                return False
+
     def save(self, session, event_type=None, data=None, turn_id=None):
         with self.lock, self.db:
             event = None

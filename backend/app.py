@@ -3,21 +3,24 @@ import asyncio
 import json
 import logging
 import os
+import shutil
 from contextlib import asynccontextmanager
 from pathlib import Path
 from typing import Literal
 
 from fastapi import FastAPI, HTTPException, Request, Response, WebSocket, WebSocketDisconnect
 from fastapi.middleware.trustedhost import TrustedHostMiddleware
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
 from interview_spec import DEFAULT_ROUNDS
-from settings import env_flag
+from logging_setup import new_request_id, request_id_var, setup as setup_logging
+from settings import env_flag, env_int
 
 from .auth import COOKIE, TTL_SECONDS, AuthStore
 from .profile import build_profile
+from .ratelimit import RateLimiter
 from .report_export import to_markdown, to_pdf
 from .service import InterviewService
 from .speech import CAPABILITIES
@@ -108,7 +111,16 @@ class LoginInput(BaseModel):
     password: str = Field(min_length=1, max_length=200)
 
 
+def _disk_has_space(path: Path, minimum: int = 100 * 1024 * 1024) -> bool:
+    """给 /readyz 的磁盘检查；目录不存在或不可读都算失败。"""
+    try:
+        return shutil.disk_usage(path).free >= minimum
+    except OSError:
+        return False
+
+
 def create_app(directory=None, adapter=None, recognizer=_AUTO):
+    setup_logging()
     data_dir = Path(directory) if directory else ROOT / ".web-data"
 
     @asynccontextmanager
@@ -143,6 +155,11 @@ def create_app(directory=None, adapter=None, recognizer=_AUTO):
 
     # 登录状态：没有 auth.json 时 enabled=False，行为与之前完全一致。
     app.state.auth = AuthStore(data_dir)
+    # 进程内滑动窗口：单实例评审够用，重启清零。
+    app.state.rate_limiter = RateLimiter(
+        per_minute=env_int("RATE_LIMIT_PER_MINUTE", 60),
+        per_session_hour=env_int("RATE_LIMIT_SESSION_PER_HOUR", 30),
+    )
 
     def _allowed_origins(request) -> set:
         """同源请求永远放行；WEB_ALLOWED_ORIGINS 只用于额外的跨源来源。"""
@@ -179,6 +196,37 @@ def create_app(directory=None, adapter=None, recognizer=_AUTO):
         return await call_next(request)
 
     @app.middleware("http")
+    async def rate_limit(request: Request, call_next):
+        path = request.url.path
+        # 健康检查不计入；其余 /api/ 都算。session 维度只对 /api/sessions/{id} 生效。
+        if not path.startswith("/api/") or path == "/api/health":
+            return await call_next(request)
+        parts = path.split("/")
+        session_id = (parts[3] if len(parts) >= 4 and parts[1:3] == ["api", "sessions"]
+                      else None)
+        ip = request.client.host if request.client else "unknown"
+        allowed, retry = request.app.state.rate_limiter.check(ip, session_id)
+        if not allowed:
+            return JSONResponse(
+                {"detail": "请求过于频繁，请稍后再试"},
+                status_code=429,
+                headers={"Retry-After": str(retry)},
+            )
+        return await call_next(request)
+
+    @app.middleware("http")
+    async def request_context(request: Request, call_next):
+        request_id = new_request_id(request.headers.get("x-request-id"))
+        token = request_id_var.set(request_id)
+        request.state.request_id = request_id
+        try:
+            response = await call_next(request)
+            response.headers["X-Request-ID"] = request_id
+            return response
+        finally:
+            request_id_var.reset(token)
+
+    @app.middleware("http")
     async def security_headers(request: Request, call_next):
         # 最后注册 = 最外层：401/403 等早退响应也会带上这些头。
         response = await call_next(request)
@@ -211,6 +259,17 @@ def create_app(directory=None, adapter=None, recognizer=_AUTO):
     @app.get("/api/health")
     def health():
         return {"configured": app.state.service.adapter.configured(), "speech": speech_capabilities()}
+
+    @app.get("/readyz")
+    def readyz():
+        """区分「进程活着」和「真的能用」：库可写、磁盘够、模型已配置。"""
+        checks = {
+            "db_writable": app.state.service.store.writable(),
+            "disk_free": _disk_has_space(data_dir),
+            "upstream_configured": app.state.service.adapter.configured(),
+        }
+        ok = all(checks.values())
+        return JSONResponse({"ok": ok, "checks": checks}, status_code=200 if ok else 503)
 
     @app.post("/api/login")
     def login(body: LoginInput, request: Request, response: Response):
