@@ -29,18 +29,21 @@ const DESCRIPTIONS: Record<string, string> = {
  * 版式画廊：把每种内容页长什么样摆出来，避免用户在下拉里盲选。
  * 示例图由同一个渲染器生成，主题固定为经典深绿。
  */
-export default function LayoutGalleryView() {
+export default function LayoutGalleryView({ onBack }: { onBack: () => void }) {
   const [active, setActive] = useState<string | null>(null);
 
   return (
     <div className="gallery-page">
       <div className="gallery-head">
-        <span className="eyebrow">LAYOUT GALLERY</span>
-        <h2>19 种版式预览</h2>
-        <p>
-          示例使用「经典深绿」主题。生成大纲后，每一页都可以在这里挑一种版式；
-          下载的 PPT 仍可继续编辑。
-        </p>
+        <div>
+          <span className="eyebrow">LAYOUT GALLERY</span>
+          <h2>PPT 版式预览</h2>
+          <p>
+            19 种内容页版式，示例使用「经典深绿」主题。生成大纲后每一页都可以挑一种；
+            下载的 PPT 仍可继续编辑。
+          </p>
+        </div>
+        <button type="button" className="secondary" onClick={onBack}>返回生成 PPT</button>
       </div>
 
       {LAYOUT_GROUPS.map((group) => (

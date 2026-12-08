@@ -12,8 +12,10 @@ const ACCEPT = ".docx,.pptx,.pdf,.txt,.md";
  */
 export default function SlidesView({
   onOutline,
+  onOpenLayouts,
 }: {
   onOutline: (outline: SlideOutline, theme: string) => void;
+  onOpenLayouts: () => void;
 }) {
   const [text, setText] = useState("");
   const [title, setTitle] = useState("");
@@ -84,6 +86,9 @@ export default function SlidesView({
             先把讲稿整理成可编辑的大纲，逐页确认后再生成 .pptx；每页备注会带上讲稿原句。
           </p>
         </div>
+        <button type="button" className="secondary" onClick={onOpenLayouts}>
+          PPT 版式预览 →
+        </button>
       </div>
 
       <section className="slides-section">

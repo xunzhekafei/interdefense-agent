@@ -19,11 +19,13 @@ export default function OutlineView({
   theme,
   onChange,
   onBack,
+  onOpenLayouts,
 }: {
   outline: SlideOutline;
   theme: string;
   onChange: (outline: SlideOutline) => void;
   onBack: () => void;
+  onOpenLayouts: () => void;
 }) {
   const [selected, setSelected] = useState(0);
   const [busy, setBusy] = useState(false);
@@ -175,6 +177,7 @@ export default function OutlineView({
           <div className="editor-head">
             <span>第 {index + 1} / {slides.length} 页</span>
             <div className="editor-tools">
+              <button type="button" onClick={onOpenLayouts}>版式示例</button>
               <button type="button" onClick={() => move(-1)} disabled={index === 0}>上移</button>
               <button type="button" onClick={() => move(1)} disabled={index === slides.length - 1}>下移</button>
               <button type="button" onClick={remove} disabled={slides.length <= 1}>删除</button>

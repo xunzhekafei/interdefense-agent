@@ -820,16 +820,10 @@ export default function App() {
             <span>＋</span> 新建练习
           </button>
           <button
-            className={`profile-link ${page === "slides" || page === "outline" ? "active" : ""}`}
+            className="new-session"
             onClick={() => setPage(outline ? "outline" : "slides")}
           >
-            生成 PPT <span>↗</span>
-          </button>
-          <button
-            className={`profile-link ${page === "layouts" ? "active" : ""}`}
-            onClick={() => setPage("layouts")}
-          >
-            版式预览 <span>↗</span>
+            <span>▦</span> 生成 PPT
           </button>
           <button
             className={`profile-link ${page === "history" ? "active" : ""}`}
@@ -873,7 +867,7 @@ export default function App() {
                     : page === "outline"
                       ? "大纲预览"
                       : page === "layouts"
-                        ? "版式预览"
+                        ? "PPT 版式预览"
                   : selected
                   ? session?.scene === "defense"
                     ? "答辩"
@@ -912,16 +906,18 @@ export default function App() {
           </div>
         )}
         {page === "layouts" ? (
-          <LayoutGalleryView />
+          <LayoutGalleryView onBack={() => setPage("slides")} />
         ) : page === "outline" && outline ? (
           <OutlineView
             outline={outline}
             theme={outlineTheme}
             onChange={setOutline}
             onBack={() => setPage("slides")}
+            onOpenLayouts={() => setPage("layouts")}
           />
         ) : page === "slides" ? (
           <SlidesView
+            onOpenLayouts={() => setPage("layouts")}
             onOutline={(value, theme) => {
               setOutline(value);
               setOutlineTheme(theme);
