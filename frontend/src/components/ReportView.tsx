@@ -6,9 +6,11 @@ import type { Report } from "../types";
 export default function ReportView({
   report,
   sessionId,
+  scene,
 }: {
   report: Report;
   sessionId: string;
+  scene?: string;
 }) {
   const [busy, setBusy] = useState<"md" | "pdf" | null>(null);
   const [error, setError] = useState("");
@@ -30,7 +32,13 @@ export default function ReportView({
     <div className="report">
       <div className="report-lead">
         <div>
-          <span className="eyebrow">YOUR INTERVIEW REVIEW</span>
+          <span className="eyebrow">
+            {scene === "defense"
+              ? "YOUR DEFENSE REVIEW"
+              : scene === "presentation"
+                ? "YOUR COURSE REVIEW"
+                : "YOUR INTERVIEW REVIEW"}
+          </span>
           <h2>每一次练习，都有收获。</h2>
           <p>{report.summary}</p>
         </div>

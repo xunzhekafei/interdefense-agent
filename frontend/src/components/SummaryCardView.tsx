@@ -274,7 +274,7 @@ export default function SummaryCardView({
           {busy ? "正在保存…" : "确认理解，开始练习 ↗"}
         </button>
         <small>
-          确认后仍可回到这场记录里修改；没处理的主张会按「已确认」保存。
+          没处理的主张会按「已确认」保存；确认结果会成为下一场的检验点。
         </small>
       </div>
     </div>

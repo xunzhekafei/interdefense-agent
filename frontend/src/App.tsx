@@ -86,9 +86,11 @@ const toolLabels: Record<string, string> = {
 const MessageRow = memo(function MessageRow({
   message,
   candidate,
+  examiner,
 }: {
   message: Message;
   candidate: string;
+  examiner: string;
 }) {
   // 模型（尤其 DeepSeek）可能一次推来一大段；按字平滑展开，
   // 让人看得出回复在逐步生成，而不是突然整段出现。
@@ -115,7 +117,7 @@ const MessageRow = memo(function MessageRow({
       </div>
       <div className="message-body">
         <div className="message-name">
-          {message.role === "assistant" ? "面试官" : candidate}
+          {message.role === "assistant" ? examiner : candidate}
           <span>
             {message.status === "interrupted"
               ? "未完成 · 不计入评分"
@@ -156,13 +158,13 @@ export default function App() {
   // 草稿属于哪个场次；切换场次时用它决定写回哪个 key，避免串场。
   const draftSession = useRef(selected);
   const [candidate, setCandidate] = useState("");
-  const [role, setRole] = useState("AI / ML 工程师");
+  const [role, setRole] = useState("毕业设计答辩");
   const [background, setBackground] = useState("");
   const [pressure, setPressure] = useState<Pressure>("标准");
   const [mode, setMode] = useState<SessionMode>("text");
   const [rounds, setRounds] = useState(15);
   // 练习场景：面试 / 毕业答辩 / 课程汇报。后两者需要先提交讲稿。
-  const [scene, setScene] = useState<Scene>("interview");
+  const [scene, setScene] = useState<Scene>("defense");
   const [script, setScript] = useState("");
   // 上传讲稿：解析结果是初稿，填进输入框让学生先看一遍再开始追问
   const [importing, setImporting] = useState(false);
@@ -758,6 +760,12 @@ export default function App() {
         (m) => m.role === "assistant" && m.status === "completed",
       ).length
     : 0;
+  const examinerName =
+    session?.scene === "defense"
+      ? "答辩评委"
+      : session?.scene === "presentation"
+        ? "课程助教"
+        : "面试官";
   const available = connected && !pending && !!health?.configured;
   const answered = !!session?.messages.some(
     (message) => message.role === "user" && message.status === "completed",
@@ -909,30 +917,30 @@ export default function App() {
                 A LITTLE PRACTICE. A LOT MORE CONFIDENCE.
               </span>
               <h1>
-                让下一次面试，
+                让下一次答辩，
                 <br />
-                <em>更有准备。</em>
+                <em>更有底气。</em>
               </h1>
               <p>
-                从真实的项目经历出发，一次一个问题。
+                把讲稿交给评委视角的追问，一次一个问题。
                 <br />
-                在追问中梳理思路，在复盘中找到下一步。
+                在复盘里找到下一次要补的证据。
               </p>
               <div className="intro-features">
                 <div>
                   <span>01</span>
-                  <strong>贴近你的背景</strong>
-                  <p>围绕项目与目标岗位展开</p>
+                  <strong>锚定你的讲稿</strong>
+                  <p>围绕陈述单元与论证展开</p>
                 </div>
                 <div>
                   <span>02</span>
                   <strong>追问式对话</strong>
-                  <p>深入原理，也关注工程实践</p>
+                  <p>像评委一样追问证据与边界</p>
                 </div>
                 <div>
                   <span>03</span>
                   <strong>有依据的反馈</strong>
-                  <p>四个维度，逐题回顾与建议</p>
+                  <p>每条评价都能回到讲稿原句</p>
                 </div>
               </div>
               <div className="quote">
@@ -954,7 +962,12 @@ export default function App() {
                   onChange={(e) => {
                     const next = e.target.value as Scene;
                     setScene(next);
-                    if (next !== "interview") {
+                    if (next === "interview") {
+                      // 从答辩/汇报切回来时，把上一场景的固定称呼换回岗位
+                      if (role === "毕业设计答辩" || role === "课程汇报") {
+                        setRole("AI / ML 工程师");
+                      }
+                    } else {
                       setRole(next === "defense" ? "毕业设计答辩" : "课程汇报");
                     }
                   }}
@@ -1084,7 +1097,13 @@ export default function App() {
                   maxLength={8000}
                   value={background}
                   onChange={(e) => setBackground(e.target.value)}
-                  placeholder="例如：两年后端经验，做过 RAG 知识库项目，希望重点练习检索优化与系统设计。"
+                  placeholder={
+                    scene === "interview"
+                      ? "例如：两年后端经验，做过 RAG 知识库项目，希望重点练习检索优化与系统设计。"
+                      : scene === "defense"
+                        ? "例如：最担心被追问实验设计的基线、样本量和分工；想重点练「结果」这一段。"
+                        : "例如：这门课的小组分工、你负责的部分、数据来源，以及结论是否站得住。"
+                  }
                   rows={5}
                 />
               </label>
@@ -1096,7 +1115,7 @@ export default function App() {
                 >
                   <span className="mode-icon">Aa</span>
                   <div>
-                    <strong>文字面试</strong>
+                    <strong>{scene === "interview" ? "文字面试" : "文字练习"}</strong>
                     <small>按自己的节奏组织回答，支持多行输入</small>
                   </div>
                   {mode === "text" && <span className="mode-check">✓</span>}
@@ -1112,7 +1131,7 @@ export default function App() {
                     <strong>纯语音</strong>
                     <small>
                       {health?.speech.asr
-                        ? "面试官朗读问题，你直接说话回答"
+                        ? (scene === "interview" ? "面试官朗读问题" : "评委朗读问题") + "，你直接说话回答"
                         : "本机未启用语音识别"}
                     </small>
                   </div>
@@ -1202,7 +1221,7 @@ export default function App() {
             {session.status === "scoring" && liveQuestions.length > 0 ? (
               <LiveReport questions={liveQuestions} progress={progress} />
             ) : view === "report" && session.report ? (
-              <ReportView report={session.report} sessionId={session.id} />
+              <ReportView report={session.report} sessionId={session.id} scene={session.scene} />
             ) : (
               <div className="conversation">
                 <div className="conversation-top">
@@ -1268,6 +1287,7 @@ export default function App() {
                       key={message.id}
                       message={message}
                       candidate={session.candidate}
+                      examiner={examinerName}
                     />
                   ))}
                   {session.error && (
@@ -1329,15 +1349,15 @@ export default function App() {
                             ? "打断并说话"
                             : "点击说话"}
                       </strong>
-                      <small>纯语音面试</small>
+                      <small>纯语音{session.scene === "interview" ? "面试" : "练习"}</small>
                     </button>
                     <p className="voice-status">
                       {!connected
                         ? "正在连接…"
                         : busy
-                          ? "面试官正在组织回答…"
+                          ? `${examinerName}正在组织回答…`
                           : speaking
-                            ? "面试官正在说，点麦克风可以打断"
+                            ? `${examinerName}正在说，点麦克风可以打断`
                             : transcribing
                               ? "正在识别…"
                               : recording
@@ -1361,7 +1381,7 @@ export default function App() {
                       placeholder={
                         session.messages.length
                           ? "写下你的思考，不必急于给出完美答案…"
-                          : "开始面试后，在这里回答"
+                          : `开始${session.scene === "interview" ? "面试" : "复盘"}后，在这里回答`
                       }
                       maxLength={12000}
                       value={draft}
@@ -1384,7 +1404,7 @@ export default function App() {
                     <div className="composer-bottom">
                       <span>
                         {busy
-                          ? progress || "面试官正在处理本轮…"
+                          ? progress || `${examinerName}正在处理本轮…`
                           : recording
                             ? "正在录音…（最长 2 分钟，说完点「停止录音」）"
                             : transcribing
@@ -1445,7 +1465,7 @@ export default function App() {
           </div>
         )}
         <footer>
-          INTERVIEW STUDIO <span>每一场练习，都更接近理想的自己。</span>
+          INTERDEFENSE STUDIO <span>每一场练习，都更接近理想的自己。</span>
         </footer>
       </main>
       {showEndDialog && session && (
