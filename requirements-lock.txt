@@ -1,7 +1,7 @@
 # 运行 + 开发依赖的锁定版本（不含可选语音依赖）。
 # 由当前验证过的环境生成；CI 用它安装，避免上游更新导致 CI 突然变红。
 # 更新方式：在验证过测试的环境里重跑 tools/lock_requirements.py。
-annotated-doc==0.0.5
+annotated-doc==0.0.7
 annotated-types==0.8.0
 anthropic==1.8.0
 anyio==4.15.1
