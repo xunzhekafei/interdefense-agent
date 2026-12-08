@@ -1,7 +1,7 @@
 # 生产运行依赖的锁定版本（不含开发工具与可选语音依赖）。
 # 由当前验证过的环境生成；公网部署优先用它，避免上游更新改变运行时行为。
 # 更新方式：在验证过测试的环境里重跑 tools/lock_requirements.py --web。
-annotated-doc==0.0.5
+annotated-doc==0.0.7
 annotated-types==0.8.0
 anthropic==1.8.0
 anyio==4.15.1
