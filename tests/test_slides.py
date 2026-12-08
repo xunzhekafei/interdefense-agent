@@ -120,7 +120,7 @@ def test_slides_route_rejects_empty_outline(tmp_path):
 
 
 @pytest.mark.skipif(not _has_node(), reason="需要本机 Node 与 tools/deck/node_modules")
-@pytest.mark.parametrize("theme", ["classic", "paper", "mono", "warm"])
+@pytest.mark.parametrize("theme", ["classic", "paper", "mono", "warm", "neon"])
 def test_every_theme_renders(tmp_path, theme):
     from pptx import Presentation
 

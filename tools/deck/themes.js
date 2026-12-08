@@ -31,6 +31,14 @@ const THEMES = {
     content: { bg: "FFFFFF", heading: "111111", text: "2B2B2B", accent: "111111", footer: "8A8A8A" },
     end: { bg: "111111", title: "FFFFFF", subtitle: "C9C9C9" },
   },
+  neon: {
+    name: "科技霓虹",
+    headFont: "Microsoft YaHei",
+    bodyFont: "Microsoft YaHei",
+    cover: { bg: "0B1E20", title: "E8FFFB", subtitle: "9FE8DC", footer: "6FA89F", rule: "0EEAD5" },
+    content: { bg: "0B1E20", heading: "E8FFFB", text: "CFE9E3", accent: "0EEAD5", footer: "6FA89F" },
+    end: { bg: "061214", title: "E8FFFB", subtitle: "9FE8DC" },
+  },
   warm: {
     name: "暖色汇报",
     headFont: "Microsoft YaHei",

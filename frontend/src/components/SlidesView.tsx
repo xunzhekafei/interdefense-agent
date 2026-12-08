@@ -13,6 +13,7 @@ const THEMES = [
   { id: "paper", name: "学术简约", colors: ["#1F2A33", "#3B5B7A", "#FFFFFF"] },
   { id: "mono", name: "黑白极简", colors: ["#111111", "#9A9A9A", "#FFFFFF"] },
   { id: "warm", name: "暖色汇报", colors: ["#3A2F28", "#B4643C", "#FBF7F0"] },
+  { id: "neon", name: "科技霓虹", colors: ["#0B1E20", "#0EEAD5", "#45F8B5"] },
 ];
 
 /**
