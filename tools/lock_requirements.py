@@ -24,6 +24,7 @@ ROOTS = [
     ("anthropic", ()),
     ("fastapi", ()),
     ("uvicorn", ("standard",)),
+    ("reportlab", ()),
     ("pytest", ()),
     ("httpx", ()),
     ("pyyaml", ()),

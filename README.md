@@ -34,11 +34,11 @@
 | 追问深度阶梯 | 按本轮回答质量决定下一步：深入一层 / 同层换角度 / 换主题。层数上限随压力档位变化（温和 2 / 标准 3 / 压力 4 层） |
 | 压力档位 | 创建面试时选 `温和` / `标准` / `压力`（CLI 用 `/pressure`）。差别只在**追问的进攻性和给不给台阶**，规则见技能 |
 | 轮数计划 | 20 轮以内按比例分配项目深挖 / 技术基础 / 系统设计 / 行为协作；长轮次同比例放大。系统提示每轮带当前进度和剩余配额，到总数后强制进入反问 |
-| 面试评分 | 技术正确性、深度与原理、工程与场景思考、表达与结构；逐题证据与建议。**总分按权重加权**（30% / 30% / 25% / 15%，口径见 `interview_spec.py`）。**每条证据必须是候选人逐字原话**——机器校验，改写/概括会触发重试，重试耗尽则标记未通过。报告**逐题流式返回**，不用等两分钟才看到第一题。**误触、重复题目、问候、主动跳过和反问环节不计分**，单独列在报告的「未计分轮次」里 |
+| 面试评分 | 技术正确性、深度与原理、工程与场景思考、表达与结构；逐题证据与建议。**总分按权重加权**（30% / 30% / 25% / 15%，口径见 `agent_core/interview_spec.py`）。**每条证据必须是候选人逐字原话**——机器校验，改写/概括会触发重试，重试耗尽则标记未通过。报告**逐题流式返回**，不用等两分钟才看到第一题。**误触、重复题目、问候、主动跳过和反问环节不计分**，单独列在报告的「未计分轮次」里 |
 | 答辩 / 汇报评分 | **与求职面试是两套维度**：方法与论证严谨性（35%）、工作量与完整性（25%）、创新与个人贡献（25%）、表达与应答（15%）。每个维度有独立的判断依据与分档标尺；逐题评分对照锚定到的陈述单元，判断有没有偏离讲稿或自相矛盾。维度均分与加权总分由代码从逐题分算出，summary 直接引用同一组数字。**有效回答少于 3 题时不给出维度分**，只保留逐题反馈——一两次回答不足以代表整场答辩 |
 | 陈述单元锚定 | 讲稿按标题 / 空行 / 句号切成 `U1…Un`，保留原文偏移。追问锚定到具体单元，报告能回链到原句；模型漏写标记时，用问题与单元的最长公共片段补回链（≥6 字且明显领先次优才链，宁漏不错） |
-| 讲稿生成 PPT | 讲稿 → **可编辑大纲**（逐页改标题/要点/备注/版式）→ 原生 `.pptx`。**7 套主题**（经典深绿/科技蓝/中国红/科技霓虹/学术简约/黑白极简/暖色汇报），**18 种内容页版式**（要点、卡片 2/3/4、两/三/四栏长文、流程、时间线、数据、柱状图、图标、中心辐射、对比表、表格、金句、章节、目录），大纲独立成页、顶部结构总览、逐页可改，每页备注带讲稿原句。支持多文件与 PDF 导入。需要服务端 Node + pptxgenjs |
-| 讲稿导入 | 支持上传 **.docx / .pptx / .txt / .md**（≤10 MB），服务端解析成纯文本后**填进输入框供修改**再开始。Word 标题样式、PPT 幻灯片标题自动转成 `## 标题`，切分与手写讲稿一致。旧版 `.doc/.ppt` 会提示另存为；PDF 暂不支持。上传是不可信输入：扩展名白名单、zip 解压体积与条目数上限、只读不落盘 |
+| 讲稿生成 PPT | 讲稿 → **可编辑大纲**（逐页改标题/要点/备注/版式）→ 原生 `.pptx`。**7 套主题**（经典深绿/科技蓝/中国红/科技霓虹/学术简约/黑白极简/暖色汇报），**19 种内容页版式**（要点、卡片 2/3/4、两/三/四栏长文、流程、时间线、数据、柱状图、图标、中心辐射、对比表、表格、金句、章节、目录），大纲独立成页、顶部结构总览、逐页可改，每页备注带讲稿原句。支持多文件与 PDF 导入。需要服务端 Node + pptxgenjs |
+| 讲稿导入 | 支持上传 **.docx / .pptx / .txt / .md**（≤10 MB），服务端解析成纯文本后**填进输入框供修改**再开始。Word 标题样式、PPT 幻灯片标题自动转成 `## 标题`，切分与手写讲稿一致。旧版 `.doc/.ppt` 会提示另存为；PDF 走文字提取。上传是不可信输入：扩展名白名单、zip 解压体积与条目数上限、只读不落盘 |
 | 成长画像 | 跨场次聚合已生成报告的面试：总分趋势、各维度变化、岗位对比、反复出现的短板。纯聚合，不调用模型 |
 | 弱点追踪 | 把各场短板聚合成主题（指标口径、架构与故障等），记录首次/最近出现、次数、是否改善；按 1/3/7/14 天给出复习建议 |
 | 移动端（PWA） | 可安装到手机桌面（`manifest` + Service Worker），独立窗口全屏、竖屏布局、安全区内边距、输入框 16px 防 iOS 自动缩放。静态资源离线可用，`/api` 与 WebSocket **永不缓存**。安装需要 HTTPS（或 localhost） |
@@ -76,6 +76,8 @@ python -m venv .venv
 ```powershell
 # 评审/生产环境用锁文件；想要最新版时再换 requirements-web.txt
 .\.venv\Scripts\python.exe -m pip install -r requirements-lock.txt
+# 只装 Web 运行依赖（不含 pytest 等开发工具）时用：
+# .\.venv\Scripts\python.exe -m pip install -r requirements-web-lock.txt
 ```
 
 安装前端依赖并构建页面：
@@ -115,6 +117,18 @@ python -m uvicorn backend.app:app --host 127.0.0.1 --port 8000
 ```
 
 没有密钥也能启动 Web 服务并查看已有记录，但不能开始模型对话。修改密钥后需重启后端。
+
+### Docker（可选）
+
+```bash
+cp .env.example .env
+# 编辑 .env，至少填入 ANTHROPIC_API_KEY；公网部署还要改 WEB_ALLOWED_HOSTS
+docker compose up --build
+```
+
+打开 `http://127.0.0.1:8000`。`.env.example` 默认 `APP_ENV=prod`，会关闭
+`/docs`、`/redoc` 和 `/openapi.json`；本地想调试 Swagger 时设 `APP_ENV=dev`。
+数据保存在宿主机的 `./.web-data/`，删除容器不会丢。
 
 ### 3. 终端模式
 
@@ -156,6 +170,9 @@ $env:ANTHROPIC_API_KEY = "你的 DeepSeek 密钥"
 
 评分使用**当前场次已经形成的问答**。结束时尚未回答的最后一个问题不送去评分；明确回答「不会 / 跳过」仍属于问答记录。
 中断的面试官回复保留供查看，不进入后续上下文与评分。评分结果由模型生成。
+
+长面试（30/50 轮）的报告默认解析**全部**问答：CLI 从存档重建时不再只取最后 80 条消息，
+文本记录按「面试官/候选人」边界切分，不会再只解析最后 8 段，也不会把一个回答拆到两段。
 
 ### CLI 流程
 
@@ -267,7 +284,26 @@ Web 通过事件回调接收输出；CLI 继续打印到终端。Web 隔离模�
 
 | 路径 | 职责 |
 | --- | --- |
-| `agent.py` | Agent 核心、工具、hooks、CLI 与评分 workflow |
+| `agent.py` | Agent 核心、工具、hooks、CLI 与运行时入口；面试领域通过 `interview/` 复用 |
+| `agent_core/` | 共享配置：`settings.py`、`providers.py`、`logging_setup.py`、`cron_utils.py`、`interview_spec.py`；根目录保留同名兼容入口 |
+| `runtime/workflow.py` | Workflow journal、并发原语、注册表与 JSON Schema 校验 |
+| `runtime/mcp.py` | MCP 模拟 server、工具注册、权限策略与工具池组装 |
+| `runtime/skills.py` | 技能扫描、按需加载与 system prompt 组装 |
+| `runtime/compaction.py` | 工具结果预算、归档裁剪、micro compact 与摘要压缩 |
+| `runtime/tasks.py` | 持久化任务图、依赖校验与 task 工具 |
+| `runtime/cron.py` | Cron 任务模型、持久化、队列与工具 |
+| `runtime/memory.py` | 跨会话记忆：索引、召回、提取与整理 |
+| `runtime/session.py` | 会话存档的序列化保存、恢复与清理 |
+| `runtime/team.py` | 团队文件收件箱、MessageBus 与关机/审批协议 |
+| `runtime/teammate.py` | 持久队友运行时：WORK/IDLE 循环与任务认领 |
+| `runtime/workspace.py` | 文件、bash、后台任务、todo 与技能工具 |
+| `runtime/commands.py` | CLI 命令注册表与会话命令 |
+| `runtime/tools.py` | 工具注册表：聚合各模块工具 |
+| `runtime/errors.py` | 运行时通用错误类型 |
+| `interview/bank.py` | 题库加载与检索 |
+| `interview/scoring.py` | 证据校验、问答切分、评分报告 workflow |
+| `interview/records.py` | 面试记录存档与历史列表 |
+| `interview/errors.py` | 兼容入口：转出 `runtime.errors.WorkflowInputError` |
 | `frontend/src/App.tsx` | 面试设置、历史场次、对话与连接恢复 |
 | `frontend/src/components/ReportView.tsx` | 评分报告展示与下载 |
 | `frontend/src/api.ts` / `types.ts` | HTTP / WebSocket 入口与数据类型 |
@@ -280,7 +316,8 @@ Web 通过事件回调接收输出；CLI 继续打印到终端。Web 隔离模�
 | `backend/whisper_asr.py` | 本地 faster-whisper 实现（依赖可选，懒加载） |
 | `requirements-speech.txt` | 语音依赖（可选，不装不影响 Web 面试） |
 | `skills/` | 面试官、代码审查与接口使用技能 |
-| `interview/` | 题库与导入脚本 |
+| `interview/` | 题库、导入脚本、评分与存档模块 |
+| `runtime/` | Workflow、MCP、技能、压缩、Task/Cron、记忆、会话、团队、工作区工具、CLI 命令与工具注册表 |
 | `tests/` | 离线测试与真实 API 冒烟测试 |
 | `requirements*.txt` | 基础、Web、开发测试依赖 |
 | `start-web.ps1` | 本地 Web 启动脚本 |
@@ -344,13 +381,24 @@ API 文档位于 [FastAPI Docs](http://127.0.0.1:8000/docs)。
 
 CI 用 `requirements-lock.txt` 安装固定版本，避免上游更新让 CI 突然变红。
 锁文件由 `python tools/lock_requirements.py` 从**验证过测试的环境**生成；
-升级依赖后请重新生成并跑一遍测试。
+升级依赖后请重新生成并跑一遍测试。`httpx2/httpcore2` 是 `anthropic==1.8.0`
+的真实依赖，不是 typosquatting，**不要从锁文件删除**。
 
 默认只运行离线测试，不需要真实密钥。真实 API 冒烟测试单独执行，会消耗模型 token：
 
 ```powershell
 .\.venv\Scripts\python.exe -m pytest -m slow
 ```
+
+浏览器冒烟测试单独执行（需要 `pytest-playwright`、Chromium 和已构建的 `frontend/dist`）：
+
+```powershell
+.\.venv\Scripts\python.exe -m playwright install chromium
+.\.venv\Scripts\python.exe -m pytest tests/e2e -m e2e -o addopts=""
+```
+
+CI 除了双平台 pytest、ruff、前端 lint/test/build，还会跑覆盖率（下限 65%）、
+`pip-audit`、生产依赖 `npm audit` 和 5 条 Playwright 冒烟。
 
 前端类型检查与生产构建：
 
@@ -361,7 +409,7 @@ npm run build
 npm run format
 ```
 
-最近一次验证（2026-11-21）：离线测试连续 3 次全绿（2 slow skipped）；前端 eslint 0 警告、vitest 9 通过、TypeScript/build 通过。
+最近一次验证（2026-12-08）：离线测试连续 3 次全绿（331 collected / 329 passed / 2 slow skipped），覆盖率 71.3%；Playwright 冒烟 5/5；前端 eslint 0 警告、vitest 10 通过、TypeScript/build 通过。
 
 | 测试文件 | 覆盖 |
 | --- | --- |
@@ -375,6 +423,10 @@ npm run format
 | `test_providers.py` | 提供商默认值、环境变量覆盖、Bearer / x-api-key 切换 |
 | `test_streaming.py` | 增量批量落库、流式快照、摘要/报告轻量读取、旧库迁移、事件裁剪 |
 | `test_security.py` | 登出吊销、登录限流、安全头、候选人资料隔离、auth 文件权限 |
+| `test_readyz.py` | 就绪检查、数据库可写探测 |
+| `test_logging_setup.py` | JSON 日志字段、request_id 透传 |
+| `test_ratelimit.py` | IP 分钟窗口、session 小时窗口、健康检查豁免 |
+| `tests/e2e/test_smoke.py` | Playwright：登录、错密码、建面试、一轮问答、报告 |
 | `test_settings.py` | 环境变量布尔/数字解析 |
 | `test_backup.py` | 备份一致快照、恢复、保留策略 |
 | `test_role_banks.py` | 七类新增岗位题库结构、来源与检索 |
@@ -388,6 +440,7 @@ npm run format
 
 | 配置 | 作用 |
 | --- | --- |
+| `APP_ENV` | 设 `prod` 时关闭 `/docs`、`/redoc`、`/openapi.json`；默认开发模式保留 Swagger |
 | `PROVIDER` | 模型提供商，默认 `deepseek`；现有评审服务器用 `/etc/myagent.env` 的 `PROVIDER=kimi` 覆盖；可选 `kimi`、`custom`（Ollama / 代理 / 国际站） |
 | `ANTHROPIC_API_KEY` | 模型密钥，Kimi 和 DeepSeek 都填这里 |
 | `ANTHROPIC_AUTH_TOKEN` | 显式 Bearer token（Kimi 官方推荐写法）；设置后优先于 `ANTHROPIC_API_KEY` |
@@ -405,6 +458,8 @@ npm run format
 | `MODEL` | 主模型请求名。DeepSeek 默认 `claude-haiku-4-5`（映射到 `deepseek-v4-flash`，成本低）；Kimi 默认 `kimi-k3.1-pro`。DeepSeek 下评测脚本强制用 flash |
 | `REASONING_EFFORT` | Kimi 推理深度：`low`（默认）/ `medium` / `high` / `xhigh` / `max`；设 `off` 不发送该字段 |
 | `WORKFLOW_MAX_PARALLEL` | 报告 workflow 的并发上限，默认 8。Kimi 未充值到 Tier1 时并发只有 1 路，设 `1` 可避免 429 |
+| `RATE_LIMIT_PER_MINUTE` | 每个 IP 每分钟的 `/api/` 请求上限，默认 60 |
+| `RATE_LIMIT_SESSION_PER_HOUR` | 每个面试场次每小时的请求上限，默认 30 |
 | `ANTHROPIC_BASE_URL` | 接口地址，**只在 `PROVIDER=custom` 时生效**；接 Ollama 时设 `http://localhost:11434` |
 | `LOCAL_MODEL` | 设 `on` 时每轮只带最近 1.2 万字符历史，避免本地模型的 KV cache 爆显存 |
 | `HISTORY_CHAR_LIMIT` | 显式指定每轮历史字符上限，优先于 `LOCAL_MODEL` |
@@ -415,6 +470,16 @@ npm run format
 密钥不会写入前端或浏览器；默认启动命令直接读取进程环境，不会自动加载 `.env`。
 
 **页面提示未配置密钥或鉴权失败（401）**：检查启动后端的同一终端是否设置了有效的模型密钥，然后重启服务。`/api/health` 仅检查密钥是否存在，不验证有效性。
+
+**`/readyz` 与 `/api/health` 的区别**：`/api/health` 只表示进程活着；`/readyz` 还会检查 SQLite 可写、磁盘剩余空间大于 100 MB、模型密钥已配置。任一项失败返回 503，排查线上问题时先看它。
+
+**日志**：应用日志是 JSON 行，带 `request_id`；响应头 `X-Request-ID` 可把一次请求的日志串起来。uvicorn 自身的 access/error log 仍是默认格式。`/api/` 默认每 IP 60 次/分钟、每场次 30 次/小时，超限返回 429 和 `Retry-After`；反代后所有用户可能共享 127.0.0.1 这个 IP，单用户评审场景可接受。
+
+**指标与压测**：`/metrics` 暴露 Prometheus 文本格式的请求计数、延迟和 uptime。轻量压测（只打只读接口，不调用模型）：
+
+```bash
+python tools/load_test.py --url http://127.0.0.1:8000/api/health --concurrency 20 --seconds 15
+```
 
 **提示前端未构建**：在 `frontend/` 运行 `npm ci`、`npm run build`，然后重启后端。
 如果 PowerShell 不允许执行 `npm.ps1`，可将命令中的 `npm` 改为 `npm.cmd`。

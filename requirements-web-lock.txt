@@ -1,0 +1,31 @@
+# 生产运行依赖的锁定版本（不含开发工具与可选语音依赖）。
+# 由当前验证过的环境生成；公网部署优先用它，避免上游更新改变运行时行为。
+# 更新方式：在验证过测试的环境里重跑 tools/lock_requirements.py --web。
+annotated-doc==0.0.5
+annotated-types==0.8.0
+anthropic==1.8.0
+anyio==4.15.1
+charset-normalizer==3.4.7
+click==8.5.0
+docstring_parser==0.18.0
+fastapi==0.141.1
+h11==0.16.0
+httpcore2==2.13.1
+httptools==0.8.0
+httpx2==2.13.1
+idna==3.20
+jiter==0.17.0
+pillow==13.0.0
+pydantic==2.13.5
+pydantic_core==2.46.5
+python-dotenv==1.2.3
+PyYAML==6.0.3
+reportlab==5.1.0
+sniffio==1.3.1
+starlette==1.7.0
+truststore==0.10.4
+typing_extensions==4.16.0
+typing-inspection==0.4.4
+uvicorn==0.54.0
+watchfiles==1.3.0
+websockets==17.1

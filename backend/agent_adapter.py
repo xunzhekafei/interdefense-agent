@@ -216,21 +216,57 @@ class InterviewAgent:
             asked = sum(1 for message in session["messages"]
                         if message.get("role") == "assistant"
                         and message.get("status") == "completed")
+            phases = [
+                ("开场自我介绍", 1),
+                ("项目深挖", plan["project"]),
+                ("技术基础", plan["technical"]),
+                ("系统设计", plan["design"]),
+                ("行为协作", plan["behavior"]),
+                ("反问", 1),
+            ]
+            phase_rows = []
+            schedule = []
+            start = 1
+            for name, count in phases:
+                if count <= 0:
+                    continue
+                end = start + count - 1
+                schedule.append(
+                    f"Q{start}–Q{end} {name} {count} 题" if count > 1 else f"Q{start} {name}")
+                phase_rows.append((name, start, end))
+                start = end + 1
+            next_no = asked + 1
+            phase_index = len(phase_rows) - 1
+            for index, (_, _, end) in enumerate(phase_rows):
+                if next_no <= end:
+                    phase_index = index
+                    break
+            current_name, _, current_end = phase_rows[phase_index]
+            remaining = max(0, current_end - next_no + 1)
+            next_phase = (phase_rows[phase_index + 1][0]
+                          if phase_index + 1 < len(phase_rows) else "结束")
+
             if asked >= rounds:
                 round_note = ("本场已经达到目标题数，简短告知候选人：点击「结束面试」"
                               "可以生成评分报告，不要再出技术题。")
             elif asked >= rounds - 1:
                 round_note = ("只剩最后一道反问，本轮**只能**问："
                               "「你有什么想问我的吗？」不要再出技术题。")
+            elif remaining == 1:
+                round_note = (f"当前已问 {asked} 题，本轮是第 {asked + 1} 题；"
+                              f"本场阶段：{current_name}（本阶段只剩最后 1 题）。"
+                              f"本轮仍然必须问{current_name}题，不能提前进入「{next_phase}」；"
+                              f"问完本题后，下一轮才进入「{next_phase}」。")
             else:
-                round_note = (f"当前已问 {asked} 题，本轮是第 {asked + 1} 题。"
-                              "按下面的配额分配题目，不要把所有题都堆在同一个项目上；"
-                              "达到总题数后进入反问环节。")
+                round_note = (f"当前已问 {asked} 题，本轮是第 {asked + 1} 题；"
+                              f"本场阶段：{current_name}（本阶段还剩 {remaining} 题）。"
+                              f"本轮必须继续问{current_name}题，不要提前进入「{next_phase}」。")
             plan_block = ("\n\n【本场轮数计划（必须遵守）】\n"
                           f"目标总题数：{rounds} 题（含开场自我介绍和最后的反问环节）。\n"
                           f"开场自我介绍 1 题；项目深挖 {plan['project']} 题；"
                           f"技术基础 {plan['technical']} 题；系统设计 {plan['design']} 题；"
-                          f"行为协作 {plan['behavior']} 题；反问 1 题。\n" + round_note)
+                          f"行为协作 {plan['behavior']} 题；反问 1 题。\n"
+                          f"阶段划分：{'；'.join(schedule)}。\n" + round_note)
             finish_hint = "点击「结束面试」"
         unit_block = ""
         if units:

@@ -60,3 +60,15 @@ trials-named/
 
 # AI 交互日志导出（提交时单独打包，避免把对话内容混进代码仓库）
 logs/
+
+# 个人记忆/临时对话，不入库
+memory.md
+conversation.txt
+config.txt
+
+# 浏览器冒烟测试的临时数据
+.e2e-data/
+
+# 覆盖率产物
+.coverage
+htmlcov/

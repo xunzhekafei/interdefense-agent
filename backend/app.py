@@ -5,6 +5,8 @@ import json
 import logging
 import os
 import re
+import shutil
+import time
 from contextlib import asynccontextmanager
 from pathlib import Path
 from typing import Literal
@@ -13,15 +15,18 @@ from urllib.parse import quote
 from fastapi import (FastAPI, File, HTTPException, Request, Response, UploadFile,
                      WebSocket, WebSocketDisconnect)
 from fastapi.middleware.trustedhost import TrustedHostMiddleware
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, JSONResponse, PlainTextResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
 from interview_spec import DEFAULT_ROUNDS
-from settings import env_flag
+from logging_setup import new_request_id, request_id_var, setup as setup_logging
+from settings import env_flag, env_int
 
 from .auth import COOKIE, TTL_SECONDS, AuthStore
+from .metrics import Metrics
 from .profile import build_profile
+from .ratelimit import RateLimiter
 from .report_export import to_markdown, to_pdf
 from .script_import import MAX_TEXT_CHARS as SCRIPT_MAX_CHARS
 from .script_import import MAX_UPLOAD_BYTES as SCRIPT_MAX_BYTES
@@ -154,7 +159,16 @@ class LoginInput(BaseModel):
     password: str = Field(min_length=1, max_length=200)
 
 
+def _disk_has_space(path: Path, minimum: int = 100 * 1024 * 1024) -> bool:
+    """给 /readyz 的磁盘检查；目录不存在或不可读都算失败。"""
+    try:
+        return shutil.disk_usage(path).free >= minimum
+    except OSError:
+        return False
+
+
 def create_app(directory=None, adapter=None, recognizer=_AUTO):
+    setup_logging()
     data_dir = Path(directory) if directory else ROOT / ".web-data"
 
     @asynccontextmanager
@@ -168,7 +182,16 @@ def create_app(directory=None, adapter=None, recognizer=_AUTO):
         finally:
             await asyncio.to_thread(app.state.service.close)
 
-    app = FastAPI(title="InterDefense Studio", lifespan=lifespan)
+    # 公网/容器生产环境关闭 Swagger/OpenAPI，避免把完整 API 结构暴露出去。
+    # 本地开发仍然保留 /docs，便于调试。
+    _production = (os.environ.get("APP_ENV") or "").strip().lower() == "prod"
+    app = FastAPI(
+        title="InterDefense Studio",
+        lifespan=lifespan,
+        docs_url=None if _production else "/docs",
+        redoc_url=None if _production else "/redoc",
+        openapi_url=None if _production else "/openapi.json",
+    )
     # 部署到公网时用 WEB_ALLOWED_HOSTS 放行域名/隧道地址；默认只允许本机。
     allowed_hosts = [h.strip() for h in os.environ.get(
         "WEB_ALLOWED_HOSTS", "localhost,127.0.0.1,testserver").split(",") if h.strip()]
@@ -180,6 +203,12 @@ def create_app(directory=None, adapter=None, recognizer=_AUTO):
 
     # 登录状态：没有 auth.json 时 enabled=False，行为与之前完全一致。
     app.state.auth = AuthStore(data_dir)
+    # 进程内滑动窗口：单实例评审够用，重启清零。
+    app.state.rate_limiter = RateLimiter(
+        per_minute=env_int("RATE_LIMIT_PER_MINUTE", 60),
+        per_session_hour=env_int("RATE_LIMIT_SESSION_PER_HOUR", 30),
+    )
+    app.state.metrics = Metrics()
 
     def _allowed_origins(request) -> set:
         """同源请求永远放行；WEB_ALLOWED_ORIGINS 只用于额外的跨源来源。"""
@@ -233,6 +262,48 @@ def create_app(directory=None, adapter=None, recognizer=_AUTO):
         return await call_next(request)
 
     @app.middleware("http")
+    async def rate_limit(request: Request, call_next):
+        path = request.url.path
+        # 健康检查不计入；其余 /api/ 都算。session 维度只对 /api/sessions/{id} 生效。
+        if not path.startswith("/api/") or path == "/api/health":
+            return await call_next(request)
+        parts = path.split("/")
+        session_id = (parts[3] if len(parts) >= 4 and parts[1:3] == ["api", "sessions"]
+                      else None)
+        ip = request.client.host if request.client else "unknown"
+        allowed, retry = request.app.state.rate_limiter.check(ip, session_id)
+        if not allowed:
+            return JSONResponse(
+                {"detail": "请求过于频繁，请稍后再试"},
+                status_code=429,
+                headers={"Retry-After": str(retry)},
+            )
+        return await call_next(request)
+
+    @app.middleware("http")
+    async def metrics_middleware(request: Request, call_next):
+        started = time.perf_counter()
+        response = await call_next(request)
+        path = request.url.path
+        if path.startswith("/api/") or path == "/readyz":
+            request.app.state.metrics.record(
+                request.method, path, response.status_code,
+                time.perf_counter() - started)
+        return response
+
+    @app.middleware("http")
+    async def request_context(request: Request, call_next):
+        request_id = new_request_id(request.headers.get("x-request-id"))
+        token = request_id_var.set(request_id)
+        request.state.request_id = request_id
+        try:
+            response = await call_next(request)
+            response.headers["X-Request-ID"] = request_id
+            return response
+        finally:
+            request_id_var.reset(token)
+
+    @app.middleware("http")
     async def security_headers(request: Request, call_next):
         # 最后注册 = 最外层：401/403 等早退响应也会带上这些头。
         response = await call_next(request)
@@ -265,6 +336,25 @@ def create_app(directory=None, adapter=None, recognizer=_AUTO):
     @app.get("/api/health")
     def health():
         return {"configured": app.state.service.adapter.configured(), "speech": speech_capabilities()}
+
+    @app.get("/readyz")
+    def readyz():
+        """区分「进程活着」和「真的能用」：库可写、磁盘够、模型已配置。"""
+        checks = {
+            "db_writable": app.state.service.store.writable(),
+            "disk_free": _disk_has_space(data_dir),
+            "upstream_configured": app.state.service.adapter.configured(),
+        }
+        ok = all(checks.values())
+        return JSONResponse({"ok": ok, "checks": checks}, status_code=200 if ok else 503)
+
+    @app.get("/metrics")
+    def metrics():
+        """Prometheus 文本格式；不暴露内容，只暴露计数、延迟和运行时间。"""
+        return PlainTextResponse(
+            app.state.metrics.render(),
+            media_type="text/plain; version=0.0.4; charset=utf-8",
+        )
 
     @app.post("/api/login")
     def login(body: LoginInput, request: Request, response: Response):

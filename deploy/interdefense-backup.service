@@ -1,0 +1,11 @@
+[Unit]
+Description=InterDefense Studio data backup
+After=network.target
+
+[Service]
+Type=oneshot
+User=admin
+Group=admin
+WorkingDirectory=/opt/interdefense-agent
+Nice=10
+ExecStart=/opt/interdefense-agent/.venv/bin/python tools/backup.py --keep 14

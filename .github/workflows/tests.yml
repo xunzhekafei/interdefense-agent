@@ -39,6 +39,42 @@ jobs:
       # conftest.py 会给 ANTHROPIC_API_KEY 兜一个假值。约 2 秒跑完。
       - name: 离线测试
         run: python -m pytest
+
+      # 只加载 YAML 用例，不调用模型；真正跑 eval 需要密钥，见 evals.yml。
+      - name: 评测用例可加载
+        run: python evals/run_eval.py --list
+
+  coverage:
+    name: coverage
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.14"
+          cache: pip
+          cache-dependency-path: requirements-lock.txt
+      - run: pip install -r requirements-lock.txt -r requirements-dev.txt
+      - name: 覆盖率下限 65%
+        run: >-
+          python -m pytest
+          --cov=backend --cov=agent --cov=logging_setup --cov=cron_utils
+          --cov-report=term-missing --cov-fail-under=65
+
+  audit:
+    name: dependency audit
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.14"
+          cache: pip
+          cache-dependency-path: requirements-lock.txt
+      - run: pip install pip-audit
+      - name: pip-audit
+        run: pip-audit -r requirements-lock.txt
+
   lint:
     name: ruff
     runs-on: ubuntu-latest
@@ -76,5 +112,35 @@ jobs:
         run: npm run lint
       - name: 单元测试
         run: npm run test
+      - name: 生产依赖审计
+        run: npm audit --omit=dev --audit-level=high
       - name: 类型检查 + 构建
         run: npm run build
+
+  e2e:
+    name: browser smoke
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.14"
+          cache: pip
+          cache-dependency-path: requirements-lock.txt
+      - run: pip install -r requirements-lock.txt -r requirements-dev.txt
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - name: 构建前端
+        working-directory: frontend
+        run: npm ci && npm run build
+
+      - name: 安装 Chromium
+        run: python -m playwright install --with-deps chromium
+
+      - name: 浏览器冒烟
+        run: python -m pytest tests/e2e -m e2e -o addopts="" -q

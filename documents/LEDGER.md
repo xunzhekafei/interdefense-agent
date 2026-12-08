@@ -39,12 +39,13 @@
   - 18 种版式 + 大纲独立页（§29）
   - 侧栏吸附、版式画廊、PPT 逐页预览（§30）
   - 导航调整：生成 PPT 主按钮、版式预览内嵌（§31）
+  - 合并上游 `myagent` 拆分重构与运维设施，评分口径统一为 v6（§32）
 - 正在做：真实用户试用准备（招募、两轮流程、问卷）。
 - 待验证：
   - **服务器更新**：`/opt/interdefense-agent` 拉取最新提交并重启，语音提示词修复才生效
   - 真机完整回归：面试答满 3 题出报告、录音识别、历史记录打开/继续/删除
   - PWA 在新域名 `defense.47-95-146-46.sslip.io` 上的安装与竖屏复验
-  - 模型评测按 v5 口径重跑，建立答辩四维基线
+  - 模型评测按 v6 口径重跑，建立答辩四维基线
   - 同一讲稿多次评分的稳定性（答辩报告分散度）
 
 ## 剩余计划（2026-12-08 更新）
@@ -952,6 +953,43 @@ section / agenda。条目约定：卡片/流程/图标/长文「标题：说明�
 - 画廊标题改为「PPT 版式预览」，顶部面包屑同步。
 
 **验证**：Playwright 截图确认侧栏两个主按钮、画廊入口与返回路径；tsc/eslint/build 通过。
+
+## 2026-12-09 合并 myagent 重构（已完成）
+
+**改动**
+- 上游把单文件 `agent.py` 拆成 `agent_core/`（settings、providers、logging、interview_spec）
+  与 `runtime/`（session、tools、workflow、memory、cron、team 等）、`interview/`
+  （bank、records、scoring、importers）。本仓库按新结构合并，答辩逻辑全部保留。
+- 评分口径统一到 `agent_core/interview_spec.py`（**v6**）：求职面试四维 + 答辩四维、
+  每维判断依据、场景分档标尺、无效作答识别、轮数计划；根目录 `interview_spec.py`
+  只做兼容 re-export。
+- `interview/scoring.py` 合并两边的 `_interview_report`：场景维度/标尺、陈述单元与
+  检验点、`MIN_SCORED_ROUNDS=3` 短报告、全 0 分视为无效、代码算均分与加权总分、
+  统计行置于 summary 前。
+- `backend/app.py` 接入上游运维设施：结构化日志 + `X-Request-ID`、进程内限流、
+  Prometheus `/metrics`、`/readyz`（库可写/磁盘/上游配置）、`APP_ENV=prod` 关闭
+  `/docs`；备份 unit 更名为 `interdefense-backup.*`（`User=admin`、`/opt/interdefense-agent`）。
+- `backend/agent_adapter.py` 合并轮数阶段计划：开场/项目/基础/设计/行为/反问的
+  「阶段划分」与当前阶段剩余题数写进每轮提示。
+- `Dockerfile` 增加 node 运行时与 `tools/deck` 依赖，生成 PPT 在容器里也能用。
+
+**验证**
+- 后端 `python -m pytest`：**449 passed / 2 skipped / 7 deselected**（26s）。
+- 前端 `tsc --noEmit`、`eslint src`、`vitest run`（12 通过）、`npm run build` 均通过。
+- TestClient 冒烟：`/api/health` 200、`/readyz` 200（三项检查全 true）、`/metrics`
+  200、响应头带 `X-Request-ID`。
+
+**踩坑**
+- Git 把两边的评分测试交错合并成一个非法文件；按「保留答辩场景测试 + 适配 v6
+  三题下限」重写冲突块，零分测试改用能匹配 evidence 的答案。
+- heredoc 又一次吃掉反斜杠，`split("\n\n")` 被写成真实换行；改用 Edit 工具逐行修。
+- `SCORING_VERSION` 断言 5 → 6；测试数据不足 3 题时应断言 `incomplete` 而不是维度分。
+
+**下一步 / 待验证**
+- 服务器 `/opt/interdefense-agent` 拉取合并后的 `main` 并重启，验证 `/readyz`、
+  限流与请求 ID（nginx 后 IP 维度会退化为全局计数，属预期）。
+- 用 v6 口径重跑模型评测，更新答辩四维基线。
+- 真实用户试用与剩余 3 份参赛文档。
 
 ## 用户/产品决定（代码里看不到的）
 

@@ -54,6 +54,20 @@ npm install --omit=dev
 
 两者都没有时，预览接口返回 503；生成与下载不受影响。
 
+只装生产运行依赖时，把上面的 `requirements-lock.txt` 换成
+`requirements-web-lock.txt`（不含 pytest 等开发工具）。
+
+### Docker（可选，推荐用于换机复现）
+
+```bash
+cp .env.example .env
+# 编辑 .env：填 ANTHROPIC_API_KEY；公网部署把 WEB_ALLOWED_HOSTS 改成域名
+docker compose up --build -d
+```
+
+镜像里默认 `APP_ENV=prod`，`/docs`、`/redoc`、`/openapi.json` 关闭；数据目录
+`./.web-data` 挂载到宿主机。升级时 `git pull && docker compose up --build -d`。
+
 ## 三、建评审账号
 
 ```bash
@@ -67,6 +81,7 @@ npm install --omit=dev
 ## 四、启动
 
 ```bash
+export APP_ENV="prod"                  # 关闭 /docs、/redoc、/openapi.json
 export PROVIDER="deepseek"             # 默认值，写出来只是让配置一目了然
 export ANTHROPIC_API_KEY="你的密钥"    # DeepSeek 使用 x-api-key；切到 Kimi 时自动改用 Bearer
 export WEB_ALLOWED_HOSTS="你的域名或隧道地址"
@@ -77,10 +92,13 @@ export WEB_ALLOWED_HOSTS="你的域名或隧道地址"
 
 | 变量 | 作用 |
 | --- | --- |
+| `APP_ENV` | 设 `prod` 关闭 `/docs`、`/redoc`、`/openapi.json`；默认开发模式保留 Swagger |
 | `PROVIDER` | `deepseek`（默认）/ `kimi` / `custom` |
 | `MODEL` | 默认 `claude-haiku-4-5`；一般不用改 |
 | `REASONING_EFFORT` | Kimi 推理深度（仅 `PROVIDER=kimi` 时生效），默认 `low`；报告质量不够时设 `high`。若接口报 400 且提到 `output_config`，设 `off` 关闭该字段 |
 | `WORKFLOW_MAX_PARALLEL` | 报告并发，默认 8。Kimi 未到 Tier1 时并发只有 1，设 `1` 避免 429 |
+| `RATE_LIMIT_PER_MINUTE` | 每个 IP 每分钟的 `/api/` 请求上限，默认 60 |
+| `RATE_LIMIT_SESSION_PER_HOUR` | 每场次每小时的请求上限，默认 30 |
 | `AUTH_SECRET` | 签名登录 cookie 的密钥；不设会自动生成 `.web-data/auth_secret` |
 | `AUTH_TTL_DAYS` | 登录有效期，默认 7 天 |
 | `WEB_ALLOWED_HOSTS` | 允许的 Host，逗号分隔；公网部署**必须**加上域名/隧道地址 |
@@ -99,6 +117,9 @@ export WEB_ALLOWED_HOSTS="你的域名或隧道地址"
 - 所有 HTTP 响应带 `X-Content-Type-Options`、`X-Frame-Options`、`Referrer-Policy`
   与 CSP；HTTPS 请求（或 `X-Forwarded-Proto: https`）额外带 HSTS。
   `/docs` 豁免 CSP，因为 Swagger UI 从 CDN 加载。nginx 自己加同名头时后端不覆盖。
+- 应用日志为 JSON 行，带 `request_id`；响应头 `X-Request-ID` 可直接用于串联一次请求。
+- `/api/` 默认每 IP 60 次/分钟、每场次 30 次/小时；超限返回 429 和 `Retry-After`。
+  经 nginx / Tunnel 反代后 `client.host` 通常是 127.0.0.1，IP 维度会退化为全局计数。
 
 用 systemd 托管（示例）：
 
@@ -109,6 +130,7 @@ After=network.target
 
 [Service]
 WorkingDirectory=/opt/interdefense-agent
+Environment=APP_ENV=prod
 Environment=PROVIDER=deepseek
 Environment=ANTHROPIC_API_KEY=你的密钥
 Environment=WEB_ALLOWED_HOSTS=你的域名
@@ -163,6 +185,9 @@ location / {
 ## 六、部署前检查
 
 - [ ] `curl https://你的地址/api/health` 返回 200
+- [ ] `curl https://你的地址/readyz` 返回 200（库可写、磁盘够、模型已配置）
+- [ ] `curl https://你的地址/metrics` 返回 200（Prometheus 文本格式）
+- [ ] 需要容量数据时：`python tools/load_test.py --url https://你的地址/api/health`
 - [ ] 浏览器打开地址 → 出现登录页
 - [ ] 用评审账号登录 → 能看到界面
 - [ ] 界面里**没有**学校、姓名、指导教师
@@ -211,6 +236,27 @@ python tools/backup.py --keep 14          # 只保留最近 14 份
 每份备份包含 `interviews.sqlite3`、`auth.json`、`auth_secret`（存在时）。
 POSIX 上备份目录自动设为 0700、文件 0600；`.web-data` 已被 gitignore，
 不要把备份上传到仓库或网盘。
+
+### 定时备份（systemd timer）
+
+仓库带了 `deploy/interdefense-backup.service` 和 `.timer`，默认每天 03:30 备份、保留 14 份：
+
+```bash
+sudo cp deploy/interdefense-backup.service deploy/interdefense-backup.timer /etc/systemd/system/
+sudo systemctl daemon-reload
+sudo systemctl enable --now interdefense-backup.timer
+systemctl list-timers interdefense-backup.timer
+```
+
+手动验证一次：
+
+```bash
+sudo systemctl start interdefense-backup.service
+ls -lt .web-data/backups | head
+```
+
+如果项目不在 `/opt/interdefense-agent` 或运行用户不是 `admin`，先改这两个 unit 里的
+`WorkingDirectory` / `User` / `ExecStart`。`Persistent=true` 会在关机错过时间后补跑。
 
 恢复前**必须先停服务**，否则运行中的进程会继续写旧库：
 

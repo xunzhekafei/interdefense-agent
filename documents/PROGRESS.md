@@ -1,16 +1,16 @@
 # 项目进度
 
-> 最后更新：2026-11-20
+> 最后更新：2026-12-08
 
 ## 这是什么
 
 从零手写的一个 Claude Agent 运行时，外加一个跑在它上面的真实应用——**模拟面试官**。
 
-- 运行时：[agent.py](../agent.py) 单文件，按 [learn-claude-code](https://github.com/shareAI-lab/learn-claude-code) 教程 s01→s17 的路径逐章构建、集成
+- 运行时：[agent.py](../agent.py) 是 CLI 与兼容入口，核心仍在单文件运行时；面试领域已抽到 [`interview/`](../interview/)（题库、评分报告、存档），按 [learn-claude-code](https://github.com/shareAI-lab/learn-claude-code) 教程 s01→s17 的路径逐章构建、集成
 - 应用：技术/产品岗模拟面试官（题库检索 → 追问式面试 → 评分报告 → 场次存档），覆盖 AI、前端、后端、移动端、DevOps、数据工程、PHP、Node、算法与产品
 - 相关仓库：[myagent](https://github.com/xunzhekafei/myagent)（完整版，本仓库）· [myagent-prototype](https://github.com/xunzhekafei/myagent-prototype)（面试功能之前的原型快照）
 
-模型通过 **Anthropic 官方 SDK** 调用，提供商在 `providers.py` 统一配置：
+模型通过 **Anthropic 官方 SDK** 调用，提供商在 `agent_core/providers.py` 统一配置：
 默认 **DeepSeek**（`https://api.deepseek.com/anthropic`，`claude-haiku-4-5` 映射 flash），
 `PROVIDER=kimi` 可切到 Kimi（`kimi-k3.1-pro`）。
 两家的差异都在这一层吸收：Kimi 用 Bearer 鉴权、K3.1 Pro 没有思考开关（用
@@ -57,15 +57,33 @@ Ollama 从 v0.13 起原生支持 Anthropic `/v1/messages`，设 `PROVIDER=custom
 | 11-18~11-20 | 岗位与公司题库 | 题库 11073 道 / 18 来源 / 20 仓库；新增 Android、iOS、DevOps、产品、数据工程、PHP、Node、算法 8 类岗位；Just-Code 字节题 133 |
 | 11-19~11-20 | 长面试评测 | 10/15/20/30 轮 × 3 岗位 × 2 场；四类口径（开场/项目、技术、行为协作、判断/案例）；DevOps 最稳，数据后段补词表后 60% |
 | 11-21 | WebSocket 稳定性 | 快照去重、关闭时的 CancelledError、测试按对象记录 seq；离线测试连续 3 次全绿（2 slow skipped） |
+| 12-07 | P0 加固 | 删除根目录隐私/临时文件；补 reportlab 依赖契约与 web lock；`APP_ENV=prod` 关闭 `/docs`；新增 Dockerfile/compose/.env.example（本机 Docker 未能构建，待有 Docker 的机器实测）；314 测试通过 |
+| 12-07 | P1 加固 | `/readyz` 就绪检查；JSON 日志 + request_id；IP/session 滑动窗口限流；覆盖率下限 65%、pip-audit、Dependabot、生产 npm audit；Playwright 5 条浏览器冒烟；`httpx2/httpcore2` 核对为 anthropic 真实依赖，保留；321 测试 + 5 条 e2e |
+| 12-07 | P2 运维能力 | 定时备份 systemd timer（每日 03:30、保留 14 份）；`/metrics` Prometheus 文本指标；`tools/load_test.py` 只读压测脚本；CD 与日志轮转不做（部署暂缓 / journald 已轮转） |
+| 12-07 | 长对话报告完整性 | CLI 存档默认读全部消息（不再只取最后 80 条）；transcript 按问答边界切分并默认解析全部（不再只取最后 8 段）；新增 50 轮 qa 回归测试；326 测试 |
+| 12-07 | 评分标尺拆分 + 阶段配额 | v5：技术正确性 9-10 不强制量化数字，深度/工程保留证据要求；按轮数/岗位生成阶段配额，每轮注入「本阶段还剩几题 / 下一阶段」，避免项目题超量、设计题被挤掉；328 测试 |
+| 12-08 | 阶段边界修正 | 50 轮实测发现阶段只剩最后 1 题时，旧文案「不要继续问当前阶段」会让模型提前切阶段，整场少问 1 题；改为「本轮仍然必须问当前阶段，下一轮才进入下一阶段」；新增边界回归测试；329 测试 |
+| 12-08 | 评分聚合确定化 | 维度均分和总分由代码从逐题分计算，汇总模型只写优势/短板/建议；全 0 分逐题按无效作答剔除；summary 前加确定性统计行，避免正文分数与结构化数据漂移；331 测试 |
+| 12-08 | 面试领域拆分 | 题库/证据/报告/存档抽到 `interview/`，`agent.py` 保留同名 re-export 和 CLI 入口，从 4580 行降到约 3900 行；`conftest` 同步 patch 新模块；331 测试 |
+| 12-08 | Workflow 拆分 | `WorkflowJournal`/`WorkflowTask`/`WorkflowContext`/registry/JSON Schema 校验抽到 `runtime/workflow.py`；`agent.py` 再降到 3687 行；331 测试 |
+| 12-08 | MCP 拆分 | MCP 模拟 server、工具注册、权限策略与工具池组装抽到 `runtime/mcp.py`；`agent.py` 降到 3535 行；331 测试 + 5 条 e2e |
+| 12-08 | Skills 拆分 | 技能扫描/加载、基础 system prompt 组装抽到 `runtime/skills.py`；`agent.py` 降到 3443 行；331 测试 |
+| 12-08 | 核心配置包 | `settings.py`/`providers.py`/`logging_setup.py`/`cron_utils.py`/`interview_spec.py` 移入 `agent_core/`，根目录保留兼容入口；331 测试 + 5 条 e2e |
+| 12-08 | 上下文压缩拆分 | 压缩管线抽到 `runtime/compaction.py`，模型摘要回调由 `agent.py` 注入；`agent.py` 降到 3224 行；331 测试 + 5 条 e2e |
+| 12-08 | Task/Cron 拆分 | 任务图、依赖校验、JSON 存储抽到 `runtime/tasks.py`；Cron 模型、持久化、队列与工具抽到 `runtime/cron.py`，线程仍由主运行时管理；`agent.py` 降到 2806 行；331 测试 + 5 条 e2e |
+| 12-08 | Memory 拆分 | 记忆目录、召回、提取、整理抽到 `runtime/memory.py`，模型调用由 `agent.py` 注入；`agent.py` 降到 2405 行；331 测试 + 5 条 e2e |
+| 12-08 | Session/Team 通信拆分 | 会话存档抽到 `runtime/session.py`；MessageBus、收件箱与关机/审批协议抽到 `runtime/team.py`，队友执行循环仍留在主运行时；`agent.py` 降到 2237 行；331 测试 + 5 条 e2e |
+| 12-09 | 队友运行时拆分 | `TeammateRuntime` 与 `TeamDeps` 抽到 `runtime/teammate.py`，任务板/工具/协议通过依赖对象注入；`agent.py` 降到 2112 行；331 测试 + 5 条 e2e |
+| 12-09 | 工具与 CLI 拆分 | 基础工作区工具移到 `runtime/workspace.py`；CLI 命令分发移到 `runtime/commands.py`；工具注册表移到 `runtime/tools.py`，新工具只需加入模块工具列表；`agent.py` 降到 1789 行；331 测试 + 5 条 e2e |
 
 ## 当前状态速览
 
-- **提交**：基线 `c78b01f` + 本次 4 个 commit；**测试**：离线测试连续 3 次全绿（2 slow skipped）；**评测用例**：26 条
-- **未完成**：公网重新部署、区域赛材料；WebSocket 稳定性已复验
+- **提交**：基线 `c78b01f` + 功能提交 + P0/P1/P2 加固提交；**测试**：离线测试 331 collected / 329 passed / 2 slow skipped，覆盖率 71.3%，Playwright 5/5；**评测用例**：26 条
+- **未完成**：Docker 构建实测（本机 Docker Desktop 无法启动）、公网重新部署、区域赛材料；WebSocket 稳定性已复验
 - **评测基线**（DeepSeek flash，旧用例规模）：追问 17/17、行为 5/5、评分 4/4。**Kimi 尚未重跑**；当前用例已扩到 26 条，换模型后需重新建立基线
 - **评分区分度**（v3 加权）：优秀 8.07 / 较好 6.87 / 空洞 2.58 / 事实错误 1.32（0–10）
 - **模型**：默认 `claude-haiku-4-5`（`PROVIDER=deepseek`）；`PROVIDER=kimi` 切到 `kimi-k3.1-pro`；DeepSeek 下评测脚本强制 flash，`EVAL_MODEL` 才能覆盖
-- **评分口径版本**：v1 旧报告仍按均分；v3 起按 30/30/25/15 加权；v4 起误触/问候/跳过/反问不计分，画像会提示跨版本不可比
+- **评分口径版本**：v1 旧报告仍按均分；v3 起按 30/30/25/15 加权；v4 起误触/问候/跳过/反问不计分；v5 起评分标尺按维度拆分，技术正确性不再强制量化数字
 - **CI**：ubuntu + windows，Python 3.14，按 `requirements-lock.txt` 安装
 
 ## 当前能力
@@ -215,13 +233,21 @@ python evals/calibration.py report     # 算 AI-人一致性
 ## 目录结构
 
 ```
-agent.py              运行时本体（单文件）
-interview_spec.py     评分口径单一来源（维度、权重、版本）
+agent.py              运行时入口与核心；面试相关名称 re-export，兼容旧调用
+agent_core/           共享配置：settings、providers、logging_setup、cron_utils、
+                      interview_spec；根目录保留同名兼容入口
+interview/            面试领域：bank.py（题库）、scoring.py（评分报告）、
+                      records.py（存档）、errors.py；以及题库导入脚本与数据
+runtime/              workflow.py（journal/并发/注册表）、mcp.py（外部工具接入）、
+                      skills.py（技能加载）、compaction.py（上下文压缩）、
+                      tasks.py（任务图）、cron.py（定时任务）、memory.py（跨会话记忆）、
+                      session.py（会话存档）、team.py（团队通信）、
+                      teammate.py（队友运行时）、workspace.py（基础工具）、
+                      commands.py（CLI 命令）、tools.py（工具注册表）、errors.py
 backend/              FastAPI 服务、会话存储、面试适配、语音、跨场次画像
 frontend/             React 界面（Vite）
 evals/                面试官评测集（26 条用例 + 裁判 + 运行器）
 skills/               技能（code-review / kimi-api / deepseek-api / mock-interviewer）
-interview/            题库导入脚本与数据
 tests/                离线测试 + 2 冒烟
 tools/                维护脚本（从验证过的环境生成依赖锁）
 documents/            文档（本文件）

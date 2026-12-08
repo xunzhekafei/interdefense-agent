@@ -1,3 +1,5 @@
+from pathlib import Path
+
 from backend.report_export import to_markdown, to_pdf
 
 REPORT = {
@@ -26,6 +28,13 @@ REPORT = {
         }
     ],
 }
+
+
+def test_web_requirements_include_reportlab():
+    """报告导出是 Web 运行依赖；requirements-web*.txt 不能漏掉 reportlab。"""
+    root = Path(__file__).resolve().parent.parent
+    assert "reportlab" in (root / "requirements-web.txt").read_text(encoding="utf-8")
+    assert "reportlab" in (root / "requirements-web-lock.txt").read_text(encoding="utf-8")
 
 
 def test_markdown_contains_core_sections():

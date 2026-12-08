@@ -32,7 +32,7 @@ if (-not (Test-Path -LiteralPath $python)) {
 Write-Step "Python: $python"
 
 # 2. 运行依赖
-& $python -c "import fastapi, uvicorn, anthropic" 2>$null
+& $python -c "import fastapi, uvicorn, anthropic, reportlab" 2>$null
 if ($LASTEXITCODE -ne 0) {
     Fail "缺少运行依赖。请执行：`n  $python -m pip install -r requirements-lock.txt"
 }
