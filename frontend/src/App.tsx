@@ -34,7 +34,9 @@ import LiveReport from "./components/LiveReport";
 import LoginView from "./components/LoginView";
 import ProfileView from "./components/ProfileView";
 import ReportView from "./components/ReportView";
+import OutlineView from "./components/OutlineView";
 import SlidesView from "./components/SlidesView";
+import type { SlideOutline } from "./slideOptions";
 import SummaryCardView from "./components/SummaryCardView";
 
 // 录音上限：opus 大约 24–32 kbps，2 分钟还不到 1MB，远低于后端 5MB 的兜底上限
@@ -182,7 +184,11 @@ export default function App() {
   const [pending, setPending] = useState(false);
   const [view, setView] = useState<"chat" | "report">("chat");
   // 顶层页面：会话工作区 / 跨场次能力画像
-  const [page, setPage] = useState<"session" | "profile" | "history" | "slides">("session");
+  const [page, setPage] = useState<
+    "session" | "profile" | "history" | "slides" | "outline"
+  >("session");
+  const [outline, setOutline] = useState<SlideOutline | null>(null);
+  const [outlineTheme, setOutlineTheme] = useState("classic");
   // 报告生成中的逐题结果：评完一题推一条，先显示出来，不用等整份报告
   const [liveQuestions, setLiveQuestions] = useState<
     { index: number; total: number; item: ScoredQuestion }[]
@@ -813,8 +819,8 @@ export default function App() {
             <span>＋</span> 新建练习
           </button>
           <button
-            className={`profile-link ${page === "slides" ? "active" : ""}`}
-            onClick={() => setPage("slides")}
+            className={`profile-link ${page === "slides" || page === "outline" ? "active" : ""}`}
+            onClick={() => setPage(outline ? "outline" : "slides")}
           >
             生成 PPT <span>↗</span>
           </button>
@@ -857,6 +863,8 @@ export default function App() {
                   ? "练习记录"
                   : page === "slides"
                     ? "生成 PPT"
+                    : page === "outline"
+                      ? "大纲预览"
                   : selected
                   ? session?.scene === "defense"
                     ? "答辩"
@@ -894,8 +902,22 @@ export default function App() {
             尚未配置模型密钥。请在后端环境设置 ANTHROPIC_API_KEY 后重启服务。
           </div>
         )}
-        {page === "slides" ? (
-          <SlidesView />
+        {page === "outline" && outline ? (
+          <OutlineView
+            outline={outline}
+            theme={outlineTheme}
+            onChange={setOutline}
+            onBack={() => setPage("slides")}
+          />
+        ) : page === "slides" ? (
+          <SlidesView
+            onOutline={(value, theme) => {
+              setOutline(value);
+              setOutlineTheme(theme);
+              setPage("outline");
+              window.scrollTo({ top: 0 });
+            }}
+          />
         ) : page === "history" ? (
           <HistoryView
             sessions={sessions}

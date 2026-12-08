@@ -22,7 +22,12 @@ BUILD_SCRIPT = DECK_DIR / "build_deck.js"
 
 MAX_SLIDES = 15
 # 与 tools/deck/build_deck.js 支持的版式一致
-LAYOUTS = ("bullets", "cards", "process", "stats", "section", "agenda")
+LAYOUTS = (
+    "bullets", "cards", "cards2", "cards3", "cards4",
+    "columns2", "columns3", "columns4",
+    "process", "timeline", "stats", "icon", "center",
+    "compare", "table", "chart", "quote", "section", "agenda",
+)
 MAX_BULLETS = 6
 MAX_TITLE = 80
 MAX_HEADING = 60
@@ -67,17 +72,40 @@ class SlideError(ValueError):
 
 def build_prompt(text, structure="", title="") -> str:
     structure = (structure or "").strip() or "无，按讲稿自然结构整理"
-    return (
-        "把下面的讲稿整理成答辩/汇报用的 PPT 大纲。要求：\n"
-        f"- 8–{MAX_SLIDES} 页，优先按讲稿原有章节组织；\n"
-        "- 每页标题简短（不超过 20 字），每页 2–4 条要点，每条不超过 40 字；\n"
-        "- 只概括讲稿里写过的东西，不要编造数据、结论或对比；\n"
-        "- note 写这一页对应的讲稿原句（1–3 句），会作为演讲者备注；\n"
-        "- 第一页讲背景/问题，最后一页讲结论或局限；不要写「谢谢」页，系统会加。\n"
-        f"- 用户的结构要求：{structure}\n"
-        f"- 建议标题：{(title or '').strip() or '从讲稿推断'}\n\n"
-        "讲稿：\n" + text
-    )
+    lines = [
+        "把下面的讲稿整理成答辩/汇报用的 PPT 大纲。要求：",
+        f"- 8–{MAX_SLIDES} 页，优先按讲稿原有章节组织；",
+        "- 每页标题简短（不超过 20 字），每页 2–4 条要点，每条不超过 40 字；",
+        "- 只概括讲稿里写过的东西，不要编造数据、结论或对比；",
+        "- note 写这一页对应的讲稿原句（1–3 句），会作为演讲者备注；",
+        "- 第一页讲背景/问题，最后一页讲结论或局限；不要写「谢谢」页，系统会加。",
+        "- 每页必须给 layout 字段，从下列版式里选最贴切的一种：",
+        "  * bullets：普通要点（默认）；",
+        "  * cards / cards2 / cards3 / cards4：2–4 个并列模块，每条「标题：说明」；",
+        "  * columns2 / columns3 / columns4：2–4 段长文，每条「小标题：正文」；",
+        "  * process：先后步骤（2–4 步），每条「步骤名：说明」；",
+        "  * timeline：阶段时间线（2–5 条），每条「阶段：发生了什么」；",
+        "  * stats：2–4 个关键数字，每条「8.1 分：平均报告评分」；",
+        "  * icon：2–3 个带图标模块，每条「标题：说明」；",
+        "  * center：中心辐射，第一条是中心模块，后 2–4 条是分支「标题：说明」；",
+        "  * compare：两项对比，每条「对比项：方案A｜方案B」（至少 2 条）；",
+        "  * table：表格，每行用 | 分隔，第一条是表头；",
+        "  * chart：柱状图，每条「标签：数值」（至少 2 条）；",
+        "  * quote：金句页，bullets 第一条是要强调的原话；",
+        "  * section：章节分隔页，bullets 放一句引导语或留空；",
+        "  * agenda：目录页，每条一个章节名（可「章节：说明」）。",
+        "- 按内容选：并列模块用 cards，长文用 columns，步骤用 process，阶段用 timeline，",
+        "  指标用 stats，对比用 compare，有数字序列用 chart；章节开头用 section，",
+        "  开头可加一页 agenda。",
+        "- 保守选择：不确定时用 bullets；quote 只在整页就是一句金句时用；",
+        "  cards/columns/process/timeline 至少 2 条；stats/chart 必须有数字；agenda 只用作目录页。",
+        f"- 用户的结构要求：{structure}",
+        f"- 建议标题：{(title or '').strip() or '从讲稿推断'}",
+        "",
+        "讲稿：",
+        text,
+    ]
+    return chr(10).join(lines)
 
 
 def _text(value, limit) -> str:

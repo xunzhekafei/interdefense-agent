@@ -175,3 +175,43 @@ def test_all_layouts_render_and_keep_notes():
     stats_text = [shape.text_frame.text for shape in prs.slides[5].shapes
                   if shape.has_text_frame]
     assert "平均评分" in stats_text
+
+
+def test_layouts_cover_the_module_library():
+    from backend.slides import LAYOUTS
+
+    expected = {
+        "bullets", "cards", "cards2", "cards3", "cards4",
+        "columns2", "columns3", "columns4",
+        "process", "timeline", "stats", "icon", "center",
+        "compare", "table", "chart", "quote", "section", "agenda",
+    }
+    assert expected <= set(LAYOUTS)
+    assert len(LAYOUTS) >= 15
+
+
+@pytest.mark.skipif(not _has_node(), reason="需要本机 Node 与 tools/deck/node_modules")
+def test_every_layout_renders(monkeypatch):
+    import backend.slides as slides_module
+    from backend.slides import LAYOUTS, normalize_outline, render_pptx
+
+    monkeypatch.setattr(slides_module, "MAX_SLIDES", 30)
+    samples = {
+        "table": ["列一|列二", "甲|乙"],
+        "compare": ["方式：题库｜讲稿", "依据：印象｜原话"],
+        "chart": ["优秀：8.1", "空洞：2.6"],
+        "agenda": ["一：说明", "二：说明", "三：说明"],
+        "quote": ["准备不是记住答案，而是讲清思路。"],
+        "center": ["中心", "分支一：说明", "分支二：说明"],
+        "timeline": ["9 月：导入", "10 月：评分"],
+    }
+    raw = {"title": "全版式",
+           "slides": [{"heading": name, "layout": name,
+                       "bullets": samples.get(name, ["甲：一", "乙：二"]),
+                       "note": ""} for name in LAYOUTS]}
+    outline = normalize_outline(raw, "全版式")
+    assert [slide["layout"] for slide in outline["slides"]] == list(LAYOUTS)
+
+    from pptx import Presentation
+    prs = Presentation(io.BytesIO(render_pptx(outline, "classic")))
+    assert len(prs.slides) == len(LAYOUTS) + 2
