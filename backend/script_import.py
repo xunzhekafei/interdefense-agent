@@ -26,8 +26,8 @@ import re
 import zipfile
 from pathlib import Path
 
-MAX_UPLOAD_BYTES = 10 * 1024 * 1024          # 单个文件上限
-MAX_UNCOMPRESSED_BYTES = 60 * 1024 * 1024    # zip 解压后总大小上限
+MAX_UPLOAD_BYTES = 40 * 1024 * 1024          # 单个文件上限（图片/内嵌字体的答辩稿常见 20–35 MB）
+MAX_UNCOMPRESSED_BYTES = 120 * 1024 * 1024   # zip 解压后总大小上限
 MAX_ZIP_ENTRIES = 500                        # zip 条目数上限
 MAX_TEXT_CHARS = 20000                       # 与 SessionInput.script 的 max_length 一致
 
@@ -134,8 +134,19 @@ def _pptx_text(data: bytes) -> str:
             text = shape.text_frame.text.strip()
             if text and text != title:
                 body.append(text)
+        # 演讲者备注常常是真正常讲的口播稿，页面上只有几个要点。
+        # 答辩练习评的是「怎么讲」，所以备注要和正文一起导入。
+        notes = ""
+        if getattr(slide, "has_notes_slide", False):
+            frame = getattr(slide.notes_slide, "notes_text_frame", None)
+            if frame is not None:
+                notes = frame.text.strip()
         heading = f"## {title}" if title else f"## 第 {index} 页"
-        blocks.append("\n".join([heading, *body]))
+        body_text = "\n".join(body)
+        parts = [heading, *body]
+        if notes and notes not in body_text:
+            parts.append(notes)
+        blocks.append("\n".join(parts))
     return "\n\n".join(blocks)
 
 

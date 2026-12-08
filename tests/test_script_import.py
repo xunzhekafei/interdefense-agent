@@ -37,6 +37,7 @@ def _pptx_bytes():
     slide = deck.slides.add_slide(deck.slide_layouts[1])   # 标题和内容
     slide.shapes.title.text = "实验结果"
     slide.placeholders[1].text = "准确率从 62% 提升到 81%"
+    slide.notes_slide.notes_text_frame.text = "这一页讲实验口径：240 条测试集，规则基线 62%。"
     buffer = io.BytesIO()
     deck.save(buffer)
     return buffer.getvalue()
@@ -94,6 +95,8 @@ def test_pptx_slides_become_sections():
     assert result["kind"] == "PowerPoint"
     assert "## 实验结果" in result["text"]
     assert "准确率从 62% 提升到 81%" in result["text"]
+    # 演讲者备注里常放着真正的口播稿，必须一起导入，否则答辩只剩页面要点
+    assert "240 条测试集" in result["text"]
 
 
 # ---------- 拒绝与防护 ----------

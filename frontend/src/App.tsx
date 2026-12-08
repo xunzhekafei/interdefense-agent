@@ -1066,7 +1066,7 @@ export default function App() {
                       />
                     </label>
                     <span className="optional">
-                      支持 .docx / .pptx / .pdf / .txt / .md，可多选（单个不超过 10 MB）；也可以拖进来或直接粘贴
+                      支持 .docx / .pptx / .pdf / .txt / .md，可多选（单个不超过 40 MB）；也可以拖进来或直接粘贴
                     </span>
                   </div>
                   {scriptNote && (
