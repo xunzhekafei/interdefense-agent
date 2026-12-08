@@ -280,6 +280,7 @@ Web 通过事件回调接收输出；CLI 继续打印到终端。Web 隔离模�
 | `runtime/compaction.py` | 工具结果预算、归档裁剪、micro compact 与摘要压缩 |
 | `runtime/tasks.py` | 持久化任务图、依赖校验与 task 工具 |
 | `runtime/cron.py` | Cron 任务模型、持久化、队列与工具 |
+| `runtime/memory.py` | 跨会话记忆：索引、召回、提取与整理 |
 | `runtime/errors.py` | 运行时通用错误类型 |
 | `interview/bank.py` | 题库加载与检索 |
 | `interview/scoring.py` | 证据校验、问答切分、评分报告 workflow |
@@ -298,7 +299,7 @@ Web 通过事件回调接收输出；CLI 继续打印到终端。Web 隔离模�
 | `requirements-speech.txt` | 语音依赖（可选，不装不影响 Web 面试） |
 | `skills/` | 面试官、代码审查与接口使用技能 |
 | `interview/` | 题库、导入脚本、评分与存档模块 |
-| `runtime/` | Workflow 编排、MCP 工具接入、技能加载、上下文压缩、Task/Cron 与通用运行时错误 |
+| `runtime/` | Workflow 编排、MCP 工具接入、技能加载、上下文压缩、Task/Cron、记忆与通用运行时错误 |
 | `tests/` | 离线测试与真实 API 冒烟测试 |
 | `requirements*.txt` | 基础、Web、开发测试依赖 |
 | `start-web.ps1` | 本地 Web 启动脚本 |

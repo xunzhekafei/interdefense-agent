@@ -71,6 +71,7 @@ Ollama 从 v0.13 起原生支持 Anthropic `/v1/messages`，设 `PROVIDER=custom
 | 12-08 | 核心配置包 | `settings.py`/`providers.py`/`logging_setup.py`/`cron_utils.py`/`interview_spec.py` 移入 `agent_core/`，根目录保留兼容入口；331 测试 + 5 条 e2e |
 | 12-08 | 上下文压缩拆分 | 压缩管线抽到 `runtime/compaction.py`，模型摘要回调由 `agent.py` 注入；`agent.py` 降到 3224 行；331 测试 + 5 条 e2e |
 | 12-08 | Task/Cron 拆分 | 任务图、依赖校验、JSON 存储抽到 `runtime/tasks.py`；Cron 模型、持久化、队列与工具抽到 `runtime/cron.py`，线程仍由主运行时管理；`agent.py` 降到 2806 行；331 测试 + 5 条 e2e |
+| 12-08 | Memory 拆分 | 记忆目录、召回、提取、整理抽到 `runtime/memory.py`，模型调用由 `agent.py` 注入；`agent.py` 降到 2405 行；331 测试 + 5 条 e2e |
 
 ## 当前状态速览
 
@@ -236,7 +237,7 @@ interview/            面试领域：bank.py（题库）、scoring.py（评分�
                       records.py（存档）、errors.py；以及题库导入脚本与数据
 runtime/              workflow.py（journal/并发/注册表）、mcp.py（外部工具接入）、
                       skills.py（技能加载）、compaction.py（上下文压缩）、
-                      tasks.py（任务图）、cron.py（定时任务）、errors.py
+                      tasks.py（任务图）、cron.py（定时任务）、memory.py（跨会话记忆）、errors.py
 backend/              FastAPI 服务、会话存储、面试适配、语音、跨场次画像
 frontend/             React 界面（Vite）
 evals/                面试官评测集（26 条用例 + 裁判 + 运行器）

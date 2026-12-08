@@ -24,6 +24,7 @@ import interview.scoring as interview_scoring  # noqa: E402
 import runtime.compaction as runtime_compaction  # noqa: E402
 import runtime.cron as runtime_cron  # noqa: E402
 import runtime.mcp as runtime_mcp  # noqa: E402
+import runtime.memory as runtime_memory  # noqa: E402
 import runtime.tasks as runtime_tasks  # noqa: E402
 
 
@@ -49,6 +50,8 @@ def iso(tmp_path, monkeypatch):
     monkeypatch.setattr(agent, "WORKDIR", tmp_path)
     monkeypatch.setattr(agent, "WORKTREES_DIR", tmp_path / "worktrees")
     monkeypatch.setattr(agent, "MEMORY_DIR", tmp_path / "memory")
+    monkeypatch.setattr(runtime_memory, "ROOT", tmp_path)
+    monkeypatch.setattr(runtime_memory, "MEMORY_DIR", tmp_path / "memory")
     monkeypatch.setattr(agent, "ARCHIVE_DIR", tmp_path / ".transcripts")
     monkeypatch.setattr(runtime_compaction, "ROOT", tmp_path)
     monkeypatch.setattr(runtime_compaction, "ARCHIVE_DIR", tmp_path / ".transcripts")
