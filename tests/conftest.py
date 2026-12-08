@@ -25,6 +25,7 @@ import runtime.compaction as runtime_compaction  # noqa: E402
 import runtime.cron as runtime_cron  # noqa: E402
 import runtime.mcp as runtime_mcp  # noqa: E402
 import runtime.memory as runtime_memory  # noqa: E402
+import runtime.team as runtime_team  # noqa: E402
 import runtime.tasks as runtime_tasks  # noqa: E402
 
 
@@ -61,6 +62,8 @@ def iso(tmp_path, monkeypatch):
     monkeypatch.setattr(agent, "TOOL_RESULTS_DIR", tmp_path / "tool-results")
     monkeypatch.setattr(runtime_compaction, "TOOL_RESULTS_DIR", tmp_path / "tool-results")
     monkeypatch.setattr(agent, "MAILBOX_DIR", tmp_path / "mailboxes")
+    monkeypatch.setattr(runtime_team, "ROOT", tmp_path)
+    monkeypatch.setattr(runtime_team, "MAILBOX_DIR", tmp_path / "mailboxes")
     monkeypatch.setattr(agent, "RUNTIME_DIR", tmp_path / "runtime")
     monkeypatch.setattr(agent, "CRON_FILE", tmp_path / "scheduled_tasks.json")
     monkeypatch.setattr(runtime_cron, "CRON_FILE", tmp_path / "scheduled_tasks.json")
@@ -93,6 +96,9 @@ def iso(tmp_path, monkeypatch):
         monkeypatch.setattr(agent, name, {})
     monkeypatch.setattr(runtime_mcp, "mcp_clients", {})
     monkeypatch.setattr(runtime_mcp, "_mcp_tool_origins", {})
+    protocol_requests: dict = {}
+    monkeypatch.setattr(agent, "pending_requests", protocol_requests)
+    monkeypatch.setattr(runtime_team, "pending_requests", protocol_requests)
     jobs: dict = {}
     cron_queue_value: list = []
     monkeypatch.setattr(agent, "scheduled_jobs", jobs)

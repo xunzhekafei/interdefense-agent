@@ -63,6 +63,12 @@ from runtime.memory import (CONSOLIDATE_THRESHOLD, MAX_RECALLED, MEMORY_DIR,
                             _recent_user_text, _select_relevant_memories,
                             _should_store, _should_try_extract, _system_with_memories,
                             _validate_record, _write_memory, configure as configure_memory)
+from runtime.session import (clear_session, load_session, sanitize_session,
+                             save_session)
+from runtime.team import (AGENT_NAME_PATTERN, BUS, MAILBOX_DIR, RESERVED_NAMES,
+                          MessageBus, ProtocolState, _consume_lead_inbox,
+                          _format_team_events, _match_response, _new_request_id,
+                          pending_requests, team_lock)
 from runtime.tasks import (TASKS, TASKS_DIR, Task, TaskStore, _TASK_MARKS,
                            _can_start, _incomplete_dependencies, claim_task,
                            complete_task, configure as configure_tasks, create_task,
@@ -547,30 +553,16 @@ def stop_runtime_threads() -> None:
 # 教学简化：本项目不是 git 仓库，create_worktree 用普通隔离目录代替 git worktree
 # （真实实现应创建独立分支的 git worktree；无论哪种，它都只是目录隔离，不是沙箱）。
 
-MAILBOX_DIR = WORKDIR / ".mailboxes"
 WORKTREES_DIR = WORKDIR / ".worktrees"
 IDLE_SCAN_INTERVAL = 2.0
-RESERVED_NAMES = {"lead", "agent"}
-AGENT_NAME_PATTERN = re.compile(r"^[A-Za-z0-9_-]{1,64}$")
 
 task_lock = threading.RLock()
-team_lock = threading.RLock()
 teammate_assignments: dict[str, dict] = {}   # name -> {task_id, cwd}
 assignment_versions: dict[str, int] = {}     # 指派版本号：变化会作废旧计划审批
 active_teammates: dict[str, str] = {}        # name -> working|waiting_approval|idle|stopping
 plan_gates: dict[str, str] = {}              # name -> not_required|required|pending|approved|rejected
 plan_request_ids: dict[str, str] = {}
 teammate_threads: dict[str, threading.Thread] = {}
-pending_requests: dict[str, "ProtocolState"] = {}
-
-
-def _new_request_id() -> str:
-    while True:
-        request_id = f"req_{secrets.token_hex(4)}"
-        if request_id not in pending_requests:
-            return request_id
-
-
 def _owner_in_progress(owner: str) -> "Task | None":
     for task in TASKS.list():
         if task.owner == owner and task.status == "in_progress":
@@ -682,121 +674,6 @@ def _complete_task_for(task_id: str, owner: str) -> str:
 
 configure_tasks(claim=_claim_task_for, complete=_complete_task_for,
                 current_teammate=_current_teammate)
-
-
-# -------- MessageBus：文件收件箱（把通信放在模型上下文之外） --------
-class MessageBus:
-    """每个 agent 一个 .mailboxes/<名字>.jsonl 收件箱；读取即删除（破坏性读）。"""
-
-    def __init__(self) -> None:
-        self._lock = threading.RLock()
-        self._changed = threading.Condition(self._lock)
-
-    def _path(self, agent: str) -> pathlib.Path:
-        if not AGENT_NAME_PATTERN.fullmatch(agent):
-            raise ValueError(f"非法收件人名字：{agent!r}")
-        return (MAILBOX_DIR / f"{agent}.jsonl").resolve()
-
-    def _read_unlocked(self, agent: str) -> list[dict]:
-        inbox = self._path(agent)
-        if not inbox.exists():
-            return []
-        messages = [json.loads(line) for line in
-                    inbox.read_text(encoding="utf-8").splitlines() if line.strip()]
-        inbox.unlink()
-        return messages
-
-    def send(self, from_agent: str, to_agent: str, content: str,
-             msg_type: str = "message", metadata: dict | None = None) -> None:
-        message = {"from": from_agent, "to": to_agent, "content": content,
-                   "type": msg_type, "ts": time.time(), "metadata": metadata or {}}
-        with self._changed:
-            MAILBOX_DIR.mkdir(parents=True, exist_ok=True)
-            with self._path(to_agent).open("a", encoding="utf-8") as handle:
-                handle.write(json.dumps(message, ensure_ascii=False) + "\n")
-            self._changed.notify_all()
-        print(f"  [bus] {from_agent} → {to_agent}（{msg_type}）：{content[:50]}")
-
-    def read_inbox(self, agent: str) -> list[dict]:
-        with self._lock:
-            return self._read_unlocked(agent)
-
-    def peek(self, agent: str) -> bool:
-        with self._lock:
-            inbox = self._path(agent)
-            return inbox.exists() and inbox.stat().st_size > 0
-
-    def wait_for_messages(self, agent: str, timeout: float | None = None) -> list[dict]:
-        """阻塞等待消息到达或超时（IDLE 用短超时轮询任务板）。"""
-        deadline = None if timeout is None else time.monotonic() + timeout
-        with self._changed:
-            while not self.peek(agent):
-                remaining = None if deadline is None else deadline - time.monotonic()
-                if remaining is not None and remaining <= 0:
-                    return []
-                self._changed.wait(remaining)
-            return self._read_unlocked(agent)
-
-
-BUS = MessageBus()
-
-
-# -------- 类型化协议：关机 / 计划审批 --------
-@dataclass
-class ProtocolState:
-    request_id: str
-    type: str            # shutdown | plan_approval
-    sender: str
-    target: str
-    status: str          # pending | approved | rejected
-    payload: str
-    work_version: int | None = None
-    task_id: str | None = None
-    created_at: float = field(default_factory=time.time)
-
-
-def _match_response(response_type: str, request_id: str, approve: bool,
-                    from_agent: str, to_agent: str) -> bool:
-    """Lead 侧：把一条响应匹配回 pending 的请求（类型/方向/状态都要对）。"""
-    with team_lock:
-        state = pending_requests.get(request_id)
-        if not state:
-            print(f"  [protocol] 未知 request_id：{request_id}")
-            return False
-        expected = {"shutdown": "shutdown_response",
-                    "plan_approval": "plan_approval_response"}[state.type]
-        if response_type != expected or from_agent != state.target or to_agent != state.sender:
-            print(f"  [protocol] {request_id} 响应不匹配")
-            return False
-        if state.status != "pending":
-            print(f"  [protocol] {request_id} 已经是 {state.status}")
-            return False
-        state.status = "approved" if approve else "rejected"
-    print(f"  [protocol] {request_id} → {state.status}")
-    return True
-
-
-def _consume_lead_inbox() -> list[dict]:
-    """Lead 的唯一收件箱消费者：先更新协议状态，再交给模型。"""
-    messages = BUS.read_inbox("lead")
-    for message in messages:
-        metadata = message.get("metadata", {})
-        request_id = metadata.get("request_id", "")
-        if request_id and str(message.get("type", "")).endswith("_response"):
-            _match_response(message["type"], request_id,
-                            bool(metadata.get("approve", False)),
-                            message.get("from", ""), message.get("to", ""))
-    return messages
-
-
-def _format_team_events(messages: list[dict]) -> str:
-    lines = []
-    for message in messages:
-        metadata = message.get("metadata", {})
-        request_id = metadata.get("request_id")
-        suffix = f" request_id={request_id}" if request_id else ""
-        lines.append(f"[{message['type']}{suffix}] {message['from']}: {message['content']}")
-    return "[Team events]\n" + "\n".join(lines)
 
 
 # -------- 队友端协议处理 --------
@@ -2175,64 +2052,19 @@ def _handle_pressure_command(text: str) -> str | None:
 
 
 def _sanitize_session(messages: list) -> list:
-    """清理崩溃残留：末尾没有 tool_result 收尾的 tool_use 回合要丢掉。"""
-    while messages:
-        last = messages[-1]
-        content = last.get("content")
-        has_tool_use = isinstance(content, list) and any(
-            _btype(block) == "tool_use" for block in content)
-        if last.get("role") == "assistant" and has_tool_use:
-            messages.pop()
-            continue
-        break
-    while messages and messages[0].get("role") != "user":  # 首条必须是 user
-        messages.pop(0)
-    return messages
+    return sanitize_session(messages)
 
 
 def _save_session(quiet: bool = True) -> None:
-    if not session_history:
-        return
-    try:
-        SESSION_DIR.mkdir(parents=True, exist_ok=True)
-        payload = {
-            "saved_at": datetime.datetime.now().isoformat(timespec="seconds"),
-            "messages": _serialize_messages(session_history),
-        }
-        tmp = SESSION_DIR / (SESSION_FILE.name + ".tmp")
-        tmp.write_text(json.dumps(payload, ensure_ascii=False), encoding="utf-8")
-        os.replace(tmp, SESSION_FILE)  # 原子替换：写一半崩了也不会毁掉旧存档
-        if not quiet:
-            size_kb = SESSION_FILE.stat().st_size // 1024
-            print(f"[Session] 已保存 {len(session_history)} 条消息（{size_kb} KB）→ .sessions/latest.json")
-    except Exception as error:
-        print(f"[Session] 保存失败：{error}")
+    save_session(session_history, SESSION_DIR, SESSION_FILE, quiet)
 
 
 def _load_session() -> list:
-    """读取上次会话；损坏就忽略并从新会话开始（不阻塞启动）。"""
-    if not SESSION_FILE.is_file():
-        return []
-    try:
-        payload = json.loads(SESSION_FILE.read_text(encoding="utf-8"))
-        messages = payload.get("messages", [])
-        if not isinstance(messages, list):
-            return []
-        return _sanitize_session(messages)
-    except Exception as error:
-        print(f"[Session] 上次会话读取失败（忽略，从新会话开始）：{error}")
-        return []
+    return load_session(SESSION_FILE)
 
 
 def _clear_session() -> list:
-    """清空当前会话存档（记忆库 .memory/ 不受影响）。"""
-    try:
-        SESSION_FILE.unlink(missing_ok=True)
-    except OSError:
-        pass
-    return []
-
-
+    return clear_session(SESSION_FILE)
 INPUT_JOIN_WINDOW = 0.8  # 交互模式下，多行在这段时间窗口内没有新输入就视为一条消息
 _input_queue: "queue.Queue[str | None]" = queue.Queue()
 
