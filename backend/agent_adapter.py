@@ -13,6 +13,7 @@ from script_units import render as render_units
 from .interview_memory import enabled as memory_enabled
 from .interview_memory import render as render_memory
 from .interview_memory import update as update_memory_state
+from .slides import OUTLINE_SCHEMA, build_prompt as build_slides_prompt
 
 logger = logging.getLogger(__name__)
 
@@ -318,6 +319,18 @@ class InterviewAgent:
                 {"agents": 0, "tokens": 0}, api_client=_web_client(agent))
         except Exception:
             logger.exception("摘要卡生成失败，回退到规则生成")
+            return None
+
+    def outline(self, text, structure="", title=""):
+        """把讲稿整理成 PPT 大纲；模型不可用或输出不合法时返回 None，由规则兜底。"""
+        agent = self._runtime()
+        try:
+            return agent._workflow_agent_call(
+                build_slides_prompt(text, structure, title), OUTLINE_SCHEMA,
+                "slides-outline", {"agents": 0, "tokens": 0},
+                api_client=_web_client(agent))
+        except Exception:
+            logger.exception("PPT 大纲生成失败，回退到规则大纲")
             return None
 
     def report(self, session, emit, cancel, directory: Path):

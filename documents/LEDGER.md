@@ -31,6 +31,7 @@
   - 网页端体验审计与叙事修正（§21）
   - 场景与表单精简（§22）
   - 场次标题取上传文件名（§23）
+  - 从讲稿生成 PPT 初稿 + 多文件/PDF 导入（§24）
 - 正在做：真实用户试用准备（招募、两轮流程、问卷）。
 - 待验证：
   - **服务器更新**：`/opt/interdefense-agent` 拉取最新提交并重启，语音提示词修复才生效
@@ -714,6 +715,41 @@
 - Android：控制器保存 `scriptTitle`，创建场次时作为 role；放弃场次时清空。
 
 **验证**：后端 404 / 前端 12 / Android `assembleDebug` 通过。
+
+## 2026-12-08 从讲稿生成 PPT 初稿 + 多文件 / PDF 导入（已完成）
+
+**目标**：比赛/答辩普遍要 PPT，而开发者更愿意专注项目本身。做成「讲稿 → 可编辑大纲 →
+.pptx」，与现有陈述单元共用同一份切分。
+
+**采用现成方案（调研结论）**
+- Anthropic 官方 skills 仓库的 `pptx` 技能（Apache-2.0）明确推荐 **pptxgenjs**（MIT）生成原生、
+  可在 PowerPoint 继续编辑的演示文稿，并提供结构化 deck 规范与 OOXML 校验脚本。
+- 因此不自研排版引擎：模型只出大纲，`tools/deck/build_deck.js` 用 pptxgenjs 确定性渲染。
+
+**改动**
+- `backend/slides.py`：大纲 schema、规范化（页数/条数/长度上限）、**无模型时的规则兜底**
+  （按陈述单元分节）、渲染（调用 Node）、清理 zip 目录条目（官方校验器提示的兼容性问题）。
+- `backend/agent_adapter.py`：`outline()` 用现有 `_workflow_agent_call` 生成大纲。
+- `backend/app.py`：
+  - `POST /api/slides/outline`（讲稿 + 结构要求 + 标题）→ 可编辑大纲；
+  - `POST /api/slides`（确认后的大纲）→ `.pptx` 下载；
+  - `POST /api/import-script` 支持多文件（`file` 兼容单文件，`files` 多文件），按顺序拼接。
+- `backend/script_import.py`：新增 `.pdf`（pypdf 文字层提取）；扫描件落到「没有提取到文字」。
+- 前端：侧栏新增「生成 PPT」；上传（**多选**，支持 pdf）或粘贴 → 结构要求 → 大纲逐页编辑
+  （标题/要点/备注，可增删、上下移动）→ 下载 `.pptx`；`api()` 支持自定义超时（大纲生成 180s）。
+- 依赖：`pypdf` 入 requirements；`tools/deck/package.json` + lock（pptxgenjs 4.0.1）。
+- 文档：部署文档补 Node/pptxgenjs 前置。
+
+**验证**
+- 后端 **414 通过 / 2 skipped**；前端 12 通过；tsc/eslint/build 通过。
+- 真实模型端到端：9 页大纲（按「结果多讲一页」拆分），下载得到 11 页 deck，每页备注带讲稿原句；
+  官方 `validate.py` 输出 **All validations PASSED**。
+- 测试覆盖：规范化上限、规则兜底、目录条目清理、渲染（Node 可用时）、空大纲拒绝、多文件导入、PDF 提取。
+
+**待办 / 后续**
+- 服务端首次部署需在 `tools/deck` 执行 `npm install`。
+- 图片 OCR（扫描件/截图）留后一期；可接本地 OCR 或视觉模型。
+- 可选：2–3 套主题、报告联动「答辩提示页」、手机端入口。
 
 ## 用户/产品决定（代码里看不到的）
 

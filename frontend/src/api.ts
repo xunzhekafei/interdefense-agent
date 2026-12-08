@@ -35,7 +35,11 @@ async function readError(response: Response, fallback: string): Promise<string> 
   return typeof error.detail === "string" ? error.detail : fallback;
 }
 
-export async function api<T>(path: string, body?: unknown): Promise<T> {
+export async function api<T>(
+  path: string,
+  body?: unknown,
+  timeout = DEFAULT_TIMEOUT,
+): Promise<T> {
   const response = await request(
     `/api${path}`,
     body === undefined
@@ -45,6 +49,7 @@ export async function api<T>(path: string, body?: unknown): Promise<T> {
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify(body),
         },
+    timeout,
   );
   if (!response.ok) {
     throw new Error(await readError(response, "请求失败，请检查输入或服务状态"));
@@ -65,6 +70,43 @@ export async function apiUpload<T>(path: string, file: File): Promise<T> {
     throw new Error(await readError(response, "上传失败，请检查文件格式"));
   }
   return response.json();
+}
+
+
+/** 多文件上传（同一个字段名 files 重复提交）。 */
+export async function apiUploadMany<T>(path: string, files: File[]): Promise<T> {
+  const form = new FormData();
+  files.forEach((file) => form.append("files", file));
+  const response = await request(
+    `/api${path}`,
+    { method: "POST", body: form },
+    60_000,
+  );
+  if (!response.ok) {
+    throw new Error(await readError(response, "上传失败，请检查文件格式"));
+  }
+  return response.json();
+}
+
+/** 下载二进制内容（PPTX/PDF 等）；错误时尽量给出服务端的 detail。 */
+export async function apiBlob(
+  path: string,
+  body: unknown,
+  timeout = 180_000,
+): Promise<Blob> {
+  const response = await request(
+    `/api${path}`,
+    {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+    },
+    timeout,
+  );
+  if (!response.ok) {
+    throw new Error(await readError(response, "生成失败，请稍后重试"));
+  }
+  return response.blob();
 }
 
 /** PATCH：摘要卡等局部更新。`api()` 固定 POST，不能复用。 */

@@ -3,9 +3,11 @@ import asyncio
 import json
 import logging
 import os
+import re
 from contextlib import asynccontextmanager
 from pathlib import Path
 from typing import Literal
+from urllib.parse import quote
 
 from fastapi import (FastAPI, File, HTTPException, Request, Response, UploadFile,
                      WebSocket, WebSocketDisconnect)
@@ -20,9 +22,12 @@ from settings import env_flag
 from .auth import COOKIE, TTL_SECONDS, AuthStore
 from .profile import build_profile
 from .report_export import to_markdown, to_pdf
+from .script_import import MAX_TEXT_CHARS as SCRIPT_MAX_CHARS
 from .script_import import MAX_UPLOAD_BYTES as SCRIPT_MAX_BYTES
 from .script_import import ScriptImportError, extract as extract_script
 from .service import InterviewService
+from .slides import (PPTX_MIME, SlideError, fallback_outline, normalize_outline,
+                     render_pptx)
 from .speech import CAPABILITIES
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -114,6 +119,20 @@ class SummaryPatch(BaseModel):
 
 class SummaryRefresh(BaseModel):
     refresh: bool = False
+
+
+class SlideOutlineInput(BaseModel):
+    """PPT 大纲请求：讲稿正文 + 可选的标题与结构要求。"""
+    model_config = ConfigDict(str_strip_whitespace=True)
+    text: str = Field(min_length=1, max_length=SCRIPT_MAX_CHARS)
+    title: str = Field(default="", max_length=120)
+    structure: str = Field(default="", max_length=500)
+
+
+class SlideBuildInput(BaseModel):
+    """渲染请求：前端确认过的大纲。"""
+    outline: dict
+    title: str = Field(default="", max_length=120)
 
 
 class Command(BaseModel):
@@ -327,27 +346,84 @@ def create_app(directory=None, adapter=None, recognizer=_AUTO):
         return {"deleted": True}
 
     @app.post("/api/import-script")
-    async def import_script(file: UploadFile = File(...)):
-        """上传讲稿（.docx / .pptx / .txt / .md），返回提取出的纯文本。
+    async def import_script(file: UploadFile | None = File(default=None),
+                            files: list[UploadFile] | None = File(default=None)):
+        """上传讲稿（可多文件），返回合并后的纯文本。
 
-        刻意不直接建场次：文本先回到输入框让学生确认和修改，
-        「AI 读错了我的讲稿」要在开始追问之前就发现。
+        支持 .docx / .pptx / .pdf / .txt / .md。文本先回到输入框让学生确认和修改，
+        「AI 读错了我的讲稿」要在开始追问之前就发现；多文件按上传顺序拼接。
         """
-        data = await file.read(SCRIPT_MAX_BYTES + 1)
-        # 上传失败时最难判断的是「请求到底有没有到后端」。这条日志让终端能直接回答：
-        # 没有这一行 → 浏览器/宿主的问题；有这一行但报错 → 解析的问题。
-        logger.info("讲稿导入：%s（%d 字节）", (file.filename or "")[-60:], len(data))
-        if len(data) > SCRIPT_MAX_BYTES:
-            raise HTTPException(
-                413, f"文件超过 {SCRIPT_MAX_BYTES // (1024 * 1024)} MB，请只上传讲稿正文")
+        incoming = list(files or [])
+        if file is not None:
+            incoming.insert(0, file)
+        if not incoming:
+            raise HTTPException(400, "没有收到文件")
+
+        results = []
+        for upload in incoming:
+            data = await upload.read(SCRIPT_MAX_BYTES + 1)
+            # 上传失败时最难判断的是「请求到底有没有到后端」。这条日志让终端能直接回答：
+            # 没有这一行 → 浏览器/宿主的问题；有这一行但报错 → 解析的问题。
+            logger.info("讲稿导入：%s（%d 字节）", (upload.filename or "")[-60:], len(data))
+            if len(data) > SCRIPT_MAX_BYTES:
+                raise HTTPException(
+                    413, f"文件超过 {SCRIPT_MAX_BYTES // (1024 * 1024)} MB，请只上传讲稿正文")
+            try:
+                results.append(extract_script(upload.filename or "", data))
+            except ScriptImportError as error:
+                logger.warning("讲稿导入失败：%s", error)
+                raise HTTPException(400, str(error)) from error
+
+        text = "\n\n".join(item["text"] for item in results)
+        truncated = len(text) > SCRIPT_MAX_CHARS or any(item["truncated"] for item in results)
+        text = text[:SCRIPT_MAX_CHARS]
+        logger.info("讲稿导入成功：%d 个文件，合并 %d 字%s", len(results), len(text),
+                    "（已截断）" if truncated else "")
+        return {
+            "text": text,
+            "filename": results[0]["filename"] if len(results) == 1 else f"{len(results)} 个文件",
+            "files": [{"filename": item["filename"], "chars": item["chars"]} for item in results],
+            "chars": len(text),
+            "truncated": truncated,
+        }
+
+    @app.post("/api/slides/outline")
+    def slides_outline(body: SlideOutlineInput):
+        """把讲稿整理成可编辑的 PPT 大纲；模型不可用时用规则兜底。"""
+        raw = None
+        outliner = getattr(app.state.service.adapter, "outline", None)
+        if outliner is not None:
+            try:
+                raw = outliner(body.text, body.structure, body.title)
+            except Exception:
+                logger.exception("PPT 大纲生成失败，改用规则大纲")
+        outline = normalize_outline(raw, body.title) if raw else None
+        if not outline or not outline["slides"]:
+            try:
+                outline = fallback_outline(body.text, body.title)
+            except SlideError as error:
+                raise HTTPException(400, str(error)) from error
+        return {"outline": outline}
+
+    @app.post("/api/slides")
+    def slides_build(body: SlideBuildInput):
+        """把用户确认过的大纲渲染成 .pptx。"""
+        if len(json.dumps(body.outline, ensure_ascii=False)) > 60000:
+            raise HTTPException(400, "大纲过大")
+        outline = normalize_outline(body.outline, body.title)
+        if not outline["slides"]:
+            raise HTTPException(400, "大纲里没有页面")
         try:
-            result = extract_script(file.filename or "", data)
-        except ScriptImportError as error:
-            logger.warning("讲稿导入失败：%s", error)
-            raise HTTPException(400, str(error)) from error
-        logger.info("讲稿导入成功：%s，%d 字%s", result["filename"], result["chars"],
-                    "（已截断）" if result["truncated"] else "")
-        return result
+            data = render_pptx(outline)
+        except SlideError as error:
+            raise HTTPException(503, str(error)) from error
+        safe = re.sub(r"[^\w一-鿿.-]+", "_", outline["title"])[:80] or "答辩汇报"
+        name = f"{safe}.pptx"
+        return Response(
+            content=data,
+            media_type=PPTX_MIME,
+            headers={"Content-Disposition": f"attachment; filename*=UTF-8''{quote(name)}"},
+        )
 
     @app.post("/api/sessions/{session_id}/summary-card")
     def summary_card(session_id: str, body: SummaryRefresh | None = None):

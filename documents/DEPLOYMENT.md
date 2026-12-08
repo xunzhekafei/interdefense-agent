@@ -36,6 +36,18 @@ cd frontend && npm ci && npm run build && cd ..
   自动下载；国内先 `export HF_ENDPOINT=https://hf-mirror.com`）。
   2C2G 内存偏紧：模型常驻约 500MB–1GB，报告生成时并发高，建议试用期同时在线人数控制在 3–5 人。
 
+### PPT 生成（可选）
+
+「从讲稿生成 PPT」需要服务端有 Node.js 18+ 和 pptxgenjs：
+
+```bash
+cd /opt/interdefense-agent/tools/deck
+npm install --omit=dev
+```
+
+运行时后端会调用 `node tools/deck/build_deck.js` 渲染 `.pptx`。缺 Node 时该接口返回 503，
+其余功能不受影响。PDF 讲稿解析依赖 `pypdf`，已包含在 `requirements-lock.txt` 里。
+
 ## 三、建评审账号
 
 ```bash

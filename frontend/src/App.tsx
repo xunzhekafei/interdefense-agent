@@ -4,7 +4,7 @@ import Markdown from "react-markdown";
 import {
   api,
   apiPatch,
-  apiUpload,
+  apiUploadMany,
   connectSession,
   deleteSession,
   logout,
@@ -34,6 +34,7 @@ import LiveReport from "./components/LiveReport";
 import LoginView from "./components/LoginView";
 import ProfileView from "./components/ProfileView";
 import ReportView from "./components/ReportView";
+import SlidesView from "./components/SlidesView";
 import SummaryCardView from "./components/SummaryCardView";
 
 // 录音上限：opus 大约 24–32 kbps，2 分钟还不到 1MB，远低于后端 5MB 的兜底上限
@@ -181,7 +182,7 @@ export default function App() {
   const [pending, setPending] = useState(false);
   const [view, setView] = useState<"chat" | "report">("chat");
   // 顶层页面：会话工作区 / 跨场次能力画像
-  const [page, setPage] = useState<"session" | "profile" | "history">("session");
+  const [page, setPage] = useState<"session" | "profile" | "history" | "slides">("session");
   // 报告生成中的逐题结果：评完一题推一条，先显示出来，不用等整份报告
   const [liveQuestions, setLiveQuestions] = useState<
     { index: number; total: number; item: ScoredQuestion }[]
@@ -526,6 +527,7 @@ export default function App() {
       const result = await api<{ summary_card: SummaryCard }>(
         `/sessions/${session.id}/summary-card`,
         {},
+        120_000,                                   // 生成摘要卡要调用模型
       );
       setSummaryCard(result.summary_card);
     } catch (reason) {
@@ -550,22 +552,25 @@ export default function App() {
     }
   }, [pendingSession, refresh]);
 
-  const importScript = useCallback(async (file: File) => {
+  const importScript = useCallback(async (files: File[]) => {
+    if (!files.length) return;
     setImporting(true);
     setScriptNote(null);
     try {
-      const result = await apiUpload<{
+      const result = await apiUploadMany<{
         text: string;
         filename: string;
-        kind: string;
+        files: { filename: string; chars: number }[];
         chars: number;
         truncated: boolean;
-      }>("/import-script", file);
+      }>("/import-script", files);
       setScript(result.text);
-      setScriptName(result.filename.replace(/\.[^.]+$/, "").trim().slice(0, 120) || null);
+      const base = result.files?.[0]?.filename ?? result.filename;
+      setScriptName(base.replace(/\.[^.]+$/, "").trim().slice(0, 120) || null);
+      const label = files.length > 1 ? `${files.length} 个文件` : `《${result.filename}》`;
       setScriptNote({
         text:
-          `已从《${result.filename}》导入 ${result.chars} 字` +
+          `已导入${label}，共 ${result.chars} 字` +
           (result.truncated ? "（超出 2 万字，已截断，请检查结尾）" : "") +
           "，可以先修改再开始",
         error: false,
@@ -587,7 +592,7 @@ export default function App() {
       const file = event.dataTransfer.files?.[0];
       if (!file) return;
       event.preventDefault();
-      void importScript(file);
+      void importScript([file]);
     },
     [importScript],
   );
@@ -808,6 +813,12 @@ export default function App() {
             <span>＋</span> 新建练习
           </button>
           <button
+            className={`profile-link ${page === "slides" ? "active" : ""}`}
+            onClick={() => setPage("slides")}
+          >
+            生成 PPT <span>↗</span>
+          </button>
+          <button
             className={`profile-link ${page === "history" ? "active" : ""}`}
             onClick={() => setPage("history")}
           >
@@ -844,6 +855,8 @@ export default function App() {
                 ? "成长画像"
                 : page === "history"
                   ? "练习记录"
+                  : page === "slides"
+                    ? "生成 PPT"
                   : selected
                   ? session?.scene === "defense"
                     ? "答辩"
@@ -881,7 +894,9 @@ export default function App() {
             尚未配置模型密钥。请在后端环境设置 ANTHROPIC_API_KEY 后重启服务。
           </div>
         )}
-        {page === "history" ? (
+        {page === "slides" ? (
+          <SlidesView />
+        ) : page === "history" ? (
           <HistoryView
             sessions={sessions}
             selected={selected}
@@ -1011,17 +1026,18 @@ export default function App() {
                       {importing ? "正在解析…" : "上传讲稿文件"}
                       <input
                         type="file"
-                        accept=".docx,.pptx,.txt,.md"
+                        multiple
+                        accept=".docx,.pptx,.pdf,.txt,.md"
                         disabled={importing}
                         onChange={(e) => {
-                          const file = e.target.files?.[0];
-                          if (file) void importScript(file);
-                          e.target.value = ""; // 允许重复选同一个文件
+                          const files = Array.from(e.target.files ?? []);
+                          if (files.length) void importScript(files);
+                          e.target.value = ""; // 允许重复选同一批文件
                         }}
                       />
                     </label>
                     <span className="optional">
-                      支持 .docx / .pptx / .txt / .md（不超过 10 MB），也可以把文件拖到这里或直接粘贴
+                      支持 .docx / .pptx / .pdf / .txt / .md，可多选（单个不超过 10 MB）；也可以拖进来或直接粘贴
                     </span>
                   </div>
                   {scriptNote && (

@@ -32,11 +32,11 @@ MAX_ZIP_ENTRIES = 500                        # zip 条目数上限
 MAX_TEXT_CHARS = 20000                       # 与 SessionInput.script 的 max_length 一致
 
 TEXT_SUFFIXES = (".txt", ".md", ".markdown")
-SUPPORTED_SUFFIXES = (*TEXT_SUFFIXES, ".docx", ".pptx")
+SUPPORTED_SUFFIXES = (*TEXT_SUFFIXES, ".docx", ".pptx", ".pdf")
 LEGACY_SUFFIXES = (".doc", ".ppt")
 
 _KIND_LABELS = {".txt": "文本", ".md": "Markdown", ".markdown": "Markdown",
-                ".docx": "Word", ".pptx": "PowerPoint"}
+                ".docx": "Word", ".pptx": "PowerPoint", ".pdf": "PDF"}
 
 
 class ScriptImportError(ValueError):
@@ -139,6 +139,19 @@ def _pptx_text(data: bytes) -> str:
     return "\n\n".join(blocks)
 
 
+def _pdf_text(data: bytes) -> str:
+    """PDF 只做文字层提取；扫描件没有文字层，会落到「没有提取到文字」。"""
+    try:
+        from pypdf import PdfReader
+        reader = PdfReader(io.BytesIO(data))
+        parts = []
+        for page in reader.pages[:200]:
+            parts.append((page.extract_text() or "").strip())
+    except Exception:
+        raise ScriptImportError("无法读取这个 PDF，请确认文件没有加密或损坏") from None
+    return "\n\n".join(part for part in parts if part)
+
+
 def _normalize(text: str) -> str:
     text = text.replace("\r\n", "\n").replace("\r", "\n")
     text = re.sub(r"[ \t]+\n", "\n", text)
@@ -163,22 +176,22 @@ def extract(filename: str, data: bytes) -> dict:
     if suffix in LEGACY_SUFFIXES:
         raise ScriptImportError(
             f"暂不支持旧版 .{suffix[1:]} 格式，请在 Office / WPS 里「另存为」.docx / .pptx 后再上传")
-    if suffix == ".pdf":
-        raise ScriptImportError(
-            "暂不支持 PDF（排版复杂、提取顺序容易乱），请上传 .docx 或把文字复制进来")
     if suffix not in SUPPORTED_SUFFIXES:
-        raise ScriptImportError("只支持 .docx / .pptx / .txt / .md 四种格式")
+        raise ScriptImportError("只支持 .docx / .pptx / .pdf / .txt / .md 格式")
 
     if suffix in TEXT_SUFFIXES:
         raw = _decode_text(data)
     elif suffix == ".docx":
         raw = _docx_text(data)
-    else:
+    elif suffix == ".pptx":
         raw = _pptx_text(data)
+    else:
+        raw = _pdf_text(data)
 
     text = _normalize(raw)
     if not text:
-        raise ScriptImportError("文件里没有提取到文字——如果是扫描件或图片，请改上传文字版")
+        raise ScriptImportError(
+            "文件里没有提取到文字——如果是扫描件或图片，请改上传文字版")
     truncated = len(text) > MAX_TEXT_CHARS
     if truncated:
         text = text[:MAX_TEXT_CHARS]
@@ -189,3 +202,4 @@ def extract(filename: str, data: bytes) -> dict:
         "chars": len(text),
         "truncated": truncated,
     }
+

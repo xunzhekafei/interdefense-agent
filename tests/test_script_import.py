@@ -103,9 +103,28 @@ def test_legacy_doc_is_rejected_with_hint():
         extract("旧讲稿.doc", b"anything")
 
 
-def test_pdf_is_rejected_with_hint():
-    with pytest.raises(ScriptImportError, match="暂不支持 PDF"):
-        extract("讲稿.pdf", b"%PDF-1.4")
+def _pdf_bytes(text="Research background and method."):
+    import io
+    from reportlab.pdfgen import canvas
+
+    buffer = io.BytesIO()
+    page = canvas.Canvas(buffer)
+    page.drawString(72, 720, text)
+    page.showPage()
+    page.save()
+    return buffer.getvalue()
+
+
+def test_pdf_text_is_extracted():
+    """PDF 支持文字层提取（扫描件会落到「没有提取到文字」）。"""
+    result = extract("讲稿.pdf", _pdf_bytes())
+    assert "Research background" in result["text"]
+    assert result["kind"] == "PDF"
+
+
+def test_corrupt_pdf_is_rejected():
+    with pytest.raises(ScriptImportError, match="PDF"):
+        extract("讲稿.pdf", b"%PDF-1.4 not really")
 
 
 def test_unknown_suffix_is_rejected():
@@ -194,3 +213,17 @@ def test_import_route_rejects_oversized_upload(tmp_path, monkeypatch):
         response = client.post("/api/import-script",
                                files={"file": ("讲稿.txt", b"12345", "text/plain")})
         assert response.status_code == 413
+
+
+def test_import_route_accepts_multiple_files(tmp_path):
+    """多文件按顺序拼接，逐个返回文件名与字数。"""
+    with TestClient(create_app(tmp_path, FakeAgent(), recognizer=None)) as client:
+        response = client.post("/api/import-script", files=[
+            ("files", ("a.txt", "第一段内容。".encode("utf-8"), "text/plain")),
+            ("files", ("b.txt", "第二段内容。".encode("utf-8"), "text/plain")),
+        ])
+        assert response.status_code == 200
+        body = response.json()
+        assert body["filename"] == "2 个文件"
+        assert "第一段" in body["text"] and "第二段" in body["text"]
+        assert len(body["files"]) == 2

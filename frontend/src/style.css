@@ -2011,7 +2011,7 @@ meter::-webkit-meter-optimum-value {
   flex-wrap: wrap;
   margin-bottom: 6px;
 }
-.setup-card .file-button {
+.file-button {
   display: inline-block;
   position: relative;
   margin: 0;
@@ -2024,16 +2024,16 @@ meter::-webkit-meter-optimum-value {
   border-radius: 6px;
   cursor: pointer;
 }
-.setup-card .file-button:hover {
+.file-button:hover {
   border-color: #6f8f6f;
   background: #f2f6ee;
 }
-.setup-card .file-button.busy {
+.file-button.busy {
   opacity: .6;
   cursor: progress;
 }
 /* 不用 display:none：那样键盘无法聚焦，上传按钮就成了只能点鼠标的控件 */
-.setup-card .file-button input {
+.file-button input {
   position: absolute;
   inset: 0;
   width: 100%;
@@ -2041,7 +2041,7 @@ meter::-webkit-meter-optimum-value {
   opacity: 0;
   cursor: inherit;
 }
-.setup-card .file-button:focus-within {
+.file-button:focus-within {
   outline: 2px solid #6f8f6f;
   outline-offset: 2px;
 }
@@ -2392,5 +2392,93 @@ body {
     min-height: 56px;
     height: 56px;
     font-size: 16px;
+  }
+}
+
+/* ---------- 生成 PPT ---------- */
+.slides-page {
+  padding: 48px;
+  max-width: 1000px;
+}
+.slides-head h2 {
+  font-size: 24px;
+  margin: 8px 0 6px;
+}
+.slides-head p {
+  font-size: 12px;
+  color: #8b958b;
+  line-height: 1.7;
+}
+.slides-section {
+  background: #fbfcf9;
+  border: 1px solid #e5e8df;
+  border-radius: 12px;
+  padding: 24px;
+  margin-top: 20px;
+}
+.slides-section label {
+  display: block;
+  font-size: 12px;
+  font-weight: 550;
+  margin-bottom: 14px;
+}
+.outline-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-bottom: 14px;
+}
+.outline-head h3 {
+  font-size: 18px;
+}
+.outline-slide {
+  background: #fff;
+  border: 1px solid #e5e8df;
+  border-radius: 10px;
+  padding: 14px;
+  margin: 12px 0;
+}
+.outline-slide-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+.outline-heading {
+  flex: 1;
+  margin: 0 !important;
+}
+.outline-tools {
+  display: flex;
+  gap: 4px;
+}
+.outline-tools button {
+  border: 1px solid #dde3d5;
+  background: transparent;
+  border-radius: 6px;
+  padding: 4px 8px;
+  font-size: 11px;
+  color: #50635b;
+  cursor: pointer;
+}
+.outline-tools button:disabled {
+  opacity: .35;
+  cursor: default;
+}
+.outline-actions {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 16px;
+}
+@media (max-width: 580px) {
+  .slides-page {
+    padding: 16px 12px;
+  }
+  .slides-section {
+    padding: 16px;
+  }
+  .outline-slide-head {
+    flex-wrap: wrap;
   }
 }
