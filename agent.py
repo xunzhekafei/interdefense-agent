@@ -48,6 +48,8 @@ from interview.scoring import (EVIDENCE_MAX_RETRIES, INTERVIEW_QA_SCHEMA,
                                _split_transcript_lines, _split_transcript_qa,
                                validate_evidence, validate_evidence_any)
 from runtime.errors import WorkflowInputError
+from runtime.commands import (CommandContext, dispatch as dispatch_command,
+                              handle_pressure, handle_user, register_command)
 from runtime.cron import (CRON_FILE, CronJob, _acknowledge_cron_jobs, _cancel_job,
                           _consume_cron_queue, _has_cron_queue, _load_durable_jobs,
                           _schedule_job, cancel_cron, cron_lock, cron_queue, list_crons,
@@ -65,11 +67,17 @@ from runtime.memory import (CONSOLIDATE_THRESHOLD, MAX_RECALLED, MEMORY_DIR,
                             _validate_record, _write_memory, configure as configure_memory)
 from runtime.session import (clear_session, load_session, sanitize_session,
                              save_session)
+from runtime.workspace import (BACKGROUND, TODO, BackgroundManager, TodoManager,
+                               WORKSPACE_TOOLS, add, bash, compact,
+                               configure as configure_workspace, edit_file,
+                               get_time, glob, load_skill, read_file, set_todo, todo,
+                               write_file)
 from runtime.team import (AGENT_NAME_PATTERN, BUS, MAILBOX_DIR, RESERVED_NAMES,
                           MessageBus, ProtocolState, _consume_lead_inbox,
                           _format_team_events, _match_response, _new_request_id,
                           pending_requests, team_lock)
 from runtime.teammate import TeamDeps, TeammateRuntime
+from runtime.tools import build_registry, handlers as tool_handlers, schemas as tool_schemas
 from runtime.tasks import (TASKS, TASKS_DIR, Task, TaskStore, _TASK_MARKS,
                            _can_start, _incomplete_dependencies, claim_task,
                            complete_task, configure as configure_tasks, create_task,
@@ -157,323 +165,8 @@ def _current_teammate() -> str | None:
     return getattr(_tool_context, "teammate", None)
 
 
-# ---------- 工具 ----------
-# 每个工具 = 一个 @beta_tool 函数，函数签名自动生成 schema。
-# 注意：工具函数**必须返回字符串**（DeepSeek 兼容接口的要求，返回数字会报 400）。
-
-@beta_tool
-def add(a: int, b: int) -> str:
-    """把两个整数相加。
-
-    Args:
-        a: 第一个整数。
-        b: 第二个整数。
-    """
-    return str(a + b)
-
-
-@beta_tool
-def get_time() -> str:
-    """获取当前的日期和时间。"""
-    return datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S")
-
-
-def _safe_path(path: str) -> pathlib.Path:
-    """解析路径并确保它落在当前工作目录内，超出就拒绝（队友→其任务目录）。"""
-    base = _current_cwd().resolve()
-    p = (base / path).resolve()
-    if not p.is_relative_to(base):
-        raise ValueError(f"路径超出工作目录，已拒绝：{path}")
-    return p
-
-
-@beta_tool
-def read_file(path: str, limit: int = 2000, offset: int = 0) -> str:
-    """读取文本文件的内容（支持分页）。大文件必须用 offset/limit 分页读，不要一次读完。
-
-    Args:
-        path: 相对于项目目录的文件路径，例如 README.md 或 notes/a.txt。
-        limit: 本次最多返回的行数（默认 2000）。
-        offset: 从第几行开始读（0 起，默认从头）——被截断时按返回提示里的 offset 继续。
-    """
-    p = _safe_path(path)
-    if not p.exists():
-        return f"错误：文件不存在：{path}"
-    if p.is_dir():
-        return f"错误：{path} 是一个目录，不是文件"
-    try:
-        lines = p.read_text(encoding="utf-8").splitlines()
-    except UnicodeDecodeError:
-        return f"错误：{path} 不是文本文件（可能是二进制文件）"
-    total = len(lines)
-    start = max(0, int(offset))
-    window = lines[start:start + max(1, int(limit))]
-    if start + limit < total:
-        window.append(f"...（共 {total} 行，本次显示第 {start + 1}-{start + len(window)} 行；"
-                      f"继续读用 offset={start + limit}）")
-    elif start > 0:
-        window.append(f"...（共 {total} 行，已到文件末尾）")
-    return "\n".join(window)
-
-
-@beta_tool
-def write_file(path: str, content: str) -> str:
-    """把内容写入文件（UTF-8）。文件不存在会创建，已存在会覆盖。执行前可能需用户确认。
-
-    Args:
-        path: 相对于项目目录的文件路径。
-        content: 要写入的完整内容。
-    """
-    p = _safe_path(path)
-    p.parent.mkdir(parents=True, exist_ok=True)
-    p.write_text(content, encoding="utf-8")
-    return f"已写入 {path}（{len(content)} 个字符）"
-
-
-@beta_tool
-def edit_file(path: str, old_text: str, new_text: str) -> str:
-    """把文件中的一段旧文本替换成新文本。执行前可能需用户确认。
-
-    Args:
-        path: 相对于项目目录的文件路径。
-        old_text: 要查找的原文（必须唯一匹配，否则拒绝修改）。
-        new_text: 替换成的新文本。
-    """
-    p = _safe_path(path)
-    if not p.exists():
-        return f"错误：文件不存在：{path}"
-    text = p.read_text(encoding="utf-8")
-    count = text.count(old_text)
-    if count == 0:
-        return f"错误：在 {path} 中找不到：{old_text}"
-    if count > 1:
-        return f"错误：{path} 中有 {count} 处匹配，请把 old_text 写得更具体"
-    p.write_text(text.replace(old_text, new_text, 1), encoding="utf-8")
-    return f"已修改 {path}"
-
-
-@beta_tool
-def glob(pattern: str) -> str:
-    """按通配符模式查找项目目录里的文件。
-
-    Args:
-        pattern: 支持递归匹配，例如 *.py 或 **/*.md。
-    """
-    base = _current_cwd().resolve()
-    matches = []
-    for p in base.rglob(pattern):
-        if not p.is_file():
-            continue
-        if any(part in ("__pycache__", ".venv", ".git") for part in p.parts):
-            continue
-        matches.append(str(p.relative_to(base)))
-    matches.sort()
-    shown = matches[:200]
-    if len(matches) > 200:
-        shown.append(f"...（共 {len(matches)} 个，只显示了前 200 个）")
-    return "\n".join(shown) if shown else f"没有找到匹配 {pattern} 的文件"
-
-
-def _run_command(command: str, timeout: int) -> tuple[int, str]:
-    """执行一条命令，返回 (退出码, 输出文本)。同步和后台执行共用这个核心。"""
-    try:
-        result = subprocess.run(
-            command,
-            shell=True,
-            cwd=_current_cwd(),  # 队友在自己的任务目录里执行命令
-            capture_output=True,
-            timeout=timeout,
-        )
-    except subprocess.TimeoutExpired:
-        return -1, f"命令执行超过 {timeout} 秒，已强制终止"
-    except OSError as e:
-        return -2, f"无法执行命令：{e}"
-    raw = result.stdout + result.stderr
-    try:
-        output = raw.decode("utf-8")
-    except UnicodeDecodeError:
-        output = raw.decode("gbk", errors="replace")  # Windows 命令经常输出 GBK
-    output = output.strip()
-    if len(output) > 10000:
-        output = output[:10000] + f"\n...（输出过长已截断，共 {len(output)} 个字符）"
-    return result.returncode, output
-
-
-# ---------- 后台任务（参考 learn-claude-code s11） ----------
-# 慢操作（装依赖、跑测试）放后台线程执行，主循环不阻塞：
-#   1. bash 的 run_in_background=True → start() 立刻返回 bg_id（daemon 线程执行命令）
-#   2. 主循环继续处理其他工作
-#   3. 后续每一轮开始前 collect() 取出已完成的结果，以 <task_notification> 注入对话
-# 注意：后台任务不会主动打断/唤醒 agent，只在下一轮开始时被收集到。
-
-class BackgroundManager:
-    """后台命令管理器：登记任务 → daemon 线程执行 → 完成队列由 collect() 取回。"""
-
-    def __init__(self) -> None:
-        self._tasks: dict[str, dict] = {}
-        self._ready: list[tuple[str, str, str]] = []  # (bg_id, status, 结果文本)
-        self._lock = threading.Lock()
-        self._counter = 0
-
-    def start(self, command: str, timeout: int) -> str:
-        with self._lock:
-            self._counter += 1
-            bg_id = f"bg_{self._counter:04d}"
-            self._tasks[bg_id] = {"command": command, "status": "running"}
-        print(f"[后台任务] {bg_id} 已启动：{command}")
-        threading.Thread(
-            target=self._run, args=(bg_id, command, timeout), daemon=True
-        ).start()
-        return bg_id
-
-    def _run(self, bg_id: str, command: str, timeout: int) -> None:
-        code, output = _run_command(command, timeout)
-        status = "completed" if code == 0 else "failed"
-        body = output or f"（退出码 {code}，无输出）"
-        text = f"后台任务 {bg_id} 已结束（{status}，退出码 {code}）。命令：{command}\n输出：\n{body}"
-        with self._lock:
-            self._tasks[bg_id]["status"] = status
-            self._ready.append((bg_id, status, text))
-
-    def collect(self) -> list[tuple[str, str, str]]:
-        """取出所有已完成的任务（调用后清空队列）。"""
-        with self._lock:
-            ready = list(self._ready)
-            self._ready.clear()
-        return ready
-
-    def has_running(self) -> bool:
-        with self._lock:
-            return any(info["status"] == "running" for info in self._tasks.values())
-
-    def status(self) -> str:
-        with self._lock:
-            if not self._tasks:
-                return "（没有后台任务）"
-            return "\n".join(
-                f"{bg_id}: {info['status']} - {info['command']}"
-                for bg_id, info in self._tasks.items()
-            )
-
-
-BACKGROUND = BackgroundManager()
-
-
-def _inject_background_results(messages: list) -> None:
-    """每轮开始前调用：把已完成的后台任务结果以通知形式追加进对话。"""
-    ready = BACKGROUND.collect()
-    if not ready:
-        return
-    blocks = [
-        {"type": "text",
-         "text": f"<task_notification>{text}</task_notification>"}
-        for _, _, text in ready
-    ]
-    messages.append({"role": "user", "content": blocks})
-    print(f"\n[后台任务] {len(ready)} 个任务完成，结果已注入对话")
-
-
-@beta_tool
-def bash(command: str, timeout: int = 30, run_in_background: bool = False) -> str:
-    """在项目目录下执行一条 Windows 命令行命令并返回输出。部分命令执行前可能需用户确认。
-    耗时长（装依赖、跑完整测试等）的命令可以设 run_in_background=True 放到后台执行：
-    立刻返回任务编号，agent 可以继续做别的事，完成后的结果会在后续回合以通知形式收到。
-
-    Args:
-        command: 要执行的命令，例如 dir、type README.md、python -m py_compile agent.py。
-        timeout: 超时秒数，防止命令卡死（默认 30 秒；后台任务会自动放宽到 600 秒）。
-        run_in_background: 是否放到后台线程执行。
-    """
-    if run_in_background:
-        bg_timeout = timeout if timeout != 30 else 600  # 后台跑长命令默认放宽超时
-        bg_id = BACKGROUND.start(command, bg_timeout)
-        return (f"[后台任务 {bg_id} 已启动] 我会继续处理其他工作，"
-                f"命令完成后的结果稍后会自动以通知形式给我。")
-
-    code, output = _run_command(command, timeout)
-    if output:
-        return f"退出码：{code}\n{output}"
-    return f"执行完成（退出码 {code}，无输出）"
-
-
-# ---------- 工具 8：todo（任务清单，参考 learn-claude-code s05） ----------
-# todo 不给 agent 增加任何「执行」能力，增加的是「规划」能力：
-# 复杂任务先列步骤（全 pending）→ 做一步改成 in_progress → 做完改成 completed。
-# 计划同时打印到终端，用户也能看到 agent 打算做什么。
-
-class TodoManager:
-    """内存中的任务清单，负责校验和渲染。"""
-
-    MAX_ITEMS = 20
-
-    def __init__(self) -> None:
-        self.items: list[dict] = []
-
-    def update(self, todos: list) -> str:
-        """用新列表整体替换当前清单（校验后）。"""
-        if not isinstance(todos, list):
-            return "错误：todos 必须是列表"
-        if len(todos) > self.MAX_ITEMS:
-            return f"错误：一次最多 {self.MAX_ITEMS} 项"
-        validated: list[dict] = []
-        in_progress_count = 0
-        for item in todos:
-            if not isinstance(item, dict):
-                return "错误：每一项必须是 {'content': ..., 'status': ...} 对象"
-            content = str(item.get("content", "")).strip()
-            if not content:
-                return "错误：每项任务必须有非空 content"
-            status = item.get("status", "pending")
-            if status not in ("pending", "in_progress", "completed"):
-                return f"错误：无效状态 {status}（可选 pending / in_progress / completed）"
-            if status == "in_progress":
-                in_progress_count += 1
-            validated.append({"content": content, "status": status})
-        if in_progress_count > 1:
-            return "错误：同一时间只能有一项 in_progress"
-        self.items = validated
-        return self.render()
-
-    def render(self) -> str:
-        if not self.items:
-            return "（任务清单为空）"
-        marks = {"pending": "[ ]", "in_progress": "[>]", "completed": "[x]"}
-        return "\n".join(
-            f"{i}. {marks[item['status']]} {item['content']}"
-            for i, item in enumerate(self.items, 1)
-        )
-
-
-TODO = TodoManager()
-
-
-@beta_tool
-def todo(todos: list) -> str:
-    """创建或更新任务清单（整体替换）。复杂任务先列步骤再执行，每完成一步就更新状态。
-
-    Args:
-        todos: 任务列表，每项是 {"content": "任务描述", "status": "pending"|"in_progress"|"completed"}。
-    """
-    output = TODO.update(todos)
-    print(f"\n--- 任务清单 ---\n{output}")  # 同步打印到终端，让用户看到计划
-    return output
-
-
-@beta_tool
-def load_skill(name: str) -> str:
-    """按名称读取一个技能的完整说明。任务匹配某个技能时，先读它再执行。
-
-    Args:
-        name: 技能名称（看系统提示词里的「可用技能」列表）。
-    """
-    return SKILL_LOADER.load(name)
-
-
-@beta_tool
-def compact() -> str:
-    """主动压缩上下文：让模型总结此前的对话历史并替换为摘要，为后续工作腾出空间。
-    适合在完成一个大阶段、判断后续不再需要早期细节时调用（本批工具会先执行完再压缩）。"""
-    return "已请求压缩，压缩会在本批工具执行完后进行。"
+configure_workspace(cwd_getter=_current_cwd,
+                    skill_loader_getter=lambda: SKILL_LOADER)
 
 
 # ---------- Cron 运行时线程 ----------
@@ -1347,22 +1040,13 @@ def _goal_stop_hook(messages: list) -> str | None:
 
 
 # ---------- 工具注册表 ----------
-# @beta_tool 装饰的对象自带 to_dict()（生成发送给模型的 schema）和 call()（带参数校验的执行）。
-TOOL_OBJECTS = [
-    add, get_time, read_file, write_file, edit_file, glob, bash,
-    todo, load_skill, compact,
-    create_task, update_task, list_tasks, get_task, claim_task, complete_task,
-    schedule_cron, list_crons, cancel_cron,
+# 各模块暴露自己的工具列表；这里只追加主运行时特有的 team/workflow 工具。
+TOOL_OBJECTS = build_registry([
     spawn_teammate, list_teammates, send_message, request_plan, review_plan,
-    request_shutdown, create_worktree,
-    connect_mcp,
-    run_workflow,
-    search_questions,
-    save_interview_record,
-    list_interviews,
-]
-TOOLS = [t.to_dict() for t in TOOL_OBJECTS]
-TOOL_HANDLERS = {t.name: t.call for t in TOOL_OBJECTS}
+    request_shutdown, create_worktree, run_workflow,
+])
+TOOLS = tool_schemas(TOOL_OBJECTS)
+TOOL_HANDLERS = tool_handlers(TOOL_OBJECTS)
 
 
 # ---------- Hooks：挂在循环上，不写进循环里（参考 learn-claude-code s04） ----------
@@ -1827,6 +1511,7 @@ def _run_subagent(prompt: str) -> str:
     sub_messages: list = [{"role": "user", "content": prompt}]
     saved_todo = TODO
     TODO = TodoManager()
+    set_todo(TODO)
     try:
         result = agent_loop(
             sub_messages,
@@ -1839,6 +1524,7 @@ def _run_subagent(prompt: str) -> str:
         )
     finally:
         TODO = saved_todo
+        set_todo(saved_todo)
     print("[子任务结束]")
     return result or "（子任务没有输出最终文本）"
 
@@ -1886,15 +1572,8 @@ def _user_notice() -> str:
 
 
 def _handle_user_command(text: str) -> str | None:
-    """处理 /user 命令。设置名字时返回要追加进对话的系统提示，否则返回 None。"""
-    global SESSION_USER
-    name = text[len("/user"):].strip()
-    if not name:
-        print(f"[Session] 当前候选人：{SESSION_USER or '未设置（用 /user 名字 设置）'}")
-        return None
-    SESSION_USER = name
-    print(f"[Session] 候选人已设置：{name}")
-    return _user_notice()
+    """兼容入口：/user 的实现见 runtime/commands.py。"""
+    return handle_user(_COMMAND_CTX, text)
 
 
 # ---- 面试压力档位：会话级设置，各档的具体规则写在 mock-interviewer 技能里 ----
@@ -1911,19 +1590,8 @@ def _pressure_notice(level: str | None = None) -> str:
 
 
 def _handle_pressure_command(text: str) -> str | None:
-    """处理 /pressure 命令。设置档位时返回要追加进对话的系统提示，否则返回 None。"""
-    global SESSION_PRESSURE
-    value = text[len("/pressure"):].strip()
-    if not value:
-        print(f"[Session] 当前压力档位：{SESSION_PRESSURE}"
-              f"（可选：{'、'.join(PRESSURE_LEVELS)}）")
-        return None
-    if value not in PRESSURE_LEVELS:
-        print(f"[Session] 档位只能是：{'、'.join(PRESSURE_LEVELS)}")
-        return None
-    SESSION_PRESSURE = value
-    print(f"[Session] 压力档位已设为：{value}")
-    return _pressure_notice(value)
+    """兼容入口：/pressure 的实现见 runtime/commands.py。"""
+    return handle_pressure(_COMMAND_CTX, text)
 
 
 def _sanitize_session(messages: list) -> list:
@@ -1940,6 +1608,42 @@ def _load_session() -> list:
 
 def _clear_session() -> list:
     return clear_session(SESSION_FILE)
+
+
+def _replace_session(messages: list) -> None:
+    global session_history
+    session_history = messages
+
+
+def _set_session_user(name: str) -> None:
+    global SESSION_USER
+    SESSION_USER = name
+
+
+def _set_session_pressure(level: str) -> None:
+    global SESSION_PRESSURE
+    SESSION_PRESSURE = level
+
+
+_COMMAND_CTX = CommandContext(
+    get_session=lambda: session_history,
+    set_session=_replace_session,
+    save_session=_save_session,
+    clear_session=_clear_session,
+    ask=ask,
+    lock=AGENT_LOCK,
+    get_user=lambda: SESSION_USER,
+    set_user=_set_session_user,
+    user_notice=_user_notice,
+    get_pressure=lambda: SESSION_PRESSURE,
+    set_pressure=_set_session_pressure,
+    pressure_notice=_pressure_notice,
+    pressure_levels=PRESSURE_LEVELS,
+    default_pressure=DEFAULT_PRESSURE,
+    handle_goal=_handle_goal_command,
+)
+
+
 INPUT_JOIN_WINDOW = 0.8  # 交互模式下，多行在这段时间窗口内没有新输入就视为一条消息
 _input_queue: "queue.Queue[str | None]" = queue.Queue()
 
@@ -2049,35 +1753,8 @@ def chat_loop() -> None:
             if not question:
                 continue
             prompt_visible = False
-            # 会话命令：/user 设置候选人，/clear 清空会话，/goal 设置目标
-            if question.startswith("/user"):
-                notice = _handle_user_command(question)
-                if notice:
-                    session_history.append({"role": "user", "content": notice})
-                    _save_session()
-                continue
-            if question.startswith("/pressure"):
-                notice = _handle_pressure_command(question)
-                if notice:
-                    session_history.append({"role": "user", "content": notice})
-                    _save_session()
-                continue
-            if question.lower() in ("/clear", "/new"):
-                session_history = _clear_session()
-                print("[Session] 已清空当前会话（长期记忆 .memory/ 不受影响）")
-                if SESSION_USER:  # 清空后补回候选人信息，不用再 /user 一次
-                    session_history.append({"role": "user", "content": _user_notice()})
-                    _save_session()
-                if SESSION_PRESSURE != DEFAULT_PRESSURE:   # 档位同理
-                    session_history.append({"role": "user", "content": _pressure_notice()})
-                    _save_session()
-                continue
-            if question.startswith("/goal"):
-                condition = _handle_goal_command(question)
-                if condition:
-                    with AGENT_LOCK:
-                        session_history = ask(condition, session_history)
-                    _save_session()
+            # 会话命令由 runtime/commands.py 统一分发
+            if dispatch_command(_COMMAND_CTX, question):
                 continue
             # 用户回合持锁，定时/团队回合不能同时改会话
             with AGENT_LOCK:

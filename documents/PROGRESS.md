@@ -74,6 +74,7 @@ Ollama 从 v0.13 起原生支持 Anthropic `/v1/messages`，设 `PROVIDER=custom
 | 12-08 | Memory 拆分 | 记忆目录、召回、提取、整理抽到 `runtime/memory.py`，模型调用由 `agent.py` 注入；`agent.py` 降到 2405 行；331 测试 + 5 条 e2e |
 | 12-08 | Session/Team 通信拆分 | 会话存档抽到 `runtime/session.py`；MessageBus、收件箱与关机/审批协议抽到 `runtime/team.py`，队友执行循环仍留在主运行时；`agent.py` 降到 2237 行；331 测试 + 5 条 e2e |
 | 12-09 | 队友运行时拆分 | `TeammateRuntime` 与 `TeamDeps` 抽到 `runtime/teammate.py`，任务板/工具/协议通过依赖对象注入；`agent.py` 降到 2112 行；331 测试 + 5 条 e2e |
+| 12-09 | 工具与 CLI 拆分 | 基础工作区工具移到 `runtime/workspace.py`；CLI 命令分发移到 `runtime/commands.py`；工具注册表移到 `runtime/tools.py`，新工具只需加入模块工具列表；`agent.py` 降到 1789 行；331 测试 + 5 条 e2e |
 
 ## 当前状态速览
 
@@ -241,7 +242,8 @@ runtime/              workflow.py（journal/并发/注册表）、mcp.py（外�
                       skills.py（技能加载）、compaction.py（上下文压缩）、
                       tasks.py（任务图）、cron.py（定时任务）、memory.py（跨会话记忆）、
                       session.py（会话存档）、team.py（团队通信）、
-                      teammate.py（队友运行时）、errors.py
+                      teammate.py（队友运行时）、workspace.py（基础工具）、
+                      commands.py（CLI 命令）、tools.py（工具注册表）、errors.py
 backend/              FastAPI 服务、会话存储、面试适配、语音、跨场次画像
 frontend/             React 界面（Vite）
 evals/                面试官评测集（26 条用例 + 裁判 + 运行器）

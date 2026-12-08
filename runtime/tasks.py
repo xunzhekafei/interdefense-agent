@@ -249,3 +249,6 @@ def complete_task(task_id: str, owner: str = "agent") -> str:
 
 
 # ---------- Cron Scheduler：定时闹钟（参考 learn-claude-code s12） ----------
+
+
+TASK_TOOLS = [create_task, update_task, list_tasks, get_task, claim_task, complete_task]

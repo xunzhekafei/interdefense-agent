@@ -27,6 +27,7 @@ import runtime.mcp as runtime_mcp  # noqa: E402
 import runtime.memory as runtime_memory  # noqa: E402
 import runtime.team as runtime_team  # noqa: E402
 import runtime.tasks as runtime_tasks  # noqa: E402
+import runtime.workspace as runtime_workspace  # noqa: E402
 
 
 class FakeBlock:
@@ -85,8 +86,12 @@ def iso(tmp_path, monkeypatch):
     monkeypatch.setattr(runtime_tasks, "TASKS", tasks_store)
     monkeypatch.setattr(agent, "TASKS_DIR", tmp_path / "tasks")
     monkeypatch.setattr(runtime_tasks, "TASKS_DIR", tmp_path / "tasks")
-    monkeypatch.setattr(agent, "TODO", agent.TodoManager())
-    monkeypatch.setattr(agent, "BACKGROUND", agent.BackgroundManager())
+    todo_manager = agent.TodoManager()
+    background_manager = agent.BackgroundManager()
+    monkeypatch.setattr(agent, "TODO", todo_manager)
+    monkeypatch.setattr(runtime_workspace, "TODO", todo_manager)
+    monkeypatch.setattr(agent, "BACKGROUND", background_manager)
+    monkeypatch.setattr(runtime_workspace, "BACKGROUND", background_manager)
     monkeypatch.setattr(agent, "COMPACTOR", agent.ContextCompactor())
 
     # 模块级全局状态

@@ -227,3 +227,6 @@ def cancel_cron(cron_id: str) -> str:
     return _cancel_job(cron_id)
 
 
+
+
+CRON_TOOLS = [schedule_cron, list_crons, cancel_cron]

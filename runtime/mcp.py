@@ -160,3 +160,6 @@ def _assemble_tool_pool(base_tools: list, base_handlers: dict) -> tuple[list, di
     return tools, handlers
 
 
+
+
+MCP_TOOLS = [connect_mcp]
