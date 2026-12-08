@@ -33,7 +33,7 @@ import com.interdefense.app.AppController
 import com.interdefense.app.data.HistoryItem
 
 private fun sceneLabel(scene: String): String = when (scene) {
-    "defense" -> "毕业答辩"
+    "defense" -> "答辩"
     "presentation" -> "课程汇报"
     else -> "求职面试"
 }

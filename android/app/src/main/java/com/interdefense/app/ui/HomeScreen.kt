@@ -98,12 +98,7 @@ fun HomeScreen(controller: AppController) {
             FilterChip(
                 selected = controller.scene == "defense",
                 onClick = { controller.scene = "defense" },
-                label = { Text("毕业答辩") },
-            )
-            FilterChip(
-                selected = controller.scene == "presentation",
-                onClick = { controller.scene = "presentation" },
-                label = { Text("课程汇报") },
+                label = { Text("答辩") },
             )
             FilterChip(
                 selected = controller.scene == "interview",

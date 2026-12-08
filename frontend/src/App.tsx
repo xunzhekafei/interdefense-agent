@@ -158,12 +158,11 @@ export default function App() {
   // 草稿属于哪个场次；切换场次时用它决定写回哪个 key，避免串场。
   const draftSession = useRef(selected);
   const [candidate, setCandidate] = useState("");
-  const [role, setRole] = useState("毕业设计答辩");
-  const [background, setBackground] = useState("");
+  const [role, setRole] = useState("AI / ML 工程师");
   const [pressure, setPressure] = useState<Pressure>("标准");
   const [mode, setMode] = useState<SessionMode>("text");
   const [rounds, setRounds] = useState(15);
-  // 练习场景：面试 / 毕业答辩 / 课程汇报。后两者需要先提交讲稿。
+  // 练习场景：答辩 / 求职面试。答辩需要先提交讲稿。
   const [scene, setScene] = useState<Scene>("defense");
   const [script, setScript] = useState("");
   // 上传讲稿：解析结果是初稿，填进输入框让学生先看一遍再开始追问
@@ -700,8 +699,8 @@ export default function App() {
     try {
       const s = await api<Session>("/sessions", {
         candidate,
-        role,
-        background,
+        role: scene === "interview" ? role : "答辩",
+        background: "",
         pressure,
         mode,
         rounds,
@@ -844,7 +843,7 @@ export default function App() {
                   ? "练习记录"
                   : selected
                   ? session?.scene === "defense"
-                    ? "毕业答辩"
+                    ? "答辩"
                     : session?.scene === "presentation"
                       ? "课程汇报"
                       : "模拟面试"
@@ -861,7 +860,7 @@ export default function App() {
                 : scene === "interview"
                   ? "技术岗位 · 中文面试"
                   : scene === "defense"
-                    ? "毕业答辩 · 陈述单元追问"
+                    ? "答辩 · 陈述单元追问"
                     : "课程汇报 · 陈述单元追问"}
             </span>
           </span>
@@ -959,22 +958,10 @@ export default function App() {
                 练习场景
                 <select
                   value={scene}
-                  onChange={(e) => {
-                    const next = e.target.value as Scene;
-                    setScene(next);
-                    if (next === "interview") {
-                      // 从答辩/汇报切回来时，把上一场景的固定称呼换回岗位
-                      if (role === "毕业设计答辩" || role === "课程汇报") {
-                        setRole("AI / ML 工程师");
-                      }
-                    } else {
-                      setRole(next === "defense" ? "毕业设计答辩" : "课程汇报");
-                    }
-                  }}
+                  onChange={(e) => setScene(e.target.value as Scene)}
                 >
+                  <option value="defense">答辩</option>
                   <option value="interview">求职面试</option>
-                  <option value="defense">毕业答辩</option>
-                  <option value="presentation">课程汇报</option>
                 </select>
               </label>
               <label>
@@ -988,44 +975,28 @@ export default function App() {
                   autoComplete="given-name"
                 />
               </label>
-              <label>
-                {scene === "interview"
-                  ? "目标岗位"
-                  : scene === "defense"
-                    ? "答辩题目"
-                    : "课程 / 项目"}
-                {scene === "interview" ? (
-                <select value={role} onChange={(e) => setRole(e.target.value)}>
-                  <option>AI / ML 工程师</option>
-                  <option>数据科学家</option>
-                  <option>数据分析师</option>
-                  <option>AI Agent 开发</option>
-                  <option>大模型算法工程师</option>
-                  <option>前端工程师</option>
-                  <option>后端开发工程师</option>
-                  <option>Android 工程师</option>
-                  <option>iOS 工程师</option>
-                  <option>DevOps 工程师</option>
-                  <option>数据工程师</option>
-                  <option>PHP 工程师</option>
-                  <option>Node.js 工程师</option>
-                  <option>算法工程师</option>
-                  <option>产品经理</option>
-                </select>
-                ) : (
-                  <input
-                    required
-                    maxLength={120}
-                    value={role}
-                    onChange={(e) => setRole(e.target.value)}
-                    placeholder={
-                      scene === "defense"
-                        ? "例如：基于 RAG 的课程问答系统"
-                        : "例如：数据库课程设计"
-                    }
-                  />
-                )}
-              </label>
+              {scene === "interview" && (
+                <label>
+                  目标岗位
+                  <select value={role} onChange={(e) => setRole(e.target.value)}>
+                    <option>AI / ML 工程师</option>
+                    <option>数据科学家</option>
+                    <option>数据分析师</option>
+                    <option>AI Agent 开发</option>
+                    <option>大模型算法工程师</option>
+                    <option>前端工程师</option>
+                    <option>后端开发工程师</option>
+                    <option>Android 工程师</option>
+                    <option>iOS 工程师</option>
+                    <option>DevOps 工程师</option>
+                    <option>数据工程师</option>
+                    <option>PHP 工程师</option>
+                    <option>Node.js 工程师</option>
+                    <option>算法工程师</option>
+                    <option>产品经理</option>
+                  </select>
+                </label>
+              )}
               {scene !== "interview" && (
                 <div
                   className="script-drop"
@@ -1090,22 +1061,6 @@ export default function App() {
                   <option value={30}>30 轮 — 完整面试</option>
                   <option value={50}>50 轮 — 长程压力测试</option>
                 </select>
-              </label>
-              <label>
-                经历与练习重点 <span className="optional">选填</span>
-                <textarea
-                  maxLength={8000}
-                  value={background}
-                  onChange={(e) => setBackground(e.target.value)}
-                  placeholder={
-                    scene === "interview"
-                      ? "例如：两年后端经验，做过 RAG 知识库项目，希望重点练习检索优化与系统设计。"
-                      : scene === "defense"
-                        ? "例如：最担心被追问实验设计的基线、样本量和分工；想重点练「结果」这一段。"
-                        : "例如：这门课的小组分工、你负责的部分、数据来源，以及结论是否站得住。"
-                  }
-                  rows={5}
-                />
               </label>
               <div className="mode-select">
                 <button
@@ -1176,7 +1131,7 @@ export default function App() {
                   {session.scene && session.scene !== "interview" && (
                     <>
                       <span>·</span>
-                      {session.scene === "defense" ? "毕业答辩" : "课程汇报"}
+                      {session.scene === "defense" ? "答辩" : "课程汇报"}
                     </>
                   )}
                   {session.rounds && (

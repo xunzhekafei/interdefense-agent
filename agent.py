@@ -3053,8 +3053,10 @@ def _interview_report(ctx: WorkflowContext, args: dict) -> dict:
                                  for name, value in dimension_means.items())
                       + (f"；加权总分 {overall_value} 分。" if overall_value is not None else "。"))
     report_kind = "答辩复盘报告" if scene in ("defense", "presentation") else "模拟面试报告"
+    # 答辩场景的 role 已经是「答辩」，再拼成「答辩的答辩复盘报告」就重复了
+    subject = report_kind if scene in ("defense", "presentation") else f"{role}的{report_kind}"
     report = ctx.agent(
-        f"根据下面的逐题评分，汇总一份{role}的{report_kind}：给出各维度均分、"
+        f"根据下面的逐题评分，汇总一份{subject}：给出各维度均分、"
         "优势、短板和改进建议。"
         "**所有分数一律用 0-10 分制**，不要用 100 分制或 5 分制。"
         "优势、短板、建议各最多 4 条，每条一句话；不要用 P0/P1/P2 这类工程编号，"

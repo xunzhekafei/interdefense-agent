@@ -57,7 +57,7 @@ export default function HistoryView({
                 </span>
                 <small>
                   {session.scene === "defense"
-                    ? "毕业答辩"
+                    ? "答辩"
                     : session.scene === "presentation"
                       ? "课程汇报"
                       : "求职面试"}

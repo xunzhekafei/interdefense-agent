@@ -85,7 +85,7 @@ object Api {
         role: String? = null,
     ): JSONObject {
         val effectiveRole = role ?: when (scene) {
-            "defense" -> "毕业设计答辩"
+            "defense" -> "答辩"
             "presentation" -> "课程汇报"
             else -> "软件工程师"
         }
