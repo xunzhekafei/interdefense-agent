@@ -30,7 +30,7 @@ PPTX_MIME = ("application/vnd.openxmlformats-officedocument"
              ".presentationml.presentation")
 
 # 与 tools/deck/themes.js 的键保持一致；未知主题回退默认，不报错
-THEME_IDS = ("classic", "paper", "mono", "warm", "neon")
+THEME_IDS = ("classic", "paper", "mono", "warm", "neon", "blue", "red")
 DEFAULT_THEME = "classic"
 
 OUTLINE_SCHEMA = {

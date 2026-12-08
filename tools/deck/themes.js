@@ -39,6 +39,22 @@ const THEMES = {
     content: { bg: "0B1E20", heading: "E8FFFB", text: "CFE9E3", accent: "0EEAD5", footer: "6FA89F" },
     end: { bg: "061214", title: "E8FFFB", subtitle: "9FE8DC" },
   },
+  blue: {
+    name: "科技蓝",
+    headFont: "Microsoft YaHei",
+    bodyFont: "Microsoft YaHei",
+    cover: { bg: "0A1A33", title: "EAF3FF", subtitle: "9DBBDE", footer: "6C89AD", rule: "2BAEFF" },
+    content: { bg: "F5F9FF", heading: "0A1A33", text: "1E3350", accent: "006EFF", footer: "6C89AD" },
+    end: { bg: "0A1A33", title: "EAF3FF", subtitle: "9DBBDE" },
+  },
+  red: {
+    name: "中国红",
+    headFont: "Microsoft YaHei",
+    bodyFont: "Microsoft YaHei",
+    cover: { bg: "7B0B11", title: "FFF6F0", subtitle: "F0C9BF", footer: "C99A90", rule: "D21305" },
+    content: { bg: "FFFBF8", heading: "5B0B0B", text: "3A1A16", accent: "D21305", footer: "A8756B" },
+    end: { bg: "5B0B0B", title: "FFF6F0", subtitle: "F0C9BF" },
+  },
   warm: {
     name: "暖色汇报",
     headFont: "Microsoft YaHei",

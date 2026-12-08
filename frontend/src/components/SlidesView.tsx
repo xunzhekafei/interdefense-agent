@@ -10,10 +10,12 @@ const ACCEPT = ".docx,.pptx,.pdf,.txt,.md";
 // 与 tools/deck/themes.js 对应；只做配色差异，版式一致
 const THEMES = [
   { id: "classic", name: "经典深绿", colors: ["#172C2C", "#6F8F6F", "#F7F8F5"] },
+  { id: "blue", name: "科技蓝", colors: ["#0A1A33", "#006EFF", "#2BAEFF"] },
+  { id: "red", name: "中国红", colors: ["#7B0B11", "#D21305", "#FFFBF8"] },
+  { id: "neon", name: "科技霓虹", colors: ["#0B1E20", "#0EEAD5", "#45F8B5"] },
   { id: "paper", name: "学术简约", colors: ["#1F2A33", "#3B5B7A", "#FFFFFF"] },
   { id: "mono", name: "黑白极简", colors: ["#111111", "#9A9A9A", "#FFFFFF"] },
   { id: "warm", name: "暖色汇报", colors: ["#3A2F28", "#B4643C", "#FBF7F0"] },
-  { id: "neon", name: "科技霓虹", colors: ["#0B1E20", "#0EEAD5", "#45F8B5"] },
 ];
 
 /**
