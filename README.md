@@ -283,6 +283,7 @@ Web 通过事件回调接收输出；CLI 继续打印到终端。Web 隔离模�
 | `runtime/memory.py` | 跨会话记忆：索引、召回、提取与整理 |
 | `runtime/session.py` | 会话存档的序列化保存、恢复与清理 |
 | `runtime/team.py` | 团队文件收件箱、MessageBus 与关机/审批协议 |
+| `runtime/teammate.py` | 持久队友运行时：WORK/IDLE 循环与任务认领 |
 | `runtime/errors.py` | 运行时通用错误类型 |
 | `interview/bank.py` | 题库加载与检索 |
 | `interview/scoring.py` | 证据校验、问答切分、评分报告 workflow |
@@ -301,7 +302,7 @@ Web 通过事件回调接收输出；CLI 继续打印到终端。Web 隔离模�
 | `requirements-speech.txt` | 语音依赖（可选，不装不影响 Web 面试） |
 | `skills/` | 面试官、代码审查与接口使用技能 |
 | `interview/` | 题库、导入脚本、评分与存档模块 |
-| `runtime/` | Workflow、MCP、技能、压缩、Task/Cron、记忆、会话存档、团队通信与通用运行时错误 |
+| `runtime/` | Workflow、MCP、技能、压缩、Task/Cron、记忆、会话存档、团队通信/队友运行时与通用运行时错误 |
 | `tests/` | 离线测试与真实 API 冒烟测试 |
 | `requirements*.txt` | 基础、Web、开发测试依赖 |
 | `start-web.ps1` | 本地 Web 启动脚本 |

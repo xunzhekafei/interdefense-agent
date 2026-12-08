@@ -69,6 +69,7 @@ from runtime.team import (AGENT_NAME_PATTERN, BUS, MAILBOX_DIR, RESERVED_NAMES,
                           MessageBus, ProtocolState, _consume_lead_inbox,
                           _format_team_events, _match_response, _new_request_id,
                           pending_requests, team_lock)
+from runtime.teammate import TeamDeps, TeammateRuntime
 from runtime.tasks import (TASKS, TASKS_DIR, Task, TaskStore, _TASK_MARKS,
                            _can_start, _incomplete_dependencies, claim_task,
                            complete_task, configure as configure_tasks, create_task,
@@ -797,168 +798,17 @@ def _last_assistant_text(content) -> str:
     return ""
 
 
-# -------- 队友运行时：WORK / IDLE 循环 --------
-class TeammateRuntime:
-    """一个持久队友：独立消息历史，认领任务后干活，空闲时等消息/找 ready task。"""
-
-    def __init__(self, name: str, role: str, prompt: str,
-                 task_id: str, require_plan: bool) -> None:
-        self.name = name
-        self.system = (
-            f"你是队友「{name}」，角色：{role}。用工具完成指派给你的任务，"
-            "完成后调用 complete_task，并给出一段简明的结果汇报。"
-            "如果第一条用户消息里包含 [Assigned task]，那个任务已经认领过了，不要再 claim。"
-            "被要求先交计划时，用 submit_plan 提交并等待批准，批准前不要改文件或跑命令。"
-            "文件与命令工具在你的任务目录里执行；该目录不是沙箱。"
-            "运行时会把你的最终文本交给 Lead；需要中途协调时才用 send_message，对 Lead 用名字 'lead'。"
-        )
-        self.messages: list = [{"role": "user", "content": prompt}]
-        if task_id:
-            task = TASKS.load(task_id)
-            cwd, _ = _task_worktree_cwd(task)
-            self.messages[0]["content"] += (
-                f"\n\n[Assigned task {task.id}] {task.subject}\n{task.description}\n"
-                f"工作目录：{cwd}"
-            )
-        if require_plan:
-            self.messages[0]["content"] += (
-                "\n\n[需要先交计划] 先 submit_plan 等 Lead 批准，再动文件或跑命令。"
-            )
-
-    def work(self) -> str:
-        """跑一个模型回合。返回 continue / idle / stop。"""
-        if self._handle_inbox(BUS.read_inbox(self.name)):
-            return "stop"
-        with team_lock:
-            active_teammates[self.name] = "working"
-        try:
-            response = client.messages.create(
-                model=MODEL,
-                max_tokens=16000,
-                system=self.system,
-                tools=TEAMMATE_TOOLS,
-                messages=self.messages,
-                **_thinking_kwargs(),
-                **_cache_kwargs(),
-            )
-        except Exception as exc:
-            BUS.send(self.name, "lead", f"{type(exc).__name__}: {exc}", "error")
-            return "stop"
-
-        self.messages.append({"role": "assistant", "content": response.content})
-        tool_calls = [b for b in response.content if _btype(b) == "tool_use"]
-        if tool_calls:
-            results = []
-            for block in tool_calls:
-                output = _run_teammate_tool(self.name, block)
-                results.append({"type": "tool_result", "tool_use_id": block.id,
-                                "content": output})
-            self.messages.append({"role": "user", "content": results})
-            return "continue"
-
-        summary = _last_assistant_text(response.content)
-        gate = plan_gates.get(self.name, "not_required")
-        if gate == "pending":
-            # 计划待审批：不算完成，等审批消息回来后继续
-            with team_lock:
-                active_teammates[self.name] = "waiting_approval"
-            return "idle"
-        if summary:
-            BUS.send(self.name, "lead", summary, "result")
-        BUS.send(self.name, "lead", "等待新任务。", "idle_notification")
-        _release_assignment(self.name)
-        with team_lock:
-            active_teammates[self.name] = "idle"
-        return "idle"
-
-    def _handle_inbox(self, inbox: list[dict]) -> bool:
-        """处理收件箱；返回 True 表示收到有效关机请求（队友应退出）。"""
-        work_messages = []
-        for message in inbox:
-            msg_type = message.get("type", "message")
-            if msg_type == "shutdown_request":
-                accepted, notice = _apply_shutdown_request(self.name, message)
-                if not accepted:
-                    work_messages.append(notice)
-                    continue
-                BUS.send(self.name, "lead", "已确认关机。", "shutdown_response",
-                         {"request_id": notice, "approve": True})
-                return True
-            if msg_type == "plan_approval_response":
-                _, notice = _apply_plan_response(self.name, message)
-                work_messages.append(notice)
-                continue
-            if msg_type == "plan_request":
-                work_messages.append(f"[Lead 要求先交计划] {message['content']}")
-                continue
-            work_messages.append(f"[来自 {message['from']} 的消息] {message['content']}")
-        if work_messages:
-            self.messages.append({"role": "user", "content": "\n".join(work_messages)})
-        return False
-
-    def wait_for_work(self) -> bool:
-        """IDLE：先看消息（优先），再看任务板上的 ready task。返回 False 表示该退出了。"""
-        while True:
-            inbox = BUS.wait_for_messages(self.name, IDLE_SCAN_INTERVAL)
-            if inbox:
-                before = len(self.messages)
-                if self._handle_inbox(inbox):
-                    return False
-                if len(self.messages) > before:
-                    return True
-                continue
-
-            task = self._claim_next_task()
-            if not task:
-                continue
-            cwd, _ = _task_worktree_cwd(task)
-            self.messages.append({
-                "role": "user",
-                "content": (f"[Auto-claimed task {task.id}] {task.subject}\n"
-                            f"{task.description}\n工作目录：{cwd}"),
-            })
-            print(f"  [idle] {self.name} 认领了 {task.id}：{task.subject}")
-            return True
-
-    def _claim_next_task(self) -> "Task | None":
-        with task_lock:
-            if teammate_assignments.get(self.name) or _owner_in_progress(self.name):
-                return None
-        for task in TASKS.list():
-            if task.status != "pending" or task.owner is not None or not _can_start(task.id):
-                continue
-            _, error = _task_worktree_cwd(task)
-            if error:
-                continue
-            if _claim_task_for(task.id, self.name).startswith("已认领"):
-                return TASKS.load(task.id)
-        return None
-
-    def run(self) -> None:
-        try:
-            state = "continue"
-            while state != "stop":
-                if state == "idle" and not self.wait_for_work():
-                    break
-                state = self.work()
-        except Exception as exc:
-            try:
-                BUS.send(self.name, "lead", f"{type(exc).__name__}: {exc}", "error")
-            except Exception:
-                logger.debug("teammate 错误消息投递失败", exc_info=True)
-        finally:
-            try:
-                _release_assignment(self.name, return_to_board=True)
-            except Exception:
-                logger.warning("teammate 清理未完成", exc_info=True)
-            with team_lock:
-                active_teammates.pop(self.name, None)
-                plan_gates.pop(self.name, None)
-                plan_request_ids.pop(self.name, None)
-                teammate_threads.pop(self.name, None)
-            print(f"  [teammate] {self.name} 已退出")
-
-
+# -------- 队友运行时：实现见 runtime/teammate.py --------
+def _teammate_model_call(system: str, messages: list, tools: list):
+    return client.messages.create(
+        model=MODEL,
+        max_tokens=16000,
+        system=system,
+        tools=tools,
+        messages=messages,
+        **_thinking_kwargs(),
+        **_cache_kwargs(),
+    )
 # -------- 队友的工具表 --------
 @beta_tool
 def submit_plan(plan: str) -> str:
@@ -996,6 +846,31 @@ TEAMMATE_TOOL_OBJECTS = [
 TEAMMATE_TOOLS = [t.to_dict() for t in TEAMMATE_TOOL_OBJECTS]
 TEAMMATE_HANDLERS = {t.name: t.call for t in TEAMMATE_TOOL_OBJECTS}
 
+TEAM_DEPS = TeamDeps(
+    tasks=TASKS,
+    task_lock=task_lock,
+    team_lock=team_lock,
+    bus=BUS,
+    active_teammates=active_teammates,
+    plan_gates=plan_gates,
+    teammate_assignments=teammate_assignments,
+    teammate_threads=teammate_threads,
+    plan_request_ids=plan_request_ids,
+    model_call=_teammate_model_call,
+    tools=TEAMMATE_TOOLS,
+    run_tool=_run_teammate_tool,
+    btype=_btype,
+    last_assistant_text=_last_assistant_text,
+    apply_shutdown_request=_apply_shutdown_request,
+    apply_plan_response=_apply_plan_response,
+    release_assignment=_release_assignment,
+    owner_in_progress=_owner_in_progress,
+    can_start=_can_start,
+    claim_task=_claim_task_for,
+    task_worktree_cwd=_task_worktree_cwd,
+    idle_scan_interval=IDLE_SCAN_INTERVAL,
+)
+
 
 # -------- Lead 侧团队工具 --------
 @beta_tool
@@ -1028,7 +903,7 @@ def spawn_teammate(name: str, role: str, prompt: str,
                 plan_gates.pop(name, None)
             return f"无法启动队友 {name}：{claimed}"
 
-    runtime = TeammateRuntime(name, role, prompt, task_id, require_plan)
+    runtime = TeammateRuntime(name, role, prompt, task_id, require_plan, TEAM_DEPS)
     thread = threading.Thread(target=runtime.run, name=f"teammate-{name}", daemon=True)
     with team_lock:
         teammate_threads[name] = thread
