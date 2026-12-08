@@ -548,3 +548,13 @@ def test_pwa_assets_are_served_from_root(tmp_path):
         assert worker.status_code == 200
         assert worker.headers["cache-control"] == "no-cache"
         assert client.get("/icons/icon-192.png").status_code == 200
+
+
+def test_layout_gallery_assets_are_served(tmp_path):
+    dist = Path(__file__).resolve().parent.parent / "frontend" / "dist" / "layouts"
+    if not (dist / "bullets.jpg").is_file():
+        pytest.skip("前端未构建或没有版式示例图")
+    with TestClient(create_app(tmp_path, FakeAgent(), recognizer=None)) as client:
+        response = client.get("/layouts/bullets.jpg")
+        assert response.status_code == 200
+        assert response.headers["content-type"].startswith("image/")

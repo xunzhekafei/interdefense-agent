@@ -34,6 +34,7 @@ import LiveReport from "./components/LiveReport";
 import LoginView from "./components/LoginView";
 import ProfileView from "./components/ProfileView";
 import ReportView from "./components/ReportView";
+import LayoutGalleryView from "./components/LayoutGalleryView";
 import OutlineView from "./components/OutlineView";
 import SlidesView from "./components/SlidesView";
 import type { SlideOutline } from "./slideOptions";
@@ -185,7 +186,7 @@ export default function App() {
   const [view, setView] = useState<"chat" | "report">("chat");
   // 顶层页面：会话工作区 / 跨场次能力画像
   const [page, setPage] = useState<
-    "session" | "profile" | "history" | "slides" | "outline"
+    "session" | "profile" | "history" | "slides" | "outline" | "layouts"
   >("session");
   const [outline, setOutline] = useState<SlideOutline | null>(null);
   const [outlineTheme, setOutlineTheme] = useState("classic");
@@ -825,6 +826,12 @@ export default function App() {
             生成 PPT <span>↗</span>
           </button>
           <button
+            className={`profile-link ${page === "layouts" ? "active" : ""}`}
+            onClick={() => setPage("layouts")}
+          >
+            版式预览 <span>↗</span>
+          </button>
+          <button
             className={`profile-link ${page === "history" ? "active" : ""}`}
             onClick={() => setPage("history")}
           >
@@ -865,6 +872,8 @@ export default function App() {
                     ? "生成 PPT"
                     : page === "outline"
                       ? "大纲预览"
+                      : page === "layouts"
+                        ? "版式预览"
                   : selected
                   ? session?.scene === "defense"
                     ? "答辩"
@@ -902,7 +911,9 @@ export default function App() {
             尚未配置模型密钥。请在后端环境设置 ANTHROPIC_API_KEY 后重启服务。
           </div>
         )}
-        {page === "outline" && outline ? (
+        {page === "layouts" ? (
+          <LayoutGalleryView />
+        ) : page === "outline" && outline ? (
           <OutlineView
             outline={outline}
             theme={outlineTheme}

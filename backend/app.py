@@ -1,5 +1,6 @@
 """Run locally: python -m uvicorn backend.app:app --host 127.0.0.1 --port 8000."""
 import asyncio
+import base64
 import json
 import logging
 import os
@@ -27,7 +28,7 @@ from .script_import import MAX_UPLOAD_BYTES as SCRIPT_MAX_BYTES
 from .script_import import ScriptImportError, extract as extract_script
 from .service import InterviewService
 from .slides import (PPTX_MIME, SlideError, fallback_outline, normalize_outline,
-                     render_pptx)
+                     preview_pages, render_pptx)
 from .speech import CAPABILITIES
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -388,6 +389,23 @@ def create_app(directory=None, adapter=None, recognizer=_AUTO):
             "truncated": truncated,
         }
 
+    @app.post("/api/slides/preview")
+    def slides_preview(body: SlideBuildInput):
+        """把大纲渲染成逐页 JPEG，供大纲页预览。"""
+        if len(json.dumps(body.outline, ensure_ascii=False)) > 60000:
+            raise HTTPException(400, "大纲过大")
+        outline = normalize_outline(body.outline, body.title)
+        if not outline["slides"]:
+            raise HTTPException(400, "大纲里没有页面")
+        try:
+            pages = preview_pages(outline, body.theme)
+        except SlideError as error:
+            raise HTTPException(503, str(error)) from error
+        return {
+            "count": len(pages),
+            "pages": [base64.b64encode(page).decode("ascii") for page in pages],
+        }
+
     @app.post("/api/slides/outline")
     def slides_outline(body: SlideOutlineInput):
         """把讲稿整理成可编辑的 PPT 大纲；模型不可用时用规则兜底。"""
@@ -658,6 +676,9 @@ def create_app(directory=None, adapter=None, recognizer=_AUTO):
     # 否则浏览器不认（scope 也会不对）。
     if (dist / "icons").is_dir():
         app.mount("/icons", StaticFiles(directory=dist / "icons"), name="icons")
+    # 版式画廊的示例图（构建时由 public/layouts 复制进 dist）
+    if (dist / "layouts").is_dir():
+        app.mount("/layouts", StaticFiles(directory=dist / "layouts"), name="layouts")
 
     @app.get("/manifest.webmanifest")
     def manifest():

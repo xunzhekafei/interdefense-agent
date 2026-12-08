@@ -48,6 +48,12 @@ npm install --omit=dev
 运行时后端会调用 `node tools/deck/build_deck.js` 渲染 `.pptx`。缺 Node 时该接口返回 503，
 其余功能不受影响。PDF 讲稿解析依赖 `pypdf`，已包含在 `requirements-lock.txt` 里。
 
+**页面预览**（逐页查看 PPT 效果）需要额外的渲染器：
+- Windows：本机安装 PowerPoint 即可（后端通过 COM 导出页面图片）；
+- Linux：`sudo apt install libreoffice poppler-utils`（LibreOffice 转 PDF + pdftoppm 出图）。
+
+两者都没有时，预览接口返回 503；生成与下载不受影响。
+
 ## 三、建评审账号
 
 ```bash

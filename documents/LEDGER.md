@@ -37,6 +37,7 @@
   - PPT「科技蓝」「中国红」主题（§27）
   - PPT 内容版式系统（§28）
   - 18 种版式 + 大纲独立页（§29）
+  - 侧栏吸附、版式画廊、PPT 逐页预览（§30）
 - 正在做：真实用户试用准备（招募、两轮流程、问卷）。
 - 待验证：
   - **服务器更新**：`/opt/interdefense-agent` 拉取最新提交并重启，语音提示词修复才生效
@@ -915,6 +916,31 @@ section / agenda。条目约定：卡片/流程/图标/长文「标题：说明�
 **后续**
 - 模型偶尔选错版式（如把创新点选成金句），已加保守规则，用户可逐页改。
 - 图表目前只做柱状；折线/饼图可按需扩展。
+
+## 2026-12-09 侧栏吸附 + 版式画廊 + PPT 逐页预览（已完成）
+
+**背景**：用户反馈长页面滚动后左侧导航会消失；希望有两个预览：所有版式的示例，
+以及确认大纲后逐页查看 PPT 实际效果。
+
+**改动**
+- **侧栏吸附修复**：根因是 `html, body { overflow-x: hidden }` 把 body 变成滚动容器，
+  `position: sticky` 失效。改为 `overflow-x: clip`；桌面侧栏 sticky、100vh、`align-self: flex-start`。
+- **版式画廊**：用渲染器一次性生成 19 张示例图（PowerPoint 导出 1600×900 → JPEG 1000×563，
+  共约 324KB），放在 `frontend/public/layouts/<layout>.jpg`；后端新增 `/layouts` 静态挂载；
+  新页面「版式预览」按分组展示（图 + 名称 + 一句话说明），点图放大。
+- **逐页预览**：`backend/slides.preview_pages()` 把同一份大纲真实渲染成 JPEG——
+  Windows 用 PowerPoint COM 导出、Linux 用 LibreOffice + pdftoppm；最近 3 份缓存；
+  `POST /api/slides/preview` 返回 base64 页面；大纲页新增「预览 PPT」弹窗（上一页/下一页/关闭）。
+- 部署文档补充预览依赖（PowerPoint 或 LibreOffice+poppler；都没有时预览 503，生成/下载不受影响）。
+
+**验证**
+- Playwright：生成大纲 → 预览弹窗显示 1/12 封面 → 翻到第 3 页（要点页）正常；
+  画廊页 19 张示例图全部加载（后端挂载前是 404，已修）。
+- 后端 **430 通过 / 2 skipped**（含真实 PowerPoint 预览导出测试）；前端 12 通过；build 通过。
+
+**踩坑**
+- `/layouts` 新目录没有静态挂载 → 画廊 404；补 mount 并加测试。
+- 预览图片过大导致弹窗溢出，限高 `calc(100vh - 140px)`。
 
 ## 用户/产品决定（代码里看不到的）
 

@@ -1,6 +1,6 @@
 import { useState } from "react";
 
-import { apiBlob } from "../api";
+import { api, apiBlob } from "../api";
 import {
   LAYOUT_GROUPS,
   layoutLabel,
@@ -28,6 +28,10 @@ export default function OutlineView({
   const [selected, setSelected] = useState(0);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  // 预览：后端把同一份大纲真实渲染成逐页 JPEG
+  const [pages, setPages] = useState<string[] | null>(null);
+  const [previewIndex, setPreviewIndex] = useState(0);
+  const [previewBusy, setPreviewBusy] = useState(false);
 
   const slides = outline.slides;
   const index = Math.min(selected, Math.max(0, slides.length - 1));
@@ -63,6 +67,23 @@ export default function OutlineView({
     setSelected(next.length - 1);
   };
 
+  const preview = async () => {
+    if (previewBusy) return;
+    setPreviewBusy(true);
+    setError("");
+    try {
+      const result = await api<{ count: number; pages: string[] }>(
+        "/slides/preview", { outline, title: outline.title, theme }, 240_000,
+      );
+      setPages(result.pages.map((page) => `data:image/jpeg;base64,${page}`));
+      setPreviewIndex(0);
+    } catch (reason) {
+      setError(reason instanceof Error ? reason.message : "生成预览失败");
+    } finally {
+      setPreviewBusy(false);
+    }
+  };
+
   const download = async () => {
     if (busy) return;
     setBusy(true);
@@ -94,6 +115,9 @@ export default function OutlineView({
         </div>
         <div className="outline-top-actions">
           <button type="button" className="secondary" onClick={onBack}>返回修改讲稿</button>
+          <button type="button" className="secondary" onClick={preview} disabled={previewBusy || !slides.length}>
+            {previewBusy ? "正在生成预览…" : "预览 PPT"}
+          </button>
           <button type="button" className="primary" onClick={download} disabled={busy || !slides.length}>
             {busy ? "正在生成 PPT…" : "下载 .pptx"}
           </button>
@@ -219,6 +243,33 @@ export default function OutlineView({
       )}
 
       {error && <p className="script-note error">{error}</p>}
+
+      {pages && (
+        <div className="preview-modal" role="dialog" aria-modal="true" onClick={() => setPages(null)}>
+          <div className="preview-window" onClick={(e) => e.stopPropagation()}>
+            <div className="preview-bar">
+              <span>预览 {previewIndex + 1} / {pages.length}</span>
+              <button type="button" aria-label="关闭预览" onClick={() => setPages(null)}>×</button>
+            </div>
+            <img src={pages[previewIndex]} alt={`第 ${previewIndex + 1} 页预览`} />
+            <div className="preview-nav">
+              <button
+                type="button"
+                className="secondary"
+                onClick={() => setPreviewIndex((i) => Math.max(0, i - 1))}
+                disabled={previewIndex === 0}
+              >上一页</button>
+              <button
+                type="button"
+                className="secondary"
+                onClick={() => setPreviewIndex((i) => Math.min(pages.length - 1, i + 1))}
+                disabled={previewIndex === pages.length - 1}
+              >下一页</button>
+              <span className="optional">预览为实际渲染结果，字体差异可能略有不同</span>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

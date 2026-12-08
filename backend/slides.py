@@ -7,13 +7,16 @@
   PowerPoint 里继续编辑的原生文本，而不是图片化幻灯片；
 - 「结构要求」交给模型，空着就按讲稿自然章节组织。
 """
+import hashlib
 import io
 import json
 import os
 import shutil
+import sys
 import subprocess
 import tempfile
 import zipfile
+from collections import OrderedDict
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -194,6 +197,107 @@ def strip_directory_entries(data: bytes) -> bytes:
                 continue
             target.writestr(info, source.read(info.filename))
     return buffer.getvalue()
+
+
+
+
+# ---------------- 页面预览 ----------------
+# 预览需要真正的渲染器：Windows 上用本机 PowerPoint（COM），Linux 上要求
+# LibreOffice + poppler。都没有时明确报错，前端隐藏/提示，而不是伪造一张图。
+
+_PREVIEW_CACHE: "OrderedDict[str, list[bytes]]" = OrderedDict()
+_PREVIEW_CACHE_MAX = 3
+
+
+def _jpeg(path: Path, width: int = 1280, height: int = 720) -> bytes:
+    from PIL import Image
+
+    with Image.open(path) as image:
+        image = image.convert("RGB").resize((width, height), Image.LANCZOS)
+        buffer = io.BytesIO()
+        image.save(buffer, "JPEG", quality=82, optimize=True)
+        return buffer.getvalue()
+
+
+def _preview_powerpoint(deck: Path, workdir: Path, count: int) -> list[bytes]:
+    script = (
+        "$ErrorActionPreference='Stop';"
+        "$app=New-Object -ComObject PowerPoint.Application;"
+        f"$pres=$app.Presentations.Open('{deck}', $true, $false, $false);"
+        "for($i=1;$i -le " + str(count) + ";$i++){"
+        "$pres.Slides.Item($i).Export((Join-Path '" + str(workdir)
+        + "' ('slide'+$i+'.png')),'PNG',1600,900)};"
+        "$pres.Close();$app.Quit()"
+    )
+    result = subprocess.run(
+        ["powershell", "-NoProfile", "-NonInteractive", "-Command", script],
+        capture_output=True, timeout=240,
+    )
+    if result.returncode != 0:
+        detail = (result.stderr or b"").decode("utf-8", "ignore").strip()
+        raise SlideError(f"PowerPoint 导出预览失败：{detail[-400:]}")
+    pages = []
+    for index in range(1, count + 1):
+        path = workdir / f"slide{index}.png"
+        if not path.is_file():
+            raise SlideError(f"PowerPoint 没有导出第 {index} 页")
+        pages.append(_jpeg(path))
+    return pages
+
+
+def _preview_soffice(deck: Path, workdir: Path) -> list[bytes]:
+    soffice = shutil.which("soffice") or shutil.which("libreoffice")
+    pdftoppm = shutil.which("pdftoppm")
+    if not (soffice and pdftoppm):
+        raise SlideError(
+            "页面预览需要 Windows 的 PowerPoint，或 Linux 上的 LibreOffice 与 poppler-utils")
+    result = subprocess.run(
+        [soffice, "--headless", "--convert-to", "pdf", "--outdir", str(workdir), str(deck)],
+        capture_output=True, timeout=240,
+    )
+    if result.returncode != 0:
+        raise SlideError("LibreOffice 转换 PDF 失败")
+    pdf = workdir / (deck.stem + ".pdf")
+    if not pdf.is_file():
+        raise SlideError("LibreOffice 没有生成 PDF")
+    subprocess.run(
+        [pdftoppm, "-jpeg", "-r", "110", str(pdf), str(workdir / "page")],
+        capture_output=True, timeout=240, check=False,
+    )
+    files = sorted(workdir.glob("page-*.jpg"))
+    if not files:
+        raise SlideError("pdftoppm 没有生成页面图片")
+    return [_jpeg(path) for path in files]
+
+
+def preview_pages(outline: dict, theme: str = DEFAULT_THEME,
+                  max_pages: int = 30) -> list[bytes]:
+    """把同一份大纲渲染成逐页 JPEG；结果做少量缓存（最近 3 份）。"""
+    payload = json.dumps({**outline, "theme": resolve_theme(theme)}, ensure_ascii=False)
+    key = hashlib.sha256(payload.encode("utf-8")).hexdigest()
+    cached = _PREVIEW_CACHE.get(key)
+    if cached is not None:
+        _PREVIEW_CACHE.move_to_end(key)
+        return cached
+
+    data = render_pptx(outline, theme)
+    from pptx import Presentation
+
+    count = min(len(Presentation(io.BytesIO(data)).slides), max_pages)
+    workdir = Path(tempfile.mkdtemp(prefix="slides-preview-"))
+    try:
+        deck = workdir / "deck.pptx"
+        deck.write_bytes(data)
+        if sys.platform == "win32":
+            pages = _preview_powerpoint(deck, workdir, count)
+        else:
+            pages = _preview_soffice(deck, workdir)
+        _PREVIEW_CACHE[key] = pages
+        while len(_PREVIEW_CACHE) > _PREVIEW_CACHE_MAX:
+            _PREVIEW_CACHE.popitem(last=False)
+        return pages
+    finally:
+        shutil.rmtree(workdir, ignore_errors=True)
 
 
 def _node_binary() -> str:

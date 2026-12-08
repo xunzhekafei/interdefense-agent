@@ -10,7 +10,8 @@ from fastapi.testclient import TestClient
 
 from backend.app import create_app
 from backend.slides import (BUILD_SCRIPT, DECK_DIR, SlideError, fallback_outline,
-                            normalize_outline, render_pptx, strip_directory_entries)
+                            normalize_outline, preview_pages, render_pptx,
+                            strip_directory_entries)
 
 SCRIPT = """## 研究背景
 大学生在做课程汇报前普遍缺少练习机会，问题往往到正式场合才暴露。
@@ -215,3 +216,47 @@ def test_every_layout_renders(monkeypatch):
     from pptx import Presentation
     prs = Presentation(io.BytesIO(render_pptx(outline, "classic")))
     assert len(prs.slides) == len(LAYOUTS) + 2
+
+
+def test_preview_route_returns_pages(tmp_path, monkeypatch):
+    import base64
+
+    import backend.app as app_module
+
+    monkeypatch.setattr(
+        app_module, "preview_pages",
+        lambda outline, theme: [b"\xff\xd8one", b"\xff\xd8two"],
+    )
+    with TestClient(create_app(tmp_path, FakeAgent(), recognizer=None)) as client:
+        outline = client.post("/api/slides/outline",
+                              json={"text": SCRIPT, "title": "预览"}).json()["outline"]
+        response = client.post("/api/slides/preview", json={"outline": outline})
+        assert response.status_code == 200
+        body = response.json()
+        assert body["count"] == 2
+        assert base64.b64decode(body["pages"][0]) == b"\xff\xd8one"
+
+
+def test_preview_without_converter_is_rejected(monkeypatch):
+    import backend.slides as module
+
+    # which 被整体替换会影响 Node 查找，先固定 Node 路径
+    monkeypatch.setattr(module, "_node_binary", lambda: "node")
+    monkeypatch.setattr(module.sys, "platform", "linux")
+    monkeypatch.setattr(module.shutil, "which", lambda name: None)
+    outline = fallback_outline(SCRIPT, "预览")
+    with pytest.raises(SlideError, match="PowerPoint|LibreOffice"):
+        module.preview_pages(outline)
+
+
+@pytest.mark.skipif(not (_has_node() and shutil.which("powershell")),
+                    reason="需要 Node 与本机 PowerPoint")
+def test_preview_pages_with_powerpoint():
+    import sys
+
+    if sys.platform != "win32":
+        pytest.skip("只在 Windows 上验证 PowerPoint 导出")
+    outline = fallback_outline(SCRIPT, "预览")
+    pages = preview_pages(outline)
+    assert len(pages) == len(outline["slides"]) + 2
+    assert all(page[:2] == b"\xff\xd8" for page in pages)
