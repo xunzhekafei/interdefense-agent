@@ -2,11 +2,11 @@
 # 不装也能正常跑 Web 面试——只是麦克风按钮不出现、/api/health 里 speech.asr 为 false。
 -r requirements-web.txt
 
-faster-whisper>=1.2,<2
+faster-whisper>=1.2.1,<2
 
 # ---- 有 NVIDIA 显卡时才需要下面两个包 ----
 # 只跑 CPU 的话**不要装下面两行**（约 2 GB），直接：
-#   python -m pip install "faster-whisper>=1.2,<2"
+#   python -m pip install "faster-whisper>=1.2.1,<2"
 # 然后启动时设 WHISPER_DEVICE=cpu。模型默认会选 small（约 460MB）；
 # large-v3-turbo 在 CPU 上转一分钟音频要几十秒到几分钟，手机端会像卡死。
 #
