@@ -18,6 +18,13 @@ if os.environ["PROVIDER"].strip().lower() == "deepseek":
     os.environ.setdefault("AUX_MODEL", "claude-haiku-4-5")
 
 import agent  # noqa: E402
+import interview.bank as interview_bank  # noqa: E402
+import interview.records as interview_records  # noqa: E402
+import interview.scoring as interview_scoring  # noqa: E402
+import runtime.compaction as runtime_compaction  # noqa: E402
+import runtime.cron as runtime_cron  # noqa: E402
+import runtime.mcp as runtime_mcp  # noqa: E402
+import runtime.tasks as runtime_tasks  # noqa: E402
 
 
 class FakeBlock:
@@ -28,6 +35,13 @@ class FakeBlock:
         self.input = inputs
 
 
+@pytest.fixture(autouse=True)
+def _reset_interview_bank_cache():
+    """题库缓存已移到 interview.bank，每个测试都从干净状态开始。"""
+    interview_bank._QUESTION_CACHE = None
+    yield
+
+
 @pytest.fixture()
 def iso(tmp_path, monkeypatch):
     """隔离 fixture：所有产物目录进 tmp_path，所有模块级状态清空。"""
@@ -36,21 +50,35 @@ def iso(tmp_path, monkeypatch):
     monkeypatch.setattr(agent, "WORKTREES_DIR", tmp_path / "worktrees")
     monkeypatch.setattr(agent, "MEMORY_DIR", tmp_path / "memory")
     monkeypatch.setattr(agent, "ARCHIVE_DIR", tmp_path / ".transcripts")
+    monkeypatch.setattr(runtime_compaction, "ROOT", tmp_path)
+    monkeypatch.setattr(runtime_compaction, "ARCHIVE_DIR", tmp_path / ".transcripts")
+    monkeypatch.setattr(interview_scoring, "ROOT", tmp_path)
+    monkeypatch.setattr(interview_scoring, "ARCHIVE_DIR", tmp_path / ".transcripts")
+    monkeypatch.setattr(interview_records, "ROOT", tmp_path)
     monkeypatch.setattr(agent, "TOOL_RESULTS_DIR", tmp_path / "tool-results")
+    monkeypatch.setattr(runtime_compaction, "TOOL_RESULTS_DIR", tmp_path / "tool-results")
     monkeypatch.setattr(agent, "MAILBOX_DIR", tmp_path / "mailboxes")
     monkeypatch.setattr(agent, "RUNTIME_DIR", tmp_path / "runtime")
     monkeypatch.setattr(agent, "CRON_FILE", tmp_path / "scheduled_tasks.json")
+    monkeypatch.setattr(runtime_cron, "CRON_FILE", tmp_path / "scheduled_tasks.json")
     monkeypatch.setattr(agent, "SESSION_DIR", tmp_path / "sessions")
     monkeypatch.setattr(agent, "SESSION_FILE", tmp_path / "sessions" / "latest.json")
     monkeypatch.setattr(agent, "session_history", [])
     monkeypatch.setattr(agent, "SESSION_USER", "")
     monkeypatch.setattr(agent, "SESSION_PRESSURE", agent.DEFAULT_PRESSURE)
     monkeypatch.setattr(agent, "QUESTION_BANK_PATH", tmp_path / "ai_questions.json")
+    monkeypatch.setattr(interview_bank, "QUESTION_BANK_PATH", tmp_path / "ai_questions.json")
     monkeypatch.setattr(agent, "_QUESTION_CACHE", None)
+    monkeypatch.setattr(interview_bank, "_QUESTION_CACHE", None)
     monkeypatch.setattr(agent, "INTERVIEWS_DIR", tmp_path / "interviews")
+    monkeypatch.setattr(interview_records, "INTERVIEWS_DIR", tmp_path / "interviews")
 
     # 单例对象
-    monkeypatch.setattr(agent, "TASKS", agent.TaskStore(tmp_path / "tasks"))
+    tasks_store = agent.TaskStore(tmp_path / "tasks")
+    monkeypatch.setattr(agent, "TASKS", tasks_store)
+    monkeypatch.setattr(runtime_tasks, "TASKS", tasks_store)
+    monkeypatch.setattr(agent, "TASKS_DIR", tmp_path / "tasks")
+    monkeypatch.setattr(runtime_tasks, "TASKS_DIR", tmp_path / "tasks")
     monkeypatch.setattr(agent, "TODO", agent.TodoManager())
     monkeypatch.setattr(agent, "BACKGROUND", agent.BackgroundManager())
     monkeypatch.setattr(agent, "COMPACTOR", agent.ContextCompactor())
@@ -60,7 +88,14 @@ def iso(tmp_path, monkeypatch):
                  "plan_gates", "plan_request_ids", "teammate_threads", "pending_requests",
                  "mcp_clients", "_mcp_tool_origins", "scheduled_jobs"):
         monkeypatch.setattr(agent, name, {})
-    monkeypatch.setattr(agent, "cron_queue", [])
+    monkeypatch.setattr(runtime_mcp, "mcp_clients", {})
+    monkeypatch.setattr(runtime_mcp, "_mcp_tool_origins", {})
+    jobs: dict = {}
+    cron_queue_value: list = []
+    monkeypatch.setattr(agent, "scheduled_jobs", jobs)
+    monkeypatch.setattr(runtime_cron, "scheduled_jobs", jobs)
+    monkeypatch.setattr(agent, "cron_queue", cron_queue_value)
+    monkeypatch.setattr(runtime_cron, "cron_queue", cron_queue_value)
     monkeypatch.setattr(agent, "GOAL", None)
     monkeypatch.setattr(agent, "_SCHEDULED_TURN", False)
 

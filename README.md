@@ -28,7 +28,7 @@
 | 追问深度阶梯 | 按本轮回答质量决定下一步：深入一层 / 同层换角度 / 换主题。层数上限随压力档位变化（温和 2 / 标准 3 / 压力 4 层） |
 | 压力档位 | 创建面试时选 `温和` / `标准` / `压力`（CLI 用 `/pressure`）。差别只在**追问的进攻性和给不给台阶**，规则见技能 |
 | 轮数计划 | 20 轮以内按比例分配项目深挖 / 技术基础 / 系统设计 / 行为协作；长轮次同比例放大。系统提示每轮带当前进度和剩余配额，到总数后强制进入反问 |
-| 面试评分 | 技术正确性、深度与原理、工程与场景思考、表达与结构；逐题证据与建议。**总分按权重加权**（30% / 30% / 25% / 15%，口径见 `interview_spec.py`）。**每条证据必须是候选人逐字原话**——机器校验，改写/概括会触发重试，重试耗尽则标记未通过。报告**逐题流式返回**，不用等两分钟才看到第一题。**误触、重复题目、问候、主动跳过和反问环节不计分**，单独列在报告的「未计分轮次」里 |
+| 面试评分 | 技术正确性、深度与原理、工程与场景思考、表达与结构；逐题证据与建议。**总分按权重加权**（30% / 30% / 25% / 15%，口径见 `agent_core/interview_spec.py`）。**每条证据必须是候选人逐字原话**——机器校验，改写/概括会触发重试，重试耗尽则标记未通过。报告**逐题流式返回**，不用等两分钟才看到第一题。**误触、重复题目、问候、主动跳过和反问环节不计分**，单独列在报告的「未计分轮次」里 |
 | 成长画像 | 跨场次聚合已生成报告的面试：总分趋势、各维度变化、岗位对比、反复出现的短板。纯聚合，不调用模型 |
 | 弱点追踪 | 把各场短板聚合成主题（指标口径、架构与故障等），记录首次/最近出现、次数、是否改善；按 1/3/7/14 天给出复习建议 |
 | Web 场次管理 | 独立场次、完整问答保存、历史记录、报告 JSON 下载。**立即结束**：保留记录直接出报告，或删除这一场（无需先答完） |
@@ -159,6 +159,9 @@ $env:ANTHROPIC_API_KEY = "你的 DeepSeek 密钥"
 评分使用**当前场次已经形成的问答**。结束时尚未回答的最后一个问题不送去评分；明确回答「不会 / 跳过」仍属于问答记录。
 中断的面试官回复保留供查看，不进入后续上下文与评分。评分结果由模型生成。
 
+长面试（30/50 轮）的报告默认解析**全部**问答：CLI 从存档重建时不再只取最后 80 条消息，
+文本记录按「面试官/候选人」边界切分，不会再只解析最后 8 段，也不会把一个回答拆到两段。
+
 ### CLI 流程
 
 ```text
@@ -269,7 +272,19 @@ Web 通过事件回调接收输出；CLI 继续打印到终端。Web 隔离模�
 
 | 路径 | 职责 |
 | --- | --- |
-| `agent.py` | Agent 核心、工具、hooks、CLI 与评分 workflow |
+| `agent.py` | Agent 核心、工具、hooks、CLI 与运行时入口；面试领域通过 `interview/` 复用 |
+| `agent_core/` | 共享配置：`settings.py`、`providers.py`、`logging_setup.py`、`cron_utils.py`、`interview_spec.py`；根目录保留同名兼容入口 |
+| `runtime/workflow.py` | Workflow journal、并发原语、注册表与 JSON Schema 校验 |
+| `runtime/mcp.py` | MCP 模拟 server、工具注册、权限策略与工具池组装 |
+| `runtime/skills.py` | 技能扫描、按需加载与 system prompt 组装 |
+| `runtime/compaction.py` | 工具结果预算、归档裁剪、micro compact 与摘要压缩 |
+| `runtime/tasks.py` | 持久化任务图、依赖校验与 task 工具 |
+| `runtime/cron.py` | Cron 任务模型、持久化、队列与工具 |
+| `runtime/errors.py` | 运行时通用错误类型 |
+| `interview/bank.py` | 题库加载与检索 |
+| `interview/scoring.py` | 证据校验、问答切分、评分报告 workflow |
+| `interview/records.py` | 面试记录存档与历史列表 |
+| `interview/errors.py` | 兼容入口：转出 `runtime.errors.WorkflowInputError` |
 | `frontend/src/App.tsx` | 面试设置、历史场次、对话与连接恢复 |
 | `frontend/src/components/ReportView.tsx` | 评分报告展示与下载 |
 | `frontend/src/api.ts` / `types.ts` | HTTP / WebSocket 入口与数据类型 |
@@ -282,7 +297,8 @@ Web 通过事件回调接收输出；CLI 继续打印到终端。Web 隔离模�
 | `backend/whisper_asr.py` | 本地 faster-whisper 实现（依赖可选，懒加载） |
 | `requirements-speech.txt` | 语音依赖（可选，不装不影响 Web 面试） |
 | `skills/` | 面试官、代码审查与接口使用技能 |
-| `interview/` | 题库与导入脚本 |
+| `interview/` | 题库、导入脚本、评分与存档模块 |
+| `runtime/` | Workflow 编排、MCP 工具接入、技能加载、上下文压缩、Task/Cron 与通用运行时错误 |
 | `tests/` | 离线测试与真实 API 冒烟测试 |
 | `requirements*.txt` | 基础、Web、开发测试依赖 |
 | `start-web.ps1` | 本地 Web 启动脚本 |
@@ -374,7 +390,7 @@ npm run build
 npm run format
 ```
 
-最近一次验证（2026-12-07）：离线测试连续 3 次全绿（323 collected / 321 passed / 2 slow skipped），覆盖率 71%；Playwright 冒烟 5/5；前端 eslint 0 警告、vitest 10 通过、TypeScript/build 通过。
+最近一次验证（2026-12-08）：离线测试连续 3 次全绿（331 collected / 329 passed / 2 slow skipped），覆盖率 71.3%；Playwright 冒烟 5/5；前端 eslint 0 警告、vitest 10 通过、TypeScript/build 通过。
 
 | 测试文件 | 覆盖 |
 | --- | --- |

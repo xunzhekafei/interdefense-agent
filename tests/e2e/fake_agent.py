@@ -39,5 +39,5 @@ class FakeAgent:
                     "evidence_verified": True,
                 }
             ],
-            "scoring_version": 4,
+            "scoring_version": 5,
         }

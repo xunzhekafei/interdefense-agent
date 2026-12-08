@@ -74,4 +74,4 @@ def test_classify_answer_filters_accidents():
 
 
 def test_scoring_version_marks_invalid_answer_change():
-    assert spec.SCORING_VERSION == 4
+    assert spec.SCORING_VERSION == 5

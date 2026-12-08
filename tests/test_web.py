@@ -336,7 +336,9 @@ def test_sdk_error_details_are_not_exposed():
 
 
 def test_web_report_parses_all_chunks(iso, monkeypatch):
-    monkeypatch.setattr(iso, "_split_transcript", lambda text: [f"chunk-{i}" for i in range(19)])
+    import interview.scoring as interview_scoring
+    monkeypatch.setattr(interview_scoring, "_split_transcript",
+                        lambda text: [f"chunk-{i}" for i in range(19)])
     parsed = []
 
     class Task:
@@ -354,7 +356,13 @@ def test_web_report_parses_all_chunks(iso, monkeypatch):
             if label.startswith("parse"):
                 parsed.append(label)
                 return {"qa": [{"question": label, "answer": "答"}]}
-            return {"overall": 8}
+            if label.startswith("score"):
+                return {**{name: 8 for name in iso.INTERVIEW_SCORE_DIMENSIONS},
+                        "evidence": "答", "suggestion": ""}
+            return {"overall": 8,
+                    "dimension_scores": {name: 8 for name in iso.INTERVIEW_SCORE_DIMENSIONS},
+                    "strengths": [], "weaknesses": [], "recommendations": [],
+                    "summary": "总结"}
         def pipeline(self, batch, stage, on_done=None):
             out = []
             for index, item in enumerate(batch):
@@ -450,6 +458,54 @@ def test_reply_injects_round_plan(monkeypatch):
     assert "目标总题数：10" in captured["system"]
     assert "本轮是第 2 题" in captured["system"]
     assert "项目深挖 3 题" in captured["system"]
+
+
+def test_reply_injects_phase_quota(monkeypatch):
+    """进入技术阶段时必须告诉模型本阶段还剩几题、下一步换什么。"""
+    import agent
+    from backend.agent_adapter import InterviewAgent
+
+    captured = {}
+
+    def fake_loop(messages, system, **kwargs):
+        captured["system"] = system
+        return "下一个问题"
+
+    monkeypatch.setattr(agent, "agent_loop", fake_loop)
+    messages = []
+    for index in range(4):  # 已问 1 题开场 + 3 题项目
+        messages.append({"role": "assistant", "text": f"Q{index}", "status": "completed"})
+        messages.append({"role": "user", "text": f"A{index}", "status": "completed"})
+    messages.append({"role": "assistant", "text": "", "status": "streaming"})
+    session = {"id": "s1", "candidate": "甲", "role": "未知岗位", "background": "",
+               "pressure": "标准", "rounds": 10, "messages": messages}
+    InterviewAgent().reply(session, lambda *args: None, threading.Event())
+    assert "本场阶段：技术基础（本阶段还剩 2 题）" in captured["system"]
+    assert "本轮必须继续问技术基础题，不要提前进入「系统设计」" in captured["system"]
+
+
+def test_reply_keeps_model_in_phase_on_last_question(monkeypatch):
+    """阶段只剩 1 题时不能写「不要继续问当前阶段」——那会让整场少问一题。"""
+    import agent
+    from backend.agent_adapter import InterviewAgent
+
+    captured = {}
+
+    def fake_loop(messages, system, **kwargs):
+        captured["system"] = system
+        return "下一个问题"
+
+    monkeypatch.setattr(agent, "agent_loop", fake_loop)
+    messages = []
+    for index in range(19):  # 50 题计划：开场 + 18 题项目，下一题是项目最后一题
+        messages.append({"role": "assistant", "text": f"Q{index}", "status": "completed"})
+        messages.append({"role": "user", "text": f"A{index}", "status": "completed"})
+    messages.append({"role": "assistant", "text": "", "status": "streaming"})
+    session = {"id": "s1", "candidate": "甲", "role": "大模型算法工程师", "background": "",
+               "pressure": "标准", "rounds": 50, "messages": messages}
+    InterviewAgent().reply(session, lambda *args: None, threading.Event())
+    assert "本场阶段：项目深挖（本阶段只剩最后 1 题）" in captured["system"]
+    assert "本轮仍然必须问项目深挖题，不能提前进入「技术基础」" in captured["system"]
 
 
 def test_reply_forces_reverse_on_last_round(monkeypatch):

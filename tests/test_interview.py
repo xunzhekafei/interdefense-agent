@@ -371,6 +371,67 @@ def test_interview_report_workflow(iso, monkeypatch):
     assert calls[0].startswith("parse") and "score:0" in calls and calls[-1] == "summary"
 
 
+def test_interview_report_computes_scores_in_code(iso, monkeypatch):
+    """汇总模型只写文字；维度均分和总分必须由代码从逐题分算出来。"""
+    import agent
+    calls: list = []
+
+    def stub(prompt, schema, label, stats):
+        calls.append(label)
+        stats["agents"] += 1
+        if label.startswith("score:"):
+            index = int(label.split(":")[1])
+            values = ((9, 8, 7, 10) if index == 0 else (7, 6, 5, 8))
+            answer = prompt.split("候选人回答：", 1)[-1].split("\n\n", 1)[0].strip()
+            scores = dict(zip(agent.INTERVIEW_SCORE_DIMENSIONS, values))
+            return {**scores, "evidence": answer, "suggestion": "建议"}
+        # 故意返回错的分数，验证代码不会采信汇总模型
+        return {"overall": 10,
+                "dimension_scores": {d: 10 for d in agent.INTERVIEW_SCORE_DIMENSIONS},
+                "strengths": [], "weaknesses": [], "recommendations": [],
+                "summary": "模型写的定性总结"}
+
+    monkeypatch.setattr(agent, "_workflow_agent_call", stub)
+    out = json.loads(agent.run_workflow.call({
+        "name": "interview-report",
+        "args": {"qa": [{"question": "Q1", "answer": "A1"},
+                        {"question": "Q2", "answer": "A2"}]}}))
+    result = out["result"]
+    assert result["dimension_scores"] == {
+        "技术正确性": 8.0, "深度与原理": 7.0,
+        "工程与场景思考": 6.0, "表达与结构": 9.0,
+    }
+    assert result["overall"] == 7.35
+    assert result["summary"].startswith("本场共 2 题计分")
+    assert "技术正确性 8.00" in result["summary"]
+    assert "模型写的定性总结" in result["summary"]
+
+
+def test_interview_report_skips_all_zero_scores(iso, monkeypatch):
+    """逐题全 0 分视为无效作答，不能拉低其他题的均分。"""
+    import agent
+
+    def stub(prompt, schema, label, stats):
+        stats["agents"] += 1
+        if label == "score:0":
+            return {**{d: 0 for d in agent.INTERVIEW_SCORE_DIMENSIONS},
+                    "evidence": "A1", "suggestion": ""}
+        return {**{"技术正确性": 8, "深度与原理": 7,
+                   "工程与场景思考": 6, "表达与结构": 9},
+                "evidence": "A2", "suggestion": ""}
+
+    monkeypatch.setattr(agent, "_workflow_agent_call", stub)
+    out = json.loads(agent.run_workflow.call({
+        "name": "interview-report",
+        "args": {"qa": [{"question": "Q1", "answer": "A1"},
+                        {"question": "Q2", "answer": "A2"}]}}))
+    result = out["result"]
+    assert len(result["per_question"]) == 1
+    assert any(item["reason"] == "invalid" for item in result["skipped_questions"])
+    assert result["dimension_scores"]["技术正确性"] == 8.0
+    assert result["overall"] == 7.35
+
+
 def test_interview_report_accepts_structured_qa(iso, monkeypatch):
     """Web 端直接传结构化 qa：不再调用模型解析，问题与回答不会串位。"""
     import agent
@@ -403,7 +464,7 @@ def test_interview_report_skips_invalid_answers(iso, monkeypatch):
     assert len(result["skipped_questions"]) == 2
     assert {item["reason"] for item in result["skipped_questions"]} == {"copy", "reverse"}
     assert result["target_rounds"] == 10
-    assert result["scoring_version"] == 4
+    assert result["scoring_version"] == 5
 
 
 def test_interview_report_rejects_all_invalid(iso):
@@ -419,6 +480,67 @@ def test_interview_report_rejects_empty_qa(iso):
     result = agent.run_workflow.call(
         {"name": "interview-report", "args": {"qa": [{"question": "", "answer": ""}]}})
     assert "qa" in result or "问答" in result
+
+
+def test_split_transcript_keeps_qa_pairs_together(iso):
+    """长记录按问答边界切，不能把问题和回答拆到两段。"""
+    import agent
+    pairs = [
+        f"面试官：问题{i} " + "问" * 50 + "\n候选人：回答{i} " + "答" * 200
+        for i in range(20)
+    ]
+    chunks = agent._split_transcript("\n\n".join(pairs), max_chars=800)
+    assert len(chunks) > 1
+    for chunk in chunks:
+        assert chunk.count("面试官：") == chunk.count("候选人：")
+        assert "面试官：" in chunk and "候选人：" in chunk
+    assert sum(chunk.count("面试官：") for chunk in chunks) == 20
+
+
+def test_render_transcript_file_uses_all_messages_by_default(iso):
+    """长面试默认不能只取最后 80 条消息。"""
+    import agent
+    archive = [{"role": "assistant", "content": f"问题{i}"} for i in range(100)]
+    path = iso.WORKDIR / ".transcripts" / "long.txt"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(archive, ensure_ascii=False), encoding="utf-8")
+    text = agent._render_transcript_file(str(path))
+    assert "问题0" in text
+    assert "问题99" in text
+
+
+def test_interview_report_keeps_all_qa_for_50_rounds(iso, monkeypatch):
+    """50 轮结构化 qa 必须全部进入评分，不能被批量上限截掉。"""
+    import agent
+    calls: list = []
+    monkeypatch.setattr(agent, "_workflow_agent_call", _stub_interview_runner(calls))
+    qa = [{"question": f"Q{i}", "answer": f"A{i}"} for i in range(50)]
+    out = json.loads(agent.run_workflow.call(
+        {"name": "interview-report", "args": {"qa": qa}}))
+    assert out["status"] == "completed"
+    assert len(out["result"]["per_question"]) == 50
+    assert len([call for call in calls if call.startswith("score:")]) == 50
+
+
+def test_scoring_rubric_is_dimension_specific(iso, monkeypatch):
+    """技术正确性 9-10 不应被“必须给量化数字”卡住。"""
+    import agent
+    calls: list = []
+    prompts: list[str] = []
+    base = _stub_interview_runner(calls)
+
+    def stub(prompt, schema, label, stats):
+        if label.startswith("score:"):
+            prompts.append(prompt)
+        return base(prompt, schema, label, stats)
+
+    monkeypatch.setattr(agent, "_workflow_agent_call", stub)
+    out = json.loads(agent.run_workflow.call({
+        "name": "interview-report", "args": {"qa": [{"question": "Q", "answer": "A"}]}}))
+    assert out["status"] == "completed"
+    assert prompts
+    assert "不要求给出量化数字" in prompts[0]
+    assert "回答长不加分" in prompts[0]
 
 
 def test_split_transcript_keeps_lines_intact(iso):
