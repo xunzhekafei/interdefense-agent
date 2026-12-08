@@ -135,3 +135,43 @@ def test_every_theme_renders(tmp_path, theme):
 def test_unknown_theme_falls_back(tmp_path):
     outline = fallback_outline(SCRIPT, "主题测试")
     assert render_pptx(outline, "不存在的主题")[:2] == b"PK"
+
+
+def test_normalize_validates_layout():
+    raw = {"slides": [
+        {"heading": "A", "bullets": ["x"], "note": "", "layout": "cards"},
+        {"heading": "B", "bullets": ["y"], "note": "", "layout": "不存在的版式"},
+    ]}
+    outline = normalize_outline(raw, "")
+    assert [slide["layout"] for slide in outline["slides"]] == ["cards", "bullets"]
+
+
+@pytest.mark.skipif(not _has_node(), reason="需要本机 Node 与 tools/deck/node_modules")
+def test_all_layouts_render_and_keep_notes():
+    from pptx import Presentation
+
+    outline = normalize_outline({
+        "title": "版式测试",
+        "slides": [
+            {"heading": "目录", "layout": "agenda", "note": "开场",
+             "bullets": ["一：说明", "二：说明", "三：说明"]},
+            {"heading": "第一章", "layout": "section", "note": "过渡", "bullets": ["引导语"]},
+            {"heading": "三块", "layout": "cards", "note": "卡片",
+             "bullets": ["甲：一", "乙：二", "丙：三"]},
+            {"heading": "流程", "layout": "process", "note": "步骤",
+             "bullets": ["一：做", "二：做", "三：做"]},
+            {"heading": "数据", "layout": "stats", "note": "指标",
+             "bullets": ["8.1 分：平均评分", "40%：提速"]},
+            {"heading": "要点", "layout": "bullets", "note": "普通", "bullets": ["一条要点"]},
+        ],
+    }, "版式测试")
+
+    prs = Presentation(io.BytesIO(render_pptx(outline, "classic")))
+    assert len(prs.slides) == 8
+    notes = [slide.notes_slide.notes_text_frame.text for slide in prs.slides
+             if slide.has_notes_slide]
+    assert "卡片" in notes and "指标" in notes
+    # 数据页标签不应带前导冒号
+    stats_text = [shape.text_frame.text for shape in prs.slides[5].shapes
+                  if shape.has_text_frame]
+    assert "平均评分" in stats_text

@@ -21,6 +21,8 @@ DECK_DIR = ROOT / "tools" / "deck"
 BUILD_SCRIPT = DECK_DIR / "build_deck.js"
 
 MAX_SLIDES = 15
+# 与 tools/deck/build_deck.js 支持的版式一致
+LAYOUTS = ("bullets", "cards", "process", "stats", "section", "agenda")
 MAX_BULLETS = 6
 MAX_TITLE = 80
 MAX_HEADING = 60
@@ -46,6 +48,10 @@ OUTLINE_SCHEMA = {
                     "heading": {"type": "string"},
                     "bullets": {"type": "array", "items": {"type": "string"}},
                     "note": {"type": "string"},
+                    "layout": {
+                        "type": "string",
+                        "enum": list(LAYOUTS),
+                    },
                 },
                 "required": ["heading", "bullets", "note"],
             },
@@ -93,11 +99,15 @@ def normalize_outline(raw, title: str = "") -> dict:
             if _text(bullet, MAX_BULLET)
         ][:MAX_BULLETS]
         note = _text(item.get("note"), MAX_NOTE)
+        layout = str(item.get("layout") or "").strip().lower()
+        if layout not in LAYOUTS:
+            layout = "bullets"
         if heading or bullets:
             slides.append({
                 "heading": heading or f"第 {len(slides) + 1} 部分",
                 "bullets": bullets,
                 "note": note,
+                "layout": layout,
             })
         if len(slides) >= MAX_SLIDES:
             break

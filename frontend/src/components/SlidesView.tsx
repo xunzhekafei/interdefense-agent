@@ -2,10 +2,20 @@ import { useCallback, useState } from "react";
 
 import { api, apiBlob, apiUploadMany } from "../api";
 
-type Slide = { heading: string; bullets: string[]; note: string };
+type Slide = { heading: string; bullets: string[]; note: string; layout?: string };
 type Outline = { title: string; subtitle: string; slides: Slide[] };
 
 const ACCEPT = ".docx,.pptx,.pdf,.txt,.md";
+
+// 与 backend/slides.py 的 LAYOUTS、tools/deck/build_deck.js 的分支对应
+const LAYOUTS = [
+  { id: "bullets", label: "要点" },
+  { id: "cards", label: "卡片" },
+  { id: "process", label: "流程" },
+  { id: "stats", label: "数据" },
+  { id: "section", label: "章节页" },
+  { id: "agenda", label: "目录页" },
+];
 
 // 与 tools/deck/themes.js 对应；只做配色差异，版式一致
 const THEMES = [
@@ -136,7 +146,9 @@ export default function SlidesView() {
   const addSlide = () => {
     setOutline((current) => current && {
       ...current,
-      slides: [...current.slides, { heading: "新的一页", bullets: [], note: "" }],
+      slides: [...current.slides, {
+        heading: "新的一页", bullets: [], note: "", layout: "bullets",
+      }],
     });
   };
 
@@ -268,6 +280,16 @@ export default function SlidesView() {
                   maxLength={60}
                   aria-label={`第 ${index + 1} 页标题`}
                 />
+                <select
+                  className="outline-layout"
+                  value={slide.layout ?? "bullets"}
+                  onChange={(e) => patchSlide(index, { layout: e.target.value })}
+                  aria-label={`第 ${index + 1} 页版式`}
+                >
+                  {LAYOUTS.map((option) => (
+                    <option key={option.id} value={option.id}>{option.label}</option>
+                  ))}
+                </select>
                 <div className="outline-tools">
                   <button type="button" onClick={() => moveSlide(index, -1)} disabled={index === 0}>
                     ↑
