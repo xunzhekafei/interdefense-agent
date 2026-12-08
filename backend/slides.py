@@ -29,6 +29,10 @@ MAX_NOTE = 800
 PPTX_MIME = ("application/vnd.openxmlformats-officedocument"
              ".presentationml.presentation")
 
+# 与 tools/deck/themes.js 的键保持一致；未知主题回退默认，不报错
+THEME_IDS = ("classic", "paper", "mono", "warm")
+DEFAULT_THEME = "classic"
+
 OUTLINE_SCHEMA = {
     "type": "object",
     "properties": {
@@ -161,13 +165,19 @@ def _node_binary() -> str:
     return candidate
 
 
-def render_pptx(outline: dict, timeout: int = 120) -> bytes:
-    """调用 Node 渲染器生成 .pptx。"""
+def resolve_theme(theme: str = "") -> str:
+    value = str(theme or "").strip().lower()
+    return value if value in THEME_IDS else DEFAULT_THEME
+
+
+def render_pptx(outline: dict, theme: str = DEFAULT_THEME, timeout: int = 120) -> bytes:
+    """调用 Node 渲染器生成 .pptx；主题只影响配色与字体。"""
     if not BUILD_SCRIPT.is_file():
         raise SlideError("找不到 PPT 渲染脚本 tools/deck/build_deck.js")
     if not (DECK_DIR / "node_modules" / "pptxgenjs").is_dir():
         raise SlideError("服务端缺少 pptxgenjs，请在 tools/deck 下执行 npm install")
-    payload = json.dumps(outline, ensure_ascii=False).encode("utf-8")
+    payload = json.dumps(
+        {**outline, "theme": resolve_theme(theme)}, ensure_ascii=False).encode("utf-8")
     handle, path = tempfile.mkstemp(suffix=".pptx")
     os.close(handle)
     try:

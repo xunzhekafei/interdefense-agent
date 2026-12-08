@@ -130,9 +130,10 @@ class SlideOutlineInput(BaseModel):
 
 
 class SlideBuildInput(BaseModel):
-    """渲染请求：前端确认过的大纲。"""
+    """渲染请求：前端确认过的大纲与选定的主题。"""
     outline: dict
     title: str = Field(default="", max_length=120)
+    theme: str = Field(default="classic", max_length=20)
 
 
 class Command(BaseModel):
@@ -414,7 +415,7 @@ def create_app(directory=None, adapter=None, recognizer=_AUTO):
         if not outline["slides"]:
             raise HTTPException(400, "大纲里没有页面")
         try:
-            data = render_pptx(outline)
+            data = render_pptx(outline, body.theme)
         except SlideError as error:
             raise HTTPException(503, str(error)) from error
         safe = re.sub(r"[^\w一-鿿.-]+", "_", outline["title"])[:80] or "答辩汇报"

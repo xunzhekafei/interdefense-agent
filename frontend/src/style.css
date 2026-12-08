@@ -2482,3 +2482,66 @@ body {
     flex-wrap: wrap;
   }
 }
+
+/* 生成 PPT：风格选择 */
+.theme-field {
+  margin: 6px 0 18px;
+}
+.theme-label {
+  display: block;
+  font-size: 12px;
+  font-weight: 550;
+  margin-bottom: 8px;
+}
+.theme-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+}
+.theme-card {
+  background: #fff;
+  border: 1px solid #e5e8df;
+  border-radius: 10px;
+  padding: 10px;
+  text-align: left;
+  cursor: pointer;
+}
+.theme-card.active {
+  border-color: #6f8f6f;
+  box-shadow: 0 0 0 2px rgba(111, 143, 111, .18);
+}
+.theme-swatches {
+  display: flex;
+  gap: 4px;
+  margin-bottom: 7px;
+}
+.theme-swatches span {
+  width: 16px;
+  height: 16px;
+  border-radius: 4px;
+  border: 1px solid rgba(0, 0, 0, .06);
+  display: inline-block;
+}
+.theme-card strong {
+  font-size: 11px;
+  font-weight: 600;
+  color: #32463d;
+}
+@media (max-width: 580px) {
+  .theme-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+/* PPT 页的上传按钮不要被 .slides-section label 拉满 */
+.slides-page .script-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 8px;
+}
+.slides-page .file-button {
+  display: inline-block;
+  margin: 0;
+}

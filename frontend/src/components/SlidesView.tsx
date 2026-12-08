@@ -7,6 +7,14 @@ type Outline = { title: string; subtitle: string; slides: Slide[] };
 
 const ACCEPT = ".docx,.pptx,.pdf,.txt,.md";
 
+// 与 tools/deck/themes.js 对应；只做配色差异，版式一致
+const THEMES = [
+  { id: "classic", name: "经典深绿", colors: ["#172C2C", "#6F8F6F", "#F7F8F5"] },
+  { id: "paper", name: "学术简约", colors: ["#1F2A33", "#3B5B7A", "#FFFFFF"] },
+  { id: "mono", name: "黑白极简", colors: ["#111111", "#9A9A9A", "#FFFFFF"] },
+  { id: "warm", name: "暖色汇报", colors: ["#3A2F28", "#B4643C", "#FBF7F0"] },
+];
+
 /**
  * 从讲稿生成 PPT 初稿。
  *
@@ -17,6 +25,7 @@ export default function SlidesView() {
   const [text, setText] = useState("");
   const [title, setTitle] = useState("");
   const [structure, setStructure] = useState("");
+  const [theme, setTheme] = useState("classic");
   const [outline, setOutline] = useState<Outline | null>(null);
   const [busy, setBusy] = useState<"" | "import" | "outline" | "pptx">("");
   const [error, setError] = useState("");
@@ -78,7 +87,7 @@ export default function SlidesView() {
     setBusy("pptx");
     setError("");
     try {
-      const blob = await apiBlob("/slides", { outline, title: outline.title });
+      const blob = await apiBlob("/slides", { outline, title: outline.title, theme });
       const url = URL.createObjectURL(blob);
       const anchor = document.createElement("a");
       anchor.href = url;
@@ -191,6 +200,27 @@ export default function SlidesView() {
             placeholder="例如：10 页；背景 2 页；结果多讲两页；最后一页讲局限。留空则按讲稿章节组织。"
           />
         </label>
+        <div className="theme-field">
+          <span className="theme-label">PPT 风格</span>
+          <div className="theme-grid">
+            {THEMES.map((item) => (
+              <button
+                type="button"
+                key={item.id}
+                className={theme === item.id ? "theme-card active" : "theme-card"}
+                onClick={() => setTheme(item.id)}
+                aria-pressed={theme === item.id}
+              >
+                <span className="theme-swatches">
+                  {item.colors.map((color) => (
+                    <span key={color} style={{ background: color }} />
+                  ))}
+                </span>
+                <strong>{item.name}</strong>
+              </button>
+            ))}
+          </div>
+        </div>
         <button
           className="primary start-button"
           onClick={generateOutline}

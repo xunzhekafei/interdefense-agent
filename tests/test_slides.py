@@ -117,3 +117,21 @@ def test_slides_route_rejects_empty_outline(tmp_path):
     with TestClient(create_app(tmp_path, FakeAgent(), recognizer=None)) as client:
         response = client.post("/api/slides", json={"outline": {"title": "x", "slides": []}})
         assert response.status_code == 400
+
+
+@pytest.mark.skipif(not _has_node(), reason="需要本机 Node 与 tools/deck/node_modules")
+@pytest.mark.parametrize("theme", ["classic", "paper", "mono", "warm"])
+def test_every_theme_renders(tmp_path, theme):
+    from pptx import Presentation
+
+    outline = fallback_outline(SCRIPT, "主题测试")
+    data = render_pptx(outline, theme)
+    path = tmp_path / f"{theme}.pptx"
+    path.write_bytes(data)
+    assert len(Presentation(str(path)).slides) == len(outline["slides"]) + 2
+
+
+@pytest.mark.skipif(not _has_node(), reason="需要本机 Node 与 tools/deck/node_modules")
+def test_unknown_theme_falls_back(tmp_path):
+    outline = fallback_outline(SCRIPT, "主题测试")
+    assert render_pptx(outline, "不存在的主题")[:2] == b"PK"

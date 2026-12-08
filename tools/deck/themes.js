@@ -1,0 +1,46 @@
+/**
+ * 内置 PPT 主题。
+ *
+ * 只做配色、字体和封面/正文/结尾的气质差异，版式保持一致——目标是「顺手」，
+ * 不是做一套设计系统。新增主题只要在这里加一组颜色，并在后端 THEME_IDS 里登记。
+ *
+ * 颜色都是十六进制字符串、不带 #（pptxgenjs 的要求）。
+ */
+const THEMES = {
+  classic: {
+    name: "经典深绿",
+    headFont: "Microsoft YaHei",
+    bodyFont: "Microsoft YaHei",
+    cover: { bg: "172C2C", title: "EAF1EC", subtitle: "B7C9C1", footer: "92AAA2", rule: "6F8F6F" },
+    content: { bg: "F7F8F5", heading: "172C2C", text: "243B3B", accent: "6F8F6F", footer: "6B7A72" },
+    end: { bg: "172C2C", title: "EAF1EC", subtitle: "B7C9C1" },
+  },
+  paper: {
+    name: "学术简约",
+    headFont: "Microsoft YaHei",
+    bodyFont: "Microsoft YaHei",
+    cover: { bg: "FFFFFF", title: "1F2A33", subtitle: "5B6B77", footer: "8A98A3", rule: "3B5B7A" },
+    content: { bg: "FFFFFF", heading: "1F2A33", text: "2B3A44", accent: "3B5B7A", footer: "8A98A3" },
+    end: { bg: "1F2A33", title: "FFFFFF", subtitle: "C9D3DB" },
+  },
+  mono: {
+    name: "黑白极简",
+    headFont: "Microsoft YaHei",
+    bodyFont: "Microsoft YaHei",
+    cover: { bg: "111111", title: "FFFFFF", subtitle: "C9C9C9", footer: "8A8A8A", rule: "9A9A9A" },
+    content: { bg: "FFFFFF", heading: "111111", text: "2B2B2B", accent: "111111", footer: "8A8A8A" },
+    end: { bg: "111111", title: "FFFFFF", subtitle: "C9C9C9" },
+  },
+  warm: {
+    name: "暖色汇报",
+    headFont: "Microsoft YaHei",
+    bodyFont: "Microsoft YaHei",
+    cover: { bg: "FBF7F0", title: "3A2F28", subtitle: "6B5A4E", footer: "8A7768", rule: "B4643C" },
+    content: { bg: "FBF7F0", heading: "3A2F28", text: "4A3C33", accent: "B4643C", footer: "8A7768" },
+    end: { bg: "3A2F28", title: "FBF7F0", subtitle: "D8C7B8" },
+  },
+};
+
+const DEFAULT_THEME = "classic";
+
+module.exports = { THEMES, DEFAULT_THEME };
