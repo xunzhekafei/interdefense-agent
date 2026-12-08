@@ -63,6 +63,8 @@ class AppController(context: Context) {
     var history by mutableStateOf<List<HistoryItem>>(emptyList())
     /** 文件导入的结果提示（成功字数或失败原因） */
     var scriptNote by mutableStateOf<String?>(null)
+    /** 上传的文件名（去扩展名），用作场次标题 */
+    var scriptTitle by mutableStateOf<String?>(null)
 
     // 当前场次
     var sessionId by mutableStateOf<String?>(null)
@@ -156,7 +158,7 @@ class AppController(context: Context) {
                 val created = withContext(Dispatchers.IO) {
                     Api.createSession(
                         prefs.baseUrl, prefs.token, scene, body, rounds, pressure,
-                        role = if (scene == "interview") role else null,
+                        role = if (scene == "interview") role else (scriptTitle ?: "答辩"),
                     )
                 }
                 val id = created.optString("id")
@@ -191,6 +193,8 @@ class AppController(context: Context) {
                 val text = result.optString("text")
                 if (text.isBlank()) throw IllegalStateException("文件里没有提取到文字")
                 script = text
+                scriptTitle = result.optString("filename")
+                    .substringBeforeLast('.').trim().take(120).ifBlank { null }
                 val chars = result.optInt("chars", text.length)
                 val truncated = result.optBoolean("truncated")
                 scriptNote = "已导入 $chars 字" + if (truncated) "（超出 2 万字，已截断）" else ""
@@ -254,6 +258,7 @@ class AppController(context: Context) {
         summaryRows = emptyList()
         script = ""
         scriptNote = null
+        scriptTitle = null
         screen = Screen.Home
     }
 

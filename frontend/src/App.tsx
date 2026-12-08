@@ -165,6 +165,8 @@ export default function App() {
   // 练习场景：答辩 / 求职面试。答辩需要先提交讲稿。
   const [scene, setScene] = useState<Scene>("defense");
   const [script, setScript] = useState("");
+  // 用上传的文件名做场次标题（去掉扩展名）；没有文件时回退为「答辩」
+  const [scriptName, setScriptName] = useState<string | null>(null);
   // 上传讲稿：解析结果是初稿，填进输入框让学生先看一遍再开始追问
   const [importing, setImporting] = useState(false);
   const [scriptNote, setScriptNote] = useState<{ text: string; error: boolean } | null>(null);
@@ -560,6 +562,7 @@ export default function App() {
         truncated: boolean;
       }>("/import-script", file);
       setScript(result.text);
+      setScriptName(result.filename.replace(/\.[^.]+$/, "").trim().slice(0, 120) || null);
       setScriptNote({
         text:
           `已从《${result.filename}》导入 ${result.chars} 字` +
@@ -699,7 +702,7 @@ export default function App() {
     try {
       const s = await api<Session>("/sessions", {
         candidate,
-        role: scene === "interview" ? role : "答辩",
+        role: scene === "interview" ? role : scriptName || "答辩",
         background: "",
         pressure,
         mode,
