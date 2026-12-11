@@ -1013,6 +1013,31 @@ section / agenda。条目约定：卡片/流程/图标/长文「标题：说明�
 
 **下一步**：与组内测试任务卡一起交付；服务器更新后先跑这份 33 MB 稿做冒烟。
 
+## 2026-12-11 检查 PPT 组员测试交付包（已完成）
+
+**交付内容**（`Interdefense_PPT生成测试交付包.zip`）
+- `Interdefense_PPT生成测试报告.docx`：本机 conda 环境、commit `9bc23ed`、Python 3.13 /
+  Node 24；规则大纲与 DeepSeek 大纲都完成导出和逐页预览；`tests/test_slides.py` 23 项通过。
+  报告明确范围只是 API 与样例产物，**未逐页验收内容与版式**。
+- `ppt-generation-conda.pptx`（规则大纲，3 页）、`ppt-generation-8018.pptx`
+  （DeepSeek 大纲，10 页）、`铭牌识别答辩_DeepSeek扩展版.pptx`（15 页源稿，含备注）。
+
+**检查发现**
+- DeepSeek 10 页产物相对 15 页源稿丢失了全部量化信息（1354 / 1348 / 373 / 981 /
+  955 / 947）与技术术语（YOLO-Pose、AP、拒判、Group ID、每行 11 个数），
+  多页 note 重复；答辩报告最需要的「工作量与论证」证据被概括掉了。
+  需先确认生成时输入的到底是 15 页源稿还是另一份简短讲稿。
+- 规则大纲的 note 由多个单元直接拼接，英文句子粘成 `hands.Annotate`（已修）。
+
+**修复**
+- `backend/slides.py` fallback note 改用 `"\n".join`；新增 `test_fallback_notes_keep_sentences_apart`。
+  幻灯片测试 **24 passed**。
+
+**下一步**
+- 让组员补任务卡要求的逐页验收（PowerPoint 打开、主题、画廊）并提供生成输入原文。
+- 若确认输入是 15 页源稿，下一步在 outline prompt 里要求保留关键数字/指标，
+  并用同一输入复跑 DeepSeek 对比保留率。
+
 ## 用户/产品决定（代码里看不到的）
 
 - 2026-11-24 选三场景：答辩 + 课程汇报 + 面试，面试保留为能力底座（不是纯答辩产品）。

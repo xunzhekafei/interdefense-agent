@@ -178,7 +178,8 @@ def fallback_outline(text: str, title: str = "") -> dict:
                 bullets.append(first[:MAX_BULLET])
             if len(bullets) >= 4:
                 break
-        note = "".join(str(unit.get("text") or "") for unit in items)[:MAX_NOTE]
+        # 单元之间必须有分隔：英文句子直接拼接会变成 hands.Annotate 这种情况。
+        note = "\n".join(str(unit.get("text") or "") for unit in items)[:MAX_NOTE]
         slides.append({"heading": section[:MAX_HEADING], "bullets": bullets, "note": note})
     return normalize_outline({"title": title, "subtitle": "", "slides": slides}, title)
 

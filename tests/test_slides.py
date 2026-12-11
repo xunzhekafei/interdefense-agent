@@ -58,6 +58,16 @@ def test_fallback_rejects_empty_script():
         fallback_outline("   ", "")
 
 
+def test_fallback_notes_keep_sentences_apart():
+    """备注由多个单元拼成，英文句子不能粘成 hands.Annotate 这种形式。"""
+    outline = fallback_outline(
+        "## 方法\nDetect pointing hands.\nAnnotate boxes and two keypoints.\n", "")
+    note = outline["slides"][0]["note"]
+    assert "hands.Annotate" not in note
+    assert "Detect pointing hands." in note
+    assert "Annotate boxes" in note
+
+
 def test_strip_directory_entries():
     buffer = io.BytesIO()
     with zipfile.ZipFile(buffer, "w") as archive:
