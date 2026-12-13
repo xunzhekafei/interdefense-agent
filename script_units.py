@@ -52,6 +52,8 @@ def normalize_script(script) -> str:
 
 def _section_of(text) -> str | None:
     sample = str(text or "")[:100]
+    # 比赛的官方名称里带「创新」，封面/目录会因此被误判成「创新」段。
+    sample = sample.replace("中国国际大学生创新大赛", "").replace("大学生创新大赛", "")
     best = None
     for section, keywords in SECTION_RULES:
         for keyword in keywords:
@@ -157,29 +159,40 @@ def _split_long(text, start, end, limit, section):
 
 
 def _merge_short(units, text):
-    """过短单元并进前一个，避免「好的」「谢谢」这类碎片成为独立追问目标。"""
+    """过短单元并进前一个，避免「好的」「谢谢」这类碎片成为独立追问目标。
+
+    不能跨标题合并：合并只延长 end，中间的 ``## 第 4 页`` 会一起被包进正文，
+    报告里就会出现「讲稿原文包含 Markdown 标题」的怪现象。
+    """
     merged = []
     for unit in units:
         body = text[unit["start"]:unit["end"]].strip()
         if not body:
             continue
         if len(body) < MIN_UNIT_CHARS and merged:
-            merged[-1]["end"] = unit["end"]
-            continue
+            gap = text[merged[-1]["end"]:unit["start"]]
+            if ("##" not in gap and merged[-1]["section"] == unit["section"]):
+                merged[-1]["end"] = unit["end"]
+                continue
         merged.append(dict(unit))
     return merged
 
 
 def _limit(units, text, max_units):
-    """单元过多时合并相邻单元，而不是丢弃——丢掉的内容就再也追不到了。"""
+    """单元过多时合并相邻单元，而不是丢弃——丢掉的内容就再也追不到了。
+
+    只在同一段、且中间没有标题时合并；宁可超一点上限，也不要把标题吞进正文。
+    """
     while len(units) > max_units and len(units) > 1:
         target = None
         for index in range(len(units) - 1):
-            if units[index]["section"] == units[index + 1]["section"]:
+            gap = text[units[index]["end"]:units[index + 1]["start"]]
+            if ("##" not in gap
+                    and units[index]["section"] == units[index + 1]["section"]):
                 target = index
                 break
         if target is None:
-            target = 0
+            break
         head, tail = units[target], units[target + 1]
         units[target:target + 2] = [{"start": head["start"], "end": tail["end"],
                                      "section": head["section"]}]

@@ -83,14 +83,17 @@ def test_short_block_is_merged_into_previous():
     assert all(unit["text"] != "好的" for unit in units)
 
 
-def test_too_many_units_merge_instead_of_drop():
+def test_too_many_units_never_swallow_headings():
+    """超过上限时宁可多留几个单元，也不能把「## 第 4 页」吞进正文。
+
+    真实事故：封面/目录/章节页被合并后，报告里的「讲稿原文」出现 Markdown 标题。
+    """
     text = "\n\n".join(f"## 第{index}节\n这是第{index}节的结论，指标提升了 {index} 个百分点，"
                        "样本覆盖三个学期。" for index in range(1, 11))
     units = segment(text, max_units=3)
-    assert len(units) == 3
-    assert "第1节" in units[0]["text"]
-    assert "第10节" in units[-1]["text"]
-    assert "第5节" in "".join(unit["text"] for unit in units)
+    joined = "".join(unit["text"] for unit in units)
+    assert all("##" not in unit["text"] for unit in units)
+    assert "第1节" in joined and "第5节" in joined and "第10节" in joined
 
 
 def test_render_contains_ids_and_rules():
