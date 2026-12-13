@@ -59,6 +59,35 @@ def _esc(value: Any) -> str:
     return html.escape(_text(value)).replace("\n", "<br/>")
 
 
+def _units_index(report: dict) -> dict:
+    """U1 → 原文的索引。老报告没有 units 时，从覆盖率数据里补。"""
+    units = {str(unit.get("id")): unit
+             for unit in (report.get("units") or [])
+             if isinstance(unit, dict) and unit.get("id")}
+    coverage = report.get("unit_coverage") or {}
+    for key in ("units", "uncovered"):
+        for unit in coverage.get(key) or []:
+            if isinstance(unit, dict) and unit.get("id"):
+                units.setdefault(str(unit["id"]), unit)
+    return units
+
+
+def _anchor_text(item: dict, units: dict) -> str:
+    """「U3【结果】准确率从 62% 提升到 81%」——导出件里要把锚定原文带上。"""
+    parts = []
+    for ref in item.get("unit_ref") or []:
+        unit = units.get(str(ref)) or {}
+        text = _text(unit.get("text")).strip()
+        section = _text(unit.get("section")).strip()
+        if text and section:
+            parts.append(f"{ref}【{section}】{text}")
+        elif text:
+            parts.append(f"{ref}：{text}")
+        else:
+            parts.append(str(ref))
+    return "；".join(parts)
+
+
 def to_markdown(report: dict, scene: str = "") -> str:
     lines: list[str] = [f"# {_title(scene)}", ""]
     overall = report.get("overall")
@@ -104,25 +133,16 @@ def to_markdown(report: dict, scene: str = "") -> str:
         lines += [f"- {item}" for item in items]
         lines.append("")
 
-    units = {unit.get("id"): unit for unit in (report.get("units") or [])
-             if isinstance(unit, dict) and unit.get("id")}
+    units = _units_index(report)
     per_question = report.get("per_question") or []
     if per_question:
         lines += ["## 逐题复盘", ""]
         for index, item in enumerate(per_question, 1):
             lines.append(f"### {index:02d}. {_text(item.get('question')).strip()}")
             lines.append("")
-            refs = item.get("unit_ref") or []
-            if refs:
-                parts = []
-                for ref in refs:
-                    unit = units.get(ref) or {}
-                    text = _text(unit.get("text")).strip()
-                    if len(text) > 36:
-                        text = text[:36] + "…"
-                    section = _text(unit.get("section"))
-                    parts.append(f"{ref}【{section}】{text}" if text else str(ref))
-                lines += [f"> 锚定讲稿：{'；'.join(parts)}", ""]
+            anchor = _anchor_text(item, units)
+            if anchor:
+                lines += [f"> 锚定讲稿：{anchor}", ""]
             for name in dimensions:
                 if name in item:
                     lines.append(f"- {name}：{_score(item[name])}")
@@ -233,6 +253,24 @@ def to_pdf(report: dict, scene: str = "") -> bytes:
         for name, value in dimensions.items():
             story.append(Paragraph(f"{_esc(name)}：{_score(value)} / 10", body))
 
+    coverage = report.get("unit_coverage") or {}
+    if coverage.get("total"):
+        story.append(Paragraph("陈述单元覆盖", heading2))
+        covered = coverage.get("covered") or 0
+        total = coverage["total"]
+        ratio = coverage.get("ratio")
+        percent = f"（{round(ratio * 100)}%）" if isinstance(ratio, (int, float)) else ""
+        story.append(Paragraph(
+            f"讲稿共 {total} 段，本场追问覆盖 {covered} 段{percent}。", body))
+        uncovered = coverage.get("uncovered") or []
+        if uncovered:
+            ids = "、".join(_text(row.get("id")) for row in uncovered[:8])
+            more = f" 等 {len(uncovered)} 段" if len(uncovered) > 8 else ""
+            story.append(Paragraph(f"未追问：{_esc(ids)}{more}", small))
+            if total > (report.get("target_rounds") or 0):
+                story.append(Paragraph(
+                    "（讲稿段数多于练习轮数时，覆盖不全属正常）", small))
+
     for heading, key in (
         ("你的优势", "strengths"),
         ("值得加强", "weaknesses"),
@@ -245,6 +283,7 @@ def to_pdf(report: dict, scene: str = "") -> bytes:
         for item in items:
             story.append(Paragraph(f"• {_esc(item)}", body))
 
+    units = _units_index(report)
     per_question = report.get("per_question") or []
     if per_question:
         story.append(Paragraph("逐题复盘", heading2))
@@ -253,6 +292,9 @@ def to_pdf(report: dict, scene: str = "") -> bytes:
             scores = [f"{_esc(name)}：{_score(item[name])}" for name in dimensions if name in item]
             if scores:
                 story.append(Paragraph("　".join(scores), small))
+            anchor = _anchor_text(item, units)
+            if anchor:
+                story.append(Paragraph(f"锚定讲稿：{_esc(anchor)}", small))
             evidence = item.get("evidence")
             if evidence:
                 story.append(Paragraph(f"证据：{_esc(evidence)}", quote))

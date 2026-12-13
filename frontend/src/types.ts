@@ -38,6 +38,8 @@ export type Report = {
   target_rounds?: number;
   /** 答辩/汇报：每个陈述单元被追问了几次 */
   unit_coverage?: UnitCoverage;
+  /** 答辩/汇报：讲稿原文，报告里点 U 编号时展示 */
+  units?: ScriptUnit[];
   /** 答辩/汇报：上一场确认的检验点这一场是否被问到 */
   focus_checks?: FocusItem[];
 };

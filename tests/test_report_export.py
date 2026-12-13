@@ -1,4 +1,7 @@
+import io
 from pathlib import Path
+
+from pypdf import PdfReader
 
 from backend.report_export import to_markdown, to_pdf
 
@@ -77,6 +80,39 @@ def test_markdown_without_overall_omits_score_line():
     markdown = to_markdown({"summary": "本次只完成 1 题。", "overall": None})
     assert "综合评分" not in markdown
     assert "本次只完成 1 题。" in markdown
+
+
+def _unit_report():
+    return {
+        "overall": 3.5,
+        "summary": "摘要",
+        "dimension_scores": {"方法与论证严谨性": 3.5},
+        "per_question": [{
+            "question": "你说的 81% 是多少条数据上测的？",
+            "evidence": "240 条",
+            "suggestion": "补基线",
+            "unit_ref": ["U3"],
+            "方法与论证严谨性": 6,
+        }],
+        "units": [{"id": "U3", "section": "结果", "text": "准确率从 62% 提升到 81%。"}],
+        "unit_coverage": {
+            "total": 24, "covered": 1, "ratio": 0.04,
+            "units": [], "uncovered": [{"id": f"U{i}"} for i in range(1, 24)],
+        },
+        "target_rounds": 15,
+        "focus_checks": [{"text": "个人贡献", "checked": True}],
+    }
+
+
+def test_pdf_includes_unit_coverage_and_anchor():
+    """PDF 是给评委看的：覆盖率、U 编号和对应的讲稿原文都要落在纸上。"""
+    data = to_pdf(_unit_report(), "defense")
+    text = "\n".join(page.extract_text() for page in PdfReader(io.BytesIO(data)).pages)
+    assert "陈述单元覆盖" in text
+    assert "共 24 段" in text
+    assert "锚定讲稿" in text
+    assert "U3【结果】" in text
+    assert "准确率从 62%" in text
 
 
 def test_markdown_includes_unit_coverage_and_anchor():

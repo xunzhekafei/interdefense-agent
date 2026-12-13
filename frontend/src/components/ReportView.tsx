@@ -1,7 +1,7 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
 
 import { downloadReport } from "../api";
-import type { Report } from "../types";
+import type { Report, ScriptUnit } from "../types";
 
 export default function ReportView({
   report,
@@ -14,6 +14,31 @@ export default function ReportView({
 }) {
   const [busy, setBusy] = useState<"md" | "pdf" | null>(null);
   const [error, setError] = useState("");
+  const [unitDetail, setUnitDetail] = useState<ScriptUnit | null>(null);
+
+  // 报告里的 U 编号 → 讲稿原文。老报告没有 units 时从覆盖率数据里补。
+  const unitsById = useMemo(() => {
+    const map = new Map<string, ScriptUnit>();
+    for (const unit of report.units ?? []) map.set(unit.id, unit);
+    for (const unit of report.unit_coverage?.units ?? []) map.set(unit.id, unit);
+    for (const unit of report.unit_coverage?.uncovered ?? []) map.set(unit.id, unit);
+    return map;
+  }, [report]);
+
+  const unitBadge = (id: string) => {
+    const unit = unitsById.get(id);
+    if (!unit) return <span className="unit-badge">{id}</span>;
+    return (
+      <button
+        type="button"
+        className="unit-badge unit-link"
+        title="查看讲稿原文"
+        onClick={() => setUnitDetail(unit)}
+      >
+        {id}
+      </button>
+    );
+  };
 
   const download = async (format: "md" | "pdf") => {
     if (busy) return;
@@ -88,7 +113,7 @@ export default function ReportView({
             <ul>
               {report.unit_coverage.uncovered.map((unit) => (
                 <li key={unit.id}>
-                  <span className="unit-badge">{unit.id}</span>
+                  {unitBadge(unit.id)}
                   {unit.section ? `${unit.section}：` : ""}
                   {unit.text.length > 80
                     ? `${unit.text.slice(0, 80)}…`
@@ -136,7 +161,13 @@ export default function ReportView({
           </div>
           {item.unit_ref?.length ? (
             <small className="unit-tag">
-              锚定陈述单元 {item.unit_ref.join("、")}
+              锚定陈述单元{" "}
+              {item.unit_ref.map((ref, index) => (
+                <span key={ref}>
+                  {index > 0 ? "、" : ""}
+                  {unitBadge(ref)}
+                </span>
+              ))}
             </small>
           ) : null}
           <blockquote>{item.evidence}</blockquote>
@@ -203,6 +234,26 @@ export default function ReportView({
         </button>
       </div>
       {error ? <small className="evidence-warning">{error}</small> : null}
+      {unitDetail ? (
+        <div
+          className="unit-modal"
+          role="dialog"
+          aria-modal="true"
+          aria-label={`讲稿单元 ${unitDetail.id}`}
+          onClick={() => setUnitDetail(null)}
+        >
+          <div className="unit-modal-card" onClick={(event) => event.stopPropagation()}>
+            <header>
+              <span className="unit-badge">{unitDetail.id}</span>
+              <strong>{unitDetail.section || "讲稿原文"}</strong>
+              <button type="button" aria-label="关闭" onClick={() => setUnitDetail(null)}>
+                ×
+              </button>
+            </header>
+            <p>{unitDetail.text}</p>
+          </div>
+        </div>
+      ) : null}
     </div>
   );
 }
