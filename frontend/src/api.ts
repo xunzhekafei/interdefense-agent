@@ -57,14 +57,18 @@ export async function api<T>(
   return response.json();
 }
 
-/** 上传文件（multipart）。讲稿解析要读整个文档，给 30 秒。 */
+// 大 PPT 可能几百 MB，超时主要耗在把文件传上去，解析本身是秒级。
+// 15 分钟覆盖 300 MB 在约 0.35 MB/s 上行速度下的传输；慢到更久就只能换网络。
+const UPLOAD_TIMEOUT = 15 * 60_000;
+
+/** 上传文件（multipart）。 */
 export async function apiUpload<T>(path: string, file: File): Promise<T> {
   const form = new FormData();
   form.append("file", file);
   const response = await request(
     `/api${path}`,
     { method: "POST", body: form },
-    30_000,
+    UPLOAD_TIMEOUT,
   );
   if (!response.ok) {
     throw new Error(await readError(response, "上传失败，请检查文件格式"));
@@ -80,7 +84,7 @@ export async function apiUploadMany<T>(path: string, files: File[]): Promise<T> 
   const response = await request(
     `/api${path}`,
     { method: "POST", body: form },
-    60_000,
+    UPLOAD_TIMEOUT,
   );
   if (!response.ok) {
     throw new Error(await readError(response, "上传失败，请检查文件格式"));
