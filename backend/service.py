@@ -11,6 +11,7 @@ from pathlib import Path
 from interview_spec import DEFAULT_ROUNDS, classify_answer
 from script_summary import apply_edits, build_card, confirm, focus_items
 from script_units import normalize_script, segment, split_markers
+from settings import env_int
 
 from .agent_adapter import InterviewAgent
 from .sessions import SessionStore
@@ -63,7 +64,15 @@ class InterviewService:
         self.store = SessionStore(directory / "interviews.sqlite3")
         self.adapter = adapter or InterviewAgent()
         self.lock = threading.RLock()
-        self.executor = ThreadPoolExecutor(max_workers=1, thread_name_prefix="interview")
+        # 轮次是 I/O 等待（等模型返回），单线程会让所有人排在一场对话后面。
+        # 默认 8 路：足够十几个同时在线，又不会把 2 核机器压垮。
+        self.executor = ThreadPoolExecutor(
+            max_workers=max(2, env_int("TURN_MAX_CONCURRENT", 8)),
+            thread_name_prefix="interview")
+        # 报告会一次并行发出多条模型请求，比普通回合重得多；单独限流，
+        # 占满时直接告诉用户稍后再试，而不是排在别人几分钟的报告后面。
+        self.report_slots = threading.BoundedSemaphore(
+            max(1, env_int("REPORT_MAX_CONCURRENT", 2)))
         # 笔记更新单独一个线程：不能挡住下一轮，也不该让用户等它跑完
         self.memory_executor = ThreadPoolExecutor(max_workers=1, thread_name_prefix="memory")
         self.cancels = {}
@@ -263,20 +272,36 @@ class InterviewService:
                 raise ValueError("不支持的操作")
             if action == "finish" and not any(m["role"] == "user" for m in session["messages"]):
                 raise ValueError("至少回答一次后才能生成报告")
-            turn_id = uuid.uuid4().hex
-            cancel = threading.Event()
-            self.cancels[turn_id] = cancel
-            # Retry retains the original user answer; never inserts it a second time.
-            if action == "answer" and not retry:
-                self._add_message(session, turn_id, "user", text.strip(), "completed", input_mode)
-            if action != "finish":
-                self._add_message(session, turn_id, "assistant", "", "streaming")
-            session.update(active_turn=turn_id, status="scoring" if action == "finish" else "running",
-                           error=None, last_action=action)
-            session["requests"].append(request_id)
-            self.store.save(session, "turn.started", {"action": action}, turn_id)
-            # 只传场次 id：worker 自己读一次最新快照，避免每次提交复制整场问答。
-            self.executor.submit(self._run, session["id"], action, turn_id, cancel)
+            report_slot = False
+            if action == "finish":
+                if not self.report_slots.acquire(blocking=False):
+                    raise ValueError(
+                        "当前正在生成的报告较多，请等一两分钟再点「生成报告」")
+                report_slot = True
+            try:
+                turn_id = uuid.uuid4().hex
+                cancel = threading.Event()
+                self.cancels[turn_id] = cancel
+                # Retry retains the original user answer; never inserts it a second time.
+                if action == "answer" and not retry:
+                    self._add_message(session, turn_id, "user", text.strip(), "completed", input_mode)
+                if action != "finish":
+                    self._add_message(session, turn_id, "assistant", "", "streaming")
+                session.update(active_turn=turn_id,
+                               status="scoring" if action == "finish" else "running",
+                               error=None, last_action=action)
+                session["requests"].append(request_id)
+                self.store.save(session, "turn.started", {"action": action}, turn_id)
+                # 只传场次 id：worker 自己读一次最新快照，避免每次提交复制整场问答。
+                future = self.executor.submit(
+                    self._run, session["id"], action, turn_id, cancel)
+            except BaseException:
+                if report_slot:
+                    self.report_slots.release()
+                raise
+            if report_slot:
+                # 无论报告成功、失败还是被取消，future 结束时都归还名额。
+                future.add_done_callback(lambda _: self.report_slots.release())
             return session
 
     @staticmethod

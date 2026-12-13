@@ -34,7 +34,15 @@ cd frontend && npm ci && npm run build && cd ..
 
   启动时设 `WHISPER_DEVICE=cpu`、`WHISPER_MODEL=small`（约 460MB，首次使用
   自动下载；国内先 `export HF_ENDPOINT=https://hf-mirror.com`）。
-  2C2G 内存偏紧：模型常驻约 500MB–1GB，报告生成时并发高，建议试用期同时在线人数控制在 3–5 人。
+  2C2G 内存偏紧：模型常驻约 500MB–1GB。实测 2 vCPU / 1.6 GiB 的机器，
+  文字练习约 15–25 人同时进行、语音 2–3 人、报告 2 份；混合使用控制在 10 人左右。
+  建议至少加 2 GB swap，避免 OOM 直接杀进程：
+
+  ```bash
+  sudo fallocate -l 2G /swapfile && sudo chmod 600 /swapfile
+  sudo mkswap /swapfile && sudo swapon /swapfile
+  echo '/swapfile none swap sw 0 0' | sudo tee -a /etc/fstab
+  ```
 
 ### PPT 生成（可选）
 
@@ -130,11 +138,18 @@ export WEB_ALLOWED_HOSTS="你的域名或隧道地址"
 | `PROVIDER` | `deepseek`（默认）/ `kimi` / `custom` |
 | `MODEL` | 默认 `claude-haiku-4-5`；一般不用改 |
 | `REASONING_EFFORT` | Kimi 推理深度（仅 `PROVIDER=kimi` 时生效），默认 `low`；报告质量不够时设 `high`。若接口报 400 且提到 `output_config`，设 `off` 关闭该字段 |
-| `WORKFLOW_MAX_PARALLEL` | 报告并发，默认 8。Kimi 未到 Tier1 时并发只有 1，设 `1` 避免 429 |
-| `RATE_LIMIT_PER_MINUTE` | 每个 IP 每分钟的 `/api/` 请求上限，默认 60 |
+| `WORKFLOW_MAX_PARALLEL` | 单份报告内部的并行模型请求数，默认 8。Kimi 未到 Tier1 时并发只有 1，设 `1` 避免 429 |
+| `TURN_MAX_CONCURRENT` | 同时进行的问答轮次，默认 8。调到 1 可退回旧版串行行为 |
+| `REPORT_MAX_CONCURRENT` | 同时生成的报告数，默认 2；占满时用户会收到「报告较多，请稍后再试」 |
+| `TRANSCRIBE_MAX_CONCURRENT` | 同时转写的录音数，默认 1；占满时返回 503，提示几秒后重试 |
+| `SLIDES_PREVIEW_MAX_CONCURRENT` | 同时渲染的 PPT 预览数，默认 1（LibreOffice 很吃内存） |
+| `SLIDES_BUILD_MAX_CONCURRENT` | 同时生成的 PPT 文件数，默认 2 |
+| `SLIDES_OUTLINE_MAX_CONCURRENT` | 同时请求大模型生成大纲的数量，默认 3；占满时自动回退规则大纲 |
+| `RATE_LIMIT_PER_MINUTE` | 每个已登录账号每分钟的 `/api/` 请求上限，默认 60；登录/邀请码接口按 IP 计 |
 | `RATE_LIMIT_SESSION_PER_HOUR` | 每场次每小时的请求上限，默认 30 |
 | `AUTH_SECRET` | 签名登录 cookie 的密钥；不设会自动生成 `.web-data/auth_secret` |
 | `AUTH_TTL_DAYS` | 登录有效期，默认 7 天 |
+| `ADMIN_USERS` | 能查看全部场次的账号，逗号分隔；不设则没有全局视图 |
 | `WEB_ALLOWED_HOSTS` | 允许的 Host，逗号分隔；公网部署**必须**加上域名/隧道地址 |
 | `WEB_ALLOWED_ORIGINS` | 额外的跨源来源；同源请求自动放行，一般不用设 |
 | `WHISPER_DEVICE` | `cpu` / `cuda` / `auto`（默认）。没有显卡就用 `cpu` |

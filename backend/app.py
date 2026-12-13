@@ -6,6 +6,7 @@ import logging
 import os
 import re
 import shutil
+import threading
 import time
 from contextlib import asynccontextmanager
 from pathlib import Path
@@ -174,6 +175,15 @@ def _disk_has_space(path: Path, minimum: int = 100 * 1024 * 1024) -> bool:
         return False
 
 
+async def _acquire_slot(semaphore: asyncio.Semaphore, timeout: float = 0.2) -> bool:
+    """异步接口的并发闸门：短等一下就放弃，避免请求悬着。"""
+    try:
+        await asyncio.wait_for(semaphore.acquire(), timeout)
+    except asyncio.TimeoutError:
+        return False
+    return True
+
+
 def create_app(directory=None, adapter=None, recognizer=_AUTO):
     setup_logging()
     data_dir = Path(directory) if directory else ROOT / ".web-data"
@@ -218,6 +228,15 @@ def create_app(directory=None, adapter=None, recognizer=_AUTO):
         per_session_hour=env_int("RATE_LIMIT_SESSION_PER_HOUR", 30),
     )
     app.state.metrics = Metrics()
+    # 重资源接口的并发闸门：占满时明确提示稍后再试，而不是把机器拖到 OOM。
+    app.state.transcribe_slots = asyncio.Semaphore(
+        max(1, env_int("TRANSCRIBE_MAX_CONCURRENT", 1)))
+    app.state.preview_slots = threading.BoundedSemaphore(
+        max(1, env_int("SLIDES_PREVIEW_MAX_CONCURRENT", 1)))
+    app.state.slides_build_slots = threading.BoundedSemaphore(
+        max(1, env_int("SLIDES_BUILD_MAX_CONCURRENT", 2)))
+    app.state.slides_outline_slots = threading.BoundedSemaphore(
+        max(1, env_int("SLIDES_OUTLINE_MAX_CONCURRENT", 3)))
 
     def _allowed_origins(request) -> set:
         """同源请求永远放行；WEB_ALLOWED_ORIGINS 只用于额外的跨源来源。"""
@@ -550,10 +569,15 @@ def create_app(directory=None, adapter=None, recognizer=_AUTO):
         outline = normalize_outline(body.outline, body.title)
         if not outline["slides"]:
             raise HTTPException(400, "大纲里没有页面")
+        slots = app.state.preview_slots
+        if not slots.acquire(blocking=False):
+            raise HTTPException(503, "正在渲染上一份预览，请稍后再试")
         try:
             pages = preview_pages(outline, body.theme)
         except SlideError as error:
             raise HTTPException(503, str(error)) from error
+        finally:
+            slots.release()
         return {
             "count": len(pages),
             "pages": [base64.b64encode(page).decode("ascii") for page in pages],
@@ -564,11 +588,14 @@ def create_app(directory=None, adapter=None, recognizer=_AUTO):
         """把讲稿整理成可编辑的 PPT 大纲；模型不可用时用规则兜底。"""
         raw = None
         outliner = getattr(app.state.service.adapter, "outline", None)
-        if outliner is not None:
+        slots = app.state.slides_outline_slots
+        if outliner is not None and slots.acquire(blocking=False):
             try:
                 raw = outliner(body.text, body.structure, body.title)
             except Exception:
                 logger.exception("PPT 大纲生成失败，改用规则大纲")
+            finally:
+                slots.release()
         outline = normalize_outline(raw, body.title) if raw else None
         if not outline or not outline["slides"]:
             try:
@@ -585,10 +612,15 @@ def create_app(directory=None, adapter=None, recognizer=_AUTO):
         outline = normalize_outline(body.outline, body.title)
         if not outline["slides"]:
             raise HTTPException(400, "大纲里没有页面")
+        slots = app.state.slides_build_slots
+        if not slots.acquire(blocking=False):
+            raise HTTPException(503, "正在生成其他 PPT，请稍后再试")
         try:
             data = render_pptx(outline, body.theme)
         except SlideError as error:
             raise HTTPException(503, str(error)) from error
+        finally:
+            slots.release()
         safe = re.sub(r"[^\w一-鿿.-]+", "_", outline["title"])[:80] or "答辩汇报"
         name = f"{safe}.pptx"
         return Response(
@@ -694,6 +726,10 @@ def create_app(directory=None, adapter=None, recognizer=_AUTO):
         if len(audio) > MAX_AUDIO_BYTES:
             raise HTTPException(413, "录音太长了，请分段提交")
 
+        slots = app.state.transcribe_slots
+        if not await _acquire_slot(slots):
+            raise HTTPException(503, "语音识别正在处理其他录音，请几秒后再试")
+
         async def chunks():
             yield audio
 
@@ -708,6 +744,8 @@ def create_app(directory=None, adapter=None, recognizer=_AUTO):
             # 不把底层异常细节回给浏览器（和 service.public_error 同样的考虑）
             logging.getLogger(__name__).exception("Transcribe failed for session %s", session_id)
             raise HTTPException(500, "语音识别失败，请检查后端日志")
+        finally:
+            slots.release()
         return {"text": text, "utterance_id": utterance_id}
 
     @app.post("/api/speech/warmup")
