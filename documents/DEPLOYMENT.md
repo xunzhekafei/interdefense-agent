@@ -223,6 +223,10 @@ sudo certbot --nginx -d 你的域名
 nginx 关键片段（WebSocket 必须加 Upgrade 头）：
 
 ```nginx
+# 300 MB 的 PPT 上传；默认 1 MB 会直接 413
+client_max_body_size 320m;
+client_body_timeout 300s;
+
 location / {
     proxy_pass http://127.0.0.1:8000;
     proxy_http_version 1.1;

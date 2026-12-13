@@ -22,13 +22,17 @@ Word 的「标题 1」样式、PPT 的幻灯片标题会转成 `## 标题`。陈
 按 Markdown 标题分段，这样上传的讲稿和手写的讲稿得到同样的段落划分。
 """
 import io
+import posixpath
 import re
 import zipfile
+import xml.etree.ElementTree as ET
 from pathlib import Path
 
-MAX_UPLOAD_BYTES = 40 * 1024 * 1024          # 单个文件上限（图片/内嵌字体的答辩稿常见 20–35 MB）
-MAX_UNCOMPRESSED_BYTES = 120 * 1024 * 1024   # zip 解压后总大小上限
-MAX_ZIP_ENTRIES = 500                        # zip 条目数上限
+MAX_UPLOAD_BYTES = 300 * 1024 * 1024         # PPT 上限（含图片/内嵌字体的答辩稿常见 100–300 MB）
+MAX_NON_PPT_BYTES = 100 * 1024 * 1024        # 其他格式上限：PDF/Word 解析仍会整份读入内存
+MAX_UNCOMPRESSED_BYTES = 2 * 1024 * 1024 * 1024  # zip 声明解压总量上限；只读幻灯片 XML，不碰图片
+MAX_ZIP_ENTRIES = 3000                        # zip 条目数上限（大 PPT 的图片/字体可能上千）
+MAX_XML_BYTES = 20 * 1024 * 1024              # 单个幻灯片/备注 XML 上限
 MAX_TEXT_CHARS = 20000                       # 与 SessionInput.script 的 max_length 一致
 
 TEXT_SUFFIXES = (".txt", ".md", ".markdown")
@@ -50,13 +54,9 @@ def _clean_filename(filename: str) -> str:
     return name[:120] or "未命名文件"
 
 
-def _check_zip(data: bytes) -> None:
-    """解析前先看 zip 的元数据，挡住声明了几百 MB 的压缩包。"""
-    try:
-        with zipfile.ZipFile(io.BytesIO(data)) as archive:
-            infos = archive.infolist()
-    except zipfile.BadZipFile:
-        raise ScriptImportError("文件已损坏，或不是有效的 Office 文档") from None
+def _check_zip_archive(archive: zipfile.ZipFile) -> None:
+    """只看元数据，不解压：挡住条目爆炸和超大对象。"""
+    infos = archive.infolist()
     if len(infos) > MAX_ZIP_ENTRIES:
         raise ScriptImportError("文档内部结构异常（文件过多），请重新导出后再试")
     total = sum(info.file_size for info in infos)
@@ -64,6 +64,15 @@ def _check_zip(data: bytes) -> None:
         raise ScriptImportError("文档解压后体积过大，请只上传讲稿正文")
     if any(info.file_size > MAX_UNCOMPRESSED_BYTES for info in infos):
         raise ScriptImportError("文档内部有异常大的对象，请重新导出后再试")
+
+
+def _check_zip(data: bytes) -> None:
+    """解析前先看 zip 的元数据，挡住声明了几百 MB 的压缩包。"""
+    try:
+        with zipfile.ZipFile(io.BytesIO(data)) as archive:
+            _check_zip_archive(archive)
+    except zipfile.BadZipFile:
+        raise ScriptImportError("文件已损坏，或不是有效的 Office 文档") from None
 
 
 def _decode_text(data: bytes) -> str:
@@ -111,43 +120,143 @@ def _docx_text(data: bytes) -> str:
     return "\n".join(lines)
 
 
-def _pptx_text(data: bytes) -> str:
-    _check_zip(data)
+A_NS = "{http://schemas.openxmlformats.org/drawingml/2006/main}"
+P_NS = "{http://schemas.openxmlformats.org/presentationml/2006/main}"
+
+
+def _xml_text(element) -> str:
+    """按段落收集文字；保留段落换行，不把整页压成一行。"""
+    lines = []
+    for paragraph in element.iter(f"{A_NS}p"):
+        text = "".join(node.text or "" for node in paragraph.iter(f"{A_NS}t")).strip()
+        if text:
+            lines.append(text)
+    return "\n".join(lines)
+
+
+def _is_title_shape(shape) -> bool:
+    placeholder = shape.find(f"{P_NS}nvSpPr/{P_NS}nvPr/{P_NS}ph")
+    return placeholder is not None and placeholder.get("type") in ("title", "ctrTitle")
+
+
+def _zip_member(archive: zipfile.ZipFile, name: str) -> bytes:
+    info = archive.getinfo(name)
+    if info.file_size > MAX_XML_BYTES:
+        raise ScriptImportError("PPT 内部的幻灯片内容异常大，请重新导出后再试")
+    return archive.read(name)
+
+
+def _pptx_notes(archive: zipfile.ZipFile, slide_name: str, names: set[str]) -> str:
+    """通过 slide 的 rels 找 notesSlide，备注里往往才是真正的口播稿。"""
+    base = posixpath.basename(slide_name)
+    rels_name = f"ppt/slides/_rels/{base}.rels"
+    if rels_name not in names:
+        return ""
     try:
-        from pptx import Presentation
-        deck = Presentation(io.BytesIO(data))
-    except ScriptImportError:
-        raise
-    except Exception:
-        raise ScriptImportError("无法读取这个 PPT 文档，请另存为 .pptx 后重试") from None
+        rels = ET.fromstring(_zip_member(archive, rels_name))
+    except ET.ParseError:
+        return ""
+    for rel in rels.iter():
+        if not rel.tag.endswith("Relationship"):
+            continue
+        if not (rel.get("Type") or "").endswith("/notesSlide"):
+            continue
+        target = rel.get("Target") or ""
+        path = (target.lstrip("/") if target.startswith("/")
+                else posixpath.normpath(posixpath.join("ppt/slides", target)))
+        if path not in names:
+            return ""
+        try:
+            return _xml_text(ET.fromstring(_zip_member(archive, path)))
+        except ET.ParseError:
+            return ""
+    return ""
+
+
+def _pptx_blocks(archive: zipfile.ZipFile) -> str:
+    names = set(archive.namelist())
+    slides = []
+    for name in names:
+        match = re.fullmatch(r"ppt/slides/slide(\d+)\.xml", name)
+        if match:
+            slides.append((int(match.group(1)), name))
+    slides.sort()
+    if not slides:
+        raise ScriptImportError("PPT 里没有找到幻灯片，请确认文件是否完整")
 
     blocks = []
-    for index, slide in enumerate(deck.slides, start=1):
+    for index, (_, slide_name) in enumerate(slides, start=1):
+        try:
+            root = ET.fromstring(_zip_member(archive, slide_name))
+        except ET.ParseError:
+            raise ScriptImportError("无法读取这个 PPT 文档，请另存为 .pptx 后重试") from None
         title = ""
-        shapes = getattr(slide.shapes, "title", None)
-        if shapes is not None and getattr(shapes, "has_text_frame", False):
-            title = shapes.text_frame.text.strip()
         body = []
-        for shape in slide.shapes:
-            if not getattr(shape, "has_text_frame", False):
-                continue
-            text = shape.text_frame.text.strip()
-            if text and text != title:
-                body.append(text)
-        # 演讲者备注常常是真正常讲的口播稿，页面上只有几个要点。
-        # 答辩练习评的是「怎么讲」，所以备注要和正文一起导入。
-        notes = ""
-        if getattr(slide, "has_notes_slide", False):
-            frame = getattr(slide.notes_slide, "notes_text_frame", None)
-            if frame is not None:
-                notes = frame.text.strip()
+        tree = root.find(f".//{P_NS}spTree")
+        if tree is not None:
+            for shape in list(tree):
+                if shape.tag == f"{P_NS}sp":
+                    text = _xml_text(shape)
+                    if not text:
+                        continue
+                    if _is_title_shape(shape) and not title:
+                        title = text
+                    else:
+                        body.append(text)
+                elif shape.tag in (f"{P_NS}graphicFrame", f"{P_NS}grpSp"):
+                    text = _xml_text(shape)
+                    if text:
+                        body.append(text)
+        notes = _pptx_notes(archive, slide_name, names)
         heading = f"## {title}" if title else f"## 第 {index} 页"
         body_text = "\n".join(body)
         parts = [heading, *body]
-        if notes and notes not in body_text:
+        if notes and notes not in body_text and notes != title:
             parts.append(notes)
         blocks.append("\n".join(parts))
     return "\n\n".join(blocks)
+
+
+def _pptx_text(data: bytes) -> str:
+    try:
+        with zipfile.ZipFile(io.BytesIO(data)) as archive:
+            _check_zip_archive(archive)
+            return _pptx_blocks(archive)
+    except zipfile.BadZipFile:
+        raise ScriptImportError("文件已损坏，或不是有效的 PowerPoint 文档") from None
+
+
+def _finish_result(name: str, raw: str, kind: str) -> dict:
+    text = _normalize(raw)
+    if not text:
+        raise ScriptImportError(
+            "文件里没有提取到文字——如果是扫描件或图片，请改上传文字版")
+    truncated = len(text) > MAX_TEXT_CHARS
+    if truncated:
+        text = text[:MAX_TEXT_CHARS]
+    return {
+        "text": text,
+        "filename": name,
+        "kind": kind,
+        "chars": len(text),
+        "truncated": truncated,
+    }
+
+
+def extract_pptx_stream(filename: str, fileobj, size: int | None = None) -> dict:
+    """上传接口专用：直接从临时文件读 zip，不把几百 MB 的 PPT 读进内存。"""
+    name = _clean_filename(filename)
+    if size is not None and size > MAX_UPLOAD_BYTES:
+        raise ScriptImportError(
+            f"文件超过 {MAX_UPLOAD_BYTES // (1024 * 1024)} MB，请只上传讲稿正文")
+    fileobj.seek(0)
+    try:
+        with zipfile.ZipFile(fileobj) as archive:
+            _check_zip_archive(archive)
+            raw = _pptx_blocks(archive)
+    except zipfile.BadZipFile:
+        raise ScriptImportError("文件已损坏，或不是有效的 PowerPoint 文档") from None
+    return _finish_result(name, raw, "PowerPoint")
 
 
 def _pdf_text(data: bytes) -> str:
@@ -198,19 +307,5 @@ def extract(filename: str, data: bytes) -> dict:
         raw = _pptx_text(data)
     else:
         raw = _pdf_text(data)
-
-    text = _normalize(raw)
-    if not text:
-        raise ScriptImportError(
-            "文件里没有提取到文字——如果是扫描件或图片，请改上传文字版")
-    truncated = len(text) > MAX_TEXT_CHARS
-    if truncated:
-        text = text[:MAX_TEXT_CHARS]
-    return {
-        "text": text,
-        "filename": name,
-        "kind": _KIND_LABELS.get(suffix, suffix.lstrip(".")),
-        "chars": len(text),
-        "truncated": truncated,
-    }
+    return _finish_result(name, raw, _KIND_LABELS.get(suffix, suffix.lstrip(".")))
 

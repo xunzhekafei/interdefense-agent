@@ -31,8 +31,10 @@ from .profile import build_profile
 from .ratelimit import RateLimiter
 from .report_export import to_markdown, to_pdf
 from .script_import import MAX_TEXT_CHARS as SCRIPT_MAX_CHARS
+from .script_import import MAX_NON_PPT_BYTES as SCRIPT_NON_PPT_BYTES
 from .script_import import MAX_UPLOAD_BYTES as SCRIPT_MAX_BYTES
-from .script_import import ScriptImportError, extract as extract_script
+from .script_import import (ScriptImportError, extract as extract_script,
+                            extract_pptx_stream)
 from .service import InterviewService
 from .slides import (PPTX_MIME, SlideError, fallback_outline, normalize_outline,
                      preview_pages, render_pptx)
@@ -535,15 +537,34 @@ def create_app(directory=None, adapter=None, recognizer=_AUTO):
 
         results = []
         for upload in incoming:
-            data = await upload.read(SCRIPT_MAX_BYTES + 1)
-            # 上传失败时最难判断的是「请求到底有没有到后端」。这条日志让终端能直接回答：
-            # 没有这一行 → 浏览器/宿主的问题；有这一行但报错 → 解析的问题。
-            logger.info("讲稿导入：%s（%d 字节）", (upload.filename or "")[-60:], len(data))
-            if len(data) > SCRIPT_MAX_BYTES:
+            name = upload.filename or ""
+            suffix = Path(name).suffix.lower()
+            # Starlette 会把大文件落到临时文件；PPTX 直接从文件对象读 zip，
+            # 不把几百 MB 的图片和内嵌字体读进内存。
+            size = getattr(upload, "size", None)
+            if size is None:
+                try:
+                    upload.file.seek(0, 2)
+                    size = upload.file.tell()
+                    upload.file.seek(0)
+                except (OSError, AttributeError):
+                    size = None
+            limit = SCRIPT_MAX_BYTES if suffix == ".pptx" else SCRIPT_NON_PPT_BYTES
+            if size is not None and size > limit:
                 raise HTTPException(
-                    413, f"文件超过 {SCRIPT_MAX_BYTES // (1024 * 1024)} MB，请只上传讲稿正文")
+                    413, f"文件超过 {limit // (1024 * 1024)} MB，请只上传讲稿正文")
+            logger.info("讲稿导入：%s（%s 字节）", name[-60:], size if size is not None else "?")
             try:
-                results.append(extract_script(upload.filename or "", data))
+                if suffix == ".pptx":
+                    results.append(extract_pptx_stream(name, upload.file, size))
+                else:
+                    data = await upload.read(SCRIPT_NON_PPT_BYTES + 1)
+                    if len(data) > SCRIPT_NON_PPT_BYTES:
+                        raise HTTPException(
+                            413,
+                            f"文件超过 {SCRIPT_NON_PPT_BYTES // (1024 * 1024)} MB，"
+                            "请只上传讲稿正文")
+                    results.append(extract_script(name, data))
             except ScriptImportError as error:
                 logger.warning("讲稿导入失败：%s", error)
                 raise HTTPException(400, str(error)) from error

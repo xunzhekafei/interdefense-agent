@@ -11,7 +11,8 @@ from fastapi.testclient import TestClient
 
 from backend import script_import
 from backend.app import create_app
-from backend.script_import import ScriptImportError, extract
+from backend.script_import import (ScriptImportError, extract,
+                                  extract_pptx_stream)
 
 
 def _docx_bytes(with_table=True):
@@ -211,7 +212,7 @@ def test_import_route_rejects_legacy_format(tmp_path):
 
 def test_import_route_rejects_oversized_upload(tmp_path, monkeypatch):
     import backend.app as app_module
-    monkeypatch.setattr(app_module, "SCRIPT_MAX_BYTES", 4)
+    monkeypatch.setattr(app_module, "SCRIPT_NON_PPT_BYTES", 4)
     with TestClient(create_app(tmp_path, FakeAgent(), recognizer=None)) as client:
         response = client.post("/api/import-script",
                                files={"file": ("讲稿.txt", b"12345", "text/plain")})
@@ -230,3 +231,18 @@ def test_import_route_accepts_multiple_files(tmp_path):
         assert body["filename"] == "2 个文件"
         assert "第一段" in body["text"] and "第二段" in body["text"]
         assert len(body["files"]) == 2
+
+
+def test_pptx_stream_reads_notes_without_loading_media():
+    """上传接口走文件对象：标题、正文、备注都要与 bytes 路径一致。"""
+    data = _pptx_bytes()
+    result = extract_pptx_stream("答辩.pptx", io.BytesIO(data), len(data))
+    assert "## 实验结果" in result["text"]
+    assert "准确率从 62% 提升到 81%" in result["text"]
+    assert "240 条测试集" in result["text"]
+
+
+def test_pptx_stream_enforces_limit(monkeypatch):
+    monkeypatch.setattr(script_import, "MAX_UPLOAD_BYTES", 10)
+    with pytest.raises(ScriptImportError, match="超过"):
+        extract_pptx_stream("答辩.pptx", io.BytesIO(_pptx_bytes()), 11)
