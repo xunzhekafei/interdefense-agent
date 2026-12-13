@@ -2,11 +2,13 @@
 import json
 import sqlite3
 import threading
+from datetime import datetime
 from pathlib import Path
 
 # 库结构版本：新增列/表时递增；旧库在打开时自动补齐。
 # v2：场次增加 owner，用于多用户隔离。
-SCHEMA_VERSION = 2
+# v3：新增 usage_daily，按账号/邀请码统计每日报告与 PPT 次数。
+SCHEMA_VERSION = 3
 
 # 列表页只需要这些字段；完整问答和报告留在 payload 里，按需读取。
 SUMMARY_FIELDS = ("id", "candidate", "role", "created_at", "status",
@@ -33,6 +35,10 @@ class SessionStore:
             CREATE TABLE IF NOT EXISTS events (
                 seq INTEGER PRIMARY KEY AUTOINCREMENT, session_id TEXT NOT NULL, payload TEXT NOT NULL);
             CREATE INDEX IF NOT EXISTS events_session ON events(session_id, seq);
+            CREATE TABLE IF NOT EXISTS usage_daily (
+                owner TEXT NOT NULL, day TEXT NOT NULL, kind TEXT NOT NULL,
+                count INTEGER NOT NULL DEFAULT 0,
+                PRIMARY KEY (owner, day, kind));
         """)
         # 旧库没有 summary / report / owner 列：就地补齐，旧行读取时回退解析 payload。
         columns = {row[1] for row in self.db.execute("PRAGMA table_info(sessions)")}
@@ -63,6 +69,39 @@ class SessionStore:
                 return True
             except sqlite3.Error:
                 return False
+
+    # ---- 每日配额 ----
+
+    def consume_quota(self, owner: str, kind: str, limit: int, day: str | None = None) -> bool:
+        """占用一次当日配额；返回 False 表示已用完。
+
+        owner 为空（本地无登录/管理员）时不限制。按服务器本地日期重置。
+        """
+        if not owner or limit <= 0:
+            return True
+        day = day or datetime.now().strftime("%Y-%m-%d")
+        with self.lock, self.db:
+            row = self.db.execute(
+                "SELECT count FROM usage_daily WHERE owner=? AND day=? AND kind=?",
+                (owner, day, kind)).fetchone()
+            used = int(row[0]) if row else 0
+            if used >= limit:
+                return False
+            self.db.execute(
+                "INSERT INTO usage_daily(owner,day,kind,count) VALUES (?,?,?,1) "
+                "ON CONFLICT(owner,day,kind) DO UPDATE SET count=count+1",
+                (owner, day, kind))
+            return True
+
+    def quota_used(self, owner: str, kind: str, day: str | None = None) -> int:
+        if not owner:
+            return 0
+        day = day or datetime.now().strftime("%Y-%m-%d")
+        with self.lock:
+            row = self.db.execute(
+                "SELECT count FROM usage_daily WHERE owner=? AND day=? AND kind=?",
+                (owner, day, kind)).fetchone()
+            return int(row[0]) if row else 0
 
     def save(self, session, event_type=None, data=None, turn_id=None):
         with self.lock, self.db:

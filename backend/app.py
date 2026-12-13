@@ -605,7 +605,7 @@ def create_app(directory=None, adapter=None, recognizer=_AUTO):
         return {"outline": outline}
 
     @app.post("/api/slides")
-    def slides_build(body: SlideBuildInput):
+    def slides_build(body: SlideBuildInput, request: Request):
         """把用户确认过的大纲渲染成 .pptx。"""
         if len(json.dumps(body.outline, ensure_ascii=False)) > 60000:
             raise HTTPException(400, "大纲过大")
@@ -616,6 +616,13 @@ def create_app(directory=None, adapter=None, recognizer=_AUTO):
         if not slots.acquire(blocking=False):
             raise HTTPException(503, "正在生成其他 PPT，请稍后再试")
         try:
+            user = (getattr(request.state, "user", None)
+                    if app.state.auth.enabled() else None)
+            limit = env_int("DAILY_SLIDES_LIMIT", 10)
+            if (user and not is_admin(user)
+                    and not app.state.service.store.consume_quota(user, "slides", limit)):
+                raise HTTPException(
+                    429, f"这个账号今天的 PPT 生成次数已用完（{limit} 份/天），请明天再试")
             data = render_pptx(outline, body.theme)
         except SlideError as error:
             raise HTTPException(503, str(error)) from error

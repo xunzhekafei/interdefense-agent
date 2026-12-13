@@ -145,6 +145,8 @@ export WEB_ALLOWED_HOSTS="你的域名或隧道地址"
 | `SLIDES_PREVIEW_MAX_CONCURRENT` | 同时渲染的 PPT 预览数，默认 1（LibreOffice 很吃内存） |
 | `SLIDES_BUILD_MAX_CONCURRENT` | 同时生成的 PPT 文件数，默认 2 |
 | `SLIDES_OUTLINE_MAX_CONCURRENT` | 同时请求大模型生成大纲的数量，默认 3；占满时自动回退规则大纲 |
+| `DAILY_REPORT_LIMIT` | 每个账号/邀请码每天最多生成多少份报告，默认 10 |
+| `DAILY_SLIDES_LIMIT` | 每个账号/邀请码每天最多生成多少份 PPT，默认 10 |
 | `RATE_LIMIT_PER_MINUTE` | 每个已登录账号每分钟的 `/api/` 请求上限，默认 60；登录/邀请码接口按 IP 计 |
 | `RATE_LIMIT_SESSION_PER_HOUR` | 每场次每小时的请求上限，默认 30 |
 | `AUTH_SECRET` | 签名登录 cookie 的密钥；不设会自动生成 `.web-data/auth_secret` |

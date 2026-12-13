@@ -14,6 +14,7 @@ from script_units import normalize_script, segment, split_markers
 from settings import env_int
 
 from .agent_adapter import InterviewAgent
+from .auth import is_admin
 from .sessions import SessionStore
 
 # 流式增量不再逐条落库：攒到时间窗口或字符阈值再写。
@@ -279,6 +280,13 @@ class InterviewService:
                         "当前正在生成的报告较多，请等一两分钟再点「生成报告」")
                 report_slot = True
             try:
+                if action == "finish":
+                    owner = session.get("owner")
+                    limit = env_int("DAILY_REPORT_LIMIT", 10)
+                    if (owner and not is_admin(owner)
+                            and not self.store.consume_quota(owner, "reports", limit)):
+                        raise ValueError(
+                            f"这个账号今天的报告次数已用完（{limit} 场/天），请明天再试")
                 turn_id = uuid.uuid4().hex
                 cancel = threading.Event()
                 self.cancels[turn_id] = cancel

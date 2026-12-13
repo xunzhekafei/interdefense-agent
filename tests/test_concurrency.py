@@ -89,3 +89,54 @@ def test_preview_returns_503_when_busy(tmp_path):
             assert "预览" in response.json()["detail"]
     finally:
         app.state.preview_slots.release()
+
+
+def test_daily_quota_counts_per_owner_and_resets_by_day(tmp_path):
+    from backend.sessions import SessionStore
+    store = SessionStore(tmp_path / "interviews.sqlite3")
+    assert store.consume_quota("guest:p1", "reports", 2, day="2026-12-13")
+    assert store.consume_quota("guest:p1", "reports", 2, day="2026-12-13")
+    assert store.consume_quota("guest:p1", "reports", 2, day="2026-12-13") is False
+    assert store.consume_quota("guest:p2", "reports", 2, day="2026-12-13")
+    assert store.consume_quota("guest:p1", "slides", 2, day="2026-12-13")
+    # 换一天重新计数
+    assert store.consume_quota("guest:p1", "reports", 2, day="2026-12-14")
+    store.close()
+
+
+def test_report_quota_is_enforced_per_owner(tmp_path, monkeypatch):
+    monkeypatch.setenv("DAILY_REPORT_LIMIT", "1")
+    service = InterviewService(tmp_path, FakeAgent())
+    session = service.create("甲", "答辩", "", owner="trial")
+    session["messages"].append({
+        "id": "m1", "turn_id": "t1", "role": "user", "text": "回答",
+        "status": "completed", "input_mode": "text", "created_at": "2026-12-13",
+    })
+    service.store.save(session)
+    assert service.store.consume_quota("trial", "reports", 1)
+    try:
+        with pytest.raises(ValueError, match="次数已用完"):
+            service.submit(session["id"], "finish", request_id="req-123456")
+    finally:
+        service.close()
+
+
+def test_slides_quota_is_enforced_for_guest(tmp_path):
+    from backend.auth import add_user
+    add_user(tmp_path, "reviewer", "secret123")
+    app = create_app(tmp_path, FakeAgent(), recognizer=None)
+    with TestClient(app) as client:
+        created = client.app.state.participants.create(1)[0]
+        joined = client.post("/api/join", json={"code": created["code"],
+                                                "consent": True}).json()
+        user = joined["user"]
+        store = client.app.state.service.store
+        for _ in range(10):
+            assert store.consume_quota(user, "slides", 10)
+        response = client.post("/api/slides", json={
+            "outline": {"title": "测试", "slides": [
+                {"heading": "一", "bullets": ["a"], "note": ""}]},
+            "theme": "classic",
+        })
+        assert response.status_code == 429
+        assert "次数已用完" in response.json()["detail"]

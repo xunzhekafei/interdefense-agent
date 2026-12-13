@@ -450,7 +450,7 @@ npm run format
 | `WEB_ALLOWED_HOSTS` | 允许的 Host，逗号分隔；**公网部署必须**加上域名或隧道地址 |
 | `AUTH_SECRET` | 登录 cookie 的签名密钥；不设时自动生成 `.web-data/auth_secret` |
 | `AUTH_TTL_DAYS` | 登录有效期，默认 7 天 |
-| 并发闸门 | `TURN_MAX_CONCURRENT=8`（同时问答）、`REPORT_MAX_CONCURRENT=2`（同时报告）、`TRANSCRIBE_MAX_CONCURRENT=1`（同时转写）、`SLIDES_PREVIEW_MAX_CONCURRENT=1`（同时预览）；占满时分别排队或明确提示稍后再试 |
+| 并发与配额 | `TURN_MAX_CONCURRENT=8`（同时问答）、`REPORT_MAX_CONCURRENT=2`（同时报告）、`TRANSCRIBE_MAX_CONCURRENT=1`（同时转写）、`SLIDES_PREVIEW_MAX_CONCURRENT=1`（同时预览）；每个账号/邀请码每天最多 10 份报告、10 份 PPT（`DAILY_REPORT_LIMIT` / `DAILY_SLIDES_LIMIT`） |
 | 评审账号 | `.web-data/auth.json`，用 `python -m backend.auth add <用户名>` 创建。**没有这个文件时默认不启用登录** |
 | `ADMIN_USERS` | 能查看全部场次的账号，逗号分隔；试用者（邀请码）只能看到自己的记录 |
 | 邀请码 | `python -m backend.participants create --count N --channel 渠道` 批量生成；试用者输码即进入，不需要密码 |
