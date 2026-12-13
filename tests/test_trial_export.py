@@ -3,8 +3,8 @@
 import json
 import sqlite3
 
-from tools.trial_export import (build_summary, labels_for, load_sessions,
-                                pair_rounds, rows_for)
+from tools.trial_export import (build_summary, labels_for, load_channels,
+                                load_sessions, pair_rounds, rows_for)
 
 
 def _session(name, created, overall, dims, covered=2, total=4, asked=4, scored=3):
@@ -102,3 +102,31 @@ def test_missing_database_exits(tmp_path):
     import pytest
     with pytest.raises(SystemExit):
         load_sessions(tmp_path / "nope.sqlite3")
+
+
+def test_owner_and_channel_are_used(tmp_path):
+    """新场次按 owner 匿名化，并带出邀请码渠道。"""
+    db_path = tmp_path / "interviews.sqlite3"
+    db = sqlite3.connect(db_path)
+    db.execute("CREATE TABLE sessions (id TEXT PRIMARY KEY, payload TEXT, summary TEXT, "
+               "report TEXT, owner TEXT)")
+    session = _session("甲", "2026-11-01", 5, {})
+    session["owner"] = "guest:p1"
+    db.execute("INSERT INTO sessions VALUES (?,?,?,?,?)",
+               (session["id"], json.dumps(session, ensure_ascii=False), None,
+                json.dumps(session["report"], ensure_ascii=False), "guest:p1"))
+    db.commit()
+    db.close()
+
+    participants = sqlite3.connect(tmp_path / "participants.sqlite3")
+    participants.execute("CREATE TABLE participants (id TEXT PRIMARY KEY, channel TEXT)")
+    participants.execute("INSERT INTO participants VALUES ('p1', 'campus')")
+    participants.commit()
+    participants.close()
+
+    loaded = load_sessions(db_path)
+    labels = labels_for(loaded, include_names=False)
+    rows = rows_for(loaded, labels, load_channels(db_path))
+    assert labels["guest:p1"] == "P01"
+    assert rows[0]["channel"] == "campus"
+    assert rows[0]["participant"] == "P01"

@@ -1794,6 +1794,44 @@ meter::-webkit-meter-optimum-value {
   color: #a34f38;
   font-size: 12px;
 }
+.login-tabs {
+  display: flex;
+  gap: 6px;
+  margin: 16px 0 18px;
+  border-bottom: 1px solid #e4e9df;
+}
+.login-tabs button {
+  border: 0;
+  background: none;
+  padding: 7px 10px;
+  color: #8a9585;
+  font-size: 12px;
+  cursor: pointer;
+  border-bottom: 2px solid transparent;
+  margin-bottom: -1px;
+}
+.login-tabs button.active {
+  color: #1d3630;
+  border-bottom-color: #ca7349;
+  font-weight: 600;
+}
+.login-card form > p {
+  margin: 0 0 16px;
+  color: #8a9585;
+  font-size: 12px;
+}
+.consent-check {
+  display: flex !important;
+  align-items: flex-start;
+  gap: 8px;
+  line-height: 1.55;
+}
+.consent-check input[type="checkbox"] {
+  width: auto;
+  margin: 2px 0 0;
+  padding: 0;
+  flex: none;
+}
 .logout {
   margin-top: 12px;
   padding: 0;

@@ -143,7 +143,8 @@ class InterviewService:
     # ---- 场次操作 ----
 
     def create(self, candidate, role, background, pressure="标准", mode="text",
-               rounds=DEFAULT_ROUNDS, scene="interview", script="", focus_from=None):
+               rounds=DEFAULT_ROUNDS, scene="interview", script="", focus_from=None,
+               owner=None):
         """新建场次。
 
         ``scene`` 取 interview / defense / presentation；答辩与课程汇报会先把
@@ -160,11 +161,13 @@ class InterviewService:
                 previous = self.store.get(focus_from)
             except KeyError:
                 raise ValueError("上一场次不存在，无法继承检验点") from None
+            if owner is not None and previous.get("owner") != owner:
+                raise ValueError("上一场次不存在，无法继承检验点")
             focus = focus_items(previous.get("summary_card") or {},
                                 previous.get("units") or [])
         session = dict(id=uuid.uuid4().hex, candidate=candidate, role=role, background=background,
                        pressure=pressure, mode=mode, rounds=rounds, created_at=now(),
-                       scene=scene, script=text, units=units,
+                       scene=scene, script=text, units=units, owner=owner,
                        focus=focus, focus_from=focus_from,
                        status="ready", active_turn=None, messages=[], report=None, seq=0,
                        error=None, last_action=None, requests=[])

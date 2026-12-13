@@ -68,15 +68,49 @@ docker compose up --build -d
 镜像里默认 `APP_ENV=prod`，`/docs`、`/redoc`、`/openapi.json` 关闭；数据目录
 `./.web-data` 挂载到宿主机。升级时 `git pull && docker compose up --build -d`。
 
-## 三、建评审账号
+## 三、账号、管理员与邀请码
+
+**管理员 / 评审账号**（能查看全部场次）：
 
 ```bash
-.venv/bin/python -m backend.auth add reviewer
+.venv/bin/python -m backend.auth add admin
 # 交互式输入密码（至少 6 位）
 .venv/bin/python -m backend.auth list
 ```
 
-可以建多个账号。账号写在 `.web-data/auth.json`，**不会进 git**。
+然后在服务环境文件里指定管理员，否则没有账号拥有全局视图：
+
+```bash
+# /etc/interdefense.env
+ADMIN_USERS=admin
+```
+
+**试用者邀请码**（每人一个码，输码即进入，不需要密码）：
+
+```bash
+.venv/bin/python -m backend.participants create --count 30 --channel campus
+# 输出：邀请码 / 渠道 / 标签 / 参与者 ID
+.venv/bin/python -m backend.participants list
+.venv/bin/python -m backend.participants revoke <邀请码>   # 撤销后已签发的 token 也失效
+```
+
+- 场次按账号隔离：邀请码用户只能看到自己的练习记录，管理员看全部。
+- 邀请码可重复输入（换设备/清 Cookie 后回到同一个参与者），**不要多人共用一个码**。
+- 参与者数据在 `.web-data/participants.sqlite3`，和面试库一样不进 git。
+
+**升级已有部署**：旧场次没有 owner，默认只有管理员能看到。确认归属后可以这样回填：
+
+```bash
+.venv/bin/python - <<'PY'
+import sqlite3
+db = sqlite3.connect(".web-data/interviews.sqlite3")
+db.execute("UPDATE sessions SET owner='trial' WHERE owner IS NULL")
+db.commit()
+print("updated", db.total_changes)
+PY
+```
+
+账号写在 `.web-data/auth.json`，**不会进 git**。
 
 ## 四、启动
 

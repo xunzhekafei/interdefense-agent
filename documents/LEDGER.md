@@ -1059,6 +1059,53 @@ section / agenda。条目约定：卡片/流程/图标/长文「标题：说明�
 **说明**：组员发来的 `04_答辩复盘报告_安全帽检测示例.pdf` 里没有覆盖率，是因为旧版
 `to_pdf` 根本没渲染这部分；重新导出即可看到。网页点 U 编号需要刷新到新构建的前端。
 
+## 2026-12-13 多用户隔离与邀请码（已完成）
+
+**产品决定**：试用者走「邀请码自动开户」，一个码一个身份，不用账号密码；
+管理员账号（`ADMIN_USERS`）才能查看全部场次。宣传前必须先隔离，否则任何登录账号
+都能看到所有人的讲稿和问答。
+
+**后端**
+- `backend/participants.py`：邀请码参与者表（渠道、同意时间、最后访问、撤销）。
+  CLI：`python -m backend.participants create/list/revoke`。
+- `backend/auth.py`：新增 guest token（`guest:<参与者ID>`）与 `ADMIN_USERS` 判断；
+  撤销邀请码后，已签发的 token 在中间件里立即失效。
+- `backend/sessions.py`：schema v2，新增 `owner` 列与索引；列表/画像/读取全部支持
+  按 owner 过滤；老场次 owner 为 NULL，只有管理员可见，读取时自动把列值补回 payload。
+- `backend/app.py`：
+  - 新增 `POST /api/join`：邀请码 + 勾选同意 → 签发 guest token；
+  - 在鉴权中间件统一校验 `/api/sessions/{id}` 归属，越权按 404 处理，
+    覆盖详情/删除/报告/摘要卡/转写，避免新路由漏检查；
+  - 列表与成长画像按当前账号过滤；WebSocket 建连时也校验 owner；
+  - 限流键从 IP 改为「已登录账号优先」，避免反代后全站共用 127.0.0.1 额度。
+- `backend/service.py`：创建场次写入 owner；继承上一场检验点时校验归属。
+
+**前端**
+- 登录页改为两个入口：默认「邀请码进入」（输码 + 同意数据说明），
+  第二个「账号登录」给管理员/评审。
+- 侧栏对邀请码用户显示「试用参与者」，不暴露内部 ID。
+
+**数据导出**
+- `tools/trial_export.py` 优先按 owner 匿名化，CSV 新增「渠道」列；
+  从 `participants.sqlite3` 读取渠道，兼容没有 owner 列的旧库。
+
+**验证**
+- 后端 **460 passed / 2 skipped**；新增参与者、guest token、跨用户越权、
+  管理员全量、撤销邀请码、导出渠道等测试。
+- 前端 tsc / eslint / vitest 12 / build 通过。
+
+**上线步骤（服务器）**
+1. `git pull` → `pip install -r requirements-web.txt`（无新依赖）→ `npm run build` → 重启；
+2. `.venv/bin/python -m backend.auth add admin`；
+3. `/etc/interdefense.env` 加 `ADMIN_USERS=admin`；
+4. `.venv/bin/python -m backend.participants create --count N --channel ...` 生成邀请码；
+5. 现有 2 场老数据如归 trial，按 `documents/DEPLOYMENT.md` §三 回填 owner。
+
+**下一步 / 待验证**
+- 并发闸门：报告生成 2–3 路、转写 1–2 路、PPT 预览 1 路；上线压测。
+- 每人场次配额与「删除我的全部数据」；管理员查看参与者渠道的前端入口。
+- 真实邀请码走查：两人同时登录，确认互相看不到记录与画像。
+
 ## 用户/产品决定（代码里看不到的）
 
 - 2026-11-24 选三场景：答辩 + 课程汇报 + 面试，面试保留为能力底座（不是纯答辩产品）。

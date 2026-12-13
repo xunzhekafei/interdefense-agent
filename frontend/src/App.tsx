@@ -848,7 +848,7 @@ export default function App() {
                 setAuth({ user: null, enabled: true });
               }}
             >
-              退出登录（{auth.user}）
+              退出登录（{auth.user.startsWith("guest:") ? "试用参与者" : auth.user}）
             </button>
           )}
         </div>

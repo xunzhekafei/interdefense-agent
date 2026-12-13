@@ -30,8 +30,12 @@ def load_sessions(db_path: Path) -> list[dict]:
         raise SystemExit(f"找不到数据库：{db_path}")
     db = sqlite3.connect(f"file:{db_path}?mode=ro", uri=True)
     db.row_factory = sqlite3.Row
+    columns = {row[1] for row in db.execute("PRAGMA table_info(sessions)")}
+    has_owner = "owner" in columns
+    query = ("SELECT id, payload, report, owner FROM sessions" if has_owner
+             else "SELECT id, payload, report FROM sessions")
     rows = []
-    for row in db.execute("SELECT id, payload, report FROM sessions"):
+    for row in db.execute(query):
         try:
             session = json.loads(row["payload"])
         except (TypeError, json.JSONDecodeError):
@@ -41,17 +45,39 @@ def load_sessions(db_path: Path) -> list[dict]:
                 session.setdefault("report", json.loads(row["report"]))
             except json.JSONDecodeError:
                 pass
+        if has_owner and row["owner"]:
+            session["owner"] = row["owner"]
         rows.append(session)
     db.close()
     rows.sort(key=lambda item: item.get("created_at") or "")
     return rows
 
 
+def load_channels(db_path: Path) -> dict:
+    """owner（guest:<id>）→ 邀请码渠道；没有参与者库时返回空表。"""
+    path = Path(db_path).with_name("participants.sqlite3")
+    if not path.is_file():
+        return {}
+    db = sqlite3.connect(f"file:{path}?mode=ro", uri=True)
+    db.row_factory = sqlite3.Row
+    result = {}
+    for row in db.execute("SELECT id, channel FROM participants"):
+        if row["channel"]:
+            result[f"guest:{row['id']}"] = row["channel"]
+    db.close()
+    return result
+
+
+def _identity(session: dict) -> str:
+    """优先用账号/邀请码身份，老数据退回候选人姓名。"""
+    return session.get("owner") or session.get("candidate") or "未命名"
+
+
 def labels_for(sessions: list[dict], include_names: bool) -> dict:
     if include_names:
-        return {s.get("candidate") or "未命名": s.get("candidate") or "未命名" for s in sessions}
-    names = sorted({s.get("candidate") or "未命名" for s in sessions})
-    return {name: f"P{index:02d}" for index, name in enumerate(names, 1)}
+        return {_identity(s): s.get("candidate") or _identity(s) for s in sessions}
+    keys = sorted({_identity(s) for s in sessions})
+    return {key: f"P{index:02d}" for index, key in enumerate(keys, 1)}
 
 
 def _report(session: dict) -> dict:
@@ -75,7 +101,8 @@ def _counts(session: dict, report: dict) -> dict:
     }
 
 
-def rows_for(sessions: list[dict], labels: dict) -> list[dict]:
+def rows_for(sessions: list[dict], labels: dict, channels: dict | None = None) -> list[dict]:
+    channels = channels or {}
     result = []
     for session in sessions:
         report = _report(session)
@@ -83,8 +110,11 @@ def rows_for(sessions: list[dict], labels: dict) -> list[dict]:
             continue
         counts = _counts(session, report)
         created = session.get("created_at") or ""
+        owner = session.get("owner") or ""
         result.append({
-            "participant": labels.get(session.get("candidate") or "未命名", "—"),
+            "participant": labels.get(_identity(session), "—"),
+            "channel": channels.get(owner, ""),
+            "owner": owner,
             "date": created[:10],
             "created_at": created,
             "session_id": session.get("id"),
@@ -106,12 +136,13 @@ def write_csv(rows: list[dict], path: Path) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     with path.open("w", encoding="utf-8-sig", newline="") as handle:
         writer = csv.writer(handle)
-        writer.writerow(["参与人", "日期", "场次", "场景", "目标轮数", "有效作答", "计分题数",
-                         "未计分", "单元覆盖", "覆盖段/总段", "总分", "维度得分"])
+        writer.writerow(["参与人", "渠道", "日期", "场次", "场景", "目标轮数", "有效作答",
+                         "计分题数", "未计分", "单元覆盖", "覆盖段/总段", "总分", "维度得分"])
         for row in rows:
             dims = "；".join(f"{name} {value}" for name, value in row["dims"].items())
             writer.writerow([
-                row["participant"], row["date"], row["session_id"], row["scene"],
+                row["participant"], row["channel"] or "-", row["date"],
+                row["session_id"], row["scene"],
                 row["rounds"], row["answered"], row["scored"], row["skipped"],
                 f"{row['coverage']}" if row["coverage"] is not None else "",
                 f"{row['covered']}/{row['units']}" if row["units"] else "",
@@ -237,7 +268,7 @@ def main(argv=None) -> int:
         print("数据库里没有场次记录。")
         return 1
     labels = labels_for(sessions, args.names)
-    rows = rows_for(sessions, labels)
+    rows = rows_for(sessions, labels, load_channels(Path(args.db)))
     pairs = pair_rounds(rows)
 
     out = Path(args.out)

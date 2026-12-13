@@ -44,6 +44,7 @@
 | 移动端（PWA） | 可安装到手机桌面（`manifest` + Service Worker），独立窗口全屏、竖屏布局、安全区内边距、输入框 16px 防 iOS 自动缩放。静态资源离线可用，`/api` 与 WebSocket **永不缓存**。安装需要 HTTPS（或 localhost） |
 | Android 客户端 | `android/` 原生练习端（Kotlin + Compose）：登录 → 粘贴讲稿 → 摘要卡确认 → 追问对话（录音上传服务端转写）→ 结论层报告；完整复盘仍在电脑端。登录支持 `Authorization: Bearer`，不依赖浏览器 cookie。已编译出 debug APK，详见 `android/README.md` |
 | Web 场次管理 | 独立场次、完整问答保存、历史记录、报告 JSON 下载。**立即结束**：保留记录直接出报告，或删除这一场（无需先答完） |
+| 多用户与邀请码 | 邀请码输码即进入，无需注册；每个账号/邀请码只能看到自己的场次与成长画像。管理员（`ADMIN_USERS`）可查看全部并导出试用数据。首次进入需勾选数据使用说明，撤销邀请码会让已签发的 token 立即失效 |
 | 运行恢复 | 取消、重试、提交去重、断线后恢复快照、服务重启后保留未完成记录 |
 | 题库检索 | 内置 11073 道 AI、前端、后端、Android、iOS、DevOps、数据工程、PHP、Node、算法与产品岗位题，支持中英文关键词、类别、岗位和阶段筛选 |
 | CLI 运行时 | 32 个主工具、hooks、任务图、记忆、上下文压缩、cron、子代理、团队、MCP 与 workflow |
@@ -450,6 +451,8 @@ npm run format
 | `AUTH_SECRET` | 登录 cookie 的签名密钥；不设时自动生成 `.web-data/auth_secret` |
 | `AUTH_TTL_DAYS` | 登录有效期，默认 7 天 |
 | 评审账号 | `.web-data/auth.json`，用 `python -m backend.auth add <用户名>` 创建。**没有这个文件时默认不启用登录** |
+| `ADMIN_USERS` | 能查看全部场次的账号，逗号分隔；试用者（邀请码）只能看到自己的记录 |
+| 邀请码 | `python -m backend.participants create --count N --channel 渠道` 批量生成；试用者输码即进入，不需要密码 |
 | `WEB_LLM_TIMEOUT` | Web 端模型调用超时（秒），默认 300。**别调小**——报告生成是分钟级的，见下面的常见问题 |
 | `WEB_LLM_RETRIES` | Web 端 SDK 重试次数，默认 1 |
 | `WEB_SPEECH` | 设 `off` 关闭语音转文字（装了依赖但不想用时） |

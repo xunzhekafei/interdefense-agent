@@ -35,11 +35,22 @@ logger = logging.getLogger(__name__)
 COOKIE = "interview_session"
 TTL_SECONDS = env_int("AUTH_TTL_DAYS", 7) * 86400
 PBKDF2_ROUNDS = 200_000
+GUEST_PREFIX = "guest:"
 
 # 登录限流：第 5 次失败开始锁 60 秒，再失败逐次翻倍，最多 15 分钟
 LOGIN_MAX_FAILURES = 5
 LOGIN_LOCK_SECONDS = 60
 LOGIN_MAX_LOCK_SECONDS = 900
+
+
+def admin_users() -> set[str]:
+    """能查看全部场次的账号，逗号分隔；不配置时没有任何人拥有全局视图。"""
+    raw = os.environ.get("ADMIN_USERS", "")
+    return {item.strip() for item in raw.split(",") if item.strip()}
+
+
+def is_admin(username: str | None) -> bool:
+    return bool(username) and username in admin_users()
 
 
 def _b64(raw: bytes) -> str:
@@ -220,10 +231,25 @@ class AuthStore:
         signature = _b64(hmac.new(self._secret(), payload.encode(), hashlib.sha256).digest())
         return f"{payload}.{signature}"
 
+    def issue_guest(self, participant_id: str) -> str:
+        """邀请码用户：没有密码，token 本身就是身份。
+
+        不复用 users 表：访客不参与版本号/登出撤销，过期或换码即失效；
+        服务端要收回访问权时，把邀请码/参与者标记为 revoked 即可。
+        """
+        payload = _b64(json.dumps(
+            {"g": str(participant_id), "exp": int(time.time()) + TTL_SECONDS},
+            ensure_ascii=False).encode())
+        signature = _b64(hmac.new(self._secret(), payload.encode(), hashlib.sha256).digest())
+        return f"{payload}.{signature}"
+
     def check(self, token: str | None) -> str | None:
         data = self._parse(token)
         if data is None:
             return None
+        guest = str(data.get("g") or "")
+        if guest:
+            return f"{GUEST_PREFIX}{guest}"
         username = str(data.get("u") or "")
         if not username:
             return None

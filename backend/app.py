@@ -23,7 +23,8 @@ from interview_spec import DEFAULT_ROUNDS
 from logging_setup import new_request_id, request_id_var, setup as setup_logging
 from settings import env_flag, env_int
 
-from .auth import COOKIE, TTL_SECONDS, AuthStore
+from .auth import COOKIE, GUEST_PREFIX, TTL_SECONDS, AuthStore, is_admin
+from .participants import ParticipantStore
 from .metrics import Metrics
 from .profile import build_profile
 from .ratelimit import RateLimiter
@@ -159,6 +160,12 @@ class LoginInput(BaseModel):
     password: str = Field(min_length=1, max_length=200)
 
 
+class JoinInput(BaseModel):
+    model_config = ConfigDict(str_strip_whitespace=True)
+    code: str = Field(min_length=1, max_length=40)
+    consent: bool = False
+
+
 def _disk_has_space(path: Path, minimum: int = 100 * 1024 * 1024) -> bool:
     """给 /readyz 的磁盘检查；目录不存在或不可读都算失败。"""
     try:
@@ -174,12 +181,14 @@ def create_app(directory=None, adapter=None, recognizer=_AUTO):
     @asynccontextmanager
     async def lifespan(app):
         app.state.service = InterviewService(data_dir, adapter)
+        app.state.participants = ParticipantStore(data_dir)
         # 语音能力在启动时解析一次：_AUTO → 按环境试建；显式 None → 关闭语音。
         # 这里只构建识别器对象，**不加载模型**（首次转写或预热接口才加载）。
         app.state.recognizer = _build_recognizer() if recognizer is _AUTO else recognizer
         try:
             yield
         finally:
+            app.state.participants.close()
             await asyncio.to_thread(app.state.service.close)
 
     # 公网/容器生产环境关闭 Swagger/OpenAPI，避免把完整 API 结构暴露出去。
@@ -251,14 +260,29 @@ def create_app(directory=None, adapter=None, recognizer=_AUTO):
         if not auth.enabled():
             return await call_next(request)
         path = request.url.path
-        # 登录本身和健康检查必须公开；静态页面也要能加载出登录页。
-        if not path.startswith("/api/") or path in ("/api/health", "/api/login", "/api/logout"):
+        # 登录、邀请码和健康检查必须公开；静态页面也要能加载出登录页。
+        if not path.startswith("/api/") or path in (
+                "/api/health", "/api/login", "/api/logout", "/api/join"):
             return await call_next(request)
         user = auth.check(request_token(request))
         if user is None:
-            from fastapi.responses import JSONResponse
             return JSONResponse({"detail": "请先登录"}, status_code=401)
+        if user.startswith(GUEST_PREFIX):
+            participant = app.state.participants.get(user[len(GUEST_PREFIX):])
+            if not participant or participant.get("revoked"):
+                return JSONResponse({"detail": "邀请码已失效，请重新进入"}, status_code=401)
         request.state.user = user
+        # 场次归属在这一层统一校验：列表/详情/删除/报告/摘要卡/转写都走同一套规则，
+        # 避免某个新路由忘了加检查。越权与不存在都返回 404，不泄露场次是否存在。
+        parts = [part for part in path.split("/") if part]
+        if (len(parts) >= 3 and parts[:2] == ["api", "sessions"] and parts[2]
+                and not is_admin(user)):
+            try:
+                owned = app.state.service.store.get(parts[2])
+            except KeyError:
+                owned = None
+            if owned is not None and owned.get("owner") != user:
+                return JSONResponse({"detail": "找不到面试场次"}, status_code=404)
         return await call_next(request)
 
     @app.middleware("http")
@@ -270,8 +294,10 @@ def create_app(directory=None, adapter=None, recognizer=_AUTO):
         parts = path.split("/")
         session_id = (parts[3] if len(parts) >= 4 and parts[1:3] == ["api", "sessions"]
                       else None)
+        # 反代后 client.host 都是 127.0.0.1；已登录用户按账号计数，避免全站共享一个 IP 额度。
         ip = request.client.host if request.client else "unknown"
-        allowed, retry = request.app.state.rate_limiter.check(ip, session_id)
+        key = getattr(request.state, "user", None) or ip
+        allowed, retry = request.app.state.rate_limiter.check(key, session_id)
         if not allowed:
             return JSONResponse(
                 {"detail": "请求过于频繁，请稍后再试"},
@@ -382,17 +408,44 @@ def create_app(directory=None, adapter=None, recognizer=_AUTO):
         response.set_cookie(COOKIE, token, max_age=TTL_SECONDS, httponly=True,
                             samesite="lax", secure=secure, path="/")
         # token 同时返回给原生客户端：它不用管 cookie，放进 Authorization 头即可。
-        return {"user": body.username, "enabled": True, "token": token}
+        return {"user": body.username, "enabled": True, "token": token,
+                "admin": is_admin(body.username)}
+
+    @app.post("/api/join")
+    def join(body: JoinInput, request: Request, response: Response):
+        """邀请码开户：试用者不用账号密码，输码即进入自己的独立空间。"""
+        auth = app.state.auth
+        if not auth.enabled():
+            raise HTTPException(400, "当前未启用登录，无需邀请码")
+        if not body.consent:
+            raise HTTPException(400, "请先同意数据使用说明")
+        participant = app.state.participants.redeem(body.code, consent=True)
+        if participant is None:
+            raise HTTPException(404, "邀请码无效或已被撤销")
+        user = f"{GUEST_PREFIX}{participant['id']}"
+        token = auth.issue_guest(participant["id"])
+        secure = (request.url.scheme == "https"
+                  or request.headers.get("x-forwarded-proto") == "https")
+        response.set_cookie(COOKIE, token, max_age=TTL_SECONDS, httponly=True,
+                            samesite="lax", secure=secure, path="/")
+        return {
+            "user": user, "enabled": True, "token": token, "admin": False,
+            "participant": {
+                "id": participant["id"],
+                "channel": participant.get("channel") or "",
+                "consented_at": participant.get("consent_at"),
+            },
+        }
 
     @app.get("/api/me")
     def me(request: Request):
         auth = app.state.auth
         if not auth.enabled():
-            return {"user": None, "enabled": False}
+            return {"user": None, "enabled": False, "admin": False}
         user = auth.check(request_token(request))
         if user is None:
             raise HTTPException(401, "请先登录")
-        return {"user": user, "enabled": True}
+        return {"user": user, "enabled": True, "admin": is_admin(user)}
 
     @app.post("/api/logout")
     def logout(request: Request, response: Response):
@@ -403,20 +456,30 @@ def create_app(directory=None, adapter=None, recognizer=_AUTO):
         response.delete_cookie(COOKIE, path="/")
         return {"ok": True}
 
+    def _scope(request: Request):
+        """None = 管理员/未启用鉴权（看全部）；否则只返回这个账号自己的数据。"""
+        auth = app.state.auth
+        if not auth.enabled():
+            return None
+        user = getattr(request.state, "user", None)
+        return None if is_admin(user) else (user or "")
+
     @app.get("/api/sessions")
-    def sessions():
+    def sessions(request: Request):
         # 只读摘要列：列表页不需要完整问答和报告，避免每次刷新反序列化整库。
-        return app.state.service.store.summaries()
+        return app.state.service.store.summaries(_scope(request))
 
     @app.get("/api/profile")
-    def profile():
+    def profile(request: Request):
         """跨场次能力画像：只聚合已生成报告的场次，不调用模型。"""
-        return build_profile(app.state.service.store.list_reports())
+        return build_profile(app.state.service.store.list_reports(_scope(request)))
 
     @app.post("/api/sessions", status_code=201)
-    def create_session(body: SessionInput):
+    def create_session(body: SessionInput, request: Request):
+        auth = app.state.auth
+        owner = getattr(request.state, "user", None) if auth.enabled() else None
         try:
-            return app.state.service.create(**body.model_dump())
+            return app.state.service.create(**body.model_dump(), owner=owner)
         except ValueError as error:
             raise HTTPException(400, str(error))
 
@@ -663,10 +726,16 @@ def create_app(directory=None, adapter=None, recognizer=_AUTO):
     @app.websocket("/api/sessions/{session_id}/ws")
     async def socket(websocket: WebSocket, session_id: str):
         auth = app.state.auth
-        if auth.enabled() and auth.check(websocket_token(websocket)) is None:
+        user = auth.check(websocket_token(websocket)) if auth.enabled() else None
+        if auth.enabled() and user is None:
             # reason 让前端能区分「没登录」和「场次不存在」
             await websocket.close(code=1008, reason="unauthorized")
             return
+        if user and user.startswith(GUEST_PREFIX):
+            participant = app.state.participants.get(user[len(GUEST_PREFIX):])
+            if not participant or participant.get("revoked"):
+                await websocket.close(code=1008, reason="unauthorized")
+                return
         origin = websocket.headers.get("origin")
         if origin and origin not in _allowed_origins(websocket):
             await websocket.close(code=1008)
@@ -675,6 +744,9 @@ def create_app(directory=None, adapter=None, recognizer=_AUTO):
         try:
             state = service.snapshot(session_id)
         except KeyError:
+            await websocket.close(code=1008)
+            return
+        if auth.enabled() and not is_admin(user) and state.get("owner") != user:
             await websocket.close(code=1008)
             return
         await websocket.accept()

@@ -5,11 +5,12 @@ import threading
 from pathlib import Path
 
 # 库结构版本：新增列/表时递增；旧库在打开时自动补齐。
-SCHEMA_VERSION = 1
+# v2：场次增加 owner，用于多用户隔离。
+SCHEMA_VERSION = 2
 
 # 列表页只需要这些字段；完整问答和报告留在 payload 里，按需读取。
 SUMMARY_FIELDS = ("id", "candidate", "role", "created_at", "status",
-                  "mode", "rounds", "pressure", "scene")
+                  "mode", "rounds", "pressure", "scene", "owner")
 
 
 def _summary(session):
@@ -28,16 +29,17 @@ class SessionStore:
         self.db.executescript("""
             CREATE TABLE IF NOT EXISTS sessions (
                 id TEXT PRIMARY KEY, payload TEXT NOT NULL,
-                summary TEXT, report TEXT);
+                summary TEXT, report TEXT, owner TEXT);
             CREATE TABLE IF NOT EXISTS events (
                 seq INTEGER PRIMARY KEY AUTOINCREMENT, session_id TEXT NOT NULL, payload TEXT NOT NULL);
             CREATE INDEX IF NOT EXISTS events_session ON events(session_id, seq);
         """)
-        # 旧库没有 summary / report 列：就地补齐，旧行读取时回退解析 payload。
+        # 旧库没有 summary / report / owner 列：就地补齐，旧行读取时回退解析 payload。
         columns = {row[1] for row in self.db.execute("PRAGMA table_info(sessions)")}
-        for name in ("summary", "report"):
+        for name in ("summary", "report", "owner"):
             if name not in columns:
                 self.db.execute(f"ALTER TABLE sessions ADD COLUMN {name} TEXT")
+        self.db.execute("CREATE INDEX IF NOT EXISTS sessions_owner ON sessions(owner)")
         version = self.db.execute("PRAGMA user_version").fetchone()[0]
         if version > SCHEMA_VERSION:
             raise RuntimeError(f"数据库版本 {version} 高于当前代码支持的 {SCHEMA_VERSION}")
@@ -72,19 +74,35 @@ class SessionStore:
                 session["seq"] = cursor.lastrowid
                 event["seq"] = cursor.lastrowid
             report = session.get("report")
+            # 老场次的 payload 里没有 owner：保存时沿用数据库列，避免被 None 覆盖。
+            owner_value = session.get("owner")
+            if "owner" not in session:
+                current = self.db.execute(
+                    "SELECT owner FROM sessions WHERE id=?", (session["id"],)).fetchone()
+                owner_value = current[0] if current else None
+            session.setdefault("owner", owner_value)
             self.db.execute(
-                "INSERT OR REPLACE INTO sessions(id,payload,summary,report) VALUES (?,?,?,?)",
+                "INSERT OR REPLACE INTO sessions(id,payload,summary,report,owner) "
+                "VALUES (?,?,?,?,?)",
                 (session["id"], json.dumps(session, ensure_ascii=False),
                  json.dumps(_summary(session), ensure_ascii=False),
-                 json.dumps(report, ensure_ascii=False) if report is not None else None))
+                 json.dumps(report, ensure_ascii=False) if report is not None else None,
+                 owner_value))
             return event
 
-    def get(self, session_id):
+    def get(self, session_id, owner=None):
+        """owner 不为 None 时校验归属；越权与不存在都抛 KeyError，避免泄露场次是否存在。"""
         with self.lock:
-            row = self.db.execute("SELECT payload FROM sessions WHERE id=?", (session_id,)).fetchone()
+            row = self.db.execute(
+                "SELECT payload, owner FROM sessions WHERE id=?", (session_id,)).fetchone()
             if not row:
                 raise KeyError(session_id)
-            return json.loads(row[0])
+            session = json.loads(row[0])
+            if "owner" not in session:
+                session["owner"] = row[1]
+            if owner is not None and session.get("owner") != owner:
+                raise KeyError(session_id)
+            return session
 
     def exists(self, session_id):
         with self.lock:
@@ -94,21 +112,38 @@ class SessionStore:
         with self.lock:
             return [json.loads(row[0]) for row in self.db.execute("SELECT payload FROM sessions ORDER BY rowid DESC")]
 
-    def summaries(self):
-        """列表页/删除校验用的轻量视图：不解析完整问答和报告。"""
-        with self.lock:
-            rows = self.db.execute(
-                "SELECT summary, payload FROM sessions ORDER BY rowid DESC").fetchall()
-        return [json.loads(summary) if summary else _summary(json.loads(payload))
-                for summary, payload in rows]
+    def summaries(self, owner=None):
+        """列表页/删除校验用的轻量视图：不解析完整问答和报告。
 
-    def list_reports(self):
-        """成长画像只关心报告本身；返回摘要 + report，仍不解析 messages。"""
+        ``owner=None`` 表示管理员视图；普通用户必须传自己的 owner。
+        """
+        query = "SELECT summary, payload, owner FROM sessions"
+        params: tuple = ()
+        if owner is not None:
+            query += " WHERE owner=?"
+            params = (owner,)
+        query += " ORDER BY rowid DESC"
         with self.lock:
-            rows = self.db.execute(
-                "SELECT summary, report, payload FROM sessions ORDER BY rowid DESC").fetchall()
+            rows = self.db.execute(query, params).fetchall()
         result = []
-        for summary, report, payload in rows:
+        for summary, payload, row_owner in rows:
+            item = json.loads(summary) if summary else _summary(json.loads(payload))
+            item["owner"] = row_owner
+            result.append(item)
+        return result
+
+    def list_reports(self, owner=None):
+        """成长画像只关心报告本身；返回摘要 + report，仍不解析 messages。"""
+        query = "SELECT summary, report, payload, owner FROM sessions"
+        params: tuple = ()
+        if owner is not None:
+            query += " WHERE owner=?"
+            params = (owner,)
+        query += " ORDER BY rowid DESC"
+        with self.lock:
+            rows = self.db.execute(query, params).fetchall()
+        result = []
+        for summary, report, payload, row_owner in rows:
             if summary:
                 item = json.loads(summary)
                 item["report"] = json.loads(report) if report is not None else None
@@ -116,6 +151,7 @@ class SessionStore:
                 session = json.loads(payload)
                 item = _summary(session)
                 item["report"] = session.get("report")
+            item["owner"] = row_owner
             result.append(item)
         return result
 

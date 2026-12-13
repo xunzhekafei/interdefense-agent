@@ -148,7 +148,7 @@ export async function transcribe(
   return (await response.json()).text as string;
 }
 
-export type AuthState = { user: string | null; enabled: boolean };
+export type AuthState = { user: string | null; enabled: boolean; admin?: boolean };
 
 /** 当前登录状态。401 表示「启用了鉴权但没登录」。 */
 export async function me(): Promise<AuthState> {
@@ -166,6 +166,19 @@ export async function login(username: string, password: string): Promise<AuthSta
   });
   if (!response.ok) {
     throw new Error(await readError(response, "用户名或密码错误"));
+  }
+  return response.json();
+}
+
+/** 邀请码进入：返回的 user 是 guest:<id>，之后的场次都归属这个身份。 */
+export async function join(code: string, consent: boolean): Promise<AuthState> {
+  const response = await request("/api/join", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ code, consent }),
+  });
+  if (!response.ok) {
+    throw new Error(await readError(response, "邀请码无效或已被撤销"));
   }
   return response.json();
 }
