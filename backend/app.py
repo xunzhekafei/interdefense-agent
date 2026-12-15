@@ -24,6 +24,7 @@ from interview_spec import DEFAULT_ROUNDS
 from logging_setup import new_request_id, request_id_var, setup as setup_logging
 from settings import env_flag, env_int
 
+from . import image_provider
 from .auth import COOKIE, GUEST_PREFIX, TTL_SECONDS, AuthStore, is_admin
 from .participants import ParticipantStore
 from .metrics import Metrics
@@ -36,6 +37,7 @@ from .script_import import MAX_UPLOAD_BYTES as SCRIPT_MAX_BYTES
 from .script_import import (ScriptImportError, extract as extract_script,
                             extract_pptx_stream)
 from .service import InterviewService
+from .slide_assets import MAX_UPLOAD_IMAGE_BYTES, SlideAssetError, SlideAssetStore
 from .slides import (PPTX_MIME, SlideError, fallback_outline, normalize_outline,
                      preview_pages, render_pptx)
 from .speech import CAPABILITIES
@@ -146,6 +148,23 @@ class SlideBuildInput(BaseModel):
     theme: str = Field(default="classic", max_length=20)
 
 
+class ImagePromptInput(BaseModel):
+    """为一页 PPT 生成配图提示词。"""
+    model_config = ConfigDict(str_strip_whitespace=True)
+    heading: str = Field(default="", max_length=120)
+    bullets: list[str] = Field(default_factory=list)
+    note: str = Field(default="", max_length=800)
+    theme: str = Field(default="", max_length=20)
+    position: Literal["side", "full"] = "side"
+
+
+class ImageGenerateInput(BaseModel):
+    """AI 生成一张配图。"""
+    model_config = ConfigDict(str_strip_whitespace=True)
+    prompt: str = Field(min_length=1, max_length=800)
+    size: str | None = Field(default=None, max_length=20)
+
+
 class Command(BaseModel):
     action: Literal["start", "answer", "finish", "cancel", "retry"]
     text: str = Field(default="", max_length=12000)
@@ -194,12 +213,18 @@ def create_app(directory=None, adapter=None, recognizer=_AUTO):
     async def lifespan(app):
         app.state.service = InterviewService(data_dir, adapter)
         app.state.participants = ParticipantStore(data_dir)
+        app.state.slide_assets = SlideAssetStore(data_dir)
+        try:
+            app.state.slide_assets.prune()
+        except Exception:
+            logger.exception("清理过期 PPT 配图失败")
         # 语音能力在启动时解析一次：_AUTO → 按环境试建；显式 None → 关闭语音。
         # 这里只构建识别器对象，**不加载模型**（首次转写或预热接口才加载）。
         app.state.recognizer = _build_recognizer() if recognizer is _AUTO else recognizer
         try:
             yield
         finally:
+            app.state.slide_assets.close()
             app.state.participants.close()
             await asyncio.to_thread(app.state.service.close)
 
@@ -239,6 +264,8 @@ def create_app(directory=None, adapter=None, recognizer=_AUTO):
         max(1, env_int("SLIDES_BUILD_MAX_CONCURRENT", 2)))
     app.state.slides_outline_slots = threading.BoundedSemaphore(
         max(1, env_int("SLIDES_OUTLINE_MAX_CONCURRENT", 3)))
+    app.state.image_slots = threading.BoundedSemaphore(
+        max(1, env_int("IMAGE_MAX_CONCURRENT", 1)))
 
     def _allowed_origins(request) -> set:
         """同源请求永远放行；WEB_ALLOWED_ORIGINS 只用于额外的跨源来源。"""
@@ -485,6 +512,19 @@ def create_app(directory=None, adapter=None, recognizer=_AUTO):
         user = getattr(request.state, "user", None)
         return None if is_admin(user) else (user or "")
 
+    def _actor(request: Request):
+        auth = app.state.auth
+        user = getattr(request.state, "user", None) if auth.enabled() else None
+        admin = (not auth.enabled()) or is_admin(user)
+        return user, admin
+
+    def _resolve_images(outline: dict, request: Request) -> dict:
+        user, admin = _actor(request)
+        try:
+            return app.state.slide_assets.resolve_outline(outline, user, admin)
+        except SlideAssetError as error:
+            raise HTTPException(400, str(error)) from error
+
     def _record_ppt(request: Request, action: str, **fields) -> None:
         """PPT 使用日志写失败不能影响用户拿到文件，最多记一条错误日志。"""
         try:
@@ -590,6 +630,111 @@ def create_app(directory=None, adapter=None, recognizer=_AUTO):
             "truncated": truncated,
         }
 
+    @app.post("/api/slides/image-prompt")
+    def slides_image_prompt(body: ImagePromptInput, request: Request):
+        """根据一页 PPT 的文字生成配图提示词；生图服务是否配置不影响这一步。"""
+        bullets = [str(item or "").strip()[:80] for item in body.bullets[:6]
+                   if str(item or "").strip()]
+        method = getattr(app.state.service.adapter, "image_prompt", None)
+        if method is not None:
+            try:
+                result = method(body.heading, bullets, body.note, body.theme, body.position)
+            except Exception:
+                logger.exception("配图提示词生成失败，改用模板")
+                result = image_provider.fallback_image_prompt(
+                    body.heading, bullets, body.theme, body.position)
+        else:
+            result = image_provider.fallback_image_prompt(
+                body.heading, bullets, body.theme, body.position)
+        prompt = str(result.get("prompt") or "").strip()[:800]
+        alt = (str(result.get("alt") or "").strip() or body.heading or "配图")[:120]
+        _record_ppt(request, "image_prompt", title=body.heading[:120],
+                    source="model" if method is not None else "rules")
+        return {"prompt": prompt, "alt": alt,
+                "configured": image_provider.configured(),
+                "provider": image_provider.info()}
+
+    @app.post("/api/slides/image")
+    def slides_image(body: ImageGenerateInput, request: Request):
+        """调用文生图服务生成一张配图并保存为资产；失败时退回当天额度。"""
+        if not image_provider.configured():
+            raise HTTPException(503, "未配置文生图服务，需要设置 IMAGE_PROVIDER 和 IMAGE_API_KEY")
+        size = (body.size or "").strip().lower() or None
+        if size and not re.fullmatch(r"\d{3,4}x\d{3,4}", size):
+            raise HTTPException(400, "图片尺寸格式应为 1024x1024")
+        user, admin = _actor(request)
+        slots = app.state.image_slots
+        if not slots.acquire(blocking=False):
+            raise HTTPException(503, "正在生成其他图片，请稍后再试")
+        charged = False
+        store = app.state.service.store
+        limit = env_int("DAILY_IMAGE_LIMIT", 10)
+        try:
+            if user and not admin:
+                if not store.consume_quota(user, "images", limit):
+                    raise HTTPException(
+                        429, f"这个账号今天的配图次数已用完（{limit} 张/天），请明天再试")
+                charged = True
+            try:
+                data = image_provider.generate(body.prompt, size)
+            except image_provider.ImageProviderError as error:
+                if charged:
+                    store.refund_quota(user, "images")
+                raise HTTPException(503, str(error)) from error
+            except Exception:
+                if charged:
+                    store.refund_quota(user, "images")
+                logger.exception("配图生成异常")
+                raise HTTPException(500, "配图生成失败，请稍后再试") from None
+            try:
+                asset = app.state.slide_assets.save_bytes(
+                    user, data, prompt=body.prompt, source="ai")
+            except SlideAssetError as error:
+                if charged:
+                    store.refund_quota(user, "images")
+                raise HTTPException(400, str(error)) from error
+            _record_ppt(request, "image", source=image_provider.info().get("provider", ""),
+                        bytes_size=len(data))
+            remaining = None
+            if user and not admin:
+                remaining = max(0, limit - store.quota_used(user, "images"))
+            return {"asset": asset, "remaining": remaining}
+        finally:
+            slots.release()
+
+    @app.post("/api/slides/image-upload")
+    async def slides_image_upload(request: Request, file: UploadFile = File(...)):
+        """用户上传自己的图片作为配图；不消耗 AI 生图额度。"""
+        raw = await file.read(MAX_UPLOAD_IMAGE_BYTES + 1)
+        if not raw:
+            raise HTTPException(400, "图片是空的")
+        if len(raw) > MAX_UPLOAD_IMAGE_BYTES:
+            raise HTTPException(
+                413, f"图片超过 {MAX_UPLOAD_IMAGE_BYTES // (1024 * 1024)} MB，请压缩后再试")
+        user, _ = _actor(request)
+        try:
+            asset = app.state.slide_assets.save_bytes(
+                user, raw, source="upload")
+        except SlideAssetError as error:
+            raise HTTPException(400, str(error)) from error
+        _record_ppt(request, "image_upload", bytes_size=len(raw))
+        return {"asset": asset}
+
+    @app.get("/api/slides/assets/{asset_id}")
+    def slides_asset(asset_id: str, request: Request):
+        store = app.state.slide_assets
+        asset = store.get(asset_id)
+        if not asset:
+            raise HTTPException(404, "配图不存在或已过期")
+        user, admin = _actor(request)
+        try:
+            store.assert_owner(asset, user, admin)
+            path = store.file_path(asset_id)
+        except SlideAssetError:
+            raise HTTPException(404, "配图不存在或已过期") from None
+        return FileResponse(path, media_type="image/jpeg",
+                            headers={"Cache-Control": "private, max-age=3600"})
+
     @app.post("/api/slides/preview")
     def slides_preview(body: SlideBuildInput, request: Request):
         """把大纲渲染成逐页 JPEG，供大纲页预览。"""
@@ -598,6 +743,7 @@ def create_app(directory=None, adapter=None, recognizer=_AUTO):
         outline = normalize_outline(body.outline, body.title)
         if not outline["slides"]:
             raise HTTPException(400, "大纲里没有页面")
+        outline = _resolve_images(outline, request)
         slots = app.state.preview_slots
         if not slots.acquire(blocking=False):
             raise HTTPException(503, "正在渲染上一份预览，请稍后再试")
@@ -647,6 +793,7 @@ def create_app(directory=None, adapter=None, recognizer=_AUTO):
         outline = normalize_outline(body.outline, body.title)
         if not outline["slides"]:
             raise HTTPException(400, "大纲里没有页面")
+        outline = _resolve_images(outline, request)
         slots = app.state.slides_build_slots
         if not slots.acquire(blocking=False):
             raise HTTPException(503, "正在生成其他 PPT，请稍后再试")

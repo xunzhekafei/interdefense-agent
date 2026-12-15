@@ -90,6 +90,9 @@ def summarize(events: list[dict], channels: dict, include_admin: bool) -> str:
         f"{sum(1 for e in by_action['outline'] if e['source'] == 'model')} 次 / 规则 "
         f"{sum(1 for e in by_action['outline'] if e['source'] == 'rules')} 次）",
         f"  - 预览次数：{len(by_action['preview'])} 次",
+        f"  - 配图提示词：{len(by_action['image_prompt'])} 次；"
+        f"AI 生成配图：{len(by_action['image'])} 张（{len(owners('image'))} 人）；"
+        f"上传配图：{len(by_action['image_upload'])} 张",
     ]
     if not include_admin:
         excluded = len(_admin_users())
@@ -97,18 +100,19 @@ def summarize(events: list[dict], channels: dict, include_admin: bool) -> str:
                      f"共 {excluded} 个）")
     lines.append("")
 
-    daily = defaultdict(lambda: {"users": set(), "outline": 0, "preview": 0, "build": 0})
+    daily = defaultdict(lambda: {"users": set(), "outline": 0, "preview": 0,
+                                 "build": 0, "image": 0})
     for event in events:
         day = event["created_at"][:10]
         daily[day]["users"].add(event["owner"])
         key = event["action"]
-        if key in ("outline", "preview", "build"):
+        if key in ("outline", "preview", "build", "image"):
             daily[day][key] += 1
-    lines += ["按天：", "日期\t使用人数\t大纲\t预览\t成品", ""]
+    lines += ["按天：", "日期\t使用人数\t大纲\t预览\t成品\t配图", ""]
     for day in sorted(daily):
         row = daily[day]
         lines.append(f"{day}\t{len(row['users'])}\t{row['outline']}\t"
-                     f"{row['preview']}\t{row['build']}")
+                     f"{row['preview']}\t{row['build']}\t{row['image']}")
     lines.append("")
 
     channel_stats = defaultdict(lambda: {"users": set(), "build": 0})

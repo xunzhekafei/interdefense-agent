@@ -11,6 +11,7 @@ import hashlib
 import io
 import json
 import os
+import re
 import shutil
 import sys
 import subprocess
@@ -42,6 +43,7 @@ PPTX_MIME = ("application/vnd.openxmlformats-officedocument"
 # 与 tools/deck/themes.js 的键保持一致；未知主题回退默认，不报错
 THEME_IDS = ("classic", "paper", "mono", "warm", "neon", "blue", "red")
 DEFAULT_THEME = "classic"
+IMAGE_POSITIONS = ("side", "full")
 
 OUTLINE_SCHEMA = {
     "type": "object",
@@ -115,6 +117,26 @@ def _text(value, limit) -> str:
     return str(value or "").strip()[:limit]
 
 
+def _normalize_image(value):
+    """只保留服务端可校验的字段；path 等字段一律不接收，由后端渲染前解析。"""
+    if not isinstance(value, dict):
+        return None
+    asset_id = str(value.get("asset_id") or "").strip()
+    if not re.fullmatch(r"[A-Za-z0-9_-]{8,64}", asset_id):
+        return None
+    position = str(value.get("position") or "side").strip().lower()
+    if position not in IMAGE_POSITIONS:
+        position = "side"
+    source = "upload" if str(value.get("source") or "") == "upload" else "ai"
+    return {
+        "source": source,
+        "prompt": _text(value.get("prompt"), 800),
+        "asset_id": asset_id,
+        "position": position,
+        "alt": _text(value.get("alt"), 120),
+    }
+
+
 def normalize_outline(raw, title: str = "") -> dict:
     """把模型（或前端）给的大纲收敛成安全、有上限的结构；空则返回空 slides。"""
     if not isinstance(raw, dict):
@@ -134,12 +156,16 @@ def normalize_outline(raw, title: str = "") -> dict:
         if layout not in LAYOUTS:
             layout = "bullets"
         if heading or bullets:
-            slides.append({
+            slide = {
                 "heading": heading or f"第 {len(slides) + 1} 部分",
                 "bullets": bullets,
                 "note": note,
                 "layout": layout,
-            })
+            }
+            image = _normalize_image(item.get("image"))
+            if image:
+                slide["image"] = image
+            slides.append(slide)
         if len(slides) >= MAX_SLIDES:
             break
     return {

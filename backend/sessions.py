@@ -107,6 +107,16 @@ class SessionStore:
                 (owner, day, kind))
             return True
 
+    def refund_quota(self, owner: str, kind: str, day: str | None = None) -> None:
+        """生图/生成失败时退回当天已占用的额度。"""
+        if not owner:
+            return
+        day = day or datetime.now().strftime("%Y-%m-%d")
+        with self.lock, self.db:
+            self.db.execute(
+                "UPDATE usage_daily SET count = MAX(0, count - 1) "
+                "WHERE owner=? AND day=? AND kind=?", (owner, day, kind))
+
     def quota_used(self, owner: str, kind: str, day: str | None = None) -> int:
         if not owner:
             return 0

@@ -147,6 +147,12 @@ export WEB_ALLOWED_HOSTS="你的域名或隧道地址"
 | `SLIDES_OUTLINE_MAX_CONCURRENT` | 同时请求大模型生成大纲的数量，默认 3；占满时自动回退规则大纲 |
 | `DAILY_REPORT_LIMIT` | 每个账号/邀请码每天最多生成多少份报告，默认 10 |
 | `DAILY_SLIDES_LIMIT` | 每个账号/邀请码每天最多生成多少份 PPT，默认 10 |
+| `IMAGE_PROVIDER` | PPT 配图生图服务：`zhipu` / `ark` / `siliconflow` / `openai_compatible` / `placeholder`；留空则关闭 AI 配图 |
+| `IMAGE_API_KEY` | 生图服务密钥；`placeholder` 不需要 |
+| `IMAGE_BASE_URL` / `IMAGE_MODEL` / `IMAGE_SIZE` | 可选覆盖生图地址、模型、尺寸 |
+| `DAILY_IMAGE_LIMIT` | 每个账号/邀请码每天最多 AI 生成多少张配图，默认 10（上传图片不占额度） |
+| `IMAGE_MAX_CONCURRENT` | 同时生成图片的数量，默认 1 |
+| `SLIDE_ASSET_TTL_DAYS` | 配图资产保留天数，默认 7 天，启动时清理过期文件 |
 | `RATE_LIMIT_PER_MINUTE` | 每个已登录账号每分钟的 `/api/` 请求上限，默认 60；登录/邀请码接口按 IP 计 |
 | `RATE_LIMIT_SESSION_PER_HOUR` | 每场次每小时的请求上限，默认 30 |
 | `AUTH_SECRET` | 签名登录 cookie 的密钥；不设会自动生成 `.web-data/auth_secret` |

@@ -270,3 +270,28 @@ def test_preview_pages_with_powerpoint():
     pages = preview_pages(outline)
     assert len(pages) == len(outline["slides"]) + 2
     assert all(page[:2] == b"\xff\xd8" for page in pages)
+
+
+@pytest.mark.skipif(not _has_node(), reason="需要 Node 与 pptxgenjs")
+def test_image_layouts_render_picture_and_notes(tmp_path):
+    """side / full 两种配图位置都要真的把图片嵌进 pptx。"""
+    from PIL import Image
+    from pptx import Presentation
+
+    image = tmp_path / "pic.jpg"
+    Image.new("RGB", (320, 240), (30, 90, 120)).save(image, "JPEG")
+    for position in ("side", "full"):
+        outline = {
+            "title": "配图测试", "subtitle": "",
+            "slides": [{
+                "heading": "项目定位", "bullets": ["要点一", "要点二"],
+                "note": "讲稿备注", "layout": "bullets",
+                "image": {"path": str(image), "position": position},
+            }],
+        }
+        data = render_pptx(outline, "blue")
+        deck = Presentation(io.BytesIO(data))
+        slide = deck.slides[1]
+        pictures = [shape for shape in slide.shapes if shape.shape_type == 13]
+        assert len(pictures) == 1
+        assert slide.notes_slide.notes_text_frame.text == "讲稿备注"

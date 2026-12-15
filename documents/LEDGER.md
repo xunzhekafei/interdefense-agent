@@ -1274,6 +1274,50 @@ section / agenda。条目约定：卡片/流程/图标/长文「标题：说明�
   改动较大，待评估。
 - 固定题目练习：已有题库，可直接做固定题模式的练习与评分。
 
+## 2026-12-15 PPT 配图后端（第一期，已完成；前端待做）
+
+**范围**：按讨论的链路先完成后端——每页可选配图、提示词生成/编辑、AI 生成或
+上传图片、资产鉴权、`side`/`full` 两种配图版式接入预览与导出。前端大纲页的配图
+开关/缩略图界面尚未实现。
+
+**新增**
+- `backend/image_provider.py`：文生图适配（`zhipu` / `ark` / `siliconflow` /
+  `openai_compatible` / 本地 `placeholder`）；未配置时明确返回 503；提示词兜底模板
+  （含「不要出现文字/水印」等约束）。
+- `backend/slide_assets.py`：配图资产存储（`slide-assets/<owner哈希>/<id>.jpg` +
+  `slide_assets.sqlite3` 元数据）；上传/生成统一转 JPEG、最长边 1280；同账号鉴权；
+  `resolve_outline` 在渲染前把 `asset_id` 换成服务端校验过的本地路径；启动时清理
+  过期资产（默认 7 天）。
+- `backend/app.py` 新接口：
+  - `POST /api/slides/image-prompt`：按页文字生成可编辑提示词 + alt；
+  - `POST /api/slides/image`：AI 生成（配额 `DAILY_IMAGE_LIMIT=10`，失败退额度，
+    并发闸门 `IMAGE_MAX_CONCURRENT=1`）；
+  - `POST /api/slides/image-upload`：上传自己的图片（不占 AI 额度）；
+  - `GET /api/slides/assets/{id}`：仅 owner/管理员可读；
+  - `/api/slides` 与 `/api/slides/preview` 接收 `image.asset_id` 并解析路径。
+- `backend/slides.py`：`normalize_outline` 保留可选 `image` 字段（只允许
+  `asset_id/prompt/position/alt`，不接受前端传路径）。
+- `tools/deck/build_deck.js`：有图时走 `side`（左文右图）或 `full`（整页背景 +
+  遮罩）；缺文件回退普通版式。
+- `tools/ppt_stats.py`：统计新增配图提示词、AI 生成配图、上传配图数量。
+- `.env.example` / `DEPLOYMENT.md` 增加生图配置项。
+
+**验证**
+- 新增 `tests/test_slide_images.py`：资产存储/鉴权、提示词兜底、placeholder 生成与
+  配额、未配置 503、上传与跨账号 404、预览/导出解析路径、缺失资产 400。
+- `tests/test_slides.py` 新增真实 node 渲染测试：side/full 各嵌入 1 张图且保留备注。
+- 后端 **480 passed / 2 skipped**。
+
+**上线配置（不配置也能正常用原功能）**
+- 正式生图：在 `/etc/interdefense.env` 设 `IMAGE_PROVIDER=zhipu`（或 ark /
+  siliconflow / openai_compatible）、`IMAGE_API_KEY`、按需 `IMAGE_MODEL`；
+- 只想先跑通链路：`IMAGE_PROVIDER=placeholder`（本地渐变占位图，不调用外部服务）。
+
+**下一步**
+- 前端：大纲页配图开关、位置/图源选择、提示词编辑、生成中/缩略图、上传入口。
+- 真实生图供应商联调与效果评估（提示词约束、主题一致性、成本）。
+- 第二阶段再考虑空间布局编辑。
+
 ## 用户/产品决定（代码里看不到的）
 
 - 2026-11-24 选三场景：答辩 + 课程汇报 + 面试，面试保留为能力底座（不是纯答辩产品）。

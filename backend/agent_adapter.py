@@ -12,6 +12,7 @@ from script_units import render as render_units
 
 from .interview_memory import enabled as memory_enabled
 from .interview_memory import render as render_memory
+from .image_provider import fallback_image_prompt
 from .interview_memory import update as update_memory_state
 from .slides import OUTLINE_SCHEMA, build_prompt as build_slides_prompt
 
@@ -26,6 +27,15 @@ SCENE_SKILLS = {
 }
 
 # 摘要卡只要求"主张 + 待补充点"，每条绑定单元编号；编号由后端校验，模型编造的会被丢弃。
+IMAGE_PROMPT_SCHEMA = {
+    "type": "object",
+    "properties": {
+        "prompt": {"type": "string"},
+        "alt": {"type": "string"},
+    },
+    "required": ["prompt", "alt"],
+}
+
 SUMMARY_SCHEMA = {
     "type": "object",
     "properties": {
@@ -368,6 +378,35 @@ class InterviewAgent:
         except Exception:
             logger.exception("PPT 大纲生成失败，回退到规则大纲")
             return None
+
+    def image_prompt(self, heading, bullets=None, note="", theme="", position="side"):
+        """根据一页 PPT 的文字生成配图提示词；失败时退回本地模板。"""
+        heading = str(heading or "").strip()
+        points = [str(item or "").strip() for item in (bullets or []) if str(item or "").strip()]
+        note_text = str(note or "").strip()
+        try:
+            agent = self._runtime()
+            prompt = (
+                "你在为答辩/汇报 PPT 的一页设计一张配图。请根据下面的页面文字，"
+                "写一段直接交给文生图模型的中文提示词，并给出一句无障碍替代文本 alt。\n"
+                "要求：只描述画面主体、场景、风格、构图和配色；画面里不要出现任何文字、"
+                "字母、数字、logo、水印或边框；不要把页面要点逐条画成图表；"
+                "不要出现真实人物正脸或可识别的注册商标；风格与整套 PPT 主题保持一致。\n"
+                f"页面标题：{heading}\n要点：{'；'.join(points[:4]) or '无'}\n"
+                f"备注：{note_text[:120] or '无'}\n主题：{theme or 'classic'}；"
+                f"放置位置：{'整页背景，16:9 横幅，主体居中，四周留白' if position == 'full' else '右侧插图，主体偏右，左侧留白给文字'}。"
+            )
+            data = agent._workflow_agent_call(
+                prompt, IMAGE_PROMPT_SCHEMA, "image-prompt",
+                {"agents": 0, "tokens": 0}, api_client=_web_client(agent))
+            if isinstance(data, dict) and str(data.get("prompt") or "").strip():
+                return {
+                    "prompt": str(data["prompt"]).strip()[:800],
+                    "alt": (str(data.get("alt") or "").strip() or heading)[:120],
+                }
+        except Exception:
+            logger.exception("配图提示词生成失败，改用模板")
+        return fallback_image_prompt(heading, points, theme, position)
 
     def report(self, session, emit, cancel, directory: Path):
         agent = self._runtime()

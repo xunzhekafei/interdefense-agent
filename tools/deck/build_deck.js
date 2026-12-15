@@ -3,7 +3,8 @@
  *
  * 输入（stdin JSON）：
  *   { theme, title, subtitle,
- *     slides: [{ heading, bullets[], note, layout }] }
+ *     slides: [{ heading, bullets[], note, layout,
+ *                image?: { path, position: 'side'|'full', alt } }] }
  * 输出：argv[2] 指定的文件路径。
  *
  * 分工：模型只决定「这一页用什么版式 + 写什么」；位置、字号、颜色全部在这里固定。
@@ -82,13 +83,13 @@ function addFooter(slide, theme, index, total, color) {
   });
 }
 
-function addContentHeader(slide, theme, heading) {
+function addContentHeader(slide, theme, heading, width = W - 1.4) {
   slide.addText("答辩汇报", {
     x: 0.7, y: 0.5, w: 8, h: 0.3,
     fontFace: theme.bodyFont, fontSize: 10, color: theme.content.footer, charSpacing: 1,
   });
   slide.addText(heading, {
-    x: 0.7, y: 0.82, w: W - 1.4, h: 0.8,
+    x: 0.7, y: 0.82, w: width, h: 0.8,
     fontFace: theme.headFont, fontSize: 26, bold: true,
     color: theme.content.heading, valign: "middle",
   });
@@ -452,6 +453,48 @@ function drawQuote(slide, theme, item) {
   });
 }
 
+function drawImageSide(slide, theme, item, image) {
+  slide.background = { color: theme.content.bg };
+  addContentHeader(slide, theme, item.heading, 6.45);
+  const imgX = 7.55;
+  const imgY = 1.95;
+  const imgW = 5.15;
+  const imgH = 4.55;
+  slide.addImage({
+    path: image.path, x: imgX, y: imgY, w: imgW, h: imgH,
+    sizing: { type: "cover", w: imgW, h: imgH },
+    rounding: true,
+  });
+  if (item.bullets.length) {
+    slide.addText(bulletText(item.bullets.slice(0, 5)), {
+      x: 0.7, y: 1.95, w: 6.45, h: 4.6,
+      fontFace: theme.bodyFont, fontSize: 17, color: theme.content.text,
+      paraSpaceAfter: 10, valign: "top", margin: 0,
+    });
+  }
+}
+
+function drawImageFull(slide, theme, item, image) {
+  slide.addImage({
+    path: image.path, x: 0, y: 0, w: W, h: H,
+    sizing: { type: "cover", w: W, h: H },
+  });
+  slide.addShape("rect", {
+    x: 0, y: 0, w: W, h: H, fill: { color: "000000", transparency: 45 },
+  });
+  slide.addText(item.heading, {
+    x: 0.9, y: 2.05, w: W - 1.8, h: 1.3,
+    fontFace: theme.headFont, fontSize: 34, bold: true,
+    color: "FFFFFF", align: "center", valign: "middle",
+  });
+  if (item.bullets[0]) {
+    slide.addText(item.bullets[0], {
+      x: 1.5, y: 3.55, w: W - 3.0, h: 0.8,
+      fontFace: theme.bodyFont, fontSize: 16, color: "F2F5F0", align: "center",
+    });
+  }
+}
+
 function drawSection(pres, slide, theme, item, index) {
   slide.background = { color: theme.cover.bg };
   slide.addShape("rect", {
@@ -567,8 +610,19 @@ function main() {
     const note = String(item.note || "").trim();
     const layout = LAYOUTS.includes(item.layout) ? item.layout : "bullets";
     const normalized = { heading, bullets };
+    const image = item.image && typeof item.image === "object"
+      && typeof item.image.path === "string"
+      && fs.existsSync(item.image.path) ? item.image : null;
 
-    if (layout === "section") {
+    if (image) {
+      if (image.position === "full") {
+        drawImageFull(slide, theme, normalized, image);
+        addFooter(slide, theme, index + 2, total, "FFFFFF");
+      } else {
+        drawImageSide(slide, theme, normalized, image);
+        addFooter(slide, theme, index + 2, total, theme.content.footer);
+      }
+    } else if (layout === "section") {
       drawSection(pres, slide, theme, normalized, index);
       addFooter(slide, theme, index + 2, total, theme.cover.footer);
     } else if (layout === "agenda" && drawAgenda(slide, theme, normalized)) {
