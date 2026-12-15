@@ -129,10 +129,27 @@ def _post_json(url: str, payload: dict, api_key: str) -> dict:
     except urllib.error.HTTPError as error:
         detail = ""
         try:
-            detail = error.read(300).decode("utf-8", "ignore")
+            detail = error.read(2000).decode("utf-8", "ignore")
         except Exception:
             logger.debug("无法读取文生图错误响应体", exc_info=True)
-        logger.warning("文生图接口返回 HTTP %s：%s", error.code, detail[:200])
+        logger.warning("文生图接口返回 HTTP %s：%s", error.code, detail[:300])
+        code = ""
+        try:
+            parsed = json.loads(detail)
+            nested = parsed.get("error") if isinstance(parsed, dict) else {}
+            if isinstance(nested, dict):
+                code = str(nested.get("code") or "")
+        except (ValueError, TypeError):
+            parsed = {}
+        if ("InvalidEndpointOrModel" in code or "ModelNotOpen" in code
+                or (error.code == 404 and "model" in detail.lower())):
+            raise ImageProviderError(
+                "模型未开通或 API Key 无权访问：请到服务商控制台确认已开通该模型，"
+                "或把 IMAGE_MODEL 改成推理接入点 ID（ep-...）后再试") from None
+        if error.code in (401, 403):
+            raise ImageProviderError("文生图 API Key 无效或没有权限，请检查 IMAGE_API_KEY") from None
+        if error.code == 429:
+            raise ImageProviderError("文生图服务当前请求过多或余额不足，请稍后再试") from None
         raise ImageProviderError(f"文生图服务返回错误（HTTP {error.code}），请稍后再试") from None
     except (urllib.error.URLError, TimeoutError, OSError):
         raise ImageProviderError("文生图服务连接失败或超时，请稍后再试") from None
