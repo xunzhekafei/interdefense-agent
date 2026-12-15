@@ -1338,6 +1338,27 @@ section / agenda。条目约定：卡片/流程/图标/长文「标题：说明�
 **注意**：配图前端按钮尚未实现——本地网页上看不到生成图片入口是预期的；
 本轮只修导航问题，配图界面下一步接。
 
+## 2026-12-15 PPT 配图前端（已完成）
+
+**改动**
+- `slideOptions.ts`：`OutlineSlide.image`（source / prompt / asset_id / position / alt）
+  与 `SlideAsset` 类型；`api.ts` 新增 `slideImagePrompt`、`generateSlideImage`、
+  `uploadSlideImage`（生图 3 分钟、上传 15 分钟超时）。
+- `OutlineView.tsx`：每页编辑区新增「配图」块（默认关闭）：
+  - 打开后选位置（右侧插图 / 整页背景）与来源（AI 生成 / 上传自己的图片）；
+  - AI：根据本页标题/要点/备注生成描述（可编辑）、生成图片、显示缩略图、
+    重新生成、今日剩余额度提示、未配置服务的明确提示；
+  - 上传：JPG/PNG/WEBP ≤15 MB，不占 AI 额度；
+  - 结构总览表的小标题前显示「图」标记；移除配图；
+  - 预览/下载沿用同一份 outline，后端解析 asset_id 嵌入图片。
+- `style.css`：配图开关、来源切换、缩略图预览与移动端适配。
+
+**验证**：tsc / eslint / vitest 12 / build 通过；本地 `/api/slides/image-prompt`
+已用真实模型返回提示词；配图生成走火山方舟由用户本地验证（消耗额度）。
+
+**下一步**：真实 Seedream 5.0 Flash 出图效果与成本观察；如需可加图片删除/替换缓存、
+第二阶段空间布局。
+
 ## 用户/产品决定（代码里看不到的）
 
 - 2026-11-24 选三场景：答辩 + 课程汇报 + 面试，面试保留为能力底座（不是纯答辩产品）。

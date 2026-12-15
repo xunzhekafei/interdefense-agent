@@ -1,10 +1,11 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
-import { api, apiBlob } from "../api";
+import { api, apiBlob, generateSlideImage, slideImagePrompt, uploadSlideImage } from "../api";
 import {
   LAYOUT_GROUPS,
   layoutLabel,
   type OutlineSlide,
+  type SlideImage,
   type SlideOutline,
 } from "../slideOptions";
 
@@ -34,16 +35,141 @@ export default function OutlineView({
   const [pages, setPages] = useState<string[] | null>(null);
   const [previewIndex, setPreviewIndex] = useState(0);
   const [previewBusy, setPreviewBusy] = useState(false);
+  const [imageBusy, setImageBusy] = useState<"" | "prompt" | "generate" | "upload">("");
+  const [imageError, setImageError] = useState("");
+  const [imageNote, setImageNote] = useState("");
+  const outlineRef = useRef(outline);
+  useEffect(() => {
+    outlineRef.current = outline;
+  }, [outline]);
 
   const slides = outline.slides;
   const index = Math.min(selected, Math.max(0, slides.length - 1));
   const slide = slides[index];
+  const image = slide?.image;
 
-  const patch = (changes: Partial<OutlineSlide>) => {
-    onChange({
-      ...outline,
-      slides: slides.map((item, i) => (i === index ? { ...item, ...changes } : item)),
-    });
+  useEffect(() => {
+    setImageError("");
+    setImageNote("");
+  }, [index]);
+
+  const patchAt = (target: number, changes: Partial<OutlineSlide>) => {
+    const current = outlineRef.current;
+    const next = {
+      ...current,
+      slides: current.slides.map((item, i) => (i === target ? { ...item, ...changes } : item)),
+    };
+    outlineRef.current = next;
+    onChange(next);
+  };
+
+  const patch = (changes: Partial<OutlineSlide>) => patchAt(index, changes);
+
+  const emptyImage = (): SlideImage => ({
+    source: "ai", prompt: "", asset_id: "", position: "side", alt: "",
+  });
+
+  const updateImage = (changes: Partial<SlideImage>) => {
+    if (!slide) return;
+    patchAt(index, { image: { ...(slide.image ?? emptyImage()), ...changes } });
+  };
+
+  const makeImagePrompt = async () => {
+    if (!slide?.image || imageBusy) return;
+    const target = index;
+    const base = slide.image;
+    setImageBusy("prompt");
+    setImageError("");
+    setImageNote("");
+    try {
+      const result = await slideImagePrompt({
+        heading: slide.heading,
+        bullets: slide.bullets.filter((item) => item.trim()),
+        note: slide.note,
+        theme,
+        position: base.position,
+      });
+      const current = outlineRef.current.slides[target]?.image ?? base;
+      patchAt(target, {
+        image: {
+          ...current,
+          prompt: result.prompt,
+          alt: result.alt || current.alt || slide.heading,
+        },
+      });
+      if (result.configured === false) {
+        setImageError("尚未配置文生图服务：可以先修改描述或改用「上传自己的图片」。");
+      }
+    } catch (reason) {
+      setImageError(reason instanceof Error ? reason.message : "生成描述失败");
+    } finally {
+      setImageBusy("");
+    }
+  };
+
+  const generateImage = async () => {
+    const base = slide?.image;
+    if (!base || imageBusy) return;
+    const prompt = (base.prompt ?? "").trim();
+    if (!prompt) {
+      setImageError("请先生成或填写图片描述。");
+      return;
+    }
+    const target = index;
+    setImageBusy("generate");
+    setImageError("");
+    setImageNote("");
+    try {
+      const result = await generateSlideImage(prompt);
+      const current = outlineRef.current.slides[target]?.image ?? base;
+      patchAt(target, {
+        image: {
+          ...current,
+          source: "ai",
+          prompt,
+          asset_id: result.asset.id,
+          alt: current.alt || slide.heading,
+        },
+      });
+      setImageNote(result.remaining != null
+        ? `已生成。今天还可以生成 ${result.remaining} 张 AI 配图。`
+        : "已生成。");
+    } catch (reason) {
+      setImageError(reason instanceof Error ? reason.message : "生成图片失败");
+    } finally {
+      setImageBusy("");
+    }
+  };
+
+  const uploadImage = async (file: File) => {
+    const base = slide?.image;
+    if (!base || imageBusy) return;
+    if (file.size > 15 * 1024 * 1024) {
+      setImageError("图片超过 15 MB，请压缩后再试。");
+      return;
+    }
+    const target = index;
+    setImageBusy("upload");
+    setImageError("");
+    setImageNote("");
+    try {
+      const result = await uploadSlideImage(file);
+      const current = outlineRef.current.slides[target]?.image ?? base;
+      patchAt(target, {
+        image: {
+          ...current,
+          source: "upload",
+          prompt: "",
+          asset_id: result.asset.id,
+          alt: current.alt || slide.heading,
+        },
+      });
+      setImageNote("图片已上传。");
+    } catch (reason) {
+      setImageError(reason instanceof Error ? reason.message : "上传图片失败");
+    } finally {
+      setImageBusy("");
+    }
   };
 
   const move = (delta: number) => {
@@ -163,7 +289,10 @@ export default function OutlineView({
                 onClick={() => setSelected(i)}
               >
                 <td>{String(i + 1).padStart(2, "0")}</td>
-                <td>{item.heading || "（无标题）"}</td>
+                <td>
+                  {item.heading || "（无标题）"}
+                  {item.image?.asset_id ? <span className="image-tag">图</span> : null}
+                </td>
                 <td><span className="layout-tag">{layoutLabel(item.layout)}</span></td>
                 <td>{item.bullets.filter(Boolean).length}</td>
               </tr>
@@ -226,6 +355,136 @@ export default function OutlineView({
               rows={3}
             />
           </label>
+
+          <div className="image-field">
+            <div className="image-head">
+              <span className="image-title">
+                配图 <span className="optional">默认不加图；开启后这一页用图文版式</span>
+              </span>
+              {image ? (
+                <button
+                  type="button"
+                  className="secondary"
+                  onClick={() => patch({ image: undefined })}
+                  disabled={imageBusy !== ""}
+                >
+                  移除配图
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  className="secondary"
+                  onClick={() => updateImage(emptyImage())}
+                >
+                  ＋ 为此页配图
+                </button>
+              )}
+            </div>
+
+            {image ? (
+              <div className="image-panel">
+                <div className="image-row">
+                  <label>
+                    位置
+                    <select
+                      value={image.position}
+                      onChange={(e) => updateImage({ position: e.target.value as "side" | "full" })}
+                      disabled={imageBusy !== ""}
+                    >
+                      <option value="side">右侧插图（左文右图）</option>
+                      <option value="full">整页背景（图片 + 遮罩）</option>
+                    </select>
+                  </label>
+                  <div className="image-source" role="group" aria-label="配图来源">
+                    <button
+                      type="button"
+                      className={image.source === "ai" ? "active" : ""}
+                      onClick={() => updateImage({ source: "ai" })}
+                      disabled={imageBusy !== ""}
+                    >
+                      AI 生成
+                    </button>
+                    <button
+                      type="button"
+                      className={image.source === "upload" ? "active" : ""}
+                      onClick={() => updateImage({ source: "upload" })}
+                      disabled={imageBusy !== ""}
+                    >
+                      上传自己的图片
+                    </button>
+                  </div>
+                </div>
+
+                {image.source === "ai" ? (
+                  <>
+                    <label>
+                      图片描述 <span className="optional">可修改后再生成；画面里不要文字，信息交给要点表达</span>
+                      <textarea
+                        value={image.prompt ?? ""}
+                        onChange={(e) => updateImage({ prompt: e.target.value })}
+                        rows={4}
+                        maxLength={800}
+                        placeholder="点「根据本页生成描述」，或直接填写画面描述"
+                        disabled={imageBusy === "prompt" || imageBusy === "generate"}
+                      />
+                    </label>
+                    <div className="image-actions">
+                      <button
+                        type="button"
+                        className="secondary"
+                        onClick={() => void makeImagePrompt()}
+                        disabled={imageBusy !== ""}
+                      >
+                        {imageBusy === "prompt" ? "正在生成描述…" : "根据本页生成描述"}
+                      </button>
+                      <button
+                        type="button"
+                        className="primary"
+                        onClick={() => void generateImage()}
+                        disabled={imageBusy !== "" || !(image.prompt ?? "").trim()}
+                      >
+                        {imageBusy === "generate"
+                          ? "正在生成图片（约 10–30 秒）…"
+                          : image.asset_id ? "按当前描述重新生成" : "生成图片"}
+                      </button>
+                    </div>
+                  </>
+                ) : (
+                  <div className="image-actions">
+                    <label className={imageBusy === "upload" ? "file-button busy" : "file-button"}>
+                      {imageBusy === "upload" ? "正在上传…" : "选择图片"}
+                      <input
+                        type="file"
+                        accept="image/jpeg,image/png,image/webp"
+                        disabled={imageBusy !== ""}
+                        onChange={(e) => {
+                          const file = e.target.files?.[0];
+                          if (file) void uploadImage(file);
+                          e.target.value = "";
+                        }}
+                      />
+                    </label>
+                    <span className="optional">JPG / PNG / WEBP，不超过 15 MB；不占 AI 生成额度</span>
+                  </div>
+                )}
+
+                {image.asset_id ? (
+                  <div className="image-preview">
+                    <img
+                      src={`/api/slides/assets/${image.asset_id}`}
+                      alt={image.alt || "本页配图"}
+                    />
+                    <small>
+                      当前为{image.position === "full" ? "整页背景" : "右侧插图"}；
+                      会出现在「预览 PPT」和下载的 .pptx 里。
+                    </small>
+                  </div>
+                ) : null}
+                {imageError && <p className="script-note error">{imageError}</p>}
+                {imageNote && <p className="script-note">{imageNote}</p>}
+              </div>
+            ) : null}
+          </div>
 
           <div className="editor-nav">
             <button

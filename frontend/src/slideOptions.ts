@@ -1,10 +1,31 @@
 /** 生成 PPT 用的共享类型与选项：输入页、大纲页都用这里。 */
 
+export type SlideImage = {
+  source: "ai" | "upload";
+  prompt?: string;
+  /** 生成后由后端返回；未生成前为空字符串，预览/下载时后端会忽略 */
+  asset_id: string;
+  position: "side" | "full";
+  alt?: string;
+};
+
+export type SlideAsset = {
+  id: string;
+  url: string;
+  width: number;
+  height: number;
+  bytes: number;
+  source: string;
+  prompt?: string;
+  created_at?: string;
+};
+
 export type OutlineSlide = {
   heading: string;
   bullets: string[];
   note: string;
   layout?: string;
+  image?: SlideImage;
 };
 
 export type SlideOutline = {

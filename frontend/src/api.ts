@@ -230,3 +230,38 @@ export function connectSession(id: string) {
     `${location.protocol === "https:" ? "wss:" : "ws:"}//${location.host}/api/sessions/${id}/ws`,
   );
 }
+export type SlideAssetResult = {
+  id: string;
+  url: string;
+  width: number;
+  height: number;
+  bytes: number;
+  source: string;
+  prompt?: string;
+  created_at?: string;
+};
+
+/** 根据一页 PPT 的文字生成配图提示词（文本模型，不生成图片）。 */
+export async function slideImagePrompt(body: {
+  heading: string;
+  bullets: string[];
+  note?: string;
+  theme?: string;
+  position?: "side" | "full";
+}): Promise<{ prompt: string; alt: string; configured?: boolean }> {
+  return api("/slides/image-prompt", body, 120_000);
+}
+
+/** AI 生成一张配图；超时给到 3 分钟，生成在服务端会受限流和每日额度约束。 */
+export async function generateSlideImage(
+  prompt: string,
+): Promise<{ asset: SlideAssetResult; remaining: number | null }> {
+  return api("/slides/image", { prompt }, 180_000);
+}
+
+/** 上传用户自己的图片作为配图（不占 AI 生成额度）。 */
+export async function uploadSlideImage(
+  file: File,
+): Promise<{ asset: SlideAssetResult }> {
+  return apiUpload("/slides/image-upload", file);
+}
