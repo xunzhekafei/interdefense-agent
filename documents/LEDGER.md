@@ -1245,6 +1245,35 @@ section / agenda。条目约定：卡片/流程/图标/长文「标题：说明�
    合并单字竖排标题，并在前端保留可编辑预览；
 3. 当前会话的摘要卡可以参考，但不要直接拿这份页面文字当答辩讲稿。
 
+## 2026-12-15 紧急：PPT 使用记录（已完成）
+
+**需求**：服务器上已有人在试用，但只有答辩/面试场次统计，PPT 生成没有记录；
+不要求保存生成内容，至少要能回答「多少人用了 PPT」。
+
+**实现**
+- `backend/sessions.py`：schema v4 新增 `ppt_events`（owner、时间、动作
+  `outline`/`preview`/`build`、主题、页数、标题、来源 model/rules、输入字数、文件字节）；
+  **不保存讲稿、大纲或 PPT 正文**。
+- `backend/app.py`：三个接口成功后各记一条（失败不影响返回）：
+  `/api/slides/outline`、`/api/slides/preview`、`/api/slides`。
+  记录 owner 为当前登录账号/邀请码用户 `guest:p_xxx`。
+- `tools/ppt_stats.py`：SSH 上直接跑，输出使用人数、成品份数、仅大纲人数、
+  按天、按渠道（关联 `participants.sqlite3`）和最近记录；默认排除 `admin`，
+  可用 `--include-admin`、`--since`、`--csv` 导出明细。
+  ```bash
+  cd /opt/interdefense-agent && .venv/bin/python tools/ppt_stats.py
+  ```
+- 说明：历史记录无法补录（之前没有落库），统计从更新重启后开始；
+  历史近似量可看 nginx access log 里的 `POST /api/slides`。
+
+**验证**：新增 `tests/test_ppt_tracking.py`（三个接口写入 owner/动作、
+统计按渠道计数并排除管理员）；后端 **472 passed / 2 skipped**。
+
+**待敲定方案（内部讨论，未实现）**
+- PPT 支持配图：方向是「生成大纲 → 逐页选择是否需要图片描述 → 预览 → 下载」，
+  改动较大，待评估。
+- 固定题目练习：已有题库，可直接做固定题模式的练习与评分。
+
 ## 用户/产品决定（代码里看不到的）
 
 - 2026-11-24 选三场景：答辩 + 课程汇报 + 面试，面试保留为能力底座（不是纯答辩产品）。

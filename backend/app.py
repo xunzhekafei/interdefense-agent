@@ -485,6 +485,14 @@ def create_app(directory=None, adapter=None, recognizer=_AUTO):
         user = getattr(request.state, "user", None)
         return None if is_admin(user) else (user or "")
 
+    def _record_ppt(request: Request, action: str, **fields) -> None:
+        """PPT 使用日志写失败不能影响用户拿到文件，最多记一条错误日志。"""
+        try:
+            owner = getattr(request.state, "user", None)
+            app.state.service.store.record_ppt_event(owner, action, **fields)
+        except Exception:
+            logger.exception("PPT 使用记录写入失败")
+
     @app.get("/api/sessions")
     def sessions(request: Request):
         # 只读摘要列：列表页不需要完整问答和报告，避免每次刷新反序列化整库。
@@ -583,7 +591,7 @@ def create_app(directory=None, adapter=None, recognizer=_AUTO):
         }
 
     @app.post("/api/slides/preview")
-    def slides_preview(body: SlideBuildInput):
+    def slides_preview(body: SlideBuildInput, request: Request):
         """把大纲渲染成逐页 JPEG，供大纲页预览。"""
         if len(json.dumps(body.outline, ensure_ascii=False)) > 60000:
             raise HTTPException(400, "大纲过大")
@@ -599,13 +607,15 @@ def create_app(directory=None, adapter=None, recognizer=_AUTO):
             raise HTTPException(503, str(error)) from error
         finally:
             slots.release()
+        _record_ppt(request, "preview", theme=body.theme,
+                    pages=len(outline["slides"]), title=outline["title"])
         return {
             "count": len(pages),
             "pages": [base64.b64encode(page).decode("ascii") for page in pages],
         }
 
     @app.post("/api/slides/outline")
-    def slides_outline(body: SlideOutlineInput):
+    def slides_outline(body: SlideOutlineInput, request: Request):
         """把讲稿整理成可编辑的 PPT 大纲；模型不可用时用规则兜底。"""
         raw = None
         outliner = getattr(app.state.service.adapter, "outline", None)
@@ -618,11 +628,15 @@ def create_app(directory=None, adapter=None, recognizer=_AUTO):
             finally:
                 slots.release()
         outline = normalize_outline(raw, body.title) if raw else None
+        source = "model" if outline and outline["slides"] else "rules"
         if not outline or not outline["slides"]:
             try:
                 outline = fallback_outline(body.text, body.title)
             except SlideError as error:
                 raise HTTPException(400, str(error)) from error
+            source = "rules"
+        _record_ppt(request, "outline", pages=len(outline["slides"]),
+                    title=outline["title"], source=source, chars=len(body.text))
         return {"outline": outline}
 
     @app.post("/api/slides")
@@ -645,6 +659,9 @@ def create_app(directory=None, adapter=None, recognizer=_AUTO):
                 raise HTTPException(
                     429, f"这个账号今天的 PPT 生成次数已用完（{limit} 份/天），请明天再试")
             data = render_pptx(outline, body.theme)
+            _record_ppt(request, "build", theme=body.theme,
+                        pages=len(outline["slides"]), title=outline["title"],
+                        bytes_size=len(data))
         except SlideError as error:
             raise HTTPException(503, str(error)) from error
         finally:

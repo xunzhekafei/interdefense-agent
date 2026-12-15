@@ -8,7 +8,8 @@ from pathlib import Path
 # 库结构版本：新增列/表时递增；旧库在打开时自动补齐。
 # v2：场次增加 owner，用于多用户隔离。
 # v3：新增 usage_daily，按账号/邀请码统计每日报告与 PPT 次数。
-SCHEMA_VERSION = 3
+# v4：新增 ppt_events，记录 PPT 大纲/预览/生成的轻量使用日志。
+SCHEMA_VERSION = 4
 
 # 列表页只需要这些字段；完整问答和报告留在 payload 里，按需读取。
 SUMMARY_FIELDS = ("id", "candidate", "role", "created_at", "status",
@@ -39,6 +40,19 @@ class SessionStore:
                 owner TEXT NOT NULL, day TEXT NOT NULL, kind TEXT NOT NULL,
                 count INTEGER NOT NULL DEFAULT 0,
                 PRIMARY KEY (owner, day, kind));
+            CREATE TABLE IF NOT EXISTS ppt_events (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                owner TEXT NOT NULL DEFAULT '',
+                created_at TEXT NOT NULL,
+                action TEXT NOT NULL,
+                theme TEXT NOT NULL DEFAULT '',
+                pages INTEGER NOT NULL DEFAULT 0,
+                title TEXT NOT NULL DEFAULT '',
+                source TEXT NOT NULL DEFAULT '',
+                chars INTEGER NOT NULL DEFAULT 0,
+                bytes_size INTEGER NOT NULL DEFAULT 0);
+            CREATE INDEX IF NOT EXISTS ppt_events_time ON ppt_events(created_at);
+            CREATE INDEX IF NOT EXISTS ppt_events_owner ON ppt_events(owner);
         """)
         # 旧库没有 summary / report / owner 列：就地补齐，旧行读取时回退解析 payload。
         columns = {row[1] for row in self.db.execute("PRAGMA table_info(sessions)")}
@@ -102,6 +116,35 @@ class SessionStore:
                 "SELECT count FROM usage_daily WHERE owner=? AND day=? AND kind=?",
                 (owner, day, kind)).fetchone()
             return int(row[0]) if row else 0
+
+    # ---- PPT 使用记录 ----
+
+    def record_ppt_event(self, owner, action, *, theme="", pages=0, title="",
+                         source="", chars=0, bytes_size=0) -> None:
+        """记一条 PPT 使用日志：只存谁、何时、做了什么、多少页，不存大纲/讲稿正文。"""
+        now = datetime.now().isoformat(timespec="seconds")
+        with self.lock, self.db:
+            self.db.execute(
+                "INSERT INTO ppt_events(owner,created_at,action,theme,pages,title,source,chars,bytes_size) "
+                "VALUES (?,?,?,?,?,?,?,?,?)",
+                (str(owner or ""), now, str(action or ""), str(theme or ""),
+                 int(pages or 0), str(title or "")[:120], str(source or ""),
+                 int(chars or 0), int(bytes_size or 0)))
+
+    def ppt_events(self, owner=None, limit: int = 500) -> list[dict]:
+        query = ("SELECT id, owner, created_at, action, theme, pages, title, source, "
+                 "chars, bytes_size FROM ppt_events")
+        params: list = []
+        if owner is not None:
+            query += " WHERE owner=?"
+            params.append(owner)
+        query += " ORDER BY id DESC LIMIT ?"
+        params.append(int(limit))
+        with self.lock:
+            rows = self.db.execute(query, params).fetchall()
+        keys = ("id", "owner", "created_at", "action", "theme", "pages",
+                "title", "source", "chars", "bytes_size")
+        return [dict(zip(keys, row)) for row in rows]
 
     def save(self, session, event_type=None, data=None, turn_id=None):
         with self.lock, self.db:
