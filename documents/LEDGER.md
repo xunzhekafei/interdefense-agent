@@ -1359,6 +1359,27 @@ section / agenda。条目约定：卡片/流程/图标/长文「标题：说明�
 **下一步**：真实 Seedream 5.0 Flash 出图效果与成本观察；如需可加图片删除/替换缓存、
 第二阶段空间布局。
 
+## 2026-12-15 配图：识别并适配火山引擎智能视觉服务（volc_visual）
+
+**诊断**：用户开通的是火山引擎「图像生成大模型 / 智能视觉服务」模型广场，
+文档 `universal-30-text-to-image` 用的是 `visual.volcengineapi.com`、
+`Action=CVProcess&Version=2022-08-31`、`req_key=high_aes_general_v30l_zt2i`、
+AK/SK V4 签名；后端此前走的是火山方舟 Ark（`ark.../api/v3/images/generations`、
+Bearer API Key、`model`），两套产品不互通，所以 Ark 对所有模型都返回 404。
+
+**改动**
+- `backend/image_provider.py` 新增 `IMAGE_PROVIDER=volc_visual`：
+  - 火山引擎 V4 签名（`HMAC-SHA256`、`Region=cn-north-1`、`Service=cv`）；
+  - 请求 `CVProcess`，默认 `VOLC_VISUAL_REQ_KEY=high_aes_general_v30l_zt2i`；
+  - 解析 `data.binary_data_base64`（字符串或列表）与 `image_urls`；
+  - 视觉服务错误码映射：50400/50401 模型未开通或 req_key 未启用、50413 内容审核。
+- 配置项：`VOLC_ACCESS_KEY`、`VOLC_SECRET_KEY`、`VOLC_VISUAL_REQ_KEY`；
+  本地 `.env` 已切到 `IMAGE_PROVIDER=volc_visual`，等待填 AK/SK。
+- 新增签名与响应解析单测；后端 **481 passed / 2 skipped**。
+
+**待验证**：填 AK/SK、重启本地后端后实测出图；若报 req_key 未启用，按控制台开通的
+模型换成对应的 req_key。
+
 ## 用户/产品决定（代码里看不到的）
 
 - 2026-11-24 选三场景：答辩 + 课程汇报 + 面试，面试保留为能力底座（不是纯答辩产品）。
