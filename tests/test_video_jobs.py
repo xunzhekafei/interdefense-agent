@@ -1,0 +1,96 @@
+# -*- coding: utf-8 -*-
+"""视频转笔记后台任务：上传/链接提交、轮询状态与错误校验。"""
+import time
+from pathlib import Path
+
+from fastapi.testclient import TestClient
+
+import backend.app as app_module
+import tools.video_to_notes as video_to_notes
+from backend.app import create_app
+
+
+class FakeAgent:
+    def configured(self):
+        return True
+
+    def reply(self, session, emit, cancel, directory=None):
+        return "问题"
+
+    def report(self, session, emit, cancel, directory):
+        return {"overall": 8}
+
+
+def _wait_done(client, job_id, timeout=5):
+    deadline = time.monotonic() + timeout
+    while time.monotonic() < deadline:
+        job = client.get(f"/api/video-jobs/{job_id}").json()
+        if job["status"] in ("done", "error"):
+            return job
+        time.sleep(0.02)
+    raise AssertionError("任务超时")
+
+
+def test_upload_video_job_and_poll(tmp_path, monkeypatch):
+    seen = {}
+
+    def fake_process(source, output, **kwargs):
+        seen["source"] = source
+        seen["force_asr"] = kwargs.get("force_asr")
+        kwargs["progress"]("整理笔记", "正在整理第 1/1 段")
+        output.parent.mkdir(parents=True, exist_ok=True)
+        output.write_text("# 测试视频\n\n## 第 1 部分\n\n- 知识点", encoding="utf-8")
+        return {"title": "课堂录像", "duration": 125.0,
+                "transcript_kind": "平台字幕（zh-Hans，manual）",
+                "notes": output.read_text(encoding="utf-8")}
+
+    monkeypatch.setattr(video_to_notes, "process_video", fake_process)
+    with TestClient(create_app(tmp_path, FakeAgent(), recognizer=None)) as client:
+        response = client.post(
+            "/api/video-jobs",
+            data={"force_asr": "true", "language": "zh"},
+            files={"file": ("lecture.mp4", b"fake-video-bytes", "video/mp4")},
+        )
+        assert response.status_code == 200
+        job_id = response.json()["id"]
+        job = _wait_done(client, job_id)
+        assert job["status"] == "done"
+        assert job["title"] == "课堂录像"
+        assert job["duration"] == 125.0
+        assert "知识点" in job["notes"]
+        assert seen["force_asr"] is True
+        assert seen["source"].endswith("input.mp4")
+
+
+def test_url_video_job_and_validation(tmp_path, monkeypatch):
+    def fake_process(source, output, **kwargs):
+        kwargs["progress"]("提取字幕", "检查平台字幕…")
+        output.parent.mkdir(parents=True, exist_ok=True)
+        output.write_text("# 链接视频", encoding="utf-8")
+        return {"title": "链接视频", "duration": 60,
+                "transcript_kind": "平台字幕（zh，auto）", "notes": "# 链接视频"}
+
+    monkeypatch.setattr(video_to_notes, "process_video", fake_process)
+    with TestClient(create_app(tmp_path, FakeAgent(), recognizer=None)) as client:
+        created = client.post("/api/video-jobs",
+                              data={"url": "https://example.com/video"})
+        assert created.status_code == 200
+        job = _wait_done(client, created.json()["id"])
+        assert job["status"] == "done"
+        assert job["notes"] == "# 链接视频"
+
+        assert client.post("/api/video-jobs",
+                           data={"url": "http://127.0.0.1/secret"}).status_code == 400
+        assert client.post("/api/video-jobs",
+                           data={"url": "ftp://example.com/a"}).status_code == 400
+        assert client.post("/api/video-jobs", data={}).status_code == 400
+
+
+def test_video_upload_limit(tmp_path, monkeypatch):
+    monkeypatch.setattr(app_module, "VIDEO_MAX_UPLOAD_BYTES", 10)
+    with TestClient(create_app(tmp_path, FakeAgent(), recognizer=None)) as client:
+        response = client.post(
+            "/api/video-jobs",
+            files={"file": ("big.mp4", b"x" * 11, "video/mp4")},
+        )
+        assert response.status_code == 413

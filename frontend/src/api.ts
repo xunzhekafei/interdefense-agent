@@ -315,3 +315,38 @@ export async function deleteSlideProject(id: string): Promise<void> {
   const response = await request(`/api/slides/projects/${id}`, { method: "DELETE" }, 15_000);
   if (!response.ok) throw new Error(await readError(response, "删除失败，请重试"));
 }
+
+export type VideoJob = {
+  id: string;
+  status: "uploading" | "queued" | "running" | "done" | "error";
+  stage: string;
+  message: string;
+  title: string;
+  notes: string;
+  error: string | null;
+  duration: number;
+  transcript_kind: string;
+  created_at: string;
+  updated_at: string;
+};
+
+/** 提交视频转笔记任务（FormData：url 或 file，二选一）。 */
+export async function startVideoJob(form: FormData): Promise<VideoJob> {
+  const response = await request(
+    "/api/video-jobs",
+    { method: "POST", body: form },
+    UPLOAD_TIMEOUT,
+  );
+  if (!response.ok) {
+    throw new Error(await readError(response, "提交视频任务失败"));
+  }
+  return response.json();
+}
+
+export async function getVideoJob(id: string): Promise<VideoJob> {
+  const response = await request(`/api/video-jobs/${id}`, {}, 15_000);
+  if (!response.ok) {
+    throw new Error(await readError(response, "读取视频任务失败"));
+  }
+  return response.json();
+}

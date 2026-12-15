@@ -1,0 +1,244 @@
+import { useEffect, useState } from "react";
+
+import { getVideoJob, startVideoJob, type VideoJob } from "../api";
+
+const ACTIVE_STATUSES = new Set(["uploading", "queued", "running"]);
+
+function formatDuration(seconds: number): string {
+  const value = Math.max(0, Math.round(seconds || 0));
+  const minutes = Math.floor(value / 60);
+  const secs = value % 60;
+  const hours = Math.floor(minutes / 60);
+  if (hours) return `${hours} 小时 ${minutes % 60} 分`;
+  return minutes ? `${minutes} 分 ${secs} 秒` : `${secs} 秒`;
+}
+
+/** 视频转笔记：链接或本地视频 → 平台字幕 / Whisper 转写 → 文本模型整理成 Markdown。 */
+export default function VideoNotesView() {
+  const [mode, setMode] = useState<"url" | "file">("url");
+  const [url, setUrl] = useState("");
+  const [file, setFile] = useState<File | null>(null);
+  const [language, setLanguage] = useState("zh");
+  const [forceAsr, setForceAsr] = useState(false);
+  const [starting, setStarting] = useState(false);
+  const [job, setJob] = useState<VideoJob | null>(null);
+  const [notes, setNotes] = useState("");
+  const [error, setError] = useState("");
+
+  const jobId = job?.id;
+  const jobStatus = job?.status;
+  useEffect(() => {
+    if (!jobId || !jobStatus || !ACTIVE_STATUSES.has(jobStatus)) return;
+    const timer = window.setInterval(() => {
+      void getVideoJob(jobId)
+        .then((next) => setJob(next))
+        .catch(() => undefined);
+    }, 2500);
+    return () => window.clearInterval(timer);
+  }, [jobId, jobStatus]);
+
+  useEffect(() => {
+    if (job?.status === "done") setNotes(job.notes || "");
+    if (job?.status === "error") setError(job.error || job.message || "处理失败");
+  }, [job?.status, job?.notes, job?.error, job?.message]);
+
+  const submit = async (event: React.FormEvent) => {
+    event.preventDefault();
+    if (starting) return;
+    if (mode === "url" && !url.trim()) {
+      setError("请填写视频链接");
+      return;
+    }
+    if (mode === "file" && !file) {
+      setError("请选择视频或音频文件");
+      return;
+    }
+    setStarting(true);
+    setError("");
+    setJob(null);
+    setNotes("");
+    try {
+      const form = new FormData();
+      if (mode === "url") form.append("url", url.trim());
+      else if (file) form.append("file", file);
+      form.append("language", language);
+      form.append("force_asr", forceAsr ? "true" : "false");
+      const created = await startVideoJob(form);
+      setJob(created);
+    } catch (reason) {
+      setError(reason instanceof Error ? reason.message : "提交失败");
+    } finally {
+      setStarting(false);
+    }
+  };
+
+  const downloadNotes = () => {
+    const safe = (job?.title || "视频笔记").replace(/[\\/:*?"<>|]+/g, "_").slice(0, 60);
+    const blob = new Blob([notes || ""], { type: "text/markdown;charset=utf-8" });
+    const link = URL.createObjectURL(blob);
+    const anchor = document.createElement("a");
+    anchor.href = link;
+    anchor.download = `${safe}.md`;
+    anchor.click();
+    URL.revokeObjectURL(link);
+  };
+
+  const copyNotes = async () => {
+    try {
+      await navigator.clipboard.writeText(notes || "");
+    } catch {
+      setError("浏览器不允许复制，请手动全选复制");
+    }
+  };
+
+  const reset = () => {
+    setJob(null);
+    setNotes("");
+    setError("");
+  };
+
+  const busy = starting || (job !== null && ACTIVE_STATUSES.has(job.status));
+
+  return (
+    <div className="slides-page video-page">
+      <div className="slides-head">
+        <div>
+          <span className="eyebrow">VIDEO TO NOTES</span>
+          <h2>视频转学习笔记</h2>
+          <p>
+            粘贴课程视频链接或上传本地视频：优先使用平台字幕，没有字幕再用 Whisper 转写，
+            最后用文本模型整理成带时间点的 Markdown 笔记。
+          </p>
+        </div>
+      </div>
+
+      <section className="slides-section">
+        <div className="video-tabs">
+          <button
+            type="button"
+            className={mode === "url" ? "active" : ""}
+            onClick={() => setMode("url")}
+            disabled={busy}
+          >
+            视频链接
+          </button>
+          <button
+            type="button"
+            className={mode === "file" ? "active" : ""}
+            onClick={() => setMode("file")}
+            disabled={busy}
+          >
+            上传视频 / 音频
+          </button>
+        </div>
+
+        <form onSubmit={submit}>
+          {mode === "url" ? (
+            <label>
+              视频链接
+              <input
+                value={url}
+                onChange={(e) => setUrl(e.target.value)}
+                placeholder="https://www.bilibili.com/video/BV... 或 YouTube 链接"
+                disabled={busy}
+              />
+              <span className="optional">
+                B 站 / YouTube 等平台优先读取字幕；需要登录的视频暂不支持服务器端 cookie。
+              </span>
+            </label>
+          ) : (
+            <label>
+              本地视频 / 音频文件
+              <input
+                type="file"
+                accept="video/*,audio/*,.mp4,.mkv,.webm,.mov,.mp3,.m4a,.wav,.flac"
+                onChange={(e) => setFile(e.target.files?.[0] ?? null)}
+                disabled={busy}
+              />
+              <span className="optional">支持 MP4 / MKV / WebM / MP3 / M4A / WAV 等，最大 500 MB。</span>
+            </label>
+          )}
+
+          <div className="video-options">
+            <label>
+              语言
+              <select
+                value={language}
+                onChange={(e) => setLanguage(e.target.value)}
+                disabled={busy}
+              >
+                <option value="zh">中文</option>
+                <option value="auto">自动检测</option>
+                <option value="en">英文</option>
+              </select>
+            </label>
+            <label className="video-check">
+              <input
+                type="checkbox"
+                checked={forceAsr}
+                onChange={(e) => setForceAsr(e.target.checked)}
+                disabled={busy}
+              />
+              <span>忽略平台字幕，强制用 Whisper 重新转写（较慢）</span>
+            </label>
+          </div>
+
+          <button
+            className="primary start-button"
+            type="submit"
+            disabled={busy || (mode === "url" ? !url.trim() : !file)}
+          >
+            {starting ? "正在提交…" : busy ? "正在整理…" : "开始整理笔记"}
+          </button>
+        </form>
+
+        {busy && (
+          <div className="video-progress" role="status">
+            <span className="spinner-dot" />
+            <div>
+              <strong>{job?.stage || "准备中"}</strong>
+              <p>{job?.message || "正在上传并提交任务…"}</p>
+              <small>长视频转写可能需要较长时间，可以停留在本页等待。</small>
+            </div>
+          </div>
+        )}
+
+        {error && <p className="script-note error">{error}</p>}
+
+        {job?.status === "done" && (
+          <div className="video-result">
+            <div className="video-result-head">
+              <div>
+                <strong>{job.title || "视频笔记"}</strong>
+                <small>
+                  {job.duration ? `时长 ${formatDuration(job.duration)} · ` : ""}
+                  {job.transcript_kind || "转写完成"}
+                </small>
+              </div>
+              <div className="video-result-actions">
+                <button type="button" className="secondary" onClick={() => void copyNotes()}>
+                  复制 Markdown
+                </button>
+                <button type="button" className="secondary" onClick={downloadNotes}>
+                  下载 .md
+                </button>
+                <button type="button" className="secondary" onClick={reset}>
+                  再整理一个
+                </button>
+              </div>
+            </div>
+            <textarea
+              value={notes}
+              onChange={(e) => setNotes(e.target.value)}
+              rows={18}
+              spellCheck={false}
+            />
+            <p className="script-note">
+              笔记可以继续手动修改；下载后也可用于后续「从文档生成题目」。
+            </p>
+          </div>
+        )}
+      </section>
+    </div>
+  );
+}

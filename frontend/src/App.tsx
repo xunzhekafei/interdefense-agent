@@ -39,6 +39,7 @@ import ReportView from "./components/ReportView";
 import LayoutGalleryView from "./components/LayoutGalleryView";
 import OutlineView from "./components/OutlineView";
 import SlideHistoryView from "./components/SlideHistoryView";
+import VideoNotesView from "./components/VideoNotesView";
 import SlidesView, { type SlidesDraft } from "./components/SlidesView";
 import type { SlideOutline } from "./slideOptions";
 import SummaryCardView from "./components/SummaryCardView";
@@ -193,7 +194,7 @@ export default function App() {
   const [view, setView] = useState<"chat" | "report">("chat");
   // 顶层页面：会话工作区 / 跨场次能力画像
   const [page, setPage] = useState<
-    "session" | "profile" | "history" | "slides" | "outline" | "layouts" | "ppthistory"
+    "session" | "profile" | "history" | "slides" | "outline" | "layouts" | "ppthistory" | "video"
   >("session");
   const [outline, setOutline] = useState<SlideOutline | null>(null);
   const [outlineTheme, setOutlineTheme] = useState("classic");
@@ -875,6 +876,12 @@ export default function App() {
             <span>▦</span> 生成 PPT
           </button>
           <button
+            className={`profile-link ${page === "video" ? "active" : ""}`}
+            onClick={() => setPage("video")}
+          >
+            视频转笔记 <span>▶</span>
+          </button>
+          <button
             className={`profile-link ${page === "ppthistory" ? "active" : ""}`}
             onClick={() => setPage("ppthistory")}
           >
@@ -923,7 +930,9 @@ export default function App() {
                       ? "大纲预览"
                       : page === "ppthistory"
                         ? "PPT 记录"
-                        : page === "layouts"
+                        : page === "video"
+                          ? "视频转笔记"
+                          : page === "layouts"
                           ? "PPT 版式预览"
                   : selected
                   ? session?.scene === "defense"
@@ -962,7 +971,9 @@ export default function App() {
             尚未配置模型密钥。请在后端环境设置 ANTHROPIC_API_KEY 后重启服务。
           </div>
         )}
-        {page === "ppthistory" ? (
+        {page === "video" ? (
+          <VideoNotesView />
+        ) : page === "ppthistory" ? (
           <SlideHistoryView
             onNew={() => {
               setOutline(null);

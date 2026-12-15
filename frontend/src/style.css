@@ -2771,6 +2771,129 @@ body {
   gap: 10px;
   margin-top: 4px;
 }
+/* ---------- 视频转笔记 ---------- */
+.video-tabs {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 18px;
+  border-bottom: 1px solid #e4e9df;
+}
+.video-tabs button {
+  border: 0;
+  background: none;
+  padding: 8px 14px;
+  font-size: 13px;
+  color: #8a9585;
+  cursor: pointer;
+  border-bottom: 2px solid transparent;
+  margin-bottom: -1px;
+}
+.video-tabs button.active {
+  color: #1d3630;
+  border-bottom-color: #ca7349;
+  font-weight: 600;
+}
+.video-tabs button:disabled {
+  opacity: .5;
+  cursor: default;
+}
+.video-options {
+  display: flex;
+  gap: 24px;
+  align-items: flex-end;
+  flex-wrap: wrap;
+  margin-bottom: 8px;
+}
+.video-options > label:first-child {
+  width: 160px;
+}
+.video-check {
+  display: flex !important;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 0 !important;
+  font-weight: 400 !important;
+  color: #50635b;
+}
+.video-check input {
+  width: auto;
+  margin: 0;
+}
+.video-progress {
+  display: flex;
+  gap: 14px;
+  align-items: flex-start;
+  margin-top: 18px;
+  padding: 16px 18px;
+  border: 1px solid #dfe7d8;
+  border-radius: 10px;
+  background: #f5f8f1;
+}
+.video-progress strong {
+  display: block;
+  font-size: 13px;
+  color: #1d3630;
+  margin-bottom: 4px;
+}
+.video-progress p {
+  margin: 0 0 4px;
+  font-size: 12px;
+  color: #50635b;
+}
+.video-progress small {
+  font-size: 11px;
+  color: #8a9585;
+}
+.spinner-dot {
+  width: 16px;
+  height: 16px;
+  margin-top: 2px;
+  border-radius: 50%;
+  border: 2px solid #cfdcc6;
+  border-top-color: #ca7349;
+  animation: video-spin .9s linear infinite;
+  flex: none;
+}
+@keyframes video-spin {
+  to { transform: rotate(360deg); }
+}
+.video-result {
+  margin-top: 22px;
+}
+.video-result-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+  margin-bottom: 10px;
+  flex-wrap: wrap;
+}
+.video-result-head strong {
+  display: block;
+  font-size: 14px;
+  color: #1d3630;
+  margin-bottom: 3px;
+}
+.video-result-head small {
+  color: #8a9585;
+  font-size: 11px;
+}
+.video-result-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.video-result textarea {
+  width: 100%;
+  border: 1px solid #d8ded5;
+  border-radius: 10px;
+  padding: 14px;
+  font-size: 13px;
+  line-height: 1.7;
+  background: #fff;
+  resize: vertical;
+  font-family: inherit;
+}
 .project-list {
   display: grid;
   gap: 12px;

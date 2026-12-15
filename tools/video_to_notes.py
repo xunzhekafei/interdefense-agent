@@ -274,7 +274,7 @@ def summarize_chunk(chunk: str, index: int, total: int, title: str) -> str:
 
 
 def build_notes_markdown(title: str, source: str, duration: float,
-                         transcript_kind: str, chunks: list[str]) -> str:
+                         transcript_kind: str, chunks: list[str], progress=None) -> str:
     header = [
         f"# {title}",
         "",
@@ -285,9 +285,82 @@ def build_notes_markdown(title: str, source: str, duration: float,
     ]
     sections = []
     for index, chunk in enumerate(chunks, 1):
+        if progress:
+            progress("整理笔记", f"正在整理第 {index}/{len(chunks)} 段")
         body = summarize_chunk(chunk, index, len(chunks), title)
         sections.append(f"## 第 {index} 部分\n\n{body}\n")
     return "\n".join(header) + "\n" + "\n".join(sections)
+
+
+def process_video(source: str, output: Path, *, language: str = "zh", model: str = "",
+                  force_asr: bool = False, cookies_from_browser: str = "",
+                  chunk_chars: int = 5000, transcript_output: Path | None = None,
+                  progress=None, workdir: Path | None = None) -> dict:
+    """完整流程：取字幕/转写 → 分段总结 → 写 Markdown；供 CLI 和 Web 后台任务复用。"""
+    def report(stage: str, message: str = ""):
+        print(f"[{stage}] {message}".strip(), flush=True)
+        if progress:
+            progress(stage, message)
+
+    source_is_url = bool(re.match(r"^https?://", str(source)))
+    owned_tmp = None
+    if workdir is None:
+        owned_tmp = tempfile.TemporaryDirectory(prefix="video-notes-")
+        workdir = Path(owned_tmp.name)
+    try:
+        title = Path(source).stem
+        duration = 0.0
+        segments = None
+        transcript_kind = ""
+        if source_is_url:
+            if not force_asr:
+                report("提取字幕", "检查平台字幕…")
+                title, duration, segments, _lang, transcript_kind = download_video_subtitle(
+                    source, workdir, cookies_from_browser)
+                if segments:
+                    report("提取字幕", f"已获取{transcript_kind}（{len(segments)} 段）")
+            if not segments:
+                report("下载音频", "下载音频中…")
+                audio, title, duration = download_audio(source, workdir, cookies_from_browser)
+                report("语音转写", "使用 faster-whisper 转写（首次会加载/下载模型）…")
+                segments = transcribe_audio(audio, language, model)
+                transcript_kind = f"Whisper（{model or '环境默认模型'}）"
+        else:
+            path = Path(source)
+            if not path.is_file():
+                raise RuntimeError(f"找不到本地文件：{path}")
+            report("语音转写", "使用 faster-whisper 转写…")
+            segments = transcribe_audio(path, language, model)
+            transcript_kind = f"Whisper（{model or '环境默认模型'}）"
+            title = path.stem
+
+        if not segments:
+            raise RuntimeError("没有得到可用的字幕或转写内容")
+        lines = segments_to_lines(segments)
+        if not duration:
+            duration = segments[-1][1] if segments else 0
+        output = Path(output)
+        output.parent.mkdir(parents=True, exist_ok=True)
+        if transcript_output:
+            transcript_path = Path(transcript_output)
+            transcript_path.parent.mkdir(parents=True, exist_ok=True)
+            transcript_path.write_text(
+                f"# {title} 转写\n\n" + "\n".join(lines) + "\n", encoding="utf-8")
+        chunks = chunk_lines(lines, chunk_chars)
+        report("整理笔记", f"共 {len(segments)} 段 / {len(chunks)} 个片段，开始整理…")
+        markdown = build_notes_markdown(
+            title, source, duration, transcript_kind, chunks, progress=progress)
+        output.write_text(markdown, encoding="utf-8")
+        return {
+            "title": title,
+            "duration": duration,
+            "transcript_kind": transcript_kind,
+            "notes": markdown,
+            "output": str(output),
+        }
+    finally:
+        if owned_tmp is not None:
+            owned_tmp.cleanup()
 
 
 def main(argv=None) -> int:
@@ -303,62 +376,22 @@ def main(argv=None) -> int:
     parser.add_argument("--transcript-output", default="",
                         help="可选：把带时间戳的完整转写另存到该路径")
     args = parser.parse_args(argv)
-
-    source_is_url = bool(re.match(r"^https?://", args.input))
-    with tempfile.TemporaryDirectory(prefix="video-notes-") as tmp:
-        workdir = Path(tmp)
-        title = Path(args.input).stem
-        duration = 0.0
-        segments = None
-        transcript_kind = ""
-        source_name = args.input
-
-        if source_is_url:
-            if not args.force_asr:
-                title, duration, segments, _lang, transcript_kind = download_video_subtitle(
-                    args.input, workdir, args.cookies_from_browser)
-                if segments:
-                    print(f"[字幕] 使用{transcript_kind}，共 {len(segments)} 段")
-            if not segments:
-                print("[视频] 下载音频中…")
-                audio, title, duration = download_audio(
-                    args.input, workdir, args.cookies_from_browser)
-                print("[转写] 使用 faster-whisper 转写（首次会加载/下载模型）…")
-                segments = transcribe_audio(audio, args.language, args.model)
-                transcript_kind = f"Whisper（{args.model or '环境默认模型'}）"
-        else:
-            path = Path(args.input)
-            if not path.is_file():
-                raise SystemExit(f"找不到本地文件：{path}")
-            print("[转写] 使用 faster-whisper 转写本地文件…")
-            segments = transcribe_audio(path, args.language, args.model)
-            transcript_kind = f"Whisper（{args.model or '环境默认模型'}）"
-            title = path.stem
-
-        if not segments:
-            raise SystemExit("没有得到可用的字幕或转写内容")
-        lines = segments_to_lines(segments)
-        if not duration:
-            duration = segments[-1][1] if segments else 0
-        output = Path(args.output)
-        if not output.is_absolute():
-            output = ROOT / output
-        output.parent.mkdir(parents=True, exist_ok=True)
-        if args.transcript_output:
-            transcript_path = Path(args.transcript_output)
-            if not transcript_path.is_absolute():
-                transcript_path = ROOT / transcript_path
-            transcript_path.parent.mkdir(parents=True, exist_ok=True)
-            transcript_path.write_text(f"# {title} 转写\n\n" + "\n".join(lines) + "\n",
-                                      encoding="utf-8")
-        chunks = chunk_lines(lines, args.chunk_chars)
-        print(f"[总结] {len(segments)} 段 / {len(chunks)} 个片段，调用文本模型整理笔记…")
-        markdown = build_notes_markdown(title, source_name, duration, transcript_kind, chunks)
-        output.write_text(markdown, encoding="utf-8")
-        print(f"已生成笔记：{output}")
-        print("下一步可生成题目：")
-        print(f"  python tools/generate_questions_from_docs.py --input \"{output}\" "
-              f"--role \"<岗位>\" --source-name \"{title}\" --license \"\" --count 30")
+    output = Path(args.output)
+    if not output.is_absolute():
+        output = ROOT / output
+    transcript_path = None
+    if args.transcript_output:
+        transcript_path = Path(args.transcript_output)
+        if not transcript_path.is_absolute():
+            transcript_path = ROOT / transcript_path
+    result = process_video(
+        args.input, output, language=args.language, model=args.model,
+        force_asr=args.force_asr, cookies_from_browser=args.cookies_from_browser,
+        chunk_chars=args.chunk_chars, transcript_output=transcript_path)
+    print(f"已生成笔记：{output}")
+    print("下一步可生成题目：")
+    print(f"  python tools/generate_questions_from_docs.py --input \"{output}\" "
+          f"--role \"<岗位>\" --source-name \"{result.get('title', '')}\" --license \"\" --count 30")
     return 0
 
 

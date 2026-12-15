@@ -1536,6 +1536,40 @@ Bearer API Key、`model`），两套产品不互通，所以 Ark 对所有模型
 后端 **489 passed / 2 skipped**。本地 pip 安装 yt-dlp 时网络超时，未实测视频下载；
 用户本地安装后即可试。
 
+## 2026-12-16 视频转笔记接入前端（已完成）
+
+**需求**：命令行来回倒腾费劲；在生成 PPT 按钮下方放一个小入口，前端直接上传/贴链接
+生成视频笔记。
+
+**后端**
+- 把 `tools/video_to_notes.py` 的主流程抽成可复用 `process_video(..., progress=...)`；
+- 新增 `backend/video_jobs.py`：`VideoJobManager`（内存任务表 + 单线程/可配并发执行器、
+  `.web-data/video-jobs/<id>/` 临时目录、`.web-data/video-notes/<id>.md` 结果文件、
+  7 天清理；状态 uploading/queued/running/done/error）；
+- `backend/app.py` 新增：
+  - `POST /api/video-jobs`（multipart：`url` 或 `file` 二选一，`language`/`force_asr`）：
+    上传文件流式落盘，上限 500 MB；URL 校验 http(s) 且禁止本机/内网地址；立刻返回 job；
+  - `GET /api/video-jobs/{id}`：按 owner（管理员/本地无鉴权可看全部）轮询状态与笔记；
+  - lifespan 创建/关闭 VideoJobManager。
+
+**前端**
+- `api.ts` 增加 `startVideoJob`（长超时）/`getVideoJob`。
+- 新增 `VideoNotesView`：链接/文件切换、语言与强制 Whisper 选项、提交后每 2.5 秒轮询、
+  阶段进度显示、完成后 Markdown 文本可编辑、复制、下载 .md、再整理一个。
+- 侧栏「生成 PPT」下方新增小按钮「视频转笔记」，topbar 同步。
+- `style.css` 增加视频页 tab、进度、结果区样式。
+
+**验证**
+- 新增 `tests/test_video_jobs.py`：上传任务完成与轮询、URL 任务、内网/非法协议/空提交 400、
+  上传超限 413。
+- 后端 **496 passed / 2 skipped**；前端 tsc/eslint/build 通过。
+- 本机已通过清华镜像装好 yt-dlp 2026.12.12（原 pip 源超时）。
+
+**注意**
+- 本地重启后端并强刷前端后可用；B 站需要登录/字幕受限的视频服务器端暂不支持 cookie
+  （前端仅支持公开可访问链接；命令行可用 `--cookies-from-browser`）。
+- 服务器是 2C2G，长视频 Whisper 会很慢，建议先本地试；需要上线时再评估。
+
 ## 用户/产品决定（代码里看不到的）
 
 - 2026-11-24 选三场景：答辩 + 课程汇报 + 面试，面试保留为能力底座（不是纯答辩产品）。

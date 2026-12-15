@@ -1,6 +1,7 @@
 """Run locally: python -m uvicorn backend.app:app --host 127.0.0.1 --port 8000."""
 import asyncio
 import base64
+import ipaddress
 import json
 import logging
 import os
@@ -11,7 +12,7 @@ import time
 from contextlib import asynccontextmanager
 from pathlib import Path
 from typing import Literal
-from urllib.parse import quote
+from urllib.parse import quote, urlparse
 
 try:
     from dotenv import load_dotenv
@@ -21,7 +22,7 @@ if load_dotenv is not None:
     # 本地开发：仓库根目录的 .env 自动加载；已存在的环境变量优先（不 override）。
     load_dotenv(Path(__file__).resolve().parent.parent / ".env", override=False)
 
-from fastapi import (FastAPI, File, HTTPException, Request, Response, UploadFile,
+from fastapi import (FastAPI, File, Form, HTTPException, Request, Response, UploadFile,
                      WebSocket, WebSocketDisconnect)
 from fastapi.middleware.trustedhost import TrustedHostMiddleware
 from fastapi.responses import FileResponse, JSONResponse, PlainTextResponse
@@ -50,6 +51,8 @@ from .slide_assets import MAX_UPLOAD_IMAGE_BYTES, SlideAssetError, SlideAssetSto
 from .slides import (PPTX_MIME, SlideError, fallback_outline, normalize_outline,
                      preview_pages, render_pptx, resolve_theme)
 from .speech import CAPABILITIES
+from .video_jobs import MAX_UPLOAD_BYTES as VIDEO_MAX_UPLOAD_BYTES
+from .video_jobs import VideoJobManager
 
 ROOT = Path(__file__).resolve().parent.parent
 logger = logging.getLogger(__name__)
@@ -237,6 +240,7 @@ def create_app(directory=None, adapter=None, recognizer=_AUTO):
         app.state.service = InterviewService(data_dir, adapter)
         app.state.participants = ParticipantStore(data_dir)
         app.state.slide_assets = SlideAssetStore(data_dir)
+        app.state.video_jobs = VideoJobManager(data_dir)
         try:
             referenced = app.state.service.store.slide_project_asset_ids()
             app.state.slide_assets.prune(keep_ids=referenced)
@@ -248,6 +252,7 @@ def create_app(directory=None, adapter=None, recognizer=_AUTO):
         try:
             yield
         finally:
+            app.state.video_jobs.close()
             app.state.slide_assets.close()
             app.state.participants.close()
             await asyncio.to_thread(app.state.service.close)
@@ -592,6 +597,78 @@ def create_app(directory=None, adapter=None, recognizer=_AUTO):
         except KeyError:
             raise HTTPException(404, "场次不存在")
         return {"deleted": True}
+
+    def _check_video_url(url: str) -> str:
+        value = str(url or "").strip()
+        parsed = urlparse(value)
+        if parsed.scheme not in ("http", "https") or not parsed.hostname:
+            raise HTTPException(400, "请输入 http(s) 视频链接")
+        host = parsed.hostname.lower()
+        if host in ("localhost", "127.0.0.1", "::1") or host.endswith(".local"):
+            raise HTTPException(400, "不支持本机或内网地址")
+        try:
+            address = ipaddress.ip_address(host)
+            if address.is_private or address.is_loopback or address.is_link_local:
+                raise HTTPException(400, "不支持本机或内网地址")
+        except ValueError:
+            pass
+        return value
+
+    @app.post("/api/video-jobs")
+    async def create_video_job(
+            request: Request,
+            url: str = Form(default=""),
+            force_asr: bool = Form(default=False),
+            language: str = Form(default="zh"),
+            file: UploadFile | None = File(default=None)):
+        """提交视频转笔记任务：URL 或上传文件二选一；立刻返回 job_id。"""
+        user, _admin = _actor(request)
+        lang = language if language in ("zh", "auto", "en") else "zh"
+        if url.strip():
+            if file is not None:
+                raise HTTPException(400, "链接和文件只能选一个")
+            checked = _check_video_url(url)
+            job = app.state.video_jobs.submit_url(
+                user or "", checked, language=lang, force_asr=bool(force_asr))
+            return job
+        if file is None:
+            raise HTTPException(400, "请提供视频链接或上传文件")
+        filename = file.filename or "video.mp4"
+        manager = app.state.video_jobs
+        job = manager.create_upload_job(user or "", filename)
+        job_id = job["id"]
+        path = manager.input_path(job_id, filename)
+        size = 0
+        try:
+            with path.open("wb") as handle:
+                while True:
+                    chunk = await file.read(1024 * 1024)
+                    if not chunk:
+                        break
+                    size += len(chunk)
+                    if size > VIDEO_MAX_UPLOAD_BYTES:
+                        raise HTTPException(
+                            413, f"文件超过 {VIDEO_MAX_UPLOAD_BYTES // (1024 * 1024)} MB，请压缩后再传")
+                    handle.write(chunk)
+            if size == 0:
+                raise HTTPException(400, "文件是空的")
+        except HTTPException:
+            manager.discard(job_id)
+            raise
+        except Exception:
+            manager.discard(job_id)
+            raise
+        return manager.start_upload_job(
+            job_id, path, language=lang, force_asr=bool(force_asr),
+            title=Path(filename).stem[:120])
+
+    @app.get("/api/video-jobs/{job_id}")
+    def get_video_job(job_id: str, request: Request):
+        user, admin = _actor(request)
+        job = app.state.video_jobs.get(job_id, None if admin else (user or ""))
+        if not job:
+            raise HTTPException(404, "找不到这个视频任务")
+        return job
 
     @app.get("/api/fixed/options")
     def fixed_options():

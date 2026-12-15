@@ -1,0 +1,208 @@
+# -*- coding: utf-8 -*-
+"""视频转笔记的后台任务：上传文件 / URL → 字幕或转写 → 分段总结。
+
+长视频转写可能几分钟到几十分钟，HTTP 请求不能一直挂着，所以拆成：
+    POST /api/video-jobs 立刻返回 job_id → 后台线程执行 → GET 轮询状态。
+单进程内串行执行（默认 1 路），避免 2C2G 服务器同时跑多个 Whisper。
+"""
+import logging
+import shutil
+import threading
+import uuid
+from concurrent.futures import ThreadPoolExecutor
+from datetime import datetime, timedelta
+from pathlib import Path
+
+from settings import env_int
+
+logger = logging.getLogger(__name__)
+
+MAX_UPLOAD_BYTES = 500 * 1024 * 1024        # 视频/音频上传上限
+KEEP_DAYS = 7
+
+
+def _now() -> str:
+    return datetime.now().isoformat(timespec="seconds")
+
+
+class VideoJobManager:
+    def __init__(self, data_dir: Path):
+        data_dir = Path(data_dir)
+        self.root = data_dir / "video-jobs"
+        self.notes_dir = data_dir / "video-notes"
+        self.root.mkdir(parents=True, exist_ok=True)
+        self.notes_dir.mkdir(parents=True, exist_ok=True)
+        self.lock = threading.RLock()
+        self.jobs: dict[str, dict] = {}
+        self.executor = ThreadPoolExecutor(
+            max_workers=max(1, env_int("VIDEO_MAX_CONCURRENT", 1)),
+            thread_name_prefix="video")
+        self._prune()
+
+    def _prune(self) -> None:
+        cutoff = datetime.now() - timedelta(days=KEEP_DAYS)
+        for folder in (self.root, self.notes_dir):
+            for item in folder.iterdir():
+                try:
+                    if datetime.fromtimestamp(item.stat().st_mtime) < cutoff:
+                        if item.is_dir():
+                            shutil.rmtree(item, ignore_errors=True)
+                        else:
+                            item.unlink(missing_ok=True)
+                except OSError:
+                    pass
+
+    @staticmethod
+    def _public(job: dict) -> dict:
+        return {
+            "id": job["id"],
+            "status": job["status"],
+            "stage": job["stage"],
+            "message": job["message"],
+            "title": job["title"],
+            "notes": job["notes"] if job["status"] == "done" else "",
+            "error": job["error"],
+            "duration": job["duration"],
+            "transcript_kind": job["transcript_kind"],
+            "created_at": job["created_at"],
+            "updated_at": job["updated_at"],
+        }
+
+    def _update(self, job_id: str, **fields) -> None:
+        with self.lock:
+            job = self.jobs.get(job_id)
+            if not job:
+                return
+            job.update(fields)
+            job["updated_at"] = _now()
+
+    def create_upload_job(self, owner, filename: str = "") -> dict:
+        job_id = uuid.uuid4().hex
+        workdir = self.root / job_id
+        workdir.mkdir(parents=True, exist_ok=True)
+        title = Path(str(filename or "视频笔记")).stem or "视频笔记"
+        job = {
+            "id": job_id,
+            "owner": str(owner or ""),
+            "status": "uploading",
+            "stage": "上传",
+            "message": "正在上传文件…",
+            "title": title,
+            "notes": "",
+            "error": None,
+            "duration": 0.0,
+            "transcript_kind": "",
+            "created_at": _now(),
+            "updated_at": _now(),
+            "workdir": str(workdir),
+        }
+        with self.lock:
+            self.jobs[job_id] = job
+        return self._public(job)
+
+    def input_path(self, job_id: str, filename: str) -> Path:
+        with self.lock:
+            job = self.jobs.get(job_id)
+            if not job:
+                raise KeyError(job_id)
+            workdir = Path(job["workdir"])
+        suffix = Path(str(filename or "")).suffix.lower()
+        if not suffix or len(suffix) > 10:
+            suffix = ".mp4"
+        return workdir / ("input" + suffix)
+
+    def discard(self, job_id: str) -> None:
+        with self.lock:
+            job = self.jobs.pop(job_id, None)
+        if job:
+            shutil.rmtree(Path(job["workdir"]), ignore_errors=True)
+
+    def start_upload_job(self, job_id: str, path: Path, *, language="zh",
+                         force_asr=False, title="") -> dict:
+        with self.lock:
+            job = self.jobs.get(job_id)
+            if not job:
+                raise KeyError(job_id)
+        if title:
+            self._update(job_id, title=title[:120])
+        self._update(job_id, status="queued", stage="排队",
+                     message="已收到文件，等待处理…", error=None)
+        self.executor.submit(self._run, job_id, str(path), path.name, language, force_asr)
+        return self.get(job_id)  # type: ignore[return-value]
+
+    def submit_url(self, owner, url: str, *, language="zh", force_asr=False,
+                   title="") -> dict:
+        job_id = uuid.uuid4().hex
+        workdir = self.root / job_id
+        workdir.mkdir(parents=True, exist_ok=True)
+        job = {
+            "id": job_id,
+            "owner": str(owner or ""),
+            "status": "queued",
+            "stage": "排队",
+            "message": "已收到链接，等待处理…",
+            "title": str(title or "视频笔记")[:120],
+            "notes": "",
+            "error": None,
+            "duration": 0.0,
+            "transcript_kind": "",
+            "created_at": _now(),
+            "updated_at": _now(),
+            "workdir": str(workdir),
+        }
+        with self.lock:
+            self.jobs[job_id] = job
+        self.executor.submit(self._run, job_id, url, url, language, force_asr)
+        return self._public(job)
+
+    def _run(self, job_id: str, source: str, source_name: str,
+             language: str, force_asr: bool) -> None:
+        with self.lock:
+            job = self.jobs.get(job_id)
+            if not job:
+                return
+            workdir = Path(job["workdir"])
+        notes_path = self.notes_dir / f"{job_id}.md"
+
+        def progress(stage: str, message: str = "") -> None:
+            self._update(job_id, status="running", stage=stage,
+                         message=message or stage)
+
+        self._update(job_id, status="running", stage="开始", message="正在处理…")
+        try:
+            from tools import video_to_notes
+            result = video_to_notes.process_video(
+                source, notes_path, language=language, force_asr=force_asr,
+                workdir=workdir, progress=progress)
+            with self.lock:
+                job = self.jobs.get(job_id)
+                if job:
+                    job.update(
+                        status="done", stage="完成", message="笔记已生成",
+                        title=str(result.get("title") or job["title"])[:120],
+                        notes=result.get("notes") or "",
+                        duration=float(result.get("duration") or 0),
+                        transcript_kind=result.get("transcript_kind") or "",
+                        updated_at=_now())
+        except Exception as error:
+            logger.exception("视频转笔记失败：%s", job_id)
+            message = str(error) if isinstance(error, (RuntimeError, ValueError)) else ""
+            if not message:
+                message = "处理失败，请检查文件格式或稍后重试"
+            self._update(job_id, status="error", stage="失败", message=message,
+                         error=message)
+        finally:
+            shutil.rmtree(workdir, ignore_errors=True)
+
+    def get(self, job_id: str, owner=None) -> dict | None:
+        """owner=None 表示管理员视图；否则只返回该账号自己的任务。"""
+        with self.lock:
+            job = self.jobs.get(str(job_id or ""))
+            if not job:
+                return None
+            if owner is not None and job.get("owner") != str(owner or ""):
+                return None
+            return self._public(job)
+
+    def close(self) -> None:
+        self.executor.shutdown(wait=False, cancel_futures=True)
