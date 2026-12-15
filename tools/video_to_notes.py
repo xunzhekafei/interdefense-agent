@@ -147,6 +147,15 @@ def _pick_subtitle_lang(info: dict) -> tuple[str, str]:
     return "", ""
 
 
+def _friendly_ytdlp_error(error: Exception) -> Exception:
+    message = str(error)
+    if "Could not copy" in message and "cookie" in message.lower():
+        return RuntimeError(
+            "无法读取浏览器 Cookie 数据库：请完全关闭 Edge/Chrome 的所有窗口和后台进程"
+            "（任务管理器结束 msedge.exe / chrome.exe），或改用 cookies.txt 上传")
+    return error
+
+
 def _cookie_opts(cookies_from_browser: str = "", cookies_file: str = "") -> dict:
     if cookies_file:
         return {"cookiefile": str(cookies_file)}
@@ -165,8 +174,11 @@ def download_video_subtitle(url: str, workdir: Path, cookies_from_browser: str =
             "处理 URL 需要 yt-dlp：先执行 pip install -r requirements-video.txt") from None
     cookie_opts = _cookie_opts(cookies_from_browser, cookies_file)
     info_opts = {"quiet": True, "no_warnings": True, "skip_download": True, **cookie_opts}
-    with yt_dlp.YoutubeDL(info_opts) as ydl:
-        info = ydl.extract_info(url, download=False)
+    try:
+        with yt_dlp.YoutubeDL(info_opts) as ydl:
+            info = ydl.extract_info(url, download=False)
+    except Exception as error:
+        raise _friendly_ytdlp_error(error) from error
     title = str(info.get("title") or "视频笔记").strip()
     duration = float(info.get("duration") or 0)
     lang, kind = _pick_subtitle_lang(info)
@@ -178,8 +190,11 @@ def download_video_subtitle(url: str, workdir: Path, cookies_from_browser: str =
         "subtitleslangs": [lang], "subtitlesformat": "vtt/srt/json/best",
         "outtmpl": str(workdir / "subtitle"), **cookie_opts,
     }
-    with yt_dlp.YoutubeDL(opts) as ydl:
-        ydl.download([url])
+    try:
+        with yt_dlp.YoutubeDL(opts) as ydl:
+            ydl.download([url])
+    except Exception as error:
+        raise _friendly_ytdlp_error(error) from error
     candidates = [p for p in workdir.glob("subtitle*")
                   if p.is_file() and p.suffix.lower() in (".vtt", ".srt", ".json")]
     for path in candidates:
@@ -203,8 +218,11 @@ def download_audio(url: str, workdir: Path, cookies_from_browser: str = "",
         "outtmpl": str(workdir / "audio.%(ext)s"),
         **cookie_opts,
     }
-    with yt_dlp.YoutubeDL(opts) as ydl:
-        info = ydl.extract_info(url, download=True)
+    try:
+        with yt_dlp.YoutubeDL(opts) as ydl:
+            info = ydl.extract_info(url, download=True)
+    except Exception as error:
+        raise _friendly_ytdlp_error(error) from error
     title = str(info.get("title") or "视频笔记").strip()
     duration = float(info.get("duration") or 0)
     files = [p for p in workdir.glob("audio.*") if p.is_file()]
@@ -455,6 +473,8 @@ def process_video(source: str, output: Path, *, language: str = "zh", model: str
                 sections.append(
                     f"## 第 {part} 集 · {result['title']}\n\n{body}\n")
             except Exception as error:
+                if "Cookie 数据库" in str(error):
+                    raise RuntimeError(str(error)) from error
                 failed += 1
                 report(f"第 {index}/{total} 集 · 失败", str(error)[:120])
                 sections.append(f"## 第 {part} 集\n\n> 处理失败：{error}\n")

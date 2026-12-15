@@ -1624,6 +1624,20 @@ large-v3-turbo float16）成功；首次加载约 55 秒。全量测试此前 49
 - `tests/test_video_notes.py` / `tests/test_video_jobs.py` 增加分 P 解析、URL 替换、
   批量合并与参数透传测试；全量 **498 passed / 2 skipped**；前端 tsc/eslint/build 通过。
 
+## 2026-12-16 视频 Cookie 读取失败提示（已完成）
+
+**反馈**：选 Edge 读取浏览器 Cookie，yt-dlp 报 `Could not copy Chrome cookie database`
+（实测选 Edge 也显示 Chrome，yt-dlp 的 Chromium 提取器共用该文案），批量 8 集全部重复失败。
+
+**原因**：Edge/Chrome 正在运行，cookie 数据库被锁，yt-dlp 无法复制；属于 yt-dlp 已知问题 #7271。
+**修复**：
+- `tools/video_to_notes.py` 把该错误翻译为可操作提示（完全关闭 Edge/Chrome 或改用 cookies.txt），
+  批量模式下遇到 Cookie 读取失败立即停止，不再对剩余分集重复失败；
+- 前端 Cookie 提示补充「读取前需完全关闭浏览器」。
+
+**用户做法**：关闭 Edge（含后台进程）再试，或从浏览器扩展导出 cookies.txt 在页面「上传 cookies.txt」，
+也可先选「不使用」看公开视频是否可拿字幕。
+
 ## 用户/产品决定（代码里看不到的）
 
 - 2026-11-24 选三场景：答辩 + 课程汇报 + 面试，面试保留为能力底座（不是纯答辩产品）。
