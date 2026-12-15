@@ -95,3 +95,17 @@ def test_process_video_batch_merges_parts(tmp_path, monkeypatch):
     assert "## 第 1 集" in result["notes"] and "## 第 2 集" in result["notes"]
     assert "知识点1" in result["notes"] and "知识点2" in result["notes"]
     assert output.is_file()
+
+
+def test_write_netscape_cookies(tmp_path):
+    from tools.browser_cookie_login import write_netscape_cookies
+    path = write_netscape_cookies(tmp_path / "cookies.txt", [
+        {"domain": ".bilibili.com", "path": "/", "secure": True,
+         "expires": 1800000000, "name": "SESSDATA", "value": "abc"},
+        {"domain": "www.bilibili.com", "path": "/", "secure": False,
+         "expires": -1, "name": "bili_jct", "value": "def"},
+    ])
+    text = path.read_text(encoding="utf-8")
+    assert text.startswith("# Netscape HTTP Cookie File")
+    assert ".bilibili.com	TRUE	/	TRUE	1800000000	SESSDATA	abc" in text
+    assert "www.bilibili.com	FALSE	/	FALSE	0	bili_jct	def" in text

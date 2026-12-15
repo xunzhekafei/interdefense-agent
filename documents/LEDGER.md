@@ -1638,6 +1638,27 @@ large-v3-turbo float16）成功；首次加载约 55 秒。全量测试此前 49
 **用户做法**：关闭 Edge（含后台进程）再试，或从浏览器扩展导出 cookies.txt 在页面「上传 cookies.txt」，
 也可先选「不使用」看公开视频是否可拿字幕。
 
+## 2026-12-16 视频转笔记：B 站扫码登录自动保存 Cookie（已完成）
+
+**需求**：手动导出 cookies.txt 麻烦；希望把「拿浏览器 Cookie」放进代码里自动完成。
+
+**方案**：不直接读正在运行的 Edge/Chrome 数据库（会被锁，且新版 Chromium 有
+App-Bound Encryption），改用 Playwright 打开独立 Chromium 登录窗口：
+- `tools/browser_cookie_login.py`：打开 `passport.bilibili.com/login`，用户用 B 站 App 扫码；
+  轮询 context.cookies 等到 `SESSDATA` + `DedeUserID` 后，把 bilibili.com 的 Cookie 写成
+  Netscape 格式 `cookies.txt`（默认 `.web-data/video-cookies/bilibili.txt`，POSIX chmod 600）；
+- `backend/video_jobs.py`：保存的 B 站 Cookie 若存在，用户没显式选浏览器 Cookie / 上传
+  cookies.txt 时，B 站链接自动使用；新增 `cookie_status()` / `start_cookie_login()`；
+- `backend/app.py`：新增 `GET /api/video-cookies/status`（不返回 Cookie 内容）、
+  `POST /api/video-cookies/bilibili/login`（后台线程打开登录窗口）；
+- 前端 `VideoNotesView`：URL 模式下新增「B 站扫码登录（推荐）」卡片，显示是否已保存/更新时间，
+  点按钮后轮询登录状态，成功后后续 B 站链接自动使用。
+- 风险提示：登录窗口只适合运行后端且带图形界面的本机；部署服务器无桌面时仍用 cookies.txt。
+  Cookie 文件只在 `.web-data` 本地，不进仓库、不返回前端。
+
+**验证**：新增 Netscape 格式、自动使用已保存 Cookie、扫码登录接口测试；
+后端 **501 passed / 2 skipped**；前端 tsc/eslint/build 通过；本机 Playwright Chromium 可启动。
+
 ## 用户/产品决定（代码里看不到的）
 
 - 2026-11-24 选三场景：答辩 + 课程汇报 + 面试，面试保留为能力底座（不是纯答辩产品）。

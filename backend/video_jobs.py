@@ -30,10 +30,14 @@ class VideoJobManager:
         data_dir = Path(data_dir)
         self.root = data_dir / "video-jobs"
         self.notes_dir = data_dir / "video-notes"
+        self.cookie_dir = data_dir / "video-cookies"
+        self.cookie_file = self.cookie_dir / "bilibili.txt"
         self.root.mkdir(parents=True, exist_ok=True)
         self.notes_dir.mkdir(parents=True, exist_ok=True)
+        self.cookie_dir.mkdir(parents=True, exist_ok=True)
         self.lock = threading.RLock()
         self.jobs: dict[str, dict] = {}
+        self.cookie_state = {"status": "idle", "message": "", "updated_at": ""}
         self.executor = ThreadPoolExecutor(
             max_workers=max(1, env_int("VIDEO_MAX_CONCURRENT", 1)),
             thread_name_prefix="video")
@@ -157,6 +161,10 @@ class VideoJobManager:
             path = workdir / "cookies.txt"
             path.write_bytes(cookies_bytes)
             cookies_path = str(path)
+        elif (not cookies_from_browser and "bilibili.com" in url.lower()
+              and self.cookie_file.is_file() and self.cookie_file.stat().st_size > 0):
+            # 之前通过「扫码登录 B 站」保存过 Cookie，B 站链接默认自动使用。
+            cookies_path = str(self.cookie_file)
         with self.lock:
             self.jobs[job_id] = job
         self.executor.submit(self._run, job_id, url, url, language, force_asr,
@@ -213,6 +221,44 @@ class VideoJobManager:
             if owner is not None and job.get("owner") != str(owner or ""):
                 return None
             return self._public(job)
+
+    def cookie_status(self) -> dict:
+        with self.lock:
+            state = dict(self.cookie_state)
+        saved = self.cookie_file.is_file() and self.cookie_file.stat().st_size > 0
+        saved_at = ""
+        if saved:
+            saved_at = datetime.fromtimestamp(
+                self.cookie_file.stat().st_mtime).isoformat(timespec="seconds")
+        return {**state, "saved": saved, "saved_at": saved_at}
+
+    def start_cookie_login(self, timeout_seconds: int = 300) -> dict:
+        """在本机打开浏览器窗口扫码登录 B 站，成功后保存到 data_dir/video-cookies。"""
+        with self.lock:
+            if self.cookie_state.get("status") == "running":
+                return self.cookie_status()
+            self.cookie_state = {"status": "running", "message": "正在打开浏览器登录窗口…",
+                                 "updated_at": _now()}
+        threading.Thread(target=self._run_cookie_login, args=(timeout_seconds,),
+                         daemon=True, name="bili-cookie-login").start()
+        return self.cookie_status()
+
+    def _update_cookie(self, **fields) -> None:
+        with self.lock:
+            self.cookie_state.update(fields)
+            self.cookie_state["updated_at"] = _now()
+
+    def _run_cookie_login(self, timeout_seconds: int) -> None:
+        try:
+            from tools import browser_cookie_login
+            result = browser_cookie_login.login_and_export(
+                output=self.cookie_file, timeout_seconds=timeout_seconds,
+                progress=lambda message: self._update_cookie(message=message))
+            self._update_cookie(status="done",
+                                message=f"已保存 B 站 Cookie（{result.get('count', 0)} 条）")
+        except Exception as error:
+            logger.exception("B 站扫码登录失败")
+            self._update_cookie(status="error", message=str(error)[:240] or "登录失败")
 
     def close(self) -> None:
         self.executor.shutdown(wait=False, cancel_futures=True)

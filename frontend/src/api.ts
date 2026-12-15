@@ -350,3 +350,19 @@ export async function getVideoJob(id: string): Promise<VideoJob> {
   }
   return response.json();
 }
+
+export type VideoCookieStatus = {
+  status: "idle" | "running" | "done" | "error";
+  message: string;
+  saved: boolean;
+  saved_at?: string;
+  updated_at?: string;
+};
+
+export async function getVideoCookieStatus(): Promise<VideoCookieStatus> {
+  return api("/video-cookies/status", undefined, 10_000);
+}
+
+export async function startBilibiliCookieLogin(): Promise<VideoCookieStatus> {
+  return api("/video-cookies/bilibili/login", {}, 60_000);
+}

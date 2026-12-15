@@ -1,6 +1,13 @@
 import { useEffect, useState } from "react";
 
-import { getVideoJob, startVideoJob, type VideoJob } from "../api";
+import {
+  getVideoCookieStatus,
+  getVideoJob,
+  startBilibiliCookieLogin,
+  startVideoJob,
+  type VideoCookieStatus,
+  type VideoJob,
+} from "../api";
 
 const ACTIVE_STATUSES = new Set(["uploading", "queued", "running"]);
 
@@ -23,6 +30,8 @@ export default function VideoNotesView() {
   const [parts, setParts] = useState("");
   const [cookiesBrowser, setCookiesBrowser] = useState("");
   const [cookiesFile, setCookiesFile] = useState<File | null>(null);
+  const [cookieStatus, setCookieStatus] = useState<VideoCookieStatus | null>(null);
+  const [cookieStarting, setCookieStarting] = useState(false);
   const [starting, setStarting] = useState(false);
   const [job, setJob] = useState<VideoJob | null>(null);
   const [notes, setNotes] = useState("");
@@ -39,6 +48,32 @@ export default function VideoNotesView() {
     }, 2500);
     return () => window.clearInterval(timer);
   }, [jobId, jobStatus]);
+
+  useEffect(() => {
+    void getVideoCookieStatus().then(setCookieStatus).catch(() => undefined);
+  }, []);
+
+  const cookieRunning = cookieStatus?.status === "running";
+  useEffect(() => {
+    if (!cookieRunning) return;
+    const timer = window.setInterval(() => {
+      void getVideoCookieStatus().then(setCookieStatus).catch(() => undefined);
+    }, 2000);
+    return () => window.clearInterval(timer);
+  }, [cookieRunning]);
+
+  const startCookieLogin = async () => {
+    if (cookieStarting || cookieRunning) return;
+    setCookieStarting(true);
+    setError("");
+    try {
+      setCookieStatus(await startBilibiliCookieLogin());
+    } catch (reason) {
+      setError(reason instanceof Error ? reason.message : "无法打开 B 站登录窗口");
+    } finally {
+      setCookieStarting(false);
+    }
+  };
 
   useEffect(() => {
     if (job?.status === "done") setNotes(job.notes || "");
@@ -188,10 +223,34 @@ export default function VideoNotesView() {
                 </label>
               </div>
               <span className="optional">
-                读取浏览器 Cookie 前必须完全关闭那个浏览器（含后台进程），所以不要选你正在打开本页面的浏览器：
-                可以用浏览器 A 打开本页面、选浏览器 B 的 Cookie 并先关掉 B；更推荐直接用扩展导出 cookies.txt 上传，
-                不用关任何浏览器，服务器部署时也用这种方式。
+                手动方式：读取浏览器 Cookie 前必须完全关闭那个浏览器（含后台进程），所以不要选你正在打开本页面的浏览器；
+                也可以用扩展导出 cookies.txt 上传，或用下面的 B 站扫码登录自动保存。
               </span>
+              <div className="cookie-login">
+                <div className="cookie-login-head">
+                  <div>
+                    <strong>B 站扫码登录（推荐）</strong>
+                    <small>
+                      {cookieStatus?.saved
+                        ? `已保存 Cookie（${(cookieStatus.saved_at || "").replace("T", " ").slice(0, 16)}）`
+                        : "尚未保存 B 站 Cookie"}
+                    </small>
+                  </div>
+                  <button
+                    type="button"
+                    className="secondary"
+                    onClick={() => void startCookieLogin()}
+                    disabled={busy || cookieStarting || cookieRunning}
+                  >
+                    {cookieRunning || cookieStarting ? "等待扫码登录…" : "扫码登录 B 站"}
+                  </button>
+                </div>
+                <p className="optional">
+                  点击后会在这台电脑弹出一个浏览器窗口，用 B 站 App 扫码登录；成功后自动保存 Cookie，
+                  之后提交 B 站链接会自动使用它，不用再选浏览器或上传文件。
+                  {cookieStatus?.message ? ` 当前：${cookieStatus.message}` : ""}
+                </p>
+              </div>
             </>
           ) : (
             <label>

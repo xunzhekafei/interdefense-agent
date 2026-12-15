@@ -614,6 +614,16 @@ def create_app(directory=None, adapter=None, recognizer=_AUTO):
             pass
         return value
 
+    @app.get("/api/video-cookies/status")
+    def video_cookie_status():
+        """本机保存的 B 站登录 Cookie 状态（不返回 Cookie 内容）。"""
+        return app.state.video_jobs.cookie_status()
+
+    @app.post("/api/video-cookies/bilibili/login")
+    def video_cookie_login():
+        """在本机弹出浏览器窗口扫码登录 B 站，登录成功后自动保存 cookies.txt。"""
+        return app.state.video_jobs.start_cookie_login()
+
     @app.post("/api/video-jobs")
     async def create_video_job(
             request: Request,
