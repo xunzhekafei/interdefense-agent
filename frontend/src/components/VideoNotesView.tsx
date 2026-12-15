@@ -188,8 +188,9 @@ export default function VideoNotesView() {
                 </label>
               </div>
               <span className="optional">
-                浏览器 Cookie 从运行后端的电脑读取（本地测试可用；读取前需完全关闭该浏览器及其后台进程）；
-                服务器上没有浏览器时请上传 Netscape 格式的 cookies.txt。
+                读取浏览器 Cookie 前必须完全关闭那个浏览器（含后台进程），所以不要选你正在打开本页面的浏览器：
+                可以用浏览器 A 打开本页面、选浏览器 B 的 Cookie 并先关掉 B；更推荐直接用扩展导出 cookies.txt 上传，
+                不用关任何浏览器，服务器部署时也用这种方式。
               </span>
             </>
           ) : (
