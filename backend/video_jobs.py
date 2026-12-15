@@ -127,11 +127,13 @@ class VideoJobManager:
             self._update(job_id, title=title[:120])
         self._update(job_id, status="queued", stage="排队",
                      message="已收到文件，等待处理…", error=None)
-        self.executor.submit(self._run, job_id, str(path), path.name, language, force_asr)
+        self.executor.submit(self._run, job_id, str(path), path.name, language,
+                             force_asr, "", "", "")
         return self.get(job_id)  # type: ignore[return-value]
 
     def submit_url(self, owner, url: str, *, language="zh", force_asr=False,
-                   title="") -> dict:
+                   title="", parts: str = "", cookies_from_browser: str = "",
+                   cookies_bytes: bytes | None = None) -> dict:
         job_id = uuid.uuid4().hex
         workdir = self.root / job_id
         workdir.mkdir(parents=True, exist_ok=True)
@@ -150,13 +152,20 @@ class VideoJobManager:
             "updated_at": _now(),
             "workdir": str(workdir),
         }
+        cookies_path = ""
+        if cookies_bytes:
+            path = workdir / "cookies.txt"
+            path.write_bytes(cookies_bytes)
+            cookies_path = str(path)
         with self.lock:
             self.jobs[job_id] = job
-        self.executor.submit(self._run, job_id, url, url, language, force_asr)
+        self.executor.submit(self._run, job_id, url, url, language, force_asr,
+                             parts, cookies_from_browser, cookies_path)
         return self._public(job)
 
     def _run(self, job_id: str, source: str, source_name: str,
-             language: str, force_asr: bool) -> None:
+             language: str, force_asr: bool, parts: str = "",
+             cookies_from_browser: str = "", cookies_file: str = "") -> None:
         with self.lock:
             job = self.jobs.get(job_id)
             if not job:
@@ -173,7 +182,8 @@ class VideoJobManager:
             from tools import video_to_notes
             result = video_to_notes.process_video(
                 source, notes_path, language=language, force_asr=force_asr,
-                workdir=workdir, progress=progress)
+                cookies_from_browser=cookies_from_browser, cookies_file=cookies_file,
+                parts=parts, workdir=workdir, progress=progress)
             with self.lock:
                 job = self.jobs.get(job_id)
                 if job:

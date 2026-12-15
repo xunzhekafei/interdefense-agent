@@ -620,16 +620,39 @@ def create_app(directory=None, adapter=None, recognizer=_AUTO):
             url: str = Form(default=""),
             force_asr: bool = Form(default=False),
             language: str = Form(default="zh"),
+            parts: str = Form(default=""),
+            cookies_from_browser: str = Form(default=""),
+            cookies_file: UploadFile | None = File(default=None),
             file: UploadFile | None = File(default=None)):
         """提交视频转笔记任务：URL 或上传文件二选一；立刻返回 job_id。"""
         user, _admin = _actor(request)
         lang = language if language in ("zh", "auto", "en") else "zh"
+        browser = (cookies_from_browser or "").strip().lower()
+        allowed_browsers = ("", "chrome", "edge", "firefox", "brave", "chromium",
+                            "opera", "vivaldi", "safari")
+        if browser not in allowed_browsers:
+            raise HTTPException(400, "不支持的浏览器 Cookie 来源")
+        cookies_bytes = None
+        if cookies_file is not None:
+            cookies_bytes = await cookies_file.read(2 * 1024 * 1024 + 1)
+            if len(cookies_bytes) > 2 * 1024 * 1024:
+                raise HTTPException(413, "cookies.txt 不能超过 2 MB")
+            if not cookies_bytes:
+                cookies_bytes = None
         if url.strip():
             if file is not None:
                 raise HTTPException(400, "链接和文件只能选一个")
             checked = _check_video_url(url)
+            if parts.strip():
+                from tools.video_to_notes import parse_parts
+                try:
+                    parse_parts(parts)
+                except ValueError as error:
+                    raise HTTPException(400, str(error)) from error
             job = app.state.video_jobs.submit_url(
-                user or "", checked, language=lang, force_asr=bool(force_asr))
+                user or "", checked, language=lang, force_asr=bool(force_asr),
+                parts=parts.strip(), cookies_from_browser=browser,
+                cookies_bytes=cookies_bytes)
             return job
         if file is None:
             raise HTTPException(400, "请提供视频链接或上传文件")

@@ -147,16 +147,23 @@ def _pick_subtitle_lang(info: dict) -> tuple[str, str]:
     return "", ""
 
 
-def download_video_subtitle(url: str, workdir: Path, cookies_from_browser: str = ""):
+def _cookie_opts(cookies_from_browser: str = "", cookies_file: str = "") -> dict:
+    if cookies_file:
+        return {"cookiefile": str(cookies_file)}
+    if cookies_from_browser:
+        return {"cookiesfrombrowser": (cookies_from_browser,)}
+    return {}
+
+
+def download_video_subtitle(url: str, workdir: Path, cookies_from_browser: str = "",
+                            cookies_file: str = ""):
     """返回 (title, duration, subtitle_segments, language, kind)。无字幕返回 None。"""
     try:
         import yt_dlp
     except ImportError:
         raise SystemExit(
             "处理 URL 需要 yt-dlp：先执行 pip install -r requirements-video.txt") from None
-    cookie_opts = {}
-    if cookies_from_browser:
-        cookie_opts = {"cookiesfrombrowser": (cookies_from_browser,)}
+    cookie_opts = _cookie_opts(cookies_from_browser, cookies_file)
     info_opts = {"quiet": True, "no_warnings": True, "skip_download": True, **cookie_opts}
     with yt_dlp.YoutubeDL(info_opts) as ydl:
         info = ydl.extract_info(url, download=False)
@@ -182,13 +189,14 @@ def download_video_subtitle(url: str, workdir: Path, cookies_from_browser: str =
     return title, duration, None, lang, ""
 
 
-def download_audio(url: str, workdir: Path, cookies_from_browser: str = "") -> tuple[Path, str, float]:
+def download_audio(url: str, workdir: Path, cookies_from_browser: str = "",
+                   cookies_file: str = "") -> tuple[Path, str, float]:
     try:
         import yt_dlp
     except ImportError:
         raise SystemExit(
             "处理 URL 需要 yt-dlp：先执行 pip install -r requirements-video.txt") from None
-    cookie_opts = {"cookiesfrombrowser": (cookies_from_browser,)} if cookies_from_browser else {}
+    cookie_opts = _cookie_opts(cookies_from_browser, cookies_file)
     opts = {
         "quiet": True, "no_warnings": True,
         "format": "bestaudio/best",
@@ -279,71 +287,202 @@ def build_notes_markdown(title: str, source: str, duration: float,
     return "\n".join(header) + "\n" + "\n".join(sections)
 
 
+def parse_parts(spec: str) -> list[int]:
+    """解析分 P 范围：'1-10'、'1,3,5-7' 等；空串返回 []。"""
+    text = str(spec or "").strip().replace("，", ",").replace("~", "-")
+    if not text:
+        return []
+    parts: list[int] = []
+    for token in text.split(","):
+        token = token.strip()
+        if not token:
+            continue
+        match = re.fullmatch(r"(\d+)\s*-\s*(\d+)", token)
+        if match:
+            first, last = int(match.group(1)), int(match.group(2))
+            if first < 1 or last < first:
+                raise ValueError(f"分 P 范围不合法：{token}")
+            parts.extend(range(first, last + 1))
+        elif token.isdigit():
+            value = int(token)
+            if value < 1:
+                raise ValueError(f"分 P 编号必须从 1 开始：{token}")
+            parts.append(value)
+        else:
+            raise ValueError(f"分 P 范围格式应为 1-10 或 1,3,5-7：{token}")
+    unique = list(dict.fromkeys(parts))
+    if len(unique) > 500:
+        raise ValueError("一次最多处理 500 集，请分段执行")
+    return unique
+
+
+def url_for_part(url: str, part: int) -> str:
+    """B 站等以 ?p=N / &p=N 区分分 P 的链接，替换或追加 p 参数。"""
+    if re.search(r"([?&])p=\d+", url):
+        return re.sub(r"([?&]p=)\d+", lambda m: f"{m.group(1)}{part}", url, count=1)
+    separator = "&" if "?" in url else "?"
+    return f"{url}{separator}p={part}"
+
+
+def _strip_notes_header(markdown: str) -> str:
+    lines = str(markdown or "").splitlines()
+    while lines and (lines[0].startswith("# ") or lines[0].startswith(">")
+                     or not lines[0].strip()):
+        lines.pop(0)
+    return "\n".join(lines).strip()
+
+
+def _process_single(source: str, output: Path, *, language: str, model: str,
+                    force_asr: bool, cookies_from_browser: str, cookies_file: str,
+                    chunk_chars: int, transcript_output: Path | None,
+                    progress, workdir: Path) -> dict:
+    def report(stage: str, message: str = ""):
+        if progress:
+            progress(stage, message)
+
+    source_is_url = bool(re.match(r"^https?://", str(source)))
+    title = Path(source).stem
+    duration = 0.0
+    segments = None
+    transcript_kind = ""
+    if source_is_url:
+        if not force_asr:
+            report("提取字幕", "检查平台字幕…")
+            title, duration, segments, _lang, transcript_kind = download_video_subtitle(
+                source, workdir, cookies_from_browser, cookies_file)
+            if segments:
+                report("提取字幕", f"已获取{transcript_kind}（{len(segments)} 段）")
+        if not segments:
+            report("下载音频", "下载音频中…")
+            audio, title, duration = download_audio(
+                source, workdir, cookies_from_browser, cookies_file)
+            report("语音转写", "使用 faster-whisper 转写（首次会加载/下载模型）…")
+            segments = transcribe_audio(audio, language, model)
+            transcript_kind = f"Whisper（{model or '环境默认模型'}）"
+    else:
+        path = Path(source)
+        if not path.is_file():
+            raise RuntimeError(f"找不到本地文件：{path}")
+        report("语音转写", "使用 faster-whisper 转写…")
+        segments = transcribe_audio(path, language, model)
+        transcript_kind = f"Whisper（{model or '环境默认模型'}）"
+        title = path.stem
+
+    if not segments:
+        raise RuntimeError("没有得到可用的字幕或转写内容")
+    lines = segments_to_lines(segments)
+    if not duration:
+        duration = segments[-1][1] if segments else 0
+    output = Path(output)
+    output.parent.mkdir(parents=True, exist_ok=True)
+    if transcript_output:
+        transcript_path = Path(transcript_output)
+        transcript_path.parent.mkdir(parents=True, exist_ok=True)
+        transcript_path.write_text(
+            f"# {title} 转写\n\n" + "\n".join(lines) + "\n", encoding="utf-8")
+    chunks = chunk_lines(lines, chunk_chars)
+    report("整理笔记", f"共 {len(segments)} 段 / {len(chunks)} 个片段，开始整理…")
+    markdown = build_notes_markdown(
+        title, source, duration, transcript_kind, chunks, progress=progress)
+    output.write_text(markdown, encoding="utf-8")
+    return {
+        "title": title,
+        "duration": duration,
+        "transcript_kind": transcript_kind,
+        "notes": markdown,
+        "output": str(output),
+    }
+
+
 def process_video(source: str, output: Path, *, language: str = "zh", model: str = "",
                   force_asr: bool = False, cookies_from_browser: str = "",
-                  chunk_chars: int = 5000, transcript_output: Path | None = None,
+                  cookies_file: str = "", chunk_chars: int = 5000,
+                  transcript_output: Path | None = None, parts: str = "",
                   progress=None, workdir: Path | None = None) -> dict:
-    """完整流程：取字幕/转写 → 分段总结 → 写 Markdown；供 CLI 和 Web 后台任务复用。"""
+    """完整流程：取字幕/转写 → 分段总结 → 写 Markdown；支持 B 站分 P 范围批量处理。"""
     def report(stage: str, message: str = ""):
         print(f"[{stage}] {message}".strip(), flush=True)
         if progress:
             progress(stage, message)
 
     source_is_url = bool(re.match(r"^https?://", str(source)))
+    part_numbers = parse_parts(parts) if source_is_url and str(parts or "").strip() else []
     owned_tmp = None
     if workdir is None:
         owned_tmp = tempfile.TemporaryDirectory(prefix="video-notes-")
         workdir = Path(owned_tmp.name)
     try:
-        title = Path(source).stem
-        duration = 0.0
-        segments = None
-        transcript_kind = ""
-        if source_is_url:
-            if not force_asr:
-                report("提取字幕", "检查平台字幕…")
-                title, duration, segments, _lang, transcript_kind = download_video_subtitle(
-                    source, workdir, cookies_from_browser)
-                if segments:
-                    report("提取字幕", f"已获取{transcript_kind}（{len(segments)} 段）")
-            if not segments:
-                report("下载音频", "下载音频中…")
-                audio, title, duration = download_audio(source, workdir, cookies_from_browser)
-                report("语音转写", "使用 faster-whisper 转写（首次会加载/下载模型）…")
-                segments = transcribe_audio(audio, language, model)
-                transcript_kind = f"Whisper（{model or '环境默认模型'}）"
-        else:
-            path = Path(source)
-            if not path.is_file():
-                raise RuntimeError(f"找不到本地文件：{path}")
-            report("语音转写", "使用 faster-whisper 转写…")
-            segments = transcribe_audio(path, language, model)
-            transcript_kind = f"Whisper（{model or '环境默认模型'}）"
-            title = path.stem
+        if not part_numbers:
+            return _process_single(
+                source, Path(output), language=language, model=model,
+                force_asr=force_asr, cookies_from_browser=cookies_from_browser,
+                cookies_file=cookies_file, chunk_chars=chunk_chars,
+                transcript_output=transcript_output,
+                progress=report, workdir=workdir)
 
-        if not segments:
-            raise RuntimeError("没有得到可用的字幕或转写内容")
-        lines = segments_to_lines(segments)
-        if not duration:
-            duration = segments[-1][1] if segments else 0
+        total = len(part_numbers)
+        sections: list[str] = []
+        first_title = ""
+        total_duration = 0.0
+        kinds: set[str] = set()
+        failed = 0
+        for index, part in enumerate(part_numbers, 1):
+            part_url = url_for_part(source, part)
+            part_dir = workdir / f"p{part}"
+            part_dir.mkdir(parents=True, exist_ok=True)
+
+            def part_progress(stage: str, message: str = "", _index=index, _part=part):
+                report(f"第 {_index}/{total} 集 · {stage}",
+                       f"P{_part} {message}".strip())
+
+            part_transcript = None
+            if transcript_output:
+                base = Path(transcript_output)
+                part_transcript = base.with_name(
+                    f"{base.stem}_p{part}{base.suffix or '.md'}")
+            try:
+                result = _process_single(
+                    part_url, part_dir / "part.md", language=language, model=model,
+                    force_asr=force_asr, cookies_from_browser=cookies_from_browser,
+                    cookies_file=cookies_file, chunk_chars=chunk_chars,
+                    transcript_output=part_transcript,
+                    progress=part_progress, workdir=part_dir)
+                first_title = first_title or result["title"]
+                total_duration += float(result.get("duration") or 0)
+                if result.get("transcript_kind"):
+                    kinds.add(result["transcript_kind"])
+                body = _strip_notes_header(result["notes"])
+                sections.append(
+                    f"## 第 {part} 集 · {result['title']}\n\n{body}\n")
+            except Exception as error:
+                failed += 1
+                report(f"第 {index}/{total} 集 · 失败", str(error)[:120])
+                sections.append(f"## 第 {part} 集\n\n> 处理失败：{error}\n")
+
+        if failed == total:
+            raise RuntimeError("所有分集都处理失败，请检查链接或 Cookie")
+        title = first_title or Path(source).stem
+        header = [
+            f"# {title}（共 {total} 集）",
+            "",
+            f"> 来源：{source}",
+            f"> 分集：{parts}",
+            f"> 时长：{format_time(total_duration)}",
+            f"> 转写方式：{'、'.join(sorted(kinds)) or '混合'}",
+            "",
+        ]
+        markdown = "\n".join(header) + "\n" + "\n".join(sections)
         output = Path(output)
         output.parent.mkdir(parents=True, exist_ok=True)
-        if transcript_output:
-            transcript_path = Path(transcript_output)
-            transcript_path.parent.mkdir(parents=True, exist_ok=True)
-            transcript_path.write_text(
-                f"# {title} 转写\n\n" + "\n".join(lines) + "\n", encoding="utf-8")
-        chunks = chunk_lines(lines, chunk_chars)
-        report("整理笔记", f"共 {len(segments)} 段 / {len(chunks)} 个片段，开始整理…")
-        markdown = build_notes_markdown(
-            title, source, duration, transcript_kind, chunks, progress=progress)
         output.write_text(markdown, encoding="utf-8")
         return {
             "title": title,
-            "duration": duration,
-            "transcript_kind": transcript_kind,
+            "duration": total_duration,
+            "transcript_kind": f"分集处理（成功 {total - failed}/{total}）",
             "notes": markdown,
             "output": str(output),
+            "parts": total,
+            "failed": failed,
         }
     finally:
         if owned_tmp is not None:
@@ -359,6 +498,10 @@ def main(argv=None) -> int:
     parser.add_argument("--force-asr", action="store_true", help="即使有平台字幕也强制转写")
     parser.add_argument("--cookies-from-browser", default="",
                         help="浏览器 cookies（如 chrome / edge），用于需要登录的视频")
+    parser.add_argument("--cookies-file", default="",
+                        help="Netscape 格式 cookies.txt 文件路径（与浏览器 cookie 二选一）")
+    parser.add_argument("--parts", default="",
+                        help="B 站分 P 范围，如 1-200 或 1,3,5-10；留空只处理当前链接")
     parser.add_argument("--chunk-chars", type=int, default=5000)
     parser.add_argument("--transcript-output", default="",
                         help="可选：把带时间戳的完整转写另存到该路径")
@@ -374,6 +517,7 @@ def main(argv=None) -> int:
     result = process_video(
         args.input, output, language=args.language, model=args.model,
         force_asr=args.force_asr, cookies_from_browser=args.cookies_from_browser,
+        cookies_file=args.cookies_file, parts=args.parts,
         chunk_chars=args.chunk_chars, transcript_output=transcript_path)
     print(f"已生成笔记：{output}")
     print("下一步可生成题目：")

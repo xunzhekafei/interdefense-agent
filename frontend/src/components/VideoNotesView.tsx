@@ -20,6 +20,9 @@ export default function VideoNotesView() {
   const [file, setFile] = useState<File | null>(null);
   const [language, setLanguage] = useState("zh");
   const [forceAsr, setForceAsr] = useState(false);
+  const [parts, setParts] = useState("");
+  const [cookiesBrowser, setCookiesBrowser] = useState("");
+  const [cookiesFile, setCookiesFile] = useState<File | null>(null);
   const [starting, setStarting] = useState(false);
   const [job, setJob] = useState<VideoJob | null>(null);
   const [notes, setNotes] = useState("");
@@ -59,8 +62,12 @@ export default function VideoNotesView() {
     setNotes("");
     try {
       const form = new FormData();
-      if (mode === "url") form.append("url", url.trim());
-      else if (file) form.append("file", file);
+      if (mode === "url") {
+        form.append("url", url.trim());
+        if (parts.trim()) form.append("parts", parts.trim());
+        if (cookiesBrowser) form.append("cookies_from_browser", cookiesBrowser);
+        if (cookiesFile) form.append("cookies_file", cookiesFile);
+      } else if (file) form.append("file", file);
       form.append("language", language);
       form.append("force_asr", forceAsr ? "true" : "false");
       const created = await startVideoJob(form);
@@ -134,18 +141,57 @@ export default function VideoNotesView() {
 
         <form onSubmit={submit}>
           {mode === "url" ? (
-            <label>
-              视频链接
-              <input
-                value={url}
-                onChange={(e) => setUrl(e.target.value)}
-                placeholder="https://www.bilibili.com/video/BV... 或 YouTube 链接"
-                disabled={busy}
-              />
+            <>
+              <label>
+                视频链接
+                <input
+                  value={url}
+                  onChange={(e) => setUrl(e.target.value)}
+                  placeholder="https://www.bilibili.com/video/BV... 或 YouTube 链接"
+                  disabled={busy}
+                />
+                <span className="optional">
+                  B 站 / YouTube 等平台优先读取字幕；分 P 合集可在下方填范围一次跑完。
+                </span>
+              </label>
+              <label>
+                分 P 范围 <span className="optional">选填；例如 1-200 或 1,3,5-10，留空只处理当前链接</span>
+                <input
+                  value={parts}
+                  onChange={(e) => setParts(e.target.value)}
+                  placeholder="例如 1-200"
+                  disabled={busy}
+                />
+              </label>
+              <div className="video-options">
+                <label>
+                  读取本机浏览器 Cookie <span className="optional">选填</span>
+                  <select
+                    value={cookiesBrowser}
+                    onChange={(e) => setCookiesBrowser(e.target.value)}
+                    disabled={busy}
+                  >
+                    <option value="">不使用</option>
+                    <option value="edge">Microsoft Edge</option>
+                    <option value="chrome">Chrome</option>
+                    <option value="firefox">Firefox</option>
+                  </select>
+                </label>
+                <label>
+                  或上传 cookies.txt <span className="optional">选填</span>
+                  <input
+                    type="file"
+                    accept=".txt"
+                    onChange={(e) => setCookiesFile(e.target.files?.[0] ?? null)}
+                    disabled={busy}
+                  />
+                </label>
+              </div>
               <span className="optional">
-                B 站 / YouTube 等平台优先读取字幕；需要登录的视频暂不支持服务器端 cookie。
+                浏览器 Cookie 从运行后端的电脑读取（本地测试可用）；服务器上没有浏览器时请上传
+                Netscape 格式的 cookies.txt。
               </span>
-            </label>
+            </>
           ) : (
             <label>
               本地视频 / 音频文件

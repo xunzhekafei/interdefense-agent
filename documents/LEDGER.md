@@ -1604,6 +1604,26 @@ CTranslate2 能创建 CUDA 模型，推理时才报缺 DLL；原有 fallback 只
 **验证**：本机 RTX 4060，`WhisperRecognizer()._model.transcribe`（CUDA,
 large-v3-turbo float16）成功；首次加载约 55 秒。全量测试此前 496 passed。
 
+## 2026-12-16 视频转笔记：分 P 批量与 Cookie（已完成）
+
+**需求**：B 站多 P 视频 URL 只有最后的 `p=N` 不同（例：BV1YH4y1w7cQ，共 200 P，第一集无 `&p=`）；
+需要一次跑完整合集；部分视频字幕/访问需要登录 Cookie。
+
+**改动**
+- `tools/video_to_notes.py`：
+  - `parse_parts("1-200" / "1,3,5-10")`、`url_for_part()`：替换或追加 `?p=N`；
+  - `process_video(..., parts=...)` 批量顺序处理：每集复用字幕优先/Whisper 转写/LLM 整理，
+    逐集进度「第 k/N 集 · 阶段」，合并为一份 Markdown（`## 第 N 集 · 标题`），
+    单集失败不中断并记录失败原因；
+  - Cookie：`--cookies-from-browser`（本机浏览器）与 `--cookies-file`（Netscape cookies.txt），
+    透传到 yt-dlp 字幕/音频下载选项。
+- `backend/video_jobs.py` / `app.py`：任务提交支持 `parts`、`cookies_from_browser`、
+  `cookies_file`（≤2 MB）；校验浏览器名与分 P 格式；后台 worker 透传参数。
+- 前端 `VideoNotesView`：URL 模式下新增「分 P 范围」输入、浏览器 Cookie 下拉（Edge/Chrome/Firefox）
+  与 cookies.txt 上传；提示本机 Cookie 从运行后端的电脑读取。
+- `tests/test_video_notes.py` / `tests/test_video_jobs.py` 增加分 P 解析、URL 替换、
+  批量合并与参数透传测试；全量 **498 passed / 2 skipped**；前端 tsc/eslint/build 通过。
+
 ## 用户/产品决定（代码里看不到的）
 
 - 2026-11-24 选三场景：答辩 + 课程汇报 + 面试，面试保留为能力底座（不是纯答辩产品）。

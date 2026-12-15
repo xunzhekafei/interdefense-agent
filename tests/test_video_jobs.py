@@ -63,7 +63,10 @@ def test_upload_video_job_and_poll(tmp_path, monkeypatch):
 
 
 def test_url_video_job_and_validation(tmp_path, monkeypatch):
+    seen = {}
+
     def fake_process(source, output, **kwargs):
+        seen.update(kwargs)
         kwargs["progress"]("提取字幕", "检查平台字幕…")
         output.parent.mkdir(parents=True, exist_ok=True)
         output.write_text("# 链接视频", encoding="utf-8")
@@ -73,11 +76,17 @@ def test_url_video_job_and_validation(tmp_path, monkeypatch):
     monkeypatch.setattr(video_to_notes, "process_video", fake_process)
     with TestClient(create_app(tmp_path, FakeAgent(), recognizer=None)) as client:
         created = client.post("/api/video-jobs",
-                              data={"url": "https://example.com/video"})
+                              data={"url": "https://example.com/video",
+                                    "parts": "1-2", "cookies_from_browser": "edge"})
         assert created.status_code == 200
         job = _wait_done(client, created.json()["id"])
         assert job["status"] == "done"
         assert job["notes"] == "# 链接视频"
+        assert seen.get("parts") == "1-2"
+        assert seen.get("cookies_from_browser") == "edge"
+        assert client.post("/api/video-jobs",
+                           data={"url": "https://example.com/video",
+                                 "parts": "abc"}).status_code == 400
 
         assert client.post("/api/video-jobs",
                            data={"url": "http://127.0.0.1/secret"}).status_code == 400

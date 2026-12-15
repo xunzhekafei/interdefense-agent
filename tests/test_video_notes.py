@@ -1,11 +1,15 @@
 # -*- coding: utf-8 -*-
 """视频转笔记工具：字幕解析、时间格式与分段。"""
+from pathlib import Path
 from tools.video_to_notes import (
     chunk_lines,
     format_time,
     parse_bilibili_json,
+    parse_parts,
     parse_vtt_srt,
+    process_video,
     segments_to_lines,
+    url_for_part,
 )
 
 
@@ -56,3 +60,38 @@ def test_format_time_and_chunks():
     chunks = chunk_lines(["[00:00] " + "x" * 20] * 5, max_chars=50)
     assert len(chunks) > 1
     assert all(len(chunk) <= 70 for chunk in chunks)
+
+
+def test_parse_parts_and_url_for_part():
+    assert parse_parts("1-3,5") == [1, 2, 3, 5]
+    assert parse_parts(" 2 ") == [2]
+    assert parse_parts("") == []
+    base = "https://www.bilibili.com/video/BV1YH4y1w7cQ/?spm_id_from=1&p=4"
+    assert "&p=1" in url_for_part(base, 1)
+    assert "&p=200" in url_for_part(base, 200)
+    assert url_for_part("https://www.bilibili.com/video/BV1YH4y1w7cQ/", 3).endswith("?p=3")
+
+
+def test_process_video_batch_merges_parts(tmp_path, monkeypatch):
+    calls = []
+
+    def fake_single(source, output, **kwargs):
+        calls.append(source)
+        part = source.split("p=")[-1]
+        notes = f"# 第{part}集标题\n\n> 来源：{source}\n\n## 第 1 部分\n\n- 知识点{part}"
+        Path(output).parent.mkdir(parents=True, exist_ok=True)
+        Path(output).write_text(notes, encoding="utf-8")
+        return {"title": f"第{part}集标题", "duration": 60,
+                "transcript_kind": "平台字幕（zh，auto）", "notes": notes,
+                "output": str(output)}
+
+    monkeypatch.setattr("tools.video_to_notes._process_single", fake_single)
+    output = tmp_path / "all.md"
+    result = process_video(
+        "https://www.bilibili.com/video/BV1YH4y1w7cQ/?p=4", output,
+        parts="1-2", workdir=tmp_path / "work")
+    assert len(calls) == 2 and "p=1" in calls[0] and "p=2" in calls[1]
+    assert "共 2 集" in result["notes"]
+    assert "## 第 1 集" in result["notes"] and "## 第 2 集" in result["notes"]
+    assert "知识点1" in result["notes"] and "知识点2" in result["notes"]
+    assert output.is_file()
