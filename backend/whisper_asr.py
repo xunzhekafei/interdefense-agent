@@ -82,6 +82,14 @@ def _register_cuda_dlls():
                 pass
 
 
+def _is_cuda_runtime_error(error: BaseException) -> bool:
+    """模型加载成功但首个 encode 才暴露缺 CUDA/cuBLAS DLL 的情况，需要回退 CPU。"""
+    message = str(error).lower()
+    return any(marker in message for marker in (
+        "cublas", "cudnn", "cuda", "dll", "device-side", "out of memory on device",
+    ))
+
+
 class WhisperRecognizer:
     """懒加载 + GPU 优先、CPU 兜底。模型不在启动时加载，首次转写或显式预热才加载。"""
 
@@ -145,18 +153,60 @@ class WhisperRecognizer:
 
     # ---- 识别 ----
 
+    def _with_device_fallback(self, run):
+        """先按配置跑；如果 CUDA/cuBLAS 在推理时报错，自动清掉 CUDA 模型回退 CPU 重试一次。
+
+        有些 Windows 机器有 NVIDIA 显卡但没装 nvidia-cublas-cu12 / cudnn，
+        CTranslate2 能创建 CUDA 模型，却在第一次 encode 才报
+        `Library cublas64_12.dll is not found`。回退 CPU 后仍能用（只是慢一些）。
+        """
+        for attempt in range(2):
+            model = self._load()
+            try:
+                return run(model)
+            except RuntimeError as error:
+                if (attempt == 0 and self.device != "cpu"
+                        and _is_cuda_runtime_error(error)):
+                    print("[语音] CUDA/cuBLAS 不可用，自动回退到 CPU 重试…", flush=True)
+                    self.device = "cpu"
+                    self._model = None
+                    continue
+                raise
+
     def _run(self, payload: bytes) -> str:
-        model = self._load()
-        with self._lock:
-            segments, _info = model.transcribe(
-                io.BytesIO(payload),      # 不能传裸 bytes——会被当成文件路径，中文路径上尤其危险
-                language=self.language,
-                initial_prompt=self.prompt,
-                vad_filter=True,          # 1–2 秒静音正是 Whisper 产生幻觉的地方
-                condition_on_previous_text=False,
-            )
-            # segments 是惰性生成器，真正的解码发生在迭代时——必须在锁内消费完
-            return "".join(segment.text for segment in segments).strip()
+        def run(model) -> str:
+            with self._lock:
+                segments, _info = model.transcribe(
+                    io.BytesIO(payload),      # 不能传裸 bytes——会被当成文件路径，中文路径上尤其危险
+                    language=self.language,
+                    initial_prompt=self.prompt,
+                    vad_filter=True,          # 1–2 秒静音正是 Whisper 产生幻觉的地方
+                    condition_on_previous_text=False,
+                )
+                # segments 是惰性生成器，真正的解码发生在迭代时——必须在锁内消费完
+                return "".join(segment.text for segment in segments).strip()
+        return self._with_device_fallback(run)
+
+    def transcribe_file_segments(self, path, language: str = "zh"):
+        """转录音/视频文件并返回 [(start, end, text)]，带 CUDA→CPU 自动回退。"""
+        lang = None if str(language or "").lower() in ("", "auto") else language
+        prompt = ZH_PROMPT if lang == "zh" else None
+
+        def run(model):
+            with self._lock:
+                segments, _info = model.transcribe(
+                    str(path), language=lang, initial_prompt=prompt,
+                    vad_filter=True, beam_size=5,
+                )
+                result = []
+                for segment in segments:
+                    text = (segment.text or "").strip()
+                    if text:
+                        result.append((float(segment.start or 0),
+                                       float(segment.end or 0), text))
+                return result
+
+        return self._with_device_fallback(run)
 
     async def transcribe(self, audio, *, mime_type: str):
         payload = b"".join([chunk async for chunk in audio])

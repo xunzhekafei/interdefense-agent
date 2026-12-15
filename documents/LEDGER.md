@@ -1570,6 +1570,25 @@ Bearer API Key、`model`），两套产品不互通，所以 Ark 对所有模型
   （前端仅支持公开可访问链接；命令行可用 `--cookies-from-browser`）。
 - 服务器是 2C2G，长视频 Whisper 会很慢，建议先本地试；需要上线时再评估。
 
+## 2026-12-16 修复视频转写 CUDA/cuBLAS 缺库崩溃（已完成）
+
+**现象**：本地 Windows（RTX 4060）提交视频任务，faster-whisper 加载 CUDA 模型成功，
+第一次 encode 报 `RuntimeError: Library cublas64_12.dll is not found or cannot be loaded`。
+
+**原因**：机器有 NVIDIA 显卡但没装 `nvidia-cublas-cu12` / `nvidia-cudnn-cu12`，
+CTranslate2 能创建 CUDA 模型，推理时才报缺 DLL；原有 fallback 只覆盖加载阶段，
+没覆盖 encode 阶段。
+
+**修复**
+- `backend/whisper_asr.py`：`WhisperRecognizer._with_device_fallback()` 在推理出现
+  CUDA/cuBLAS/cuDNN/DLL 相关 `RuntimeError` 时清掉 CUDA 模型、切换到 CPU 重试一次；
+  `_run`（小程序语音）和新增的 `transcribe_file_segments`（视频工具）共用该逻辑。
+- `tools/video_to_notes.py`：`transcribe_audio` 改用 `transcribe_file_segments`。
+- 可选：想用 GPU 加速可安装 `nvidia-cublas-cu12 nvidia-cudnn-cu12`；不装会自动用 CPU
+  （更慢，CPU 默认小模型）。
+
+**验证**：`tests/test_speech.py` 等 31 项通过；全量 **496 passed / 2 skipped**。
+
 ## 用户/产品决定（代码里看不到的）
 
 - 2026-11-24 选三场景：答辩 + 课程汇报 + 面试，面试保留为能力底座（不是纯答辩产品）。

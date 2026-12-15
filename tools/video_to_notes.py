@@ -209,22 +209,9 @@ def transcribe_audio(path: Path, language: str = "zh", model_name: str = "") -> 
     """用仓库已有的 faster-whisper 配置转写音视频文件（本地运行）。"""
     from backend.whisper_asr import ZH_PROMPT, WhisperRecognizer
 
-    lang = None if str(language).lower() in ("auto", "") else language
     recognizer = WhisperRecognizer(model_name=model_name or None, language=language)
     recognizer.warmup()
-    model = recognizer._model
-    if model is None:
-        raise SystemExit("无法加载 Whisper 模型")
-    segments, _info = model.transcribe(
-        str(path), language=lang, vad_filter=True, beam_size=5,
-        initial_prompt=ZH_PROMPT if str(language) == "zh" else None,
-    )
-    result = []
-    for segment in segments:
-        text = (segment.text or "").strip()
-        if text:
-            result.append((float(segment.start or 0), float(segment.end or 0), text))
-    return result
+    return recognizer.transcribe_file_segments(path, language=language)
 
 
 def segments_to_lines(segments: list[tuple[float, float, str]]) -> list[str]:
