@@ -62,6 +62,14 @@ export default function VideoNotesView() {
     return () => window.clearInterval(timer);
   }, [cookieRunning]);
 
+  useEffect(() => {
+    if (cookieStatus?.status === "done" && cookieStatus.saved) {
+      // 扫码登录成功后，已保存的 Cookie 自动生效；清掉手动浏览器选择，避免它优先生效
+      setCookiesBrowser("");
+      setCookiesFile(null);
+    }
+  }, [cookieStatus?.status, cookieStatus?.saved]);
+
   const startCookieLogin = async () => {
     if (cookieStarting || cookieRunning) return;
     setCookieStarting(true);
@@ -223,8 +231,9 @@ export default function VideoNotesView() {
                 </label>
               </div>
               <span className="optional">
-                手动方式：读取浏览器 Cookie 前必须完全关闭那个浏览器（含后台进程），所以不要选你正在打开本页面的浏览器；
-                也可以用扩展导出 cookies.txt 上传，或用下面的 B 站扫码登录自动保存。
+                手动方式（高级）：用 B 站扫码登录后请保持下面两项为「不使用 / 未选择」，
+                已保存的 Cookie 会自动生效；如果手动选了浏览器，读取前必须完全关闭那个浏览器（含后台进程），
+                不要选正在打开本页面的浏览器。
               </span>
               <div className="cookie-login">
                 <div className="cookie-login-head">

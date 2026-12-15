@@ -150,3 +150,32 @@ def test_bilibili_cookie_login_endpoint(tmp_path, monkeypatch):
             time.sleep(0.02)
         assert status["status"] == "done"
         assert status["saved"] is True
+
+
+def test_saved_cookie_used_when_browser_cookie_fails(tmp_path, monkeypatch):
+    calls = []
+
+    def fake_process(source, output, **kwargs):
+        calls.append(dict(kwargs))
+        if kwargs.get("cookies_from_browser") == "edge" and not kwargs.get("cookies_file"):
+            raise RuntimeError("无法读取浏览器 Cookie 数据库：请完全关闭 Edge/Chrome")
+        output.parent.mkdir(parents=True, exist_ok=True)
+        output.write_text("# 重试成功", encoding="utf-8")
+        return {"title": "B站视频", "duration": 10,
+                "transcript_kind": "平台字幕", "notes": "# 重试成功"}
+
+    monkeypatch.setattr(video_to_notes, "process_video", fake_process)
+    app = create_app(tmp_path, FakeAgent(), recognizer=None)
+    with TestClient(app) as client:
+        manager = client.app.state.video_jobs
+        manager.cookie_file.write_text("# Netscape HTTP Cookie File\n", encoding="utf-8")
+        created = client.post("/api/video-jobs", data={
+            "url": "https://www.bilibili.com/video/BV1test",
+            "cookies_from_browser": "edge",
+        })
+        assert created.status_code == 200
+        job = _wait_done(client, created.json()["id"])
+        assert job["status"] == "done"
+        assert len(calls) == 2
+        assert calls[1]["cookies_from_browser"] == ""
+        assert calls[1]["cookies_file"].endswith("bilibili.txt")

@@ -188,10 +188,26 @@ class VideoJobManager:
         self._update(job_id, status="running", stage="开始", message="正在处理…")
         try:
             from tools import video_to_notes
-            result = video_to_notes.process_video(
-                source, notes_path, language=language, force_asr=force_asr,
-                cookies_from_browser=cookies_from_browser, cookies_file=cookies_file,
-                parts=parts, workdir=workdir, progress=progress)
+            try:
+                result = video_to_notes.process_video(
+                    source, notes_path, language=language, force_asr=force_asr,
+                    cookies_from_browser=cookies_from_browser, cookies_file=cookies_file,
+                    parts=parts, workdir=workdir, progress=progress)
+            except RuntimeError as error:
+                saved_cookie = (self.cookie_file.is_file()
+                                and self.cookie_file.stat().st_size > 0)
+                if ("Cookie 数据库" in str(error) and cookies_from_browser
+                        and not cookies_file and saved_cookie
+                        and "bilibili.com" in str(source).lower()):
+                    # 页面里还选着手动浏览器 Cookie，但已扫码保存过 B 站 Cookie：
+                    # 浏览器库读不出来时改用已保存的扫码 Cookie 重试一次。
+                    self._update(job_id, message="浏览器 Cookie 读取失败，改用已保存的 B 站扫码 Cookie 重试…")
+                    result = video_to_notes.process_video(
+                        source, notes_path, language=language, force_asr=force_asr,
+                        cookies_from_browser="", cookies_file=str(self.cookie_file),
+                        parts=parts, workdir=workdir, progress=progress)
+                else:
+                    raise
             with self.lock:
                 job = self.jobs.get(job_id)
                 if job:

@@ -1659,6 +1659,21 @@ App-Bound Encryption），改用 Playwright 打开独立 Chromium 登录窗口�
 **验证**：新增 Netscape 格式、自动使用已保存 Cookie、扫码登录接口测试；
 后端 **501 passed / 2 skipped**；前端 tsc/eslint/build 通过；本机 Playwright Chromium 可启动。
 
+## 2026-12-16 修复扫码 Cookie 被手动浏览器选项覆盖（已完成）
+
+**现象**：扫码登录显示「已保存 Cookie」，但提交视频仍报 `Could not copy Chrome cookie
+database`，日志显示 cookies_from_browser=edge；换成 chrome 同样报错。
+
+**原因**：前端里用户仍选着手动浏览器 Cookie（edge），后端优先级是
+「手动浏览器/上传文件 > 已保存扫码 Cookie」，于是 yt-dlp 仍去读被锁的 Edge 数据库。
+
+**修复**
+- 前端：扫码登录成功后自动把「浏览器 Cookie」重置为「不使用」、清空 cookies.txt；
+  说明文字明确扫码登录后手动项要保持留空。
+- 后端 `VideoJobManager._run`：对 B 站链接，若选了手动浏览器 Cookie 但读取失败、且存在已保存的
+  扫码 Cookie，自动改用扫码 Cookie 重试一次。
+- 新增测试覆盖该回退；后端 **502 passed / 2 skipped**；前端 build 通过。
+
 ## 用户/产品决定（代码里看不到的）
 
 - 2026-11-24 选三场景：答辩 + 课程汇报 + 面试，面试保留为能力底座（不是纯答辩产品）。
