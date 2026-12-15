@@ -10,6 +10,8 @@ import {
   logout,
   me,
   transcribe,
+  updateSlideProject,
+  type SlideProject,
 } from "./api";
 import { STATUS_LABELS, formatDate } from "./format";
 import { draftKey, mergeDelta, nextRetryDelay } from "./logic";
@@ -36,6 +38,7 @@ import ProfileView from "./components/ProfileView";
 import ReportView from "./components/ReportView";
 import LayoutGalleryView from "./components/LayoutGalleryView";
 import OutlineView from "./components/OutlineView";
+import SlideHistoryView from "./components/SlideHistoryView";
 import SlidesView, { type SlidesDraft } from "./components/SlidesView";
 import type { SlideOutline } from "./slideOptions";
 import SummaryCardView from "./components/SummaryCardView";
@@ -186,15 +189,36 @@ export default function App() {
   const [view, setView] = useState<"chat" | "report">("chat");
   // 顶层页面：会话工作区 / 跨场次能力画像
   const [page, setPage] = useState<
-    "session" | "profile" | "history" | "slides" | "outline" | "layouts"
+    "session" | "profile" | "history" | "slides" | "outline" | "layouts" | "ppthistory"
   >("session");
   const [outline, setOutline] = useState<SlideOutline | null>(null);
   const [outlineTheme, setOutlineTheme] = useState("classic");
+  const [outlineProjectId, setOutlineProjectId] = useState<string | null>(null);
+  const savedOutlineRef = useRef("");
   // 生成 PPT 页的输入草稿放在顶层：去看版式预览或大纲后返回，讲稿不会丢。
   const [slidesDraft, setSlidesDraft] = useState<SlidesDraft>({
     text: "", title: "", structure: "", theme: "classic",
   });
   const [galleryFrom, setGalleryFrom] = useState<"slides" | "outline">("slides");
+
+  // 大纲编辑自动保存到后端；生成/打开时先写入快照，避免刚打开就刷新更新时间。
+  useEffect(() => {
+    if (page !== "outline" || !outline || !outlineProjectId) return;
+    const snapshot = JSON.stringify({ outline, theme: outlineTheme });
+    if (snapshot === savedOutlineRef.current) return;
+    const timer = setTimeout(() => {
+      void updateSlideProject(outlineProjectId, {
+        outline,
+        theme: outlineTheme,
+        title: outline.title,
+      }).then(() => {
+        savedOutlineRef.current = snapshot;
+      }).catch(() => {
+        // 网络抖动时不打断编辑；下一次修改或重新打开会再次保存
+      });
+    }, 800);
+    return () => clearTimeout(timer);
+  }, [page, outline, outlineTheme, outlineProjectId]);
   // 报告生成中的逐题结果：评完一题推一条，先显示出来，不用等整份报告
   const [liveQuestions, setLiveQuestions] = useState<
     { index: number; total: number; item: ScoredQuestion }[]
@@ -831,6 +855,12 @@ export default function App() {
             <span>▦</span> 生成 PPT
           </button>
           <button
+            className={`profile-link ${page === "ppthistory" ? "active" : ""}`}
+            onClick={() => setPage("ppthistory")}
+          >
+            PPT 记录 <span>▦</span>
+          </button>
+          <button
             className={`profile-link ${page === "history" ? "active" : ""}`}
             onClick={() => setPage("history")}
           >
@@ -871,8 +901,10 @@ export default function App() {
                     ? "生成 PPT"
                     : page === "outline"
                       ? "大纲预览"
-                      : page === "layouts"
-                        ? "PPT 版式预览"
+                      : page === "ppthistory"
+                        ? "PPT 记录"
+                        : page === "layouts"
+                          ? "PPT 版式预览"
                   : selected
                   ? session?.scene === "defense"
                     ? "答辩"
@@ -910,7 +942,34 @@ export default function App() {
             尚未配置模型密钥。请在后端环境设置 ANTHROPIC_API_KEY 后重启服务。
           </div>
         )}
-        {page === "layouts" ? (
+        {page === "ppthistory" ? (
+          <SlideHistoryView
+            onNew={() => {
+              setOutline(null);
+              setOutlineProjectId(null);
+              setGalleryFrom("slides");
+              setPage("slides");
+              window.scrollTo({ top: 0 });
+            }}
+            onOpen={(project: SlideProject) => {
+              setOutline(project.outline);
+              setOutlineTheme(project.theme || "classic");
+              setOutlineProjectId(project.id);
+              savedOutlineRef.current = JSON.stringify({
+                outline: project.outline,
+                theme: project.theme || "classic",
+              });
+              setSlidesDraft({
+                text: project.script || "",
+                title: project.title || project.outline.title || "",
+                structure: project.structure || "",
+                theme: project.theme || "classic",
+              });
+              setPage("outline");
+              window.scrollTo({ top: 0 });
+            }}
+          />
+        ) : page === "layouts" ? (
           <LayoutGalleryView onBack={() => setPage(galleryFrom)} />
         ) : page === "outline" && outline ? (
           <OutlineView
@@ -931,9 +990,11 @@ export default function App() {
               setGalleryFrom("slides");
               setPage("layouts");
             }}
-            onOutline={(value, theme) => {
+            onOutline={(value, theme, projectId) => {
               setOutline(value);
               setOutlineTheme(theme);
+              setOutlineProjectId(projectId ?? null);
+              savedOutlineRef.current = JSON.stringify({ outline: value, theme });
               setPage("outline");
               window.scrollTo({ top: 0 });
             }}

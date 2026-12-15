@@ -1,3 +1,5 @@
+import type { SlideOutline } from "./slideOptions";
+
 const DEFAULT_TIMEOUT = 15_000;
 // 本地 Whisper 首次使用要下载模型，之后一次推理也要十几秒；给足时间但不无限挂起。
 const TRANSCRIBE_TIMEOUT = 600_000;
@@ -266,4 +268,49 @@ export async function uploadSlideImage(
   file: File,
 ): Promise<{ asset: SlideAssetResult }> {
   return apiUpload("/slides/image-upload", file);
+}
+
+
+export type SlideProjectSummary = {
+  id: string;
+  title: string;
+  theme: string;
+  slide_count: number;
+  has_images: boolean;
+  created_at: string;
+  updated_at: string;
+};
+
+export type SlideProject = SlideProjectSummary & {
+  outline: SlideOutline;
+  script: string;
+  structure: string;
+};
+
+export async function listSlideProjects(): Promise<SlideProjectSummary[]> {
+  return api("/slides/projects", undefined, 15_000);
+}
+
+export async function getSlideProject(id: string): Promise<SlideProject> {
+  const response = await request(`/api/slides/projects/${id}`, {}, 15_000);
+  if (!response.ok) throw new Error(await readError(response, "读取 PPT 大纲失败"));
+  return response.json();
+}
+
+export async function updateSlideProject(
+  id: string,
+  body: { outline?: SlideOutline; theme?: string; title?: string },
+): Promise<{ id: string; updated_at: string }> {
+  const response = await request(`/api/slides/projects/${id}`, {
+    method: "PUT",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body),
+  }, 30_000);
+  if (!response.ok) throw new Error(await readError(response, "保存 PPT 大纲失败"));
+  return response.json();
+}
+
+export async function deleteSlideProject(id: string): Promise<void> {
+  const response = await request(`/api/slides/projects/${id}`, { method: "DELETE" }, 15_000);
+  if (!response.ok) throw new Error(await readError(response, "删除失败，请重试"));
 }

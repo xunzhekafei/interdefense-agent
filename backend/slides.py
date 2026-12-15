@@ -117,13 +117,20 @@ def _text(value, limit) -> str:
     return str(value or "").strip()[:limit]
 
 
-def _normalize_image(value):
-    """只保留服务端可校验的字段；path 等字段一律不接收，由后端渲染前解析。"""
+def _normalize_image(value, allow_draft: bool = False):
+    """只保留服务端可校验的字段；path 等字段一律不接收，由后端渲染前解析。
+
+    allow_draft=True 用于保存大纲历史：还没生成图片时的提示词/要点也要留下；
+    渲染/预览时默认 False，空 asset_id 的配图会被丢弃。
+    """
     if not isinstance(value, dict):
         return None
     asset_id = str(value.get("asset_id") or "").strip()
-    if not re.fullmatch(r"[A-Za-z0-9_-]{8,64}", asset_id):
-        return None
+    valid_id = bool(re.fullmatch(r"[A-Za-z0-9_-]{8,64}", asset_id))
+    if not valid_id:
+        if not allow_draft:
+            return None
+        asset_id = ""
     position = str(value.get("position") or "side").strip().lower()
     if position not in IMAGE_POSITIONS:
         position = "side"
@@ -131,13 +138,14 @@ def _normalize_image(value):
     return {
         "source": source,
         "prompt": _text(value.get("prompt"), 800),
+        "focus": _text(value.get("focus"), 300),
         "asset_id": asset_id,
         "position": position,
         "alt": _text(value.get("alt"), 120),
     }
 
 
-def normalize_outline(raw, title: str = "") -> dict:
+def normalize_outline(raw, title: str = "", allow_image_draft: bool = False) -> dict:
     """把模型（或前端）给的大纲收敛成安全、有上限的结构；空则返回空 slides。"""
     if not isinstance(raw, dict):
         raw = {}
@@ -162,7 +170,7 @@ def normalize_outline(raw, title: str = "") -> dict:
                 "note": note,
                 "layout": layout,
             }
-            image = _normalize_image(item.get("image"))
+            image = _normalize_image(item.get("image"), allow_image_draft)
             if image:
                 slide["image"] = image
             slides.append(slide)

@@ -161,14 +161,17 @@ class SlideAssetStore:
             logger.warning("删除配图文件失败：%s", row["filename"])
         return True
 
-    def prune(self, max_age_days: int | None = None) -> int:
+    def prune(self, max_age_days: int | None = None, keep_ids=None) -> int:
         days = env_int("SLIDE_ASSET_TTL_DAYS", 7) if max_age_days is None else max_age_days
         cutoff = (datetime.now() - timedelta(days=max(1, days))).isoformat(timespec="seconds")
+        keep = {str(item) for item in (keep_ids or set())}
         with self.lock:
             rows = self.db.execute(
                 "SELECT id, filename FROM assets WHERE created_at < ?", (cutoff,)).fetchall()
         removed = 0
         for row in rows:
+            if row["id"] in keep:
+                continue
             try:
                 (self.root / row["filename"]).unlink(missing_ok=True)
             except OSError:

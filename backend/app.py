@@ -47,7 +47,7 @@ from .script_import import (ScriptImportError, extract as extract_script,
 from .service import InterviewService
 from .slide_assets import MAX_UPLOAD_IMAGE_BYTES, SlideAssetError, SlideAssetStore
 from .slides import (PPTX_MIME, SlideError, fallback_outline, normalize_outline,
-                     preview_pages, render_pptx)
+                     preview_pages, render_pptx, resolve_theme)
 from .speech import CAPABILITIES
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -147,6 +147,14 @@ class SlideOutlineInput(BaseModel):
     text: str = Field(min_length=1, max_length=SCRIPT_MAX_CHARS)
     title: str = Field(default="", max_length=120)
     structure: str = Field(default="", max_length=500)
+    theme: str = Field(default="classic", max_length=20)
+
+
+class SlideProjectUpdate(BaseModel):
+    """自动保存正在编辑的 PPT 大纲。"""
+    outline: dict | None = None
+    theme: str | None = Field(default=None, max_length=20)
+    title: str | None = Field(default=None, max_length=120)
 
 
 class SlideBuildInput(BaseModel):
@@ -225,7 +233,8 @@ def create_app(directory=None, adapter=None, recognizer=_AUTO):
         app.state.participants = ParticipantStore(data_dir)
         app.state.slide_assets = SlideAssetStore(data_dir)
         try:
-            app.state.slide_assets.prune()
+            referenced = app.state.service.store.slide_project_asset_ids()
+            app.state.slide_assets.prune(keep_ids=referenced)
         except Exception:
             logger.exception("清理过期 PPT 配图失败")
         # 语音能力在启动时解析一次：_AUTO → 按环境试建；显式 None → 关闭语音。
@@ -796,7 +805,54 @@ def create_app(directory=None, adapter=None, recognizer=_AUTO):
             source = "rules"
         _record_ppt(request, "outline", pages=len(outline["slides"]),
                     title=outline["title"], source=source, chars=len(body.text))
-        return {"outline": outline}
+        user, _ = _actor(request)
+        project = app.state.service.store.create_slide_project(
+            owner=user or "", outline=outline, theme=resolve_theme(body.theme),
+            script=body.text, structure=body.structure)
+        return {"outline": outline, "project_id": project.get("id")}
+
+    @app.get("/api/slides/projects")
+    def list_slide_projects(request: Request):
+        """当前账号保存过的 PPT 大纲历史（管理员/本地无鉴权看全部）。"""
+        return app.state.service.store.list_slide_projects(_scope(request))
+
+    @app.get("/api/slides/projects/{project_id}")
+    def get_slide_project(project_id: str, request: Request):
+        user, admin = _actor(request)
+        project = app.state.service.store.get_slide_project(
+            project_id, None if admin else (user or ""))
+        if not project:
+            raise HTTPException(404, "找不到这份 PPT 大纲")
+        return project
+
+    @app.put("/api/slides/projects/{project_id}")
+    def update_slide_project(project_id: str, body: SlideProjectUpdate, request: Request):
+        user, admin = _actor(request)
+        outline = None
+        title = body.title
+        if body.outline is not None:
+            outline = normalize_outline(body.outline, body.title or "",
+                                        allow_image_draft=True)
+            if not outline["slides"]:
+                raise HTTPException(400, "大纲里没有页面")
+            title = outline["title"]
+        theme = resolve_theme(body.theme) if body.theme is not None else None
+        project = app.state.service.store.update_slide_project(
+            project_id, None if admin else (user or ""),
+            outline=outline, theme=theme, title=title)
+        if not project:
+            raise HTTPException(404, "找不到这份 PPT 大纲")
+        return {"id": project["id"], "title": project["title"],
+                "theme": project["theme"], "updated_at": project["updated_at"]}
+
+    @app.delete("/api/slides/projects/{project_id}")
+    def delete_slide_project(project_id: str, request: Request):
+        user, admin = _actor(request)
+        deleted = app.state.service.store.delete_slide_project(
+            project_id, None if admin else (user or ""))
+        if not deleted:
+            raise HTTPException(404, "找不到这份 PPT 大纲")
+        return {"deleted": True}
 
     @app.post("/api/slides")
     def slides_build(body: SlideBuildInput, request: Request):

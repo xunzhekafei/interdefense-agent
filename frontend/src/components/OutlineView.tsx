@@ -241,7 +241,7 @@ export default function OutlineView({
         <div>
           <span className="eyebrow">OUTLINE REVIEW</span>
           <h2>大纲预览</h2>
-          <p>共 {slides.length} 页。点表格里的任意一行切换编辑；版式可以逐页修改。</p>
+          <p>共 {slides.length} 页。点表格里的任意一行切换编辑；版式可以逐页修改。编辑内容会自动保存到「PPT 记录」。</p>
         </div>
         <div className="outline-top-actions">
           <button type="button" className="secondary" onClick={onBack}>返回修改讲稿</button>

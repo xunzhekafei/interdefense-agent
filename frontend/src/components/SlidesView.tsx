@@ -25,7 +25,7 @@ export default function SlidesView({
 }: {
   draft: SlidesDraft;
   onDraftChange: (draft: SlidesDraft) => void;
-  onOutline: (outline: SlideOutline, theme: string) => void;
+  onOutline: (outline: SlideOutline, theme: string, projectId?: string) => void;
   onOpenLayouts: () => void;
 }) {
   const { text, title, structure, theme } = draft;
@@ -74,12 +74,13 @@ export default function SlidesView({
     setBusy("outline");
     setError("");
     try {
-      const result = await api<{ outline: SlideOutline }>("/slides/outline", {
+      const result = await api<{ outline: SlideOutline; project_id?: string }>("/slides/outline", {
         text: text.trim(),
         title: title.trim(),
         structure: structure.trim(),
+        theme,
       }, 180_000);                                 // 模型整理大纲可能要十几秒
-      onOutline(result.outline, theme);
+      onOutline(result.outline, theme, result.project_id);
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : "生成大纲失败");
     } finally {

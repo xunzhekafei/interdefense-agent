@@ -1401,6 +1401,35 @@ Bearer API Key、`model`），两套产品不互通，所以 Ark 对所有模型
 **验证**：后端 **481 passed / 2 skipped**；前端 tsc/eslint/build 通过。
 本地需重启后端加载新提示词逻辑，并强刷页面。
 
+## 2026-12-15 PPT 大纲历史记录（已完成）
+
+**需求**：生成完 PPT 后想改之前某个细节，没有入口回到原大纲；希望保留 PPT 大纲。
+
+**后端**
+- `backend/sessions.py` schema v5 新增 `slide_projects`（owner、title、theme、outline、
+  script、structure、created/updated_at）；增删改查、按账号过滤、`slide_project_asset_ids`
+  供资产清理时保留引用到的配图。
+- `POST /api/slides/outline` 生成后自动建一条历史（接收 `theme`，返回 `project_id`）。
+- 新增 `GET/PUT/DELETE /api/slides/projects[/id]`；PUT 用 `allow_image_draft=True`
+  保留尚未生成图片的提示词/要点草稿，不让自动保存把草稿清掉。
+- 启动清理过期配图时跳过被历史大纲引用的资产。
+
+**前端**
+- 侧栏新增「PPT 记录」页（`SlideHistoryView`）：列出历史大纲、主题、页数、是否有图、
+  更新时间；可继续编辑、删除、新建一份。
+- 生成大纲 / 打开历史后记录 `outlineProjectId`；大纲编辑 0.8 秒防抖自动保存
+  （`PUT /api/slides/projects/{id}`），仅在内容变化时保存。
+- 打开历史同时恢复标题、讲稿、结构要求、主题到生成页草稿，方便返回修改讲稿。
+- `SlideImage` 增加 `focus` 字段并在类型/接口/自动保存中保留。
+
+**验证**
+- 新增 `tests/test_slide_projects.py`：生成自动保存、更新/删除、跨账号隔离、
+  配图草稿保留、过期资产清理保留引用图。
+- 后端 **485 passed / 2 skipped**；前端 tsc / eslint / vitest 12 / build 通过。
+
+**使用**：本地重启后端、强刷前端后，新生成的大纲会出现在「PPT 记录」里；
+之前未保存的旧大纲无法补录。
+
 ## 用户/产品决定（代码里看不到的）
 
 - 2026-11-24 选三场景：答辩 + 课程汇报 + 面试，面试保留为能力底座（不是纯答辩产品）。
