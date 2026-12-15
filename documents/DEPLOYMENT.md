@@ -147,7 +147,9 @@ export WEB_ALLOWED_HOSTS="你的域名或隧道地址"
 | `SLIDES_OUTLINE_MAX_CONCURRENT` | 同时请求大模型生成大纲的数量，默认 3；占满时自动回退规则大纲 |
 | `DAILY_REPORT_LIMIT` | 每个账号/邀请码每天最多生成多少份报告，默认 10 |
 | `DAILY_SLIDES_LIMIT` | 每个账号/邀请码每天最多生成多少份 PPT，默认 10 |
-| `IMAGE_PROVIDER` | PPT 配图生图服务：`zhipu` / `ark` / `siliconflow` / `openai_compatible` / `placeholder`；留空则关闭 AI 配图 |
+| `IMAGE_PROVIDER` | PPT 配图生图服务：`zhipu` / `ark` / `siliconflow` / `openai_compatible` / `volc_visual` / `placeholder`；留空则关闭 AI 配图 |
+| `VOLC_ACCESS_KEY` / `VOLC_SECRET_KEY` | `volc_visual`（火山引擎智能视觉服务，AK/SK V4 签名）使用；不能用方舟 API Key 代替 |
+| `VOLC_VISUAL_REQ_KEY` | `volc_visual` 的模型标识，默认 `high_aes_general_v30l_zt2i`（通用3.0文生图） |
 | `IMAGE_API_KEY` | 生图服务密钥；`placeholder` 不需要 |
 | `IMAGE_BASE_URL` / `IMAGE_MODEL` / `IMAGE_SIZE` | 可选覆盖生图地址、模型、尺寸 |
 | `DAILY_IMAGE_LIMIT` | 每个账号/邀请码每天最多 AI 生成多少张配图，默认 10（上传图片不占额度） |

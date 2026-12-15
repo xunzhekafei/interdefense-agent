@@ -153,3 +153,39 @@ def test_build_and_preview_resolve_asset_path(tmp_path, monkeypatch):
         }]}
         response = client.post("/api/slides", json={"outline": bad, "theme": "classic"})
         assert response.status_code == 400
+
+
+def test_volc_visual_signer_and_response_parsing(monkeypatch):
+    import base64
+    import datetime
+    import json
+    from backend import image_provider
+
+    headers = image_provider._volc_sign(
+        "AK", "SK", b'{"a":1}',
+        datetime.datetime(2026, 12, 15, 8, 0, 0, tzinfo=datetime.timezone.utc))
+    assert headers["X-Date"] == "20261215T080000Z"
+    assert headers["Host"] == "visual.volcengineapi.com"
+    assert headers["Authorization"].startswith(
+        "HMAC-SHA256 Credential=AK/20261215/cn-north-1/cv/request, "
+        "SignedHeaders=content-type;host;x-content-sha256;x-date, Signature=")
+
+    encoded = base64.b64encode(b"fake-image-bytes").decode()
+
+    class FakeResponse:
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *args):
+            return False
+
+        def read(self):
+            return json.dumps({"code": 10000,
+                               "data": {"binary_data_base64": [encoded]}}).encode()
+
+    monkeypatch.setenv("IMAGE_PROVIDER", "volc_visual")
+    monkeypatch.setenv("VOLC_ACCESS_KEY", "AK")
+    monkeypatch.setenv("VOLC_SECRET_KEY", "SK")
+    monkeypatch.setattr(image_provider.urllib.request, "urlopen",
+                        lambda request, timeout=0: FakeResponse())
+    assert image_provider.generate("测试画面", "1280x720") == b"fake-image-bytes"

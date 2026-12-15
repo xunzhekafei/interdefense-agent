@@ -9,10 +9,16 @@
 - siliconflow：SiliconFlow（默认 base https://api.siliconflow.cn/v1）
 - openai_compatible：任意 OpenAI 风格的 /images/generations
 - placeholder：本地渐变占位图，仅用于开发和离线测试
+- volc_visual：火山引擎「图像生成大模型 / 智能视觉服务」通用文生图
+  （visual.volcengineapi.com，AK/SK V4 签名，req_key，默认 high_aes_general_v30l_zt2i）
 
-环境变量：IMAGE_PROVIDER / IMAGE_API_KEY / IMAGE_BASE_URL / IMAGE_MODEL / IMAGE_SIZE。
+环境变量：IMAGE_PROVIDER / IMAGE_API_KEY / IMAGE_BASE_URL / IMAGE_MODEL / IMAGE_SIZE；
+volc_visual 额外使用 VOLC_ACCESS_KEY / VOLC_SECRET_KEY / VOLC_VISUAL_REQ_KEY。
 """
 import base64
+import datetime
+import hashlib
+import hmac
 import io
 import json
 import logging
@@ -61,15 +67,22 @@ def configured() -> bool:
     provider = _provider()
     if provider == "placeholder":
         return True
+    if provider == "volc_visual":
+        return bool(os.environ.get("VOLC_ACCESS_KEY", "").strip()
+                    and os.environ.get("VOLC_SECRET_KEY", "").strip())
     return provider in DEFAULT_BASE_URLS and bool(_api_key())
 
 
 def info() -> dict:
     provider = _provider() or "none"
+    if provider == "volc_visual":
+        model = os.environ.get("VOLC_VISUAL_REQ_KEY") or "high_aes_general_v30l_zt2i"
+    else:
+        model = os.environ.get("IMAGE_MODEL") or DEFAULT_MODELS.get(provider, "")
     return {
         "provider": provider,
         "configured": configured(),
-        "model": (os.environ.get("IMAGE_MODEL") or DEFAULT_MODELS.get(provider, "")),
+        "model": model,
         "size": (os.environ.get("IMAGE_SIZE") or DEFAULT_SIZES.get(provider, "1024x1024")),
     }
 
@@ -219,6 +232,130 @@ def _placeholder(size: str) -> bytes:
     return buffer.getvalue()
 
 
+VOLC_VISUAL_HOST = "visual.volcengineapi.com"
+VOLC_VISUAL_QUERY = "Action=CVProcess&Version=2022-08-31"
+VOLC_VISUAL_URL = f"https://{VOLC_VISUAL_HOST}/?{VOLC_VISUAL_QUERY}"
+
+
+def _volc_sign(ak: str, sk: str, body: bytes, now: datetime.datetime | None = None) -> dict:
+    """火山引擎 V4 签名（Region=cn-north-1, Service=cv，固定签名头）。"""
+    now = now or datetime.datetime.now(datetime.timezone.utc)
+    x_date = now.strftime("%Y%m%dT%H%M%SZ")
+    short_date = now.strftime("%Y%m%d")
+    payload_hash = hashlib.sha256(body).hexdigest()
+    signed_headers = "content-type;host;x-content-sha256;x-date"
+    canonical_headers = (
+        "content-type:application/json\n"
+        f"host:{VOLC_VISUAL_HOST}\n"
+        f"x-content-sha256:{payload_hash}\n"
+        f"x-date:{x_date}\n"
+    )
+    canonical_request = (
+        "POST\n/\n" + VOLC_VISUAL_QUERY + "\n" + canonical_headers + "\n"
+        + signed_headers + "\n" + payload_hash
+    )
+    credential_scope = f"{short_date}/cn-north-1/cv/request"
+    string_to_sign = (
+        "HMAC-SHA256\n" + x_date + "\n" + credential_scope + "\n"
+        + hashlib.sha256(canonical_request.encode("utf-8")).hexdigest()
+    )
+
+    def sign(key: bytes, message: str) -> bytes:
+        return hmac.new(key, message.encode("utf-8"), hashlib.sha256).digest()
+
+    k_date = sign(sk.encode("utf-8"), short_date)
+    k_region = sign(k_date, "cn-north-1")
+    k_service = sign(k_region, "cv")
+    k_signing = sign(k_service, "request")
+    signature = hmac.new(k_signing, string_to_sign.encode("utf-8"),
+                         hashlib.sha256).hexdigest()
+    return {
+        "Content-Type": "application/json",
+        "Host": VOLC_VISUAL_HOST,
+        "X-Date": x_date,
+        "X-Content-Sha256": payload_hash,
+        "Authorization": (
+            f"HMAC-SHA256 Credential={ak}/{credential_scope}, "
+            f"SignedHeaders={signed_headers}, Signature={signature}"
+        ),
+    }
+
+
+def _volc_visual_size(size: str) -> tuple[int, int]:
+    try:
+        width, height = (int(part) for part in str(size).lower().split("x", 1))
+    except ValueError:
+        width, height = 1280, 720
+    width = max(512, min(2048, width))
+    height = max(512, min(2048, height))
+    if width * height > 2048 * 2048:
+        height = max(512, (2048 * 2048) // width)
+    return width, height
+
+
+def _volc_visual_generate(text: str, size: str) -> bytes:
+    ak = os.environ.get("VOLC_ACCESS_KEY", "").strip()
+    sk = os.environ.get("VOLC_SECRET_KEY", "").strip()
+    if not ak or not sk:
+        raise ImageProviderError(
+            "未配置火山引擎 Access Key / Secret Key（VOLC_ACCESS_KEY / VOLC_SECRET_KEY）")
+    req_key = os.environ.get("VOLC_VISUAL_REQ_KEY") or "high_aes_general_v30l_zt2i"
+    width, height = _volc_visual_size(size)
+    payload = {
+        "req_key": req_key,
+        "prompt": text,
+        "width": width,
+        "height": height,
+        "scale": 2.5,
+        "seed": -1,
+        "use_pre_llm": False,
+    }
+    body = json.dumps(payload, ensure_ascii=False).encode("utf-8")
+    request = urllib.request.Request(
+        VOLC_VISUAL_URL, data=body, headers=_volc_sign(ak, sk, body), method="POST")
+    try:
+        with urllib.request.urlopen(request, timeout=_timeout()) as response:
+            raw = response.read()
+    except urllib.error.HTTPError as error:
+        detail = ""
+        try:
+            detail = error.read(1000).decode("utf-8", "ignore")
+        except Exception:
+            logger.debug("无法读取视觉服务错误响应体", exc_info=True)
+        logger.warning("视觉服务返回 HTTP %s：%s", error.code, detail[:300])
+        raise ImageProviderError(f"视觉服务返回错误（HTTP {error.code}），请稍后再试") from None
+    except (urllib.error.URLError, TimeoutError, OSError):
+        raise ImageProviderError("视觉服务连接失败或超时，请稍后再试") from None
+    try:
+        data = json.loads(raw.decode("utf-8"))
+    except (UnicodeDecodeError, json.JSONDecodeError):
+        raise ImageProviderError("视觉服务返回了无法解析的内容") from None
+    if not isinstance(data, dict):
+        raise ImageProviderError("视觉服务返回格式异常")
+    code = data.get("code")
+    if code not in (0, 10000, None):
+        message = str(data.get("message") or f"code {code}")[:120]
+        if code in (50400, 50401):
+            raise ImageProviderError(
+                f"视觉服务提示模型未开通或 req_key 未启用（{code}）：请在控制台开通对应服务并确认 req_key = {req_key}")
+        if code == 50413:
+            raise ImageProviderError("提示词触发内容安全审核，请修改描述后再试")
+        raise ImageProviderError(f"视觉服务返回错误（code {code}）：{message}")
+    nested = data.get("data") or {}
+    encoded = nested.get("binary_data_base64") or data.get("binary_data_base64")
+    if isinstance(encoded, list):
+        encoded = encoded[0] if encoded else None
+    if isinstance(encoded, str) and encoded:
+        try:
+            return base64.b64decode(encoded)
+        except (ValueError, TypeError):
+            raise ImageProviderError("视觉服务返回的图片编码无效") from None
+    urls = nested.get("image_urls") or data.get("image_urls") or []
+    if isinstance(urls, list) and urls and isinstance(urls[0], str):
+        return _download(urls[0])
+    raise ImageProviderError("视觉服务没有返回图片")
+
+
 def generate(prompt: str, size: str | None = None) -> bytes:
     """按当前配置生成一张图；失败抛 ImageProviderError。"""
     text = str(prompt or "").strip()
@@ -232,6 +369,8 @@ def generate(prompt: str, size: str | None = None) -> bytes:
                    or "1024x1024")
     if provider == "placeholder":
         return _placeholder(chosen_size)
+    if provider == "volc_visual":
+        return _volc_visual_generate(text, chosen_size)
     if provider not in DEFAULT_BASE_URLS:
         raise ImageProviderError(f"不支持的文生图服务：{provider}")
     api_key = _api_key()
