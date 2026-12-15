@@ -12,7 +12,7 @@ from script_units import render as render_units
 
 from .interview_memory import enabled as memory_enabled
 from .interview_memory import render as render_memory
-from .image_provider import fallback_image_prompt, label_rule
+from .image_provider import fallback_image_prompt, no_text_rule
 from .interview_memory import update as update_memory_state
 from .slides import OUTLINE_SCHEMA, build_prompt as build_slides_prompt
 
@@ -405,9 +405,10 @@ class InterviewAgent:
                 "要求：画面主体必须来自本页的具体内容，不要把要点简单换成关键词后套用「科技感」模板；"
                 "不要把页面要点逐条画成图表；不要出现真实人物正脸或可识别的注册商标；"
                 "主题只决定配色和质感，不要因为主题叫「科技霓虹」就默认画霓虹电路板。\n"
-                "labels 规则：给画面里的关键对象配 2–4 个简短中文标签（每个不超过 8 个字，"
-                "用顿号「、」分隔），内容必须直接来自本页要点；如果这页不适合在画面上放文字，"
-                "labels 返回空字符串。不要写长句、段落或说明文字。"
+                "labels 规则：为画面里的关键对象提炼 2–4 个简短中文标签（每个不超过 8 个字，"
+                "用顿号「、」分隔），内容必须直接来自本页要点；如果这页不适合放标签，"
+                "labels 返回空字符串。不要写长句、段落或说明文字。这些标签会由 PPT 以原生文本框"
+                "叠加在图片上，不是让模型画进图里。"
                 + (f"\n用户指定的图中文字（必须原样使用，不能增删改）：{labels_text}"
                    if labels_text else "\n用户没有指定图中文字，请自动从本页要点提炼 2–4 个短标签。")
                 + "\nprompt 只描述画面主体、场景、风格、构图和配色；画面里的文字由后端根据 labels "
@@ -425,7 +426,7 @@ class InterviewAgent:
                 chosen_labels = labels_text or " ".join(str(data.get("labels") or "").split())[:120]
                 base_prompt = str(data["prompt"]).strip()
                 return {
-                    "prompt": (base_prompt + label_rule(chosen_labels)).strip()[:800],
+                    "prompt": (base_prompt + no_text_rule()).strip()[:800],
                     "alt": (str(data.get("alt") or "").strip() or heading)[:120],
                     "labels": chosen_labels,
                 }

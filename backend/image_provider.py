@@ -98,13 +98,10 @@ STYLE_HINTS = {
 }
 
 
-def label_rule(labels: str) -> str:
-    """把图中要出现的短标签变成固定的提示词约束；没有标签时要求无字。"""
-    text = " ".join(str(labels or "").split()).strip()
-    if text:
-        return (f"\n画面中必须清晰、准确、逐字出现以下中文文字（短标签，不要改字、不要缺字）："
-                f"{text}。除这些文字外，画面中不要出现其他文字、字母、数字、logo、水印或边框。")
-    return "\n画面中不要出现任何文字、字母、数字、logo、水印或边框。"
+def no_text_rule() -> str:
+    """画面里不让模型画字：文字标签改由 PPT 原生文本框叠加，保证清晰可编辑。"""
+    return ("\n画面中不要出现任何文字、字母、数字、logo、水印或边框；"
+            "文字标签会由 PPT 以原生文本叠加在图片上，请不要把文字画进图里。")
 
 
 def fallback_image_prompt(heading: str, bullets=None, theme: str = "",
@@ -124,7 +121,7 @@ def fallback_image_prompt(heading: str, bullets=None, theme: str = "",
     prompt = (f"{subject}。{detail + '。' if detail else ''}{extra}"
               f"按本页实际内容设计画面主体，配色参考：{style}。{composition}。"
               "不要出现真实人物正脸和可识别的注册商标。"
-              + label_rule(labels_text))
+              + no_text_rule())
     return {"prompt": prompt[:800], "alt": subject[:120], "labels": labels_text}
 
 

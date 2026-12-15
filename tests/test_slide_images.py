@@ -194,7 +194,8 @@ def test_volc_visual_signer_and_response_parsing(monkeypatch):
     assert image_provider.generate("测试画面", "1280x720") == b"fake-image-bytes"
 
 
-def test_image_prompt_with_labels_requires_exact_text(tmp_path):
+def test_image_prompt_keeps_labels_for_native_overlay(tmp_path):
+    """图中文字不再让文生图模型去画，而是作为 labels 返回、由 PPT 原生叠加。"""
     with TestClient(create_app(tmp_path, FakeAgent(), recognizer=None)) as client:
         response = client.post("/api/slides/image-prompt", json={
             "heading": "技术难点", "bullets": ["数字麦", "Wi-Fi 驱动", "屏幕触摸", "按键自启"],
@@ -203,5 +204,5 @@ def test_image_prompt_with_labels_requires_exact_text(tmp_path):
         assert response.status_code == 200
         body = response.json()
         assert body["labels"] == "数字麦、Wi-Fi驱动、屏幕触摸、按键自启"
-        assert "必须清晰、准确、逐字出现" in body["prompt"]
-        assert "数字麦、Wi-Fi驱动、屏幕触摸、按键自启" in body["prompt"]
+        assert "不要出现任何文字" in body["prompt"]
+        assert "逐字出现" not in body["prompt"]

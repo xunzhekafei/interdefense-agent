@@ -433,7 +433,7 @@ export default function OutlineView({
                       />
                     </label>
                     <label>
-                      图中文字 <span className="optional">选填；每行或用顿号写短标签，留空时生成描述会自动提炼 2–4 个</span>
+                      图中文字 <span className="optional">由 PPT 原生叠加在图片上（清晰可编辑）；留空时生成描述会自动提炼 2–4 个短标签</span>
                       <textarea
                         value={image.labels ?? ""}
                         onChange={(e) => updateImage({ labels: e.target.value })}

@@ -453,6 +453,48 @@ function drawQuote(slide, theme, item) {
   });
 }
 
+function parseImageLabels(image) {
+  const raw = String(image && image.labels || "").trim();
+  if (!raw) return [];
+  return Array.from(new Set(
+    raw.split(/[、,，;；\n]+/).map((item) => item.trim()).filter(Boolean),
+  )).slice(0, 4);
+}
+
+function drawImageLabels(slide, theme, image, box, fullSlide) {
+  const labels = parseImageLabels(image);
+  if (!labels.length) return;
+  const gap = 0.12;
+  const padding = fullSlide ? 0.35 : 0.18;
+  const areaX = box.x + padding;
+  const areaW = Math.max(0.5, box.w - padding * 2);
+  const cols = fullSlide ? labels.length : Math.min(2, labels.length);
+  const rows = Math.ceil(labels.length / cols);
+  const chipH = fullSlide ? 0.48 : 0.42;
+  const totalH = rows * chipH + (rows - 1) * gap;
+  const startY = box.y + box.h - totalH - padding;
+  const chipW = cols === 1 ? Math.min(areaW, 3.2) : (areaW - gap * (cols - 1)) / cols;
+  const startX = (cols === 1 && !fullSlide) ? box.x + box.w - chipW - padding : areaX;
+  const accent = (theme.content && theme.content.accent) || "FFFFFF";
+  labels.forEach((label, index) => {
+    const row = Math.floor(index / cols);
+    const col = index % cols;
+    const x = startX + col * (chipW + gap);
+    const y = startY + row * (chipH + gap);
+    slide.addShape("roundRect", {
+      x, y, w: chipW, h: chipH,
+      rectRadius: 0.1,
+      fill: { color: "0B1A20", transparency: 15 },
+      line: { color: accent, width: 0.75, transparency: 35 },
+    });
+    slide.addText(label, {
+      x, y, w: chipW, h: chipH,
+      fontFace: theme.bodyFont, fontSize: fullSlide ? 13 : 11,
+      bold: true, color: "FFFFFF", align: "center", valign: "middle", margin: 0,
+    });
+  });
+}
+
 function drawImageSide(slide, theme, item, image) {
   slide.background = { color: theme.content.bg };
   addContentHeader(slide, theme, item.heading, 6.45);
@@ -465,6 +507,7 @@ function drawImageSide(slide, theme, item, image) {
     sizing: { type: "cover", w: imgW, h: imgH },
     rounding: true,
   });
+  drawImageLabels(slide, theme, image, { x: imgX, y: imgY, w: imgW, h: imgH }, false);
   if (item.bullets.length) {
     slide.addText(bulletText(item.bullets.slice(0, 5)), {
       x: 0.7, y: 1.95, w: 6.45, h: 4.6,
@@ -493,6 +536,7 @@ function drawImageFull(slide, theme, item, image) {
       fontFace: theme.bodyFont, fontSize: 16, color: "F2F5F0", align: "center",
     });
   }
+  drawImageLabels(slide, theme, image, { x: 0, y: 0, w: W, h: H }, true);
 }
 
 function drawSection(pres, slide, theme, item, index) {

@@ -286,7 +286,8 @@ def test_image_layouts_render_picture_and_notes(tmp_path):
             "slides": [{
                 "heading": "项目定位", "bullets": ["要点一", "要点二"],
                 "note": "讲稿备注", "layout": "bullets",
-                "image": {"path": str(image), "position": position},
+                "image": {"path": str(image), "position": position,
+                          "labels": "数字麦、屏幕触摸"},
             }],
         }
         data = render_pptx(outline, "blue")
@@ -294,4 +295,7 @@ def test_image_layouts_render_picture_and_notes(tmp_path):
         slide = deck.slides[1]
         pictures = [shape for shape in slide.shapes if shape.shape_type == 13]
         assert len(pictures) == 1
+        texts = [shape.text_frame.text for shape in slide.shapes
+                 if getattr(shape, "has_text_frame", False)]
+        assert "数字麦" in texts and "屏幕触摸" in texts
         assert slide.notes_slide.notes_text_frame.text == "讲稿备注"
