@@ -318,7 +318,7 @@ export async function deleteSlideProject(id: string): Promise<void> {
 
 export type VideoJob = {
   id: string;
-  status: "uploading" | "queued" | "running" | "done" | "error";
+  status: "uploading" | "queued" | "running" | "done" | "error" | "cancelled";
   stage: string;
   message: string;
   title: string;
@@ -365,4 +365,12 @@ export async function getVideoCookieStatus(): Promise<VideoCookieStatus> {
 
 export async function startBilibiliCookieLogin(): Promise<VideoCookieStatus> {
   return api("/video-cookies/bilibili/login", {}, 60_000);
+}
+
+export async function cancelVideoJob(id: string): Promise<VideoJob> {
+  const response = await request(`/api/video-jobs/${id}/cancel`, { method: "POST" }, 15_000);
+  if (!response.ok) {
+    throw new Error(await readError(response, "停止任务失败"));
+  }
+  return response.json();
 }

@@ -194,7 +194,7 @@ class WhisperRecognizer:
                 return "".join(segment.text for segment in segments).strip()
         return self._with_device_fallback(run)
 
-    def transcribe_file_segments(self, path, language: str = "zh"):
+    def transcribe_file_segments(self, path, language: str = "zh", cancel_event=None):
         """转录音/视频文件并返回 [(start, end, text)]，带 CUDA→CPU 自动回退。"""
         lang = None if str(language or "").lower() in ("", "auto") else language
         prompt = ZH_PROMPT if lang == "zh" else None
@@ -207,6 +207,8 @@ class WhisperRecognizer:
                 )
                 result = []
                 for segment in segments:
+                    if cancel_event is not None and cancel_event.is_set():
+                        raise InterruptedError("任务已取消")
                     text = (segment.text or "").strip()
                     if text:
                         result.append((float(segment.start or 0),

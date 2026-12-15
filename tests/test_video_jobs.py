@@ -179,3 +179,37 @@ def test_saved_cookie_used_when_browser_cookie_fails(tmp_path, monkeypatch):
         assert len(calls) == 2
         assert calls[1]["cookies_from_browser"] == ""
         assert calls[1]["cookies_file"].endswith("bilibili.txt")
+
+
+def test_cancel_running_video_job(tmp_path, monkeypatch):
+    import threading
+
+    started = threading.Event()
+
+    def fake_process(source, output, **kwargs):
+        cancel_event = kwargs.get("cancel_event")
+        started.set()
+        for _ in range(200):
+            if cancel_event is not None and cancel_event.is_set():
+                raise InterruptedError("任务已取消")
+            time.sleep(0.01)
+        output.parent.mkdir(parents=True, exist_ok=True)
+        output.write_text("# 不应完成", encoding="utf-8")
+        return {"title": "x", "duration": 1, "transcript_kind": "x", "notes": "# x"}
+
+    monkeypatch.setattr(video_to_notes, "process_video", fake_process)
+    with TestClient(create_app(tmp_path, FakeAgent(), recognizer=None)) as client:
+        job_id = client.post("/api/video-jobs",
+                             data={"url": "https://example.com/video"}).json()["id"]
+        assert started.wait(2)
+        cancelled = client.post(f"/api/video-jobs/{job_id}/cancel")
+        assert cancelled.status_code == 200
+        assert cancelled.json()["status"] == "cancelled"
+        deadline = time.monotonic() + 3
+        status = ""
+        while time.monotonic() < deadline:
+            status = client.get(f"/api/video-jobs/{job_id}").json()["status"]
+            if status == "cancelled":
+                break
+            time.sleep(0.02)
+        assert status == "cancelled"

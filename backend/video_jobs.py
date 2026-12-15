@@ -37,6 +37,7 @@ class VideoJobManager:
         self.cookie_dir.mkdir(parents=True, exist_ok=True)
         self.lock = threading.RLock()
         self.jobs: dict[str, dict] = {}
+        self.cancel_events: dict[str, threading.Event] = {}
         self.cookie_state = {"status": "idle", "message": "", "updated_at": ""}
         self.executor = ThreadPoolExecutor(
             max_workers=max(1, env_int("VIDEO_MAX_CONCURRENT", 1)),
@@ -102,6 +103,7 @@ class VideoJobManager:
         }
         with self.lock:
             self.jobs[job_id] = job
+            self.cancel_events[job_id] = threading.Event()
         return self._public(job)
 
     def input_path(self, job_id: str, filename: str) -> Path:
@@ -127,6 +129,9 @@ class VideoJobManager:
             job = self.jobs.get(job_id)
             if not job:
                 raise KeyError(job_id)
+            if job.get("status") == "cancelled":
+                shutil.rmtree(Path(job["workdir"]), ignore_errors=True)
+                return self._public(job)
         if title:
             self._update(job_id, title=title[:120])
         self._update(job_id, status="queued", stage="排队",
@@ -167,6 +172,7 @@ class VideoJobManager:
             cookies_path = str(self.cookie_file)
         with self.lock:
             self.jobs[job_id] = job
+            self.cancel_events[job_id] = threading.Event()
         self.executor.submit(self._run, job_id, url, url, language, force_asr,
                              parts, cookies_from_browser, cookies_path)
         return self._public(job)
@@ -179,9 +185,12 @@ class VideoJobManager:
             if not job:
                 return
             workdir = Path(job["workdir"])
+            cancel_event = self.cancel_events.get(job_id) or threading.Event()
         notes_path = self.notes_dir / f"{job_id}.md"
 
         def progress(stage: str, message: str = "") -> None:
+            if cancel_event.is_set():
+                return
             self._update(job_id, status="running", stage=stage,
                          message=message or stage)
 
@@ -192,41 +201,71 @@ class VideoJobManager:
                 result = video_to_notes.process_video(
                     source, notes_path, language=language, force_asr=force_asr,
                     cookies_from_browser=cookies_from_browser, cookies_file=cookies_file,
-                    parts=parts, workdir=workdir, progress=progress)
+                    parts=parts, workdir=workdir, progress=progress,
+                    cancel_event=cancel_event)
             except RuntimeError as error:
                 saved_cookie = (self.cookie_file.is_file()
                                 and self.cookie_file.stat().st_size > 0)
                 if ("Cookie 数据库" in str(error) and cookies_from_browser
                         and not cookies_file and saved_cookie
-                        and "bilibili.com" in str(source).lower()):
+                        and "bilibili.com" in str(source).lower()
+                        and not cancel_event.is_set()):
                     # 页面里还选着手动浏览器 Cookie，但已扫码保存过 B 站 Cookie：
                     # 浏览器库读不出来时改用已保存的扫码 Cookie 重试一次。
                     self._update(job_id, message="浏览器 Cookie 读取失败，改用已保存的 B 站扫码 Cookie 重试…")
                     result = video_to_notes.process_video(
                         source, notes_path, language=language, force_asr=force_asr,
                         cookies_from_browser="", cookies_file=str(self.cookie_file),
-                        parts=parts, workdir=workdir, progress=progress)
+                        parts=parts, workdir=workdir, progress=progress,
+                        cancel_event=cancel_event)
                 else:
                     raise
             with self.lock:
                 job = self.jobs.get(job_id)
                 if job:
-                    job.update(
-                        status="done", stage="完成", message="笔记已生成",
-                        title=str(result.get("title") or job["title"])[:120],
-                        notes=result.get("notes") or "",
-                        duration=float(result.get("duration") or 0),
-                        transcript_kind=result.get("transcript_kind") or "",
-                        updated_at=_now())
+                    if cancel_event.is_set():
+                        job.update(status="cancelled", stage="已取消",
+                                   message="任务已取消", notes="", error=None,
+                                   updated_at=_now())
+                    else:
+                        job.update(
+                            status="done", stage="完成", message="笔记已生成",
+                            title=str(result.get("title") or job["title"])[:120],
+                            notes=result.get("notes") or "",
+                            duration=float(result.get("duration") or 0),
+                            transcript_kind=result.get("transcript_kind") or "",
+                            updated_at=_now())
         except Exception as error:
-            logger.exception("视频转笔记失败：%s", job_id)
-            message = str(error) if isinstance(error, (RuntimeError, ValueError)) else ""
-            if not message:
-                message = "处理失败，请检查文件格式或稍后重试"
-            self._update(job_id, status="error", stage="失败", message=message,
-                         error=message)
+            if cancel_event.is_set() or isinstance(error, InterruptedError):
+                self._update(job_id, status="cancelled", stage="已取消",
+                             message="任务已取消", error=None)
+            else:
+                logger.exception("视频转笔记失败：%s", job_id)
+                message = str(error) if isinstance(error, (RuntimeError, ValueError)) else ""
+                if not message:
+                    message = "处理失败，请检查文件格式或稍后重试"
+                self._update(job_id, status="error", stage="失败", message=message,
+                             error=message)
         finally:
+            with self.lock:
+                self.cancel_events.pop(job_id, None)
             shutil.rmtree(workdir, ignore_errors=True)
+
+    def cancel(self, job_id: str, owner=None) -> dict | None:
+        """取消排队/运行中的任务：设置取消标记，worker 在下一检查点退出。"""
+        with self.lock:
+            job = self.jobs.get(str(job_id or ""))
+            if not job:
+                return None
+            if owner is not None and job.get("owner") != str(owner or ""):
+                return None
+            if job["status"] in ("uploading", "queued", "running"):
+                event = self.cancel_events.get(str(job_id))
+                if event is not None:
+                    event.set()
+                job.update(status="cancelled", stage="已取消",
+                           message="任务已取消", error=None, updated_at=_now())
+            return self._public(job)
 
     def get(self, job_id: str, owner=None) -> dict | None:
         """owner=None 表示管理员视图；否则只返回该账号自己的任务。"""

@@ -1686,6 +1686,22 @@ yt-dlp 默认不抓字幕元数据，返回的 `subtitles/automatic_captions` �
 **验证**：实际调用 `download_video_subtitle` 两个 B 站链接均成功解析 AI 字幕；
 视频/任务测试通过。
 
+## 2026-12-16 视频转笔记：任务取消（已完成）
+
+**需求**：任务跑起来后停不下来（页面没有停止入口）。
+**实现**
+- `tools/video_to_notes.py` / `backend/whisper_asr.py`：传递 `cancel_event`，
+  Whisper 分段迭代、每集开始/每段总结、下载前后检查取消并抛 `InterruptedError`；
+- `backend/video_jobs.py`：每任务一个取消 Event；`cancel()` 立即把状态置为
+  `cancelled`，worker 下一检查点退出（下载/单次模型调用需等当前调用返回）；
+  `_run` 中取消后不再覆盖状态；
+- `backend/app.py`：新增 `POST /api/video-jobs/{job_id}/cancel`；
+- 前端 `VideoNotesView`：进度区新增「停止任务」按钮，取消后显示「任务已取消 / 重新开始」。
+- 后端 **503 passed / 2 skipped**；前端 build 通过。
+
+**注意**：Whisper 单段/yt-dlp 下载一旦在 C 层执行无法立刻打断，取消会在下一检查点生效；
+当前旧进程没有取消接口，需先重启后端（若 Ctrl+C 不退出，用任务管理器/按端口杀进程）。
+
 ## 用户/产品决定（代码里看不到的）
 
 - 2026-11-24 选三场景：答辩 + 课程汇报 + 面试，面试保留为能力底座（不是纯答辩产品）。

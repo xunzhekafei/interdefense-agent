@@ -695,6 +695,14 @@ def create_app(directory=None, adapter=None, recognizer=_AUTO):
             job_id, path, language=lang, force_asr=bool(force_asr),
             title=Path(filename).stem[:120])
 
+    @app.post("/api/video-jobs/{job_id}/cancel")
+    def cancel_video_job(job_id: str, request: Request):
+        user, admin = _actor(request)
+        job = app.state.video_jobs.cancel(job_id, None if admin else (user or ""))
+        if not job:
+            raise HTTPException(404, "找不到这个视频任务")
+        return job
+
     @app.get("/api/video-jobs/{job_id}")
     def get_video_job(job_id: str, request: Request):
         user, admin = _actor(request)

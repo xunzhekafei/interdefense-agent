@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 
 import {
+  cancelVideoJob,
   getVideoCookieStatus,
   getVideoJob,
   startBilibiliCookieLogin,
@@ -145,6 +146,15 @@ export default function VideoNotesView() {
     setJob(null);
     setNotes("");
     setError("");
+  };
+
+  const stopJob = async () => {
+    if (!job || !ACTIVE_STATUSES.has(job.status)) return;
+    try {
+      setJob(await cancelVideoJob(job.id));
+    } catch (reason) {
+      setError(reason instanceof Error ? reason.message : "停止任务失败");
+    }
   };
 
   const busy = starting || (job !== null && ACTIVE_STATUSES.has(job.status));
@@ -310,11 +320,26 @@ export default function VideoNotesView() {
         {busy && (
           <div className="video-progress" role="status">
             <span className="spinner-dot" />
-            <div>
+            <div style={{ flex: 1 }}>
               <strong>{job?.stage || "准备中"}</strong>
               <p>{job?.message || "正在上传并提交任务…"}</p>
               <small>长视频转写可能需要较长时间，可以停留在本页等待。</small>
             </div>
+            {job && ACTIVE_STATUSES.has(job.status) && (
+              <button type="button" className="secondary" onClick={() => void stopJob()}>
+                停止任务
+              </button>
+            )}
+          </div>
+        )}
+
+        {job?.status === "cancelled" && (
+          <div className="video-progress" role="status">
+            <div>
+              <strong>任务已取消</strong>
+              <p>可以修改链接或分 P 范围后重新提交。</p>
+            </div>
+            <button type="button" className="secondary" onClick={reset}>重新开始</button>
           </div>
         )}
 
