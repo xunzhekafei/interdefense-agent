@@ -1,0 +1,1647 @@
+[
+  {
+    "question": "线程和 RunLoop 是什么关系？它们在底层以什么结构保存？",
+    "keywords": [
+      "线程",
+      "RunLoop",
+      "键值对",
+      "一一对应"
+    ],
+    "role": "iOS 工程师",
+    "category": "RunLoop",
+    "level": "",
+    "difficulty": "基础",
+    "stage": "",
+    "lang": "zh",
+    "source": "video-notes:BV11P4y177ZN",
+    "license": "用户提供的视频转写笔记",
+    "doc": "第1讲 RunLoop 面试题解析"
+  },
+  {
+    "question": "调用 currentRunLoop 获取当前线程的 RunLoop 时，如果此前还没有创建，会发生什么？为什么不建议也不需要自己创建 RunLoop？",
+    "keywords": [
+      "currentRunLoop",
+      "CFRunLoopGetCurrent",
+      "懒创建"
+    ],
+    "role": "iOS 工程师",
+    "category": "RunLoop",
+    "level": "",
+    "difficulty": "基础",
+    "stage": "",
+    "lang": "zh",
+    "source": "video-notes:BV11P4y177ZN",
+    "license": "用户提供的视频转写笔记",
+    "doc": "第1讲 RunLoop 面试题解析"
+  },
+  {
+    "question": "在子线程里拿到 currentRunLoop 后直接调用 run，为什么 RunLoop 没有持续运行，后续添加的任务也得不到响应？请从 mode 的组成解释。",
+    "keywords": [
+      "mode",
+      "source",
+      "timer",
+      "休眠"
+    ],
+    "role": "iOS 工程师",
+    "category": "RunLoop",
+    "level": "",
+    "difficulty": "进阶",
+    "stage": "",
+    "lang": "zh",
+    "source": "video-notes:BV11P4y177ZN",
+    "license": "用户提供的视频转写笔记",
+    "doc": "第1讲 RunLoop 面试题解析"
+  },
+  {
+    "question": "RunLoop 的 mode 中包含哪些元素？为什么给 RunLoop 添加 observer 不能让它保持存活或响应任务？",
+    "keywords": [
+      "mode",
+      "observer",
+      "source0",
+      "source1",
+      "timer"
+    ],
+    "role": "iOS 工程师",
+    "category": "RunLoop",
+    "level": "",
+    "difficulty": "基础",
+    "stage": "",
+    "lang": "zh",
+    "source": "video-notes:BV11P4y177ZN",
+    "license": "用户提供的视频转写笔记",
+    "doc": "第1讲 RunLoop 面试题解析"
+  },
+  {
+    "question": "source0 和 source1 有什么区别？为什么说通过 addPort 添加的是 source1，而无法主动唤醒 RunLoop 的是 source0？",
+    "keywords": [
+      "source0",
+      "source1",
+      "mach port",
+      "唤醒"
+    ],
+    "role": "iOS 工程师",
+    "category": "RunLoop",
+    "level": "",
+    "difficulty": "进阶",
+    "stage": "",
+    "lang": "zh",
+    "source": "video-notes:BV11P4y177ZN",
+    "license": "用户提供的视频转写笔记",
+    "doc": "第1讲 RunLoop 面试题解析"
+  },
+  {
+    "question": "用 RunLoop 给子线程保活时一般可以添加什么？主线程为什么不需要额外添加 source 或 timer？",
+    "keywords": [
+      "线程保活",
+      "addPort",
+      "主线程",
+      "pthread_main_np"
+    ],
+    "role": "iOS 工程师",
+    "category": "RunLoop",
+    "level": "",
+    "difficulty": "进阶",
+    "stage": "",
+    "lang": "zh",
+    "source": "video-notes:BV11P4y177ZN",
+    "license": "用户提供的视频转写笔记",
+    "doc": "第1讲 RunLoop 面试题解析"
+  },
+  {
+    "question": "CFRunLoopRef 和 NSRunLoop 是什么关系？二者在线程安全上有什么区别？",
+    "keywords": [
+      "CFRunLoopRef",
+      "NSRunLoop",
+      "线程安全",
+      "Core Foundation"
+    ],
+    "role": "iOS 工程师",
+    "category": "RunLoop",
+    "level": "",
+    "difficulty": "基础",
+    "stage": "",
+    "lang": "zh",
+    "source": "video-notes:BV11P4y177ZN",
+    "license": "用户提供的视频转写笔记",
+    "doc": "第1讲 RunLoop 面试题解析"
+  },
+  {
+    "question": "NSRunLoop 的 run 和 runUntilDate: 为什么一旦启动就很难按预期停下来？如果希望可控地启动和停止 RunLoop，应该怎样写？",
+    "keywords": [
+      "runMode:beforeDate:",
+      "while 循环",
+      "CFRunLoopStop"
+    ],
+    "role": "iOS 工程师",
+    "category": "RunLoop",
+    "level": "",
+    "difficulty": "进阶",
+    "stage": "",
+    "lang": "zh",
+    "source": "video-notes:BV11P4y177ZN",
+    "license": "用户提供的视频转写笔记",
+    "doc": "第1讲 RunLoop 面试题解析"
+  },
+  {
+    "question": "用 NSThread 加 RunLoop 做线程保活，调用 CFRunLoopStop 之后线程却没有销毁，通常是什么原因？如何让线程正常释放？",
+    "keywords": [
+      "线程保活",
+      "强引用",
+      "dealloc",
+      "CFRunLoopStop"
+    ],
+    "role": "iOS 工程师",
+    "category": "RunLoop",
+    "level": "",
+    "difficulty": "进阶",
+    "stage": "",
+    "lang": "zh",
+    "source": "video-notes:BV11P4y177ZN",
+    "license": "用户提供的视频转写笔记",
+    "doc": "第1讲 RunLoop 面试题解析"
+  },
+  {
+    "question": "除了 RunLoop，NSOperation、GCD 和 NSCondition 在控制线程存活或等待方面有什么不同？",
+    "keywords": [
+      "NSOperation",
+      "GCD",
+      "NSCondition",
+      "线程保活"
+    ],
+    "role": "iOS 工程师",
+    "category": "RunLoop",
+    "level": "",
+    "difficulty": "深入",
+    "stage": "",
+    "lang": "zh",
+    "source": "video-notes:BV11P4y177ZN",
+    "license": "用户提供的视频转写笔记",
+    "doc": "第1讲 RunLoop 面试题解析"
+  },
+  {
+    "question": "如何借助 RunLoop observer 监测主线程卡顿？需要关注哪些状态，为什么通常还要配合子线程的 timer？",
+    "keywords": [
+      "RunLoop observer",
+      "卡顿监测",
+      "beforeWaiting",
+      "堆栈"
+    ],
+    "role": "iOS 工程师",
+    "category": "性能优化",
+    "level": "",
+    "difficulty": "深入",
+    "stage": "",
+    "lang": "zh",
+    "source": "video-notes:BV11P4y177ZN",
+    "license": "用户提供的视频转写笔记",
+    "doc": "第1讲 RunLoop 面试题解析"
+  },
+  {
+    "question": "什么是“错峰执行”？为什么可以把非紧急任务放到 RunLoop 即将进入休眠（beforeWaiting）时处理？",
+    "keywords": [
+      "错峰执行",
+      "beforeWaiting",
+      "任务队列"
+    ],
+    "role": "iOS 工程师",
+    "category": "RunLoop",
+    "level": "",
+    "difficulty": "深入",
+    "stage": "",
+    "lang": "zh",
+    "source": "video-notes:BV11P4y177ZN",
+    "license": "用户提供的视频转写笔记",
+    "doc": "第1讲 RunLoop 面试题解析"
+  },
+  {
+    "question": "GCD 中同步函数和异步函数在行为上有什么本质区别？",
+    "keywords": [
+      "dispatch_sync",
+      "dispatch_async",
+      "阻塞",
+      "线程"
+    ],
+    "role": "iOS 工程师",
+    "category": "GCD",
+    "level": "",
+    "difficulty": "基础",
+    "stage": "",
+    "lang": "zh",
+    "source": "video-notes:BV11P4y177ZN",
+    "license": "用户提供的视频转写笔记",
+    "doc": "第2讲 GCD 面试题解析"
+  },
+  {
+    "question": "串行队列和并发队列如何区分？底层源码中是哪个字段决定队列类型的？",
+    "keywords": [
+      "串行队列",
+      "并发队列",
+      "dq_width",
+      "libdispatch"
+    ],
+    "role": "iOS 工程师",
+    "category": "GCD",
+    "level": "",
+    "difficulty": "进阶",
+    "stage": "",
+    "lang": "zh",
+    "source": "video-notes:BV11P4y177ZN",
+    "license": "用户提供的视频转写笔记",
+    "doc": "第2讲 GCD 面试题解析"
+  },
+  {
+    "question": "并发队列中的任务为什么不一定按入队顺序完成？哪些因素会影响实际执行顺序？",
+    "keywords": [
+      "并发队列",
+      "乱序",
+      "任务复杂度",
+      "线程调度"
+    ],
+    "role": "iOS 工程师",
+    "category": "GCD",
+    "level": "",
+    "difficulty": "基础",
+    "stage": "",
+    "lang": "zh",
+    "source": "video-notes:BV11P4y177ZN",
+    "license": "用户提供的视频转写笔记",
+    "doc": "第2讲 GCD 面试题解析"
+  },
+  {
+    "question": "向当前正在执行的串行队列或主队列中同步派发任务，为什么一定会死锁？",
+    "keywords": [
+      "死锁",
+      "串行队列",
+      "主队列",
+      "dispatch_sync"
+    ],
+    "role": "iOS 工程师",
+    "category": "GCD",
+    "level": "",
+    "difficulty": "进阶",
+    "stage": "",
+    "lang": "zh",
+    "source": "video-notes:BV11P4y177ZN",
+    "license": "用户提供的视频转写笔记",
+    "doc": "第2讲 GCD 面试题解析"
+  },
+  {
+    "question": "异步串行队列适合什么类型的业务场景？能举一个任务前后依赖的例子吗？",
+    "keywords": [
+      "异步串行",
+      "任务依赖",
+      "流水线"
+    ],
+    "role": "iOS 工程师",
+    "category": "GCD",
+    "level": "",
+    "difficulty": "基础",
+    "stage": "",
+    "lang": "zh",
+    "source": "video-notes:BV11P4y177ZN",
+    "license": "用户提供的视频转写笔记",
+    "doc": "第2讲 GCD 面试题解析"
+  },
+  {
+    "question": "在 while 循环中向全局并发队列不断异步提交任务去自增同一个变量，为什么循环/打印次数和最终值都不固定？",
+    "keywords": [
+      "dispatch_async",
+      "并发",
+      "竞态",
+      "线程池"
+    ],
+    "role": "iOS 工程师",
+    "category": "GCD",
+    "level": "",
+    "difficulty": "进阶",
+    "stage": "",
+    "lang": "zh",
+    "source": "video-notes:BV11P4y177ZN",
+    "license": "用户提供的视频转写笔记",
+    "doc": "第2讲 GCD 面试题解析"
+  },
+  {
+    "question": "一个异步并发任务一定会创建一条新线程吗？GCD 的线程池在其中起什么作用？",
+    "keywords": [
+      "线程池",
+      "线程复用",
+      "并发队列"
+    ],
+    "role": "iOS 工程师",
+    "category": "GCD",
+    "level": "",
+    "difficulty": "进阶",
+    "stage": "",
+    "lang": "zh",
+    "source": "video-notes:BV11P4y177ZN",
+    "license": "用户提供的视频转写笔记",
+    "doc": "第2讲 GCD 面试题解析"
+  },
+  {
+    "question": "如何用信号量限制同时执行任务的线程数量？wait 和 signal 分别做了什么？",
+    "keywords": [
+      "dispatch_semaphore",
+      "wait",
+      "signal",
+      "并发控制"
+    ],
+    "role": "iOS 工程师",
+    "category": "GCD",
+    "level": "",
+    "difficulty": "进阶",
+    "stage": "",
+    "lang": "zh",
+    "source": "video-notes:BV11P4y177ZN",
+    "license": "用户提供的视频转写笔记",
+    "doc": "第2讲 GCD 面试题解析"
+  },
+  {
+    "question": "信号量等待和自旋锁等待有什么区别？被阻塞的到底是线程还是队列？",
+    "keywords": [
+      "信号量",
+      "自旋锁",
+      "线程阻塞",
+      "休眠"
+    ],
+    "role": "iOS 工程师",
+    "category": "GCD",
+    "level": "",
+    "difficulty": "进阶",
+    "stage": "",
+    "lang": "zh",
+    "source": "video-notes:BV11P4y177ZN",
+    "license": "用户提供的视频转写笔记",
+    "doc": "第2讲 GCD 面试题解析"
+  },
+  {
+    "question": "GCD 的主队列有什么特殊之处？为什么它是串行队列，却和普通串行队列的表现不完全一样？",
+    "keywords": [
+      "主队列",
+      "主线程",
+      "串行队列",
+      "dq_width"
+    ],
+    "role": "iOS 工程师",
+    "category": "GCD",
+    "level": "",
+    "difficulty": "深入",
+    "stage": "",
+    "lang": "zh",
+    "source": "video-notes:BV11P4y177ZN",
+    "license": "用户提供的视频转写笔记",
+    "doc": "第2讲 GCD 面试题解析"
+  },
+  {
+    "question": "在并发队列里穿插同步任务和异步任务时，为什么有些顺序可以确定，有些顺序无法预测？请结合“同步任务会阻塞提交线程”说明。",
+    "keywords": [
+      "并发队列",
+      "dispatch_sync",
+      "执行顺序",
+      "约束"
+    ],
+    "role": "iOS 工程师",
+    "category": "GCD",
+    "level": "",
+    "difficulty": "深入",
+    "stage": "",
+    "lang": "zh",
+    "source": "video-notes:BV11P4y177ZN",
+    "license": "用户提供的视频转写笔记",
+    "doc": "第2讲 GCD 面试题解析"
+  },
+  {
+    "question": "iOS 开发中常见的 Crash 类型有哪些？可以按容器、内存、多线程等角度归类说明吗？",
+    "keywords": [
+      "Crash",
+      "数组越界",
+      "OOM",
+      "死锁"
+    ],
+    "role": "iOS 工程师",
+    "category": "Runtime",
+    "level": "",
+    "difficulty": "基础",
+    "stage": "",
+    "lang": "zh",
+    "source": "video-notes:BV11P4y177ZN",
+    "license": "用户提供的视频转写笔记",
+    "doc": "第3讲 Crash 相关面试题解析"
+  },
+  {
+    "question": "想用 Method Swizzling 统一拦截 NSArray 越界，为什么直接交换 NSArray 的方法可能拦不到？类簇在其中起了什么作用？",
+    "keywords": [
+      "NSArray",
+      "类簇",
+      "Method Swizzling",
+      "数组越界"
+    ],
+    "role": "iOS 工程师",
+    "category": "Runtime",
+    "level": "",
+    "difficulty": "深入",
+    "stage": "",
+    "lang": "zh",
+    "source": "video-notes:BV11P4y177ZN",
+    "license": "用户提供的视频转写笔记",
+    "doc": "第3讲 Crash 相关面试题解析"
+  },
+  {
+    "question": "NSArray 常见的类簇有哪些？alloc 之后、空数组、单元素数组、多元素数组和可变数组分别对应哪类簇？",
+    "keywords": [
+      "类簇",
+      "__NSArrayI",
+      "__NSArrayM",
+      "__NSPlaceholderArray"
+    ],
+    "role": "iOS 工程师",
+    "category": "Runtime",
+    "level": "",
+    "difficulty": "深入",
+    "stage": "",
+    "lang": "zh",
+    "source": "video-notes:BV11P4y177ZN",
+    "license": "用户提供的视频转写笔记",
+    "doc": "第3讲 Crash 相关面试题解析"
+  },
+  {
+    "question": "Objective-C 中 Category 和 Extension 最本质的区别是什么？各自适合什么场景？",
+    "keywords": [
+      "Category",
+      "Extension",
+      "编译期",
+      "运行时"
+    ],
+    "role": "iOS 工程师",
+    "category": "Runtime",
+    "level": "",
+    "difficulty": "基础",
+    "stage": "",
+    "lang": "zh",
+    "source": "video-notes:BV11P4y177ZN",
+    "license": "用户提供的视频转写笔记",
+    "doc": "第3讲 Crash 相关面试题解析"
+  },
+  {
+    "question": "Category 常见的用途有哪些？为什么说它能减少代码量、模拟多继承？",
+    "keywords": [
+      "Category",
+      "模块化",
+      "多继承",
+      "方法扩展"
+    ],
+    "role": "iOS 工程师",
+    "category": "Runtime",
+    "level": "",
+    "difficulty": "基础",
+    "stage": "",
+    "lang": "zh",
+    "source": "video-notes:BV11P4y177ZN",
+    "license": "用户提供的视频转写笔记",
+    "doc": "第3讲 Crash 相关面试题解析"
+  },
+  {
+    "question": "为什么 Method Swizzling 通常放在 +load 中，而不是 +initialize 中？在 +load 中使用时要注意什么？",
+    "keywords": [
+      "+load",
+      "+initialize",
+      "Method Swizzling",
+      "启动耗时"
+    ],
+    "role": "iOS 工程师",
+    "category": "Runtime",
+    "level": "",
+    "difficulty": "进阶",
+    "stage": "",
+    "lang": "zh",
+    "source": "video-notes:BV11P4y177ZN",
+    "license": "用户提供的视频转写笔记",
+    "doc": "第3讲 Crash 相关面试题解析"
+  },
+  {
+    "question": "在存在继承关系时做 Method Swizzling，为什么直接交换父子类继承来的方法可能出问题？class_addMethod 和 class_replaceMethod 应该如何配合？",
+    "keywords": [
+      "Method Swizzling",
+      "继承",
+      "class_addMethod",
+      "class_replaceMethod"
+    ],
+    "role": "iOS 工程师",
+    "category": "Runtime",
+    "level": "",
+    "difficulty": "深入",
+    "stage": "",
+    "lang": "zh",
+    "source": "video-notes:BV11P4y177ZN",
+    "license": "用户提供的视频转写笔记",
+    "doc": "第3讲 Crash 相关面试题解析"
+  },
+  {
+    "question": "调用一个对象没有实现的方法时，Runtime 的消息查找与消息转发完整流程是怎样的？",
+    "keywords": [
+      "objc_msgSend",
+      "方法表",
+      "resolveInstanceMethod",
+      "forwardingTargetForSelector",
+      "forwardInvocation"
+    ],
+    "role": "iOS 工程师",
+    "category": "Runtime",
+    "level": "",
+    "difficulty": "进阶",
+    "stage": "",
+    "lang": "zh",
+    "source": "video-notes:BV11P4y177ZN",
+    "license": "用户提供的视频转写笔记",
+    "doc": "第3讲 Crash 相关面试题解析"
+  },
+  {
+    "question": "未实现方法抛异常时堆栈常落在 NSObject 的某个方法上，能否通过直接重写这个抛出异常的方法来全局拦截？更合适的拦截点在哪里？",
+    "keywords": [
+      "unrecognized selector",
+      "NSObject",
+      "消息转发",
+      "拦截"
+    ],
+    "role": "iOS 工程师",
+    "category": "Runtime",
+    "level": "",
+    "difficulty": "深入",
+    "stage": "",
+    "lang": "zh",
+    "source": "video-notes:BV11P4y177ZN",
+    "license": "用户提供的视频转写笔记",
+    "doc": "第3讲 Crash 相关面试题解析"
+  },
+  {
+    "question": "如何利用 forwardingTargetForSelector: 拦截未知 selector？返回的替代接收对象为什么不能是 self？",
+    "keywords": [
+      "forwardingTargetForSelector",
+      "消息转发",
+      "死循环",
+      "unrecognized selector"
+    ],
+    "role": "iOS 工程师",
+    "category": "Runtime",
+    "level": "",
+    "difficulty": "深入",
+    "stage": "",
+    "lang": "zh",
+    "source": "video-notes:BV11P4y177ZN",
+    "license": "用户提供的视频转写笔记",
+    "doc": "第3讲 Crash 相关面试题解析"
+  },
+  {
+    "question": "完整消息转发中的 methodSignatureForSelector: 和 forwardInvocation: 各起什么作用？NSInvocation 包装了哪些信息？",
+    "keywords": [
+      "NSInvocation",
+      "forwardInvocation",
+      "方法签名",
+      "消息转发"
+    ],
+    "role": "iOS 工程师",
+    "category": "Runtime",
+    "level": "",
+    "difficulty": "深入",
+    "stage": "",
+    "lang": "zh",
+    "source": "video-notes:BV11P4y177ZN",
+    "license": "用户提供的视频转写笔记",
+    "doc": "第3讲 Crash 相关面试题解析"
+  },
+  {
+    "question": "方法调用中的隐藏参数 self 和 _cmd 是什么？在拦截未知方法后如何知道具体是哪个 selector 出了问题？",
+    "keywords": [
+      "self",
+      "_cmd",
+      "selector",
+      "崩溃收集"
+    ],
+    "role": "iOS 工程师",
+    "category": "Runtime",
+    "level": "",
+    "difficulty": "进阶",
+    "stage": "",
+    "lang": "zh",
+    "source": "video-notes:BV11P4y177ZN",
+    "license": "用户提供的视频转写笔记",
+    "doc": "第3讲 Crash 相关面试题解析"
+  },
+  {
+    "question": "给 NSObject 写 Category 并重写同名方法时，为什么会报“Category 正在实现主类也会实现的方法”的警告？如何消除？",
+    "keywords": [
+      "Category",
+      "NSObject",
+      "编译警告",
+      "Method Swizzling"
+    ],
+    "role": "iOS 工程师",
+    "category": "Runtime",
+    "level": "",
+    "difficulty": "进阶",
+    "stage": "",
+    "lang": "zh",
+    "source": "video-notes:BV11P4y177ZN",
+    "license": "用户提供的视频转写笔记",
+    "doc": "第3讲 Crash 相关面试题解析"
+  },
+  {
+    "question": "NSSetUncaughtExceptionHandler 能做什么？为什么崩溃日志通常先持久化到本地，等下次启动再上传？",
+    "keywords": [
+      "NSSetUncaughtExceptionHandler",
+      "崩溃日志",
+      "持久化",
+      "上报"
+    ],
+    "role": "iOS 工程师",
+    "category": "Runtime",
+    "level": "",
+    "difficulty": "进阶",
+    "stage": "",
+    "lang": "zh",
+    "source": "video-notes:BV11P4y177ZN",
+    "license": "用户提供的视频转写笔记",
+    "doc": "第3讲 Crash 相关面试题解析"
+  },
+  {
+    "question": "从原理上看，如何在捕获异常后用 RunLoop 阻止程序立即闪退？这种做法的边界和风险是什么？",
+    "keywords": [
+      "RunLoop",
+      "异常捕获",
+      "保活",
+      "闪退"
+    ],
+    "role": "iOS 工程师",
+    "category": "Runtime",
+    "level": "",
+    "difficulty": "深入",
+    "stage": "",
+    "lang": "zh",
+    "source": "video-notes:BV11P4y177ZN",
+    "license": "用户提供的视频转写笔记",
+    "doc": "第3讲 Crash 相关面试题解析"
+  },
+  {
+    "question": "AppDelegate 里的代码越来越多时，为什么推荐用 Category 按功能或负责人拆分？",
+    "keywords": [
+      "AppDelegate",
+      "Category",
+      "解耦",
+      "协作"
+    ],
+    "role": "iOS 工程师",
+    "category": "工程化",
+    "level": "",
+    "difficulty": "基础",
+    "stage": "",
+    "lang": "zh",
+    "source": "video-notes:BV11P4y177ZN",
+    "license": "用户提供的视频转写笔记",
+    "doc": "第3讲 Crash 相关面试题解析"
+  },
+  {
+    "question": "用“把大象放进冰箱”为例，面向过程和面向对象两种思路有什么不同？",
+    "keywords": [
+      "面向过程",
+      "面向对象",
+      "封装"
+    ],
+    "role": "iOS 工程师",
+    "category": "编程思想",
+    "level": "",
+    "difficulty": "基础",
+    "stage": "",
+    "lang": "zh",
+    "source": "video-notes:BV11P4y177ZN",
+    "license": "用户提供的视频转写笔记",
+    "doc": "第4讲 编程思想面试题解析"
+  },
+  {
+    "question": "Objective-C 的链式编程是如何实现的？为什么带参数的方法需要返回一个 block 才能继续用点语法调用？",
+    "keywords": [
+      "链式编程",
+      "点语法",
+      "return self",
+      "block"
+    ],
+    "role": "iOS 工程师",
+    "category": "编程思想",
+    "level": "",
+    "difficulty": "进阶",
+    "stage": "",
+    "lang": "zh",
+    "source": "video-notes:BV11P4y177ZN",
+    "license": "用户提供的视频转写笔记",
+    "doc": "第4讲 编程思想面试题解析"
+  },
+  {
+    "question": "Masonry 的 mas_makeConstraints: 内部大致经历了哪些对象创建和收集步骤？MASConstraintMaker、MASViewAttribute、MASViewConstraint、MASCompositeConstraint 分别承担什么职责？",
+    "keywords": [
+      "Masonry",
+      "MASConstraintMaker",
+      "MASViewConstraint",
+      "MASCompositeConstraint"
+    ],
+    "role": "iOS 工程师",
+    "category": "编程思想",
+    "level": "",
+    "difficulty": "深入",
+    "stage": "",
+    "lang": "zh",
+    "source": "video-notes:BV11P4y177ZN",
+    "license": "用户提供的视频转写笔记",
+    "doc": "第4讲 编程思想面试题解析"
+  },
+  {
+    "question": "Masonry 为什么要把所有约束的收集统一收敛到 constrain 方法？delegate 在这里起到什么作用？",
+    "keywords": [
+      "Masonry",
+      "constrain",
+      "delegate",
+      "封装"
+    ],
+    "role": "iOS 工程师",
+    "category": "编程思想",
+    "level": "",
+    "difficulty": "进阶",
+    "stage": "",
+    "lang": "zh",
+    "source": "video-notes:BV11P4y177ZN",
+    "license": "用户提供的视频转写笔记",
+    "doc": "第4讲 编程思想面试题解析"
+  },
+  {
+    "question": "Masonry 安装约束时如何体现多态？组合约束和单个约束的 install 调用关系是怎样的？",
+    "keywords": [
+      "Masonry",
+      "多态",
+      "install",
+      "children"
+    ],
+    "role": "iOS 工程师",
+    "category": "编程思想",
+    "level": "",
+    "difficulty": "进阶",
+    "stage": "",
+    "lang": "zh",
+    "source": "video-notes:BV11P4y177ZN",
+    "license": "用户提供的视频转写笔记",
+    "doc": "第4讲 编程思想面试题解析"
+  },
+  {
+    "question": "RAC 中订阅信号和发送信号的内部流程是什么？如何理解它“保存 block，在需要时取出调用”的核心思想？",
+    "keywords": [
+      "ReactiveObjC",
+      "subscriber",
+      "sendNext",
+      "block"
+    ],
+    "role": "iOS 工程师",
+    "category": "编程思想",
+    "level": "",
+    "difficulty": "进阶",
+    "stage": "",
+    "lang": "zh",
+    "source": "video-notes:BV11P4y177ZN",
+    "license": "用户提供的视频转写笔记",
+    "doc": "第4讲 编程思想面试题解析"
+  },
+  {
+    "question": "阅读第三方库源码时，除了学会怎么用，更值得学习的是什么？",
+    "keywords": [
+      "源码阅读",
+      "设计思路",
+      "代码技巧"
+    ],
+    "role": "iOS 工程师",
+    "category": "编程思想",
+    "level": "",
+    "difficulty": "基础",
+    "stage": "",
+    "lang": "zh",
+    "source": "video-notes:BV11P4y177ZN",
+    "license": "用户提供的视频转写笔记",
+    "doc": "第4讲 编程思想面试题解析"
+  },
+  {
+    "question": "什么是离屏渲染？为什么它需要额外开辟内存？离屏渲染发生在 CPU 还是 GPU 阶段？",
+    "keywords": [
+      "离屏渲染",
+      "frame buffer",
+      "GPU",
+      "临时内存"
+    ],
+    "role": "iOS 工程师",
+    "category": "性能优化",
+    "level": "",
+    "difficulty": "基础",
+    "stage": "",
+    "lang": "zh",
+    "source": "video-notes:BV11P4y177ZN",
+    "license": "用户提供的视频转写笔记",
+    "doc": "第5讲 离屏渲染面试解析"
+  },
+  {
+    "question": "UIKit、Core Animation、Core Graphics 和 Core Image 在 iOS 渲染链路中各自负责什么？哪些在 CPU 上执行、哪些会用到 GPU？",
+    "keywords": [
+      "UIKit",
+      "Core Animation",
+      "Core Graphics",
+      "Core Image",
+      "Metal"
+    ],
+    "role": "iOS 工程师",
+    "category": "性能优化",
+    "level": "",
+    "difficulty": "进阶",
+    "stage": "",
+    "lang": "zh",
+    "source": "video-notes:BV11P4y177ZN",
+    "license": "用户提供的视频转写笔记",
+    "doc": "第5讲 离屏渲染面试解析"
+  },
+  {
+    "question": "CPU 和 GPU 在一帧画面的渲染中分别负责哪些工作？掉帧和卡顿是怎样产生的？",
+    "keywords": [
+      "CPU",
+      "GPU",
+      "V-Sync",
+      "掉帧",
+      "FPS"
+    ],
+    "role": "iOS 工程师",
+    "category": "性能优化",
+    "level": "",
+    "difficulty": "基础",
+    "stage": "",
+    "lang": "zh",
+    "source": "video-notes:BV11P4y177ZN",
+    "license": "用户提供的视频转写笔记",
+    "doc": "第5讲 离屏渲染面试解析"
+  },
+  {
+    "question": "为什么重写 drawRect: 有时被称为“特殊的离屏渲染”？它和 GPU 的离屏渲染有什么本质区别？",
+    "keywords": [
+      "drawRect",
+      "backing store",
+      "Core Graphics",
+      "离屏渲染"
+    ],
+    "role": "iOS 工程师",
+    "category": "性能优化",
+    "level": "",
+    "difficulty": "深入",
+    "stage": "",
+    "lang": "zh",
+    "source": "video-notes:BV11P4y177ZN",
+    "license": "用户提供的视频转写笔记",
+    "doc": "第5讲 离屏渲染面试解析"
+  },
+  {
+    "question": "CALayer 主要由哪几个视觉部分组成？为什么 UIImageView 同时设置圆角和背景色容易触发离屏渲染，而 UILabel 做类似设置却可能不会？",
+    "keywords": [
+      "CALayer",
+      "backgroundColor",
+      "contents",
+      "border",
+      "UILabel"
+    ],
+    "role": "iOS 工程师",
+    "category": "性能优化",
+    "level": "",
+    "difficulty": "深入",
+    "stage": "",
+    "lang": "zh",
+    "source": "video-notes:BV11P4y177ZN",
+    "license": "用户提供的视频转写笔记",
+    "doc": "第5讲 离屏渲染面试解析"
+  },
+  {
+    "question": "常见会触发离屏渲染的设置有哪些？请至少解释 mask、阴影、光栅化、抗锯齿和组透明度中的几种。",
+    "keywords": [
+      "离屏渲染",
+      "mask",
+      "shadow",
+      "shouldRasterize",
+      "抗锯齿"
+    ],
+    "role": "iOS 工程师",
+    "category": "性能优化",
+    "level": "",
+    "difficulty": "进阶",
+    "stage": "",
+    "lang": "zh",
+    "source": "video-notes:BV11P4y177ZN",
+    "license": "用户提供的视频转写笔记",
+    "doc": "第5讲 离屏渲染面试解析"
+  },
+  {
+    "question": "阴影为什么可以设置 shadowPath 来优化？设置后为什么能减少离屏渲染？",
+    "keywords": [
+      "shadowPath",
+      "阴影",
+      "Core Animation",
+      "离屏渲染"
+    ],
+    "role": "iOS 工程师",
+    "category": "性能优化",
+    "level": "",
+    "difficulty": "进阶",
+    "stage": "",
+    "lang": "zh",
+    "source": "video-notes:BV11P4y177ZN",
+    "license": "用户提供的视频转写笔记",
+    "doc": "第5讲 离屏渲染面试解析"
+  },
+  {
+    "question": "shouldRasterize 光栅化能缓存图层位图，为什么实际项目里仍要谨慎使用？",
+    "keywords": [
+      "shouldRasterize",
+      "光栅化",
+      "缓存",
+      "性能"
+    ],
+    "role": "iOS 工程师",
+    "category": "性能优化",
+    "level": "",
+    "difficulty": "进阶",
+    "stage": "",
+    "lang": "zh",
+    "source": "video-notes:BV11P4y177ZN",
+    "license": "用户提供的视频转写笔记",
+    "doc": "第5讲 离屏渲染面试解析"
+  },
+  {
+    "question": "图片圆角有哪些实现方式？从性能角度如何比较叠加背景层、贝塞尔曲线、切圆角图和直接设置 cornerRadius？",
+    "keywords": [
+      "cornerRadius",
+      "CAShapeLayer",
+      "UIBezierPath",
+      "圆角",
+      "性能"
+    ],
+    "role": "iOS 工程师",
+    "category": "性能优化",
+    "level": "",
+    "difficulty": "深入",
+    "stage": "",
+    "lang": "zh",
+    "source": "video-notes:BV11P4y177ZN",
+    "license": "用户提供的视频转写笔记",
+    "doc": "第5讲 离屏渲染面试解析"
+  },
+  {
+    "question": "父视图设置透明度且包含子视图时，为什么会增加 GPU 合成复杂度并可能触发离屏渲染？allowsGroupOpacity 与此有什么关系？",
+    "keywords": [
+      "allowsGroupOpacity",
+      "alpha",
+      "图层合成",
+      "离屏渲染"
+    ],
+    "role": "iOS 工程师",
+    "category": "性能优化",
+    "level": "",
+    "difficulty": "进阶",
+    "stage": "",
+    "lang": "zh",
+    "source": "video-notes:BV11P4y177ZN",
+    "license": "用户提供的视频转写笔记",
+    "doc": "第5讲 离屏渲染面试解析"
+  },
+  {
+    "question": "为什么说 iOS 大部分卡顿来自阻塞主线程？主线程上的计算、IO 和 UI 绘制分别怎样影响 FPS？",
+    "keywords": [
+      "主线程",
+      "卡顿",
+      "FPS",
+      "掉帧"
+    ],
+    "role": "iOS 工程师",
+    "category": "性能优化",
+    "level": "",
+    "difficulty": "基础",
+    "stage": "",
+    "lang": "zh",
+    "source": "video-notes:BV11P4y177ZN",
+    "license": "用户提供的视频转写笔记",
+    "doc": "第6讲 异步渲染 & TableView 性能优化解析"
+  },
+  {
+    "question": "UIView 的显示/绘制流程中，setNeedsDisplay、CALayer 的 display、displayLayer 和 drawRect: 是什么关系？",
+    "keywords": [
+      "setNeedsDisplay",
+      "CALayer",
+      "displayLayer",
+      "drawRect"
+    ],
+    "role": "iOS 工程师",
+    "category": "UIKit",
+    "level": "",
+    "difficulty": "进阶",
+    "stage": "",
+    "lang": "zh",
+    "source": "video-notes:BV11P4y177ZN",
+    "license": "用户提供的视频转写笔记",
+    "doc": "第6讲 异步渲染 & TableView 性能优化解析"
+  },
+  {
+    "question": "如何通过重写 layerClass 返回自定义 CALayer 来实现异步绘制？子线程绘制完成后怎样把图像显示到 layer 上？",
+    "keywords": [
+      "layerClass",
+      "CALayer",
+      "contents",
+      "CGImageRef",
+      "__bridge"
+    ],
+    "role": "iOS 工程师",
+    "category": "UIKit",
+    "level": "",
+    "difficulty": "深入",
+    "stage": "",
+    "lang": "zh",
+    "source": "video-notes:BV11P4y177ZN",
+    "license": "用户提供的视频转写笔记",
+    "doc": "第6讲 异步渲染 & TableView 性能优化解析"
+  },
+  {
+    "question": "在自定义 label 的异步绘制示例中，为什么调用 view 的 setNeedsDisplay 不会进入 layer 的异步绘制流程，而调用 view.layer 的 setNeedsDisplay 才会？",
+    "keywords": [
+      "setNeedsDisplay",
+      "CALayer",
+      "displayLayer",
+      "异步绘制"
+    ],
+    "role": "iOS 工程师",
+    "category": "UIKit",
+    "level": "",
+    "difficulty": "深入",
+    "stage": "",
+    "lang": "zh",
+    "source": "video-notes:BV11P4y177ZN",
+    "license": "用户提供的视频转写笔记",
+    "doc": "第6讲 异步渲染 & TableView 性能优化解析"
+  },
+  {
+    "question": "YYLabel/YYAsyncLayer 中维护一个递增的 sentinel 计数是为了解决什么问题？它如何取消过期的异步绘制任务、合并多次属性赋值？",
+    "keywords": [
+      "YYAsyncLayer",
+      "sentinel",
+      "异步绘制",
+      "绘制合并"
+    ],
+    "role": "iOS 工程师",
+    "category": "性能优化",
+    "level": "",
+    "difficulty": "深入",
+    "stage": "",
+    "lang": "zh",
+    "source": "video-notes:BV11P4y177ZN",
+    "license": "用户提供的视频转写笔记",
+    "doc": "第6讲 异步渲染 & TableView 性能优化解析"
+  },
+  {
+    "question": "YYTransaction 通常在 RunLoop 的哪个时机提交异步绘制任务？它注册的 observer 优先级与 Core Animation 相比如何，为什么要这样安排？",
+    "keywords": [
+      "YYTransaction",
+      "RunLoop observer",
+      "Core Animation",
+      "beforeWaiting"
+    ],
+    "role": "iOS 工程师",
+    "category": "性能优化",
+    "level": "",
+    "difficulty": "深入",
+    "stage": "",
+    "lang": "zh",
+    "source": "video-notes:BV11P4y177ZN",
+    "license": "用户提供的视频转写笔记",
+    "doc": "第6讲 异步渲染 & TableView 性能优化解析"
+  },
+  {
+    "question": "为什么 YYAsyncLayer 要自己维护线程池？为什么用多个串行队列轮询而不是直接使用一个并发队列？",
+    "keywords": [
+      "线程池",
+      "串行队列",
+      "并发队列",
+      "YYAsyncLayer"
+    ],
+    "role": "iOS 工程师",
+    "category": "性能优化",
+    "level": "",
+    "difficulty": "深入",
+    "stage": "",
+    "lang": "zh",
+    "source": "video-notes:BV11P4y177ZN",
+    "license": "用户提供的视频转写笔记",
+    "doc": "第6讲 异步渲染 & TableView 性能优化解析"
+  },
+  {
+    "question": "UITableView 常见的性能优化手段有哪些？预排版、缓存行高、异步渲染、异步加载和预渲染分别解决什么问题？",
+    "keywords": [
+      "UITableView",
+      "预排版",
+      "行高缓存",
+      "异步渲染",
+      "预渲染"
+    ],
+    "role": "iOS 工程师",
+    "category": "性能优化",
+    "level": "",
+    "difficulty": "进阶",
+    "stage": "",
+    "lang": "zh",
+    "source": "video-notes:BV11P4y177ZN",
+    "license": "用户提供的视频转写笔记",
+    "doc": "第6讲 异步渲染 & TableView 性能优化解析"
+  },
+  {
+    "question": "图片预渲染为什么先用 CoreGraphics 在 CPU 上处理圆角？这样做如何平衡 CPU 与 GPU 的负载？",
+    "keywords": [
+      "预渲染",
+      "CoreGraphics",
+      "圆角",
+      "CPU",
+      "GPU"
+    ],
+    "role": "iOS 工程师",
+    "category": "性能优化",
+    "level": "",
+    "difficulty": "进阶",
+    "stage": "",
+    "lang": "zh",
+    "source": "video-notes:BV11P4y177ZN",
+    "license": "用户提供的视频转写笔记",
+    "doc": "第6讲 异步渲染 & TableView 性能优化解析"
+  },
+  {
+    "question": "Texture（ASDK）和 YYAsyncLayer 这类框架的核心思路是什么？它们为什么能改善列表流畅度？",
+    "keywords": [
+      "Texture",
+      "ASDK",
+      "YYAsyncLayer",
+      "异步绘制"
+    ],
+    "role": "iOS 工程师",
+    "category": "性能优化",
+    "level": "",
+    "difficulty": "进阶",
+    "stage": "",
+    "lang": "zh",
+    "source": "video-notes:BV11P4y177ZN",
+    "license": "用户提供的视频转写笔记",
+    "doc": "第6讲 异步渲染 & TableView 性能优化解析"
+  },
+  {
+    "question": "冷启动和热启动有什么区别？启动时间的参考目标是多少，系统 Watchdog 对启动时长有哪些限制？",
+    "keywords": [
+      "冷启动",
+      "热启动",
+      "Watchdog",
+      "启动时间"
+    ],
+    "role": "iOS 工程师",
+    "category": "启动优化",
+    "level": "",
+    "difficulty": "基础",
+    "stage": "",
+    "lang": "zh",
+    "source": "video-notes:BV11P4y177ZN",
+    "license": "用户提供的视频转写笔记",
+    "doc": "第7讲 启动时间检测及其优化解析"
+  },
+  {
+    "question": "App 冷启动大致分为哪几个阶段？pre-main 阶段系统具体完成了哪些工作？",
+    "keywords": [
+      "pre-main",
+      "dyld",
+      "Runtime",
+      "main",
+      "didFinishLaunching"
+    ],
+    "role": "iOS 工程师",
+    "category": "启动优化",
+    "level": "",
+    "difficulty": "基础",
+    "stage": "",
+    "lang": "zh",
+    "source": "video-notes:BV11P4y177ZN",
+    "license": "用户提供的视频转写笔记",
+    "doc": "第7讲 启动时间检测及其优化解析"
+  },
+  {
+    "question": "Mach-O 是什么？可执行文件、.o 文件、动态库和 dyld 与 Mach-O 是什么关系？",
+    "keywords": [
+      "Mach-O",
+      "可执行文件",
+      ".o",
+      "动态库",
+      "dyld"
+    ],
+    "role": "iOS 工程师",
+    "category": "启动优化",
+    "level": "",
+    "difficulty": "基础",
+    "stage": "",
+    "lang": "zh",
+    "source": "video-notes:BV11P4y177ZN",
+    "license": "用户提供的视频转写笔记",
+    "doc": "第7讲 启动时间检测及其优化解析"
+  },
+  {
+    "question": "从源代码到可执行文件需要经历哪几个阶段？静态链接阶段链接器主要解决了什么问题？",
+    "keywords": [
+      "预处理",
+      "编译",
+      "汇编",
+      "链接",
+      "符号重定位"
+    ],
+    "role": "iOS 工程师",
+    "category": "启动优化",
+    "level": "",
+    "difficulty": "基础",
+    "stage": "",
+    "lang": "zh",
+    "source": "video-notes:BV11P4y177ZN",
+    "license": "用户提供的视频转写笔记",
+    "doc": "第7讲 启动时间检测及其优化解析"
+  },
+  {
+    "question": "静态库和动态库有什么区别？为什么静态库较容易转成动态库，而动态库很难直接转回静态库？",
+    "keywords": [
+      "静态库",
+      "动态库",
+      "链接",
+      "Mach-O"
+    ],
+    "role": "iOS 工程师",
+    "category": "启动优化",
+    "level": "",
+    "difficulty": "进阶",
+    "stage": "",
+    "lang": "zh",
+    "source": "video-notes:BV11P4y177ZN",
+    "license": "用户提供的视频转写笔记",
+    "doc": "第7讲 启动时间检测及其优化解析"
+  },
+  {
+    "question": "iOS 中自己打包的动态库为什么不是真正意义上的“共享动态库”？它会对启动速度和包体积产生什么影响？",
+    "keywords": [
+      "动态库",
+      "framework",
+      "共享",
+      "启动速度",
+      "包体积"
+    ],
+    "role": "iOS 工程师",
+    "category": "启动优化",
+    "level": "",
+    "difficulty": "进阶",
+    "stage": "",
+    "lang": "zh",
+    "source": "video-notes:BV11P4y177ZN",
+    "license": "用户提供的视频转写笔记",
+    "doc": "第7讲 启动时间检测及其优化解析"
+  },
+  {
+    "question": "framework、.a 和 .dylib 之间是什么关系？framework 里除了库还可以放什么？",
+    "keywords": [
+      "framework",
+      ".a",
+      ".dylib",
+      "资源文件"
+    ],
+    "role": "iOS 工程师",
+    "category": "工程化",
+    "level": "",
+    "difficulty": "基础",
+    "stage": "",
+    "lang": "zh",
+    "source": "video-notes:BV11P4y177ZN",
+    "license": "用户提供的视频转写笔记",
+    "doc": "第7讲 启动时间检测及其优化解析"
+  },
+  {
+    "question": "+load 和 +initialize 在调用时机、是否懒加载以及对父类的影响上有什么不同？",
+    "keywords": [
+      "+load",
+      "+initialize",
+      "懒加载",
+      "父类"
+    ],
+    "role": "iOS 工程师",
+    "category": "Runtime",
+    "level": "",
+    "difficulty": "进阶",
+    "stage": "",
+    "lang": "zh",
+    "source": "video-notes:BV11P4y177ZN",
+    "license": "用户提供的视频转写笔记",
+    "doc": "第7讲 启动时间检测及其优化解析"
+  },
+  {
+    "question": "如何查看 App 的 pre-main 耗时？合并自研动态库、减少类和方法的数量、清理未使用资源分别为什么能优化启动？",
+    "keywords": [
+      "DYLD_PRINT_STATISTICS",
+      "动态库合并",
+      "未使用类",
+      "启动优化"
+    ],
+    "role": "iOS 工程师",
+    "category": "启动优化",
+    "level": "",
+    "difficulty": "进阶",
+    "stage": "",
+    "lang": "zh",
+    "source": "video-notes:BV11P4y177ZN",
+    "license": "用户提供的视频转写笔记",
+    "doc": "第7讲 启动时间检测及其优化解析"
+  },
+  {
+    "question": "didFinishLaunching 中常见的耗时初始化有哪些？如何按业务功能拆分启动项并做延迟初始化？",
+    "keywords": [
+      "didFinishLaunching",
+      "延迟初始化",
+      "启动项",
+      "viewDidAppear"
+    ],
+    "role": "iOS 工程师",
+    "category": "启动优化",
+    "level": "",
+    "difficulty": "进阶",
+    "stage": "",
+    "lang": "zh",
+    "source": "video-notes:BV11P4y177ZN",
+    "license": "用户提供的视频转写笔记",
+    "doc": "第7讲 启动时间检测及其优化解析"
+  },
+  {
+    "question": "为什么放到异步线程里的任务耗时通常不计入冷启动时间？启动优化时如何定位每个初始化步骤的耗时？",
+    "keywords": [
+      "冷启动",
+      "异步任务",
+      "打点计时",
+      "耗时统计"
+    ],
+    "role": "iOS 工程师",
+    "category": "启动优化",
+    "level": "",
+    "difficulty": "进阶",
+    "stage": "",
+    "lang": "zh",
+    "source": "video-notes:BV11P4y177ZN",
+    "license": "用户提供的视频转写笔记",
+    "doc": "第7讲 启动时间检测及其优化解析"
+  },
+  {
+    "question": "BF 字符串匹配算法最坏情况的时间复杂度是多少？既然有 KMP、RK 等算法，为什么实际开发中仍常用 BF？",
+    "keywords": [
+      "BF",
+      "字符串匹配",
+      "时间复杂度",
+      "RK"
+    ],
+    "role": "iOS 工程师",
+    "category": "算法",
+    "level": "",
+    "difficulty": "基础",
+    "stage": "",
+    "lang": "zh",
+    "source": "video-notes:BV11P4y177ZN",
+    "license": "用户提供的视频转写笔记",
+    "doc": "第8讲 算法面试题解析（字符串匹配）"
+  },
+  {
+    "question": "RK 算法如何把逐字符比较转化成哈希值比较？如果两个不同子串的哈希值相同，怎么避免误判？",
+    "keywords": [
+      "RK",
+      "哈希",
+      "哈希冲突",
+      "二次确认"
+    ],
+    "role": "iOS 工程师",
+    "category": "算法",
+    "level": "",
+    "difficulty": "进阶",
+    "stage": "",
+    "lang": "zh",
+    "source": "video-notes:BV11P4y177ZN",
+    "license": "用户提供的视频转写笔记",
+    "doc": "第8讲 算法面试题解析（字符串匹配）"
+  },
+  {
+    "question": "RK 算法里滑动窗口的哈希值如何从上一个窗口以 O(1) 递推得到？为什么要预先计算 d^(m-1)？",
+    "keywords": [
+      "RK",
+      "滚动哈希",
+      "滑动窗口",
+      "幂次"
+    ],
+    "role": "iOS 工程师",
+    "category": "算法",
+    "level": "",
+    "difficulty": "深入",
+    "stage": "",
+    "lang": "zh",
+    "source": "video-notes:BV11P4y177ZN",
+    "license": "用户提供的视频转写笔记",
+    "doc": "第8讲 算法面试题解析（字符串匹配）"
+  },
+  {
+    "question": "字符串在数据结构中属于哪一类结构？自定义字符串时在索引 0 位置存放长度（哨兵）有什么好处和代价？",
+    "keywords": [
+      "字符串",
+      "线性结构",
+      "哨兵"
+    ],
+    "role": "iOS 工程师",
+    "category": "算法",
+    "level": "",
+    "difficulty": "基础",
+    "stage": "",
+    "lang": "zh",
+    "source": "video-notes:BV11P4y177ZN",
+    "license": "用户提供的视频转写笔记",
+    "doc": "第8讲 算法面试题解析（字符串匹配）"
+  },
+  {
+    "question": "BF 算法在字符失配时如何回退主串和模式串指针？为什么在哨兵从 1 开始的约定下主串指针回到 i - j + 2？",
+    "keywords": [
+      "BF",
+      "指针回退",
+      "模式匹配"
+    ],
+    "role": "iOS 工程师",
+    "category": "算法",
+    "level": "",
+    "difficulty": "进阶",
+    "stage": "",
+    "lang": "zh",
+    "source": "video-notes:BV11P4y177ZN",
+    "license": "用户提供的视频转写笔记",
+    "doc": "第8讲 算法面试题解析（字符串匹配）"
+  },
+  {
+    "question": "API 和 ABI 有什么区别？Swift 5.0 引入的 ABI 稳定意味着什么？",
+    "keywords": [
+      "API",
+      "ABI",
+      "ABI 稳定",
+      "Swift 5.0"
+    ],
+    "role": "iOS 工程师",
+    "category": "Swift/OC 混编",
+    "level": "",
+    "difficulty": "基础",
+    "stage": "",
+    "lang": "zh",
+    "source": "video-notes:BV11P4y177ZN",
+    "license": "用户提供的视频转写笔记",
+    "doc": "第9讲 Swift 混编工程配置解析"
+  },
+  {
+    "question": "Module Stability 解决了什么问题？它和 ABI 稳定是一回事吗？",
+    "keywords": [
+      "Module Stability",
+      "ABI",
+      "模块",
+      "Swift 5.1"
+    ],
+    "role": "iOS 工程师",
+    "category": "Swift/OC 混编",
+    "level": "",
+    "difficulty": "进阶",
+    "stage": "",
+    "lang": "zh",
+    "source": "video-notes:BV11P4y177ZN",
+    "license": "用户提供的视频转写笔记",
+    "doc": "第9讲 Swift 混编工程配置解析"
+  },
+  {
+    "question": "Swift 的 Library Evolution（Build Libraries for Distribution）解决了什么兼容性问题？为什么它不是默认开启的，frozen 又起什么作用？",
+    "keywords": [
+      "Library Evolution",
+      "ABI",
+      "frozen",
+      "向后兼容"
+    ],
+    "role": "iOS 工程师",
+    "category": "Swift/OC 混编",
+    "level": "",
+    "difficulty": "深入",
+    "stage": "",
+    "lang": "zh",
+    "source": "video-notes:BV11P4y177ZN",
+    "license": "用户提供的视频转写笔记",
+    "doc": "第9讲 Swift 混编工程配置解析"
+  },
+  {
+    "question": "在 OC 工程中使用 Swift framework 时，xcconfig 里通常需要配置哪些搜索路径和链接参数？它们分别对应 Build Settings 中的哪些项？",
+    "keywords": [
+      "xcconfig",
+      "FRAMEWORK_SEARCH_PATHS",
+      "HEADER_SEARCH_PATHS",
+      "LIBRARY_SEARCH_PATHS",
+      "OTHER_LDFLAGS"
+    ],
+    "role": "iOS 工程师",
+    "category": "Swift/OC 混编",
+    "level": "",
+    "difficulty": "深入",
+    "stage": "",
+    "lang": "zh",
+    "source": "video-notes:BV11P4y177ZN",
+    "license": "用户提供的视频转写笔记",
+    "doc": "第9讲 Swift 混编工程配置解析"
+  },
+  {
+    "question": "OC 里 #import <Module/Module.h> 与直接 import 某个头文件有什么区别？module map 和 umbrella header 分别是什么？",
+    "keywords": [
+      "module map",
+      "umbrella header",
+      "clang module",
+      "#import"
+    ],
+    "role": "iOS 工程师",
+    "category": "Swift/OC 混编",
+    "level": "",
+    "difficulty": "深入",
+    "stage": "",
+    "lang": "zh",
+    "source": "video-notes:BV11P4y177ZN",
+    "license": "用户提供的视频转写笔记",
+    "doc": "第9讲 Swift 混编工程配置解析"
+  },
+  {
+    "question": "OC 工程链接 Swift framework 时报找不到 auto link library（如 SwiftFoundation），原因是什么？应如何配置解决？",
+    "keywords": [
+      "autolink",
+      "链接错误",
+      "LIBRARY_SEARCH_PATHS",
+      "SwiftFoundation"
+    ],
+    "role": "iOS 工程师",
+    "category": "Swift/OC 混编",
+    "level": "",
+    "difficulty": "深入",
+    "stage": "",
+    "lang": "zh",
+    "source": "video-notes:BV11P4y177ZN",
+    "license": "用户提供的视频转写笔记",
+    "doc": "第9讲 Swift 混编工程配置解析"
+  },
+  {
+    "question": "autolink 是什么机制？编译器会在 .o 文件中留下什么信息，链接器如何使用它？",
+    "keywords": [
+      "autolink",
+      "LC_LINKER_OPTION",
+      "链接器",
+      ".o"
+    ],
+    "role": "iOS 工程师",
+    "category": "Swift/OC 混编",
+    "level": "",
+    "difficulty": "深入",
+    "stage": "",
+    "lang": "zh",
+    "source": "video-notes:BV11P4y177ZN",
+    "license": "用户提供的视频转写笔记",
+    "doc": "第9讲 Swift 混编工程配置解析"
+  },
+  {
+    "question": "OC 调用 Swift 和 Swift 调用 OC 分别依赖什么文件？为什么组件化时 bridging header 通常不可用，有哪些替代思路？",
+    "keywords": [
+      "bridging header",
+      "-Swift.h",
+      "组件化",
+      "module"
+    ],
+    "role": "iOS 工程师",
+    "category": "Swift/OC 混编",
+    "level": "",
+    "difficulty": "进阶",
+    "stage": "",
+    "lang": "zh",
+    "source": "video-notes:BV11P4y177ZN",
+    "license": "用户提供的视频转写笔记",
+    "doc": "第9讲 Swift 混编工程配置解析"
+  },
+  {
+    "question": "混编工程中的 Other C Flags 和 Other Swift Flags 分别用于给哪个编译器传递什么信息？",
+    "keywords": [
+      "Other C Flags",
+      "Other Swift Flags",
+      "clang",
+      "swiftc",
+      "module map"
+    ],
+    "role": "iOS 工程师",
+    "category": "Swift/OC 混编",
+    "level": "",
+    "difficulty": "深入",
+    "stage": "",
+    "lang": "zh",
+    "source": "video-notes:BV11P4y177ZN",
+    "license": "用户提供的视频转写笔记",
+    "doc": "第9讲 Swift 混编工程配置解析"
+  }
+]

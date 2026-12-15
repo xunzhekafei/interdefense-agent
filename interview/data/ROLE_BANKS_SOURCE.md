@@ -53,3 +53,21 @@
 - 同批搜索中已排除的仓库：`markthepixel/pmguidebook`（实际为 AGPL-3.0）、
   `krahets/hello-algo`（CC BY-NC-SA 4.0）、`ChenYilong/iOSInterviewQuestions`
   （仓库根目录未见明确 LICENSE）、`zero2PM`（未见 LICENSE 文件），未导入任何内容。
+
+# 2026-12-16 从 iOS 视频课程笔记生成的补充题
+
+来源：用户提供的 B 站课程《2022-iOS开发面试教程（底层面试必看系列）》
+（`https://www.bilibili.com/video/BV11P4y177ZN`，共 9 讲，用户用本项目「视频转笔记」
+功能生成转写笔记；第 1 讲为 Whisper 转写，第 2–9 讲为平台 AI 字幕）。
+
+- 文件：`ios_docs.json`，新增 **91** 道中文题，岗位 `iOS 工程师`；
+- 覆盖 9 讲：RunLoop、GCD、Crash/Runtime、编程思想、离屏渲染、
+  异步渲染与 TableView 优化、启动时间优化、字符串匹配算法、Swift/OC 混编；
+- 生成方式：按笔记知识点人工整理成原创口述题，只保留题目与关键词，不附答案；
+  笔记中转写不确定的内容（如部分源码符号、数字）没有写入题干；
+- 字段：`source=video-notes:BV11P4y177ZN`，`license=用户提供的视频转写笔记`，
+  `difficulty` 为 基础 / 进阶 / 深入，`doc` 标注所属讲次；
+- 题库中 iOS 岗位题目由 100 道（英文）增加到 191 道（中文 91 + 英文 100）。
+
+说明：该视频笔记仅作为用户本地出题依据，未复制课程原句；如后续对外分发题目，
+需自行确认课程内容的授权范围。
