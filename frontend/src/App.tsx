@@ -36,7 +36,7 @@ import ProfileView from "./components/ProfileView";
 import ReportView from "./components/ReportView";
 import LayoutGalleryView from "./components/LayoutGalleryView";
 import OutlineView from "./components/OutlineView";
-import SlidesView from "./components/SlidesView";
+import SlidesView, { type SlidesDraft } from "./components/SlidesView";
 import type { SlideOutline } from "./slideOptions";
 import SummaryCardView from "./components/SummaryCardView";
 
@@ -190,6 +190,11 @@ export default function App() {
   >("session");
   const [outline, setOutline] = useState<SlideOutline | null>(null);
   const [outlineTheme, setOutlineTheme] = useState("classic");
+  // 生成 PPT 页的输入草稿放在顶层：去看版式预览或大纲后返回，讲稿不会丢。
+  const [slidesDraft, setSlidesDraft] = useState<SlidesDraft>({
+    text: "", title: "", structure: "", theme: "classic",
+  });
+  const [galleryFrom, setGalleryFrom] = useState<"slides" | "outline">("slides");
   // 报告生成中的逐题结果：评完一题推一条，先显示出来，不用等整份报告
   const [liveQuestions, setLiveQuestions] = useState<
     { index: number; total: number; item: ScoredQuestion }[]
@@ -906,18 +911,26 @@ export default function App() {
           </div>
         )}
         {page === "layouts" ? (
-          <LayoutGalleryView onBack={() => setPage("slides")} />
+          <LayoutGalleryView onBack={() => setPage(galleryFrom)} />
         ) : page === "outline" && outline ? (
           <OutlineView
             outline={outline}
             theme={outlineTheme}
             onChange={setOutline}
             onBack={() => setPage("slides")}
-            onOpenLayouts={() => setPage("layouts")}
+            onOpenLayouts={() => {
+              setGalleryFrom("outline");
+              setPage("layouts");
+            }}
           />
         ) : page === "slides" ? (
           <SlidesView
-            onOpenLayouts={() => setPage("layouts")}
+            draft={slidesDraft}
+            onDraftChange={setSlidesDraft}
+            onOpenLayouts={() => {
+              setGalleryFrom("slides");
+              setPage("layouts");
+            }}
             onOutline={(value, theme) => {
               setOutline(value);
               setOutlineTheme(theme);

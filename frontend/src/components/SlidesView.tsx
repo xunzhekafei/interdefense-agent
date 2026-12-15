@@ -10,17 +10,27 @@ const ACCEPT = ".docx,.pptx,.pdf,.txt,.md";
  *
  * 生成后跳到独立的大纲页（OutlineView）逐页编辑，避免在同一个页面里堆十几个编辑块。
  */
+export type SlidesDraft = {
+  text: string;
+  title: string;
+  structure: string;
+  theme: string;
+};
+
 export default function SlidesView({
+  draft,
+  onDraftChange,
   onOutline,
   onOpenLayouts,
 }: {
+  draft: SlidesDraft;
+  onDraftChange: (draft: SlidesDraft) => void;
   onOutline: (outline: SlideOutline, theme: string) => void;
   onOpenLayouts: () => void;
 }) {
-  const [text, setText] = useState("");
-  const [title, setTitle] = useState("");
-  const [structure, setStructure] = useState("");
-  const [theme, setTheme] = useState("classic");
+  const { text, title, structure, theme } = draft;
+  const update = (changes: Partial<SlidesDraft>) =>
+    onDraftChange({ ...draft, ...changes });
   const [busy, setBusy] = useState<"" | "import" | "outline">("");
   const [error, setError] = useState("");
   const [note, setNote] = useState("");
@@ -38,11 +48,12 @@ export default function SlidesView({
         chars: number;
         truncated: boolean;
       }>("/import-script", files);
-      setText(result.text);
+      let nextTitle = title;
       if (!title.trim()) {
         const base = result.files?.[0]?.filename ?? result.filename;
-        setTitle(base.replace(/\.[^.]+$/, "").trim().slice(0, 120));
+        nextTitle = base.replace(/\.[^.]+$/, "").trim().slice(0, 120);
       }
+      onDraftChange({ ...draft, text: result.text, title: nextTitle });
       const label = files.length > 1 ? `${files.length} 个文件` : `《${result.filename}》`;
       setNote(
         `已导入${label}，共 ${result.chars} 字` +
@@ -53,7 +64,7 @@ export default function SlidesView({
     } finally {
       setBusy("");
     }
-  }, [title]);
+  }, [draft, onDraftChange, title]);
 
   const generateOutline = async () => {
     if (text.trim().length < 50) {
@@ -117,7 +128,7 @@ export default function SlidesView({
           讲稿正文
           <textarea
             value={text}
-            onChange={(e) => setText(e.target.value)}
+            onChange={(e) => update({ text: e.target.value })}
             maxLength={20000}
             rows={8}
             placeholder="粘贴讲稿，或点上方上传文件。多份材料可以一起上传，会按顺序拼接。"
@@ -127,7 +138,7 @@ export default function SlidesView({
           标题 <span className="optional">选填，默认取文件名</span>
           <input
             value={title}
-            onChange={(e) => setTitle(e.target.value)}
+            onChange={(e) => update({ title: e.target.value })}
             maxLength={120}
             placeholder="例如：基于 RAG 的课程问答系统"
           />
@@ -136,7 +147,7 @@ export default function SlidesView({
           结构要求 <span className="optional">选填</span>
           <textarea
             value={structure}
-            onChange={(e) => setStructure(e.target.value)}
+            onChange={(e) => update({ structure: e.target.value })}
             maxLength={500}
             rows={3}
             placeholder="例如：10 页；背景 2 页；结果多讲两页；最后一页讲局限。留空则按讲稿章节组织。"
@@ -151,7 +162,7 @@ export default function SlidesView({
                 type="button"
                 key={item.id}
                 className={theme === item.id ? "theme-card active" : "theme-card"}
-                onClick={() => setTheme(item.id)}
+                onClick={() => update({ theme: item.id })}
                 aria-pressed={theme === item.id}
               >
                 <span className="theme-swatches">
