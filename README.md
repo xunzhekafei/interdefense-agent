@@ -321,7 +321,8 @@ Web 通过事件回调接收输出；CLI 继续打印到终端。Web 隔离模�
 | `interview/` | 题库、导入脚本、评分与存档模块 |
 | `runtime/` | Workflow、MCP、技能、压缩、Task/Cron、记忆、会话、团队、工作区工具、CLI 命令与工具注册表 |
 | `tests/` | 离线测试与真实 API 冒烟测试 |
-| `requirements*.txt` | 基础、Web、开发测试依赖 |
+| `tools/video_to_notes.py` | 视频链接/本地视频 → 字幕或 faster-whisper 转写 → LLM 整理 Markdown 笔记，再交给出题脚本 |
+| `requirements*.txt` | 基础、Web、开发、视频下载（`requirements-video.txt`，含 yt-dlp）依赖 |
 | `start-web.ps1` | 本地 Web 启动脚本 |
 | `documents/` | 运行时详解、Web 协议、进度与实现记录 |
 

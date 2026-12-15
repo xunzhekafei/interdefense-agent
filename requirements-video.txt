@@ -1,0 +1,2 @@
+# 视频链接下载（YouTube / B站等）；本地视频文件不需要，只需已有的 faster-whisper。
+yt-dlp>=2025.1.1

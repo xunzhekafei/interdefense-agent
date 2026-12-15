@@ -1518,6 +1518,24 @@ Bearer API Key、`model`），两套产品不互通，所以 Ark 对所有模型
   最后一题提示与报告落库、API 创建固定场次。
 - 后端 **489 passed / 2 skipped**；前端 tsc/eslint/vitest 12/build 通过。
 
+## 2026-12-16 视频转学习笔记工具（已完成）
+
+**需求**：找课程视频补充题库，但视频没有现成总结文档；先做视频 → 知识笔记的工具。
+
+**新增 `tools/video_to_notes.py`**
+- 输入：视频 URL（YouTube / B站等，yt-dlp）或本地视频/音频文件；
+- 取字幕优先：平台人工字幕 → 自动字幕（含 B站 AI 字幕 / json 解析），
+  支持 `--cookies-from-browser chrome` 处理需要登录的视频；没有字幕或 `--force-asr`
+  才走 faster-whisper（复用 `backend/whisper_asr.py` 的模型/设备/中文 prompt 配置）；
+- 转写带时间戳，按约 5000 字分段调用文本模型整理成 Markdown（概念/原理/步骤/对比/例子，
+  保留 [MM:SS]，禁止编造；失败时保留原转写片段）；可选 `--transcript-output` 保存完整转写；
+- 输出 Markdown 可直接交 `tools/generate_questions_from_docs.py --input xxx.md` 出题。
+- 依赖：本地文件只需已有 faster-whisper；URL 需 `pip install -r requirements-video.txt`（yt-dlp）。
+
+**验证**：新增 `tests/test_video_notes.py`（VTT/SRT/B站 JSON 解析、时间格式、分段）；
+后端 **489 passed / 2 skipped**。本地 pip 安装 yt-dlp 时网络超时，未实测视频下载；
+用户本地安装后即可试。
+
 ## 用户/产品决定（代码里看不到的）
 
 - 2026-11-24 选三场景：答辩 + 课程汇报 + 面试，面试保留为能力底座（不是纯答辩产品）。
