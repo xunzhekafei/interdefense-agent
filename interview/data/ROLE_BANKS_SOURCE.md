@@ -35,3 +35,21 @@
 - SepidehHosseinian/MLOPs-Interview-Questions：CC0-1.0
 - colinlet/PHP-Interview-QA：Apache-2.0
 - Gauthamjm007/Backend-NodeJS-Golang-Interview_QA：MIT
+
+# 2026-12-15 从知识文档生成的补充题（只采用明确 MIT 许可的文档）
+
+生成脚本：`tools/generate_questions_from_docs.py`（从文档提炼知识点后生成原创问法，
+不照抄文档原句；生成时按规范化题干与已有题库去重）。
+
+| 岗位 | role | 文件 | 新增题数 | 来源文档 | 许可 |
+| --- | --- | --- | --- | --- | --- |
+| 数据工程 / MLOps | `数据工程师` | `data_engineering_docs.json` | 40 | [sarangambekar1997/data-engineering-handbook](https://github.com/sarangambekar1997/data-engineering-handbook) | MIT（仓库 LICENSE 已核对） |
+| 大模型算法 | `大模型算法工程师` | `llm_docs.json` | 24 | [LofiSu/LLM-NoteBook](https://github.com/LofiSu/LLM-NoteBook) | MIT（仓库 LICENSE 已核对） |
+| PHP 后端 | `PHP 工程师` | `php_docs.json` | 60 | [ag-sanjjeev/PHP-Notes](https://github.com/ag-sanjjeev/PHP-Notes) | MIT（仓库 LICENSE 已核对） |
+
+说明：
+- 题目文本是由模型根据上述文档知识点新生成的问法，未复制文档正文；
+- `difficulty` 字段为 基础 / 进阶 / 深入（仅作分类参考），`source` 记录文档仓库；
+- 同批搜索中已排除的仓库：`markthepixel/pmguidebook`（实际为 AGPL-3.0）、
+  `krahets/hello-algo`（CC BY-NC-SA 4.0）、`ChenYilong/iOSInterviewQuestions`
+  （仓库根目录未见明确 LICENSE）、`zero2PM`（未见 LICENSE 文件），未导入任何内容。

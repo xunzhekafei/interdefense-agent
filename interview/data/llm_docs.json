@@ -1,0 +1,426 @@
+[
+  {
+    "question": "你了解 MHA、MQA 和 GQA 的演进关系。请解释 GQA 是如何在多头注意力和 MQA 之间做折中的，以及它在推理时为什么能减少 KV Cache 的占用。",
+    "keywords": [
+      "GQA",
+      "MQA",
+      "KV Cache",
+      "注意力"
+    ],
+    "role": "大模型算法工程师",
+    "category": "模型结构",
+    "level": "",
+    "difficulty": "进阶",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:LofiSu/LLM-NoteBook",
+    "license": "MIT",
+    "doc": "面经整理"
+  },
+  {
+    "question": "DeepSpeed 的 ZeRO 按 stage 对优化器状态、梯度和参数做不同粒度的切分。请说明三种 stage 分别切分了什么，为什么到 stage 3 时每张卡的显存可以近似按总显存除以卡数来估算，以及这样做要付出什么代价。",
+    "keywords": [
+      "ZeRO",
+      "显存",
+      "参数分片",
+      "通信"
+    ],
+    "role": "大模型算法工程师",
+    "category": "分布式训练",
+    "level": "",
+    "difficulty": "进阶",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:LofiSu/LLM-NoteBook",
+    "license": "MIT",
+    "doc": "面经整理"
+  },
+  {
+    "question": "在做专有领域大模型的 SFT 时，常见的问题是模型在领域任务上变好了，但通用问答能力和长文本能力反而下降。请分析这种现象的成因，并说明你会如何通过数据配比和训练策略来缓解。",
+    "keywords": [
+      "SFT",
+      "数据配比",
+      "能力退化",
+      "灾难性遗忘"
+    ],
+    "role": "大模型算法工程师",
+    "category": "微调",
+    "level": "",
+    "difficulty": "进阶",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:LofiSu/LLM-NoteBook",
+    "license": "MIT",
+    "doc": "面经整理"
+  },
+  {
+    "question": "GRPO 相比 PPO 去掉了 critic 模型。请解释它为什么能在没有 critic 的情况下完成策略优化，以及这种设计相比 PPO 和 DPO 各有什么优缺点。",
+    "keywords": [
+      "GRPO",
+      "PPO",
+      "critic",
+      "强化学习"
+    ],
+    "role": "大模型算法工程师",
+    "category": "对齐",
+    "level": "",
+    "difficulty": "深入",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:LofiSu/LLM-NoteBook",
+    "license": "MIT",
+    "doc": "面经整理"
+  },
+  {
+    "question": "用大模型蒸馏出推理数据来训练小模型时，数据里通常会同时构造推理过程和最终答案，并做长度控制。请说明这类蒸馏数据如何构造，以及如果处理不当可能带来哪些副作用。",
+    "keywords": [
+      "蒸馏",
+      "推理数据",
+      "长度控制",
+      "副作用"
+    ],
+    "role": "大模型算法工程师",
+    "category": "蒸馏",
+    "level": "",
+    "difficulty": "进阶",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:LofiSu/LLM-NoteBook",
+    "license": "MIT",
+    "doc": "面经整理"
+  },
+  {
+    "question": "在 GRPO 做强化学习训练时，既有对策略更新的 clip 约束，也有与参考策略之间的 KL 散度约束。请结合训练过程说明：这两种约束分别是在防止什么问题？如果把它们去掉或调得很松，训练可能会出现哪些现象？",
+    "keywords": [
+      "GRPO",
+      "clip",
+      "KL散度",
+      "策略更新"
+    ],
+    "role": "大模型算法工程师",
+    "category": "强化学习",
+    "level": "",
+    "difficulty": "深入",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:LofiSu/LLM-NoteBook",
+    "license": "MIT",
+    "doc": "面经整理"
+  },
+  {
+    "question": "请说明在大模型强化学习里 value model 和 reward model 各自负责什么，它们各自依托什么样的信号来学习；在 PPO 这类流程中为什么往往需要同时存在这两者，而它们之间又是什么样的协作关系？",
+    "keywords": [
+      "PPO",
+      "value model",
+      "reward model",
+      "优势估计"
+    ],
+    "role": "大模型算法工程师",
+    "category": "强化学习",
+    "level": "",
+    "difficulty": "深入",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:LofiSu/LLM-NoteBook",
+    "license": "MIT",
+    "doc": "面经整理"
+  },
+  {
+    "question": "PPO、DPO、GRPO 都是大模型对齐训练中常见的方法。请从训练流程的复杂度和所需模型的角度，说明 DPO 相比 PPO 类方法省掉了哪些环节；再结合你的理解说说，在什么情况下你会更倾向于选择 DPO，什么情况下反而需要 GRPO 这类方法。",
+    "keywords": [
+      "DPO",
+      "PPO",
+      "GRPO",
+      "对齐训练"
+    ],
+    "role": "大模型算法工程师",
+    "category": "强化学习",
+    "level": "",
+    "difficulty": "深入",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:LofiSu/LLM-NoteBook",
+    "license": "MIT",
+    "doc": "面经整理"
+  },
+  {
+    "question": "现在很多业务场景都在做 RAG，但实际使用中效果常常卡在某些瓶颈上。请结合你做 RAG 的经验，谈谈你认为当前 RAG 最主要的瓶颈出在哪个环节、为什么会出在这个环节，以及你对该方向后续演进趋势的判断。",
+    "keywords": [
+      "RAG",
+      "检索质量",
+      "瓶颈分析"
+    ],
+    "role": "大模型算法工程师",
+    "category": "RAG",
+    "level": "",
+    "difficulty": "进阶",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:LofiSu/LLM-NoteBook",
+    "license": "MIT",
+    "doc": "面经整理"
+  },
+  {
+    "question": "假设你要为一个专有领域的资料搭建 RAG 系统，手上有文档解析、OCR、NER、向量数据库这几类工具。请说明你会如何把它们串成一条完整的数据处理链路、每个环节分别解决什么问题，以及在这个链路里你最担心哪一步出错并会怎么排查。",
+    "keywords": [
+      "RAG",
+      "文档解析",
+      "OCR",
+      "向量数据库"
+    ],
+    "role": "大模型算法工程师",
+    "category": "数据处理",
+    "level": "",
+    "difficulty": "进阶",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:LofiSu/LLM-NoteBook",
+    "license": "MIT",
+    "doc": "面经整理"
+  },
+  {
+    "question": "资料里同时列出了 LangChain、LangGraph 和 Dify 这几类工具，其中 Dify 被标注为用于搭建工作流。如果团队要做一个需要多步调用模型、且流程中带有分支和状态的任务，你会如何判断该用偏代码编排的框架还是偏可视化的工作流平台？选择时主要看哪些方面？",
+    "keywords": [
+      "工作流编排",
+      "LangGraph",
+      "Dify",
+      "工具选型"
+    ],
+    "role": "大模型算法工程师",
+    "category": "框架",
+    "level": "",
+    "difficulty": "进阶",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:LofiSu/LLM-NoteBook",
+    "license": "MIT",
+    "doc": "大模型应用开发路线"
+  },
+  {
+    "question": "资料里推荐了 MultiAgents DeepResearch 这类多智能体项目。请结合这类任务的特点，谈谈把一件事拆给多个 agent 分工完成，与让单个 agent 一路做到底相比，各自的好处和代价是什么？",
+    "keywords": [
+      "MultiAgent",
+      "任务拆分",
+      "协作代价"
+    ],
+    "role": "大模型算法工程师",
+    "category": "多智能体",
+    "level": "",
+    "difficulty": "进阶",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:LofiSu/LLM-NoteBook",
+    "license": "MIT",
+    "doc": "大模型应用开发路线"
+  },
+  {
+    "question": "资料把“context engineering for agents”和“how to fix your context”放进了 agent 开发的参考清单。你如何理解 agent 场景里“上下文工程”要解决的问题？当对话轮次变多、工具返回结果不断堆积时，如果放任上下文增长，会给 agent 的表现带来哪些影响？",
+    "keywords": [
+      "上下文工程",
+      "Agent",
+      "上下文长度",
+      "信息筛选"
+    ],
+    "role": "大模型算法工程师",
+    "category": "上下文工程",
+    "level": "",
+    "difficulty": "深入",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:LofiSu/LLM-NoteBook",
+    "license": "MIT",
+    "doc": "大模型应用开发路线"
+  },
+  {
+    "question": "资料里单独列了 LLMOps 相关的仓库，而不只是模型训练本身。请谈谈：一个大模型应用从能跑通的 demo 走到线上稳定服务，除了模型效果之外，还需要在哪些环节上做工程化建设？",
+    "keywords": [
+      "LLMOps",
+      "线上服务",
+      "监控与迭代"
+    ],
+    "role": "大模型算法工程师",
+    "category": "工程化",
+    "level": "",
+    "difficulty": "进阶",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:LofiSu/LLM-NoteBook",
+    "license": "MIT",
+    "doc": "大模型应用开发路线"
+  },
+  {
+    "question": "不使用 KV-Cache 时，模型每生成一个新词都要对之前所有已生成的词做注意力。请解释：为什么生成长度越长，后面每一步的计算负担会越重？这种重复主要发生在哪个环节？",
+    "keywords": [
+      "自回归生成",
+      "注意力计算",
+      "重复计算",
+      "长序列"
+    ],
+    "role": "大模型算法工程师",
+    "category": "计算复杂度",
+    "level": "",
+    "difficulty": "基础",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:LofiSu/LLM-NoteBook",
+    "license": "MIT",
+    "doc": "KV-Cache"
+  },
+  {
+    "question": "如果目标只是避免重复计算，为什么不把每一步的注意力输出直接缓存下来，下一步接着用？请从后续新词的 Query 如何与历史信息交互的角度，说明为什么缓存历史位置的 Key 和 Value 更合适。",
+    "keywords": [
+      "注意力输出",
+      "Key",
+      "Value",
+      "Query"
+    ],
+    "role": "大模型算法工程师",
+    "category": "缓存设计",
+    "level": "",
+    "difficulty": "进阶",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:LofiSu/LLM-NoteBook",
+    "license": "MIT",
+    "doc": "KV-Cache"
+  },
+  {
+    "question": "启用 KV-Cache 后，生成每个新词时仍然要让当前 Query 和缓存中的全部历史 Key、Value 做注意力计算。既然如此，它到底省掉了哪一部分重复计算？为什么这部分能省，而当前这一步的注意力交互仍然不能省？",
+    "keywords": [
+      "重复计算",
+      "增量推理",
+      "注意力",
+      "缓存复用"
+    ],
+    "role": "大模型算法工程师",
+    "category": "计算优化",
+    "level": "",
+    "difficulty": "进阶",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:LofiSu/LLM-NoteBook",
+    "license": "MIT",
+    "doc": "KV-Cache"
+  },
+  {
+    "question": "假设一个实现只在输入初始上下文时建立了缓存，但每生成一个新词后忘了把该词对应的 Key、Value 追加进去。接下来继续生成时，模型会缺失什么信息？这会对后续的注意力计算和生成结果造成什么影响？",
+    "keywords": [
+      "缓存更新",
+      "追加",
+      "注意力",
+      "推理流程"
+    ],
+    "role": "大模型算法工程师",
+    "category": "工程实现",
+    "level": "",
+    "difficulty": "进阶",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:LofiSu/LLM-NoteBook",
+    "license": "MIT",
+    "doc": "KV-Cache"
+  },
+  {
+    "question": "资料把“减少内存占用”列为 KV-Cache 的优点，但缓存本身需要保存历史所有位置的 Key 和 Value，而且每生成一个词还要继续追加。请结合缓存条目随生成长度增加这一点，谈谈你对这项技术资源取舍的理解：它主要节省的是什么，又可能带来什么新的内存压力？",
+    "keywords": [
+      "空间换时间",
+      "内存压力",
+      "长序列",
+      "缓存增长"
+    ],
+    "role": "大模型算法工程师",
+    "category": "资源权衡",
+    "level": "",
+    "difficulty": "深入",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:LofiSu/LLM-NoteBook",
+    "license": "MIT",
+    "doc": "KV-Cache"
+  },
+  {
+    "question": "和常见的“把整份数据按完整键存起来”的缓存相比，前缀缓存的命中条件和取用方式有什么本质区别？这种只存一部分的做法为什么能更快返回结果，同时又为什么可能返回偏离本次请求预期的内容？",
+    "keywords": [
+      "前缀缓存",
+      "命中条件",
+      "缓存粒度"
+    ],
+    "role": "大模型算法工程师",
+    "category": "缓存",
+    "level": "",
+    "difficulty": "基础",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:LofiSu/LLM-NoteBook",
+    "license": "MIT",
+    "doc": "前缀缓存"
+  },
+  {
+    "question": "准备为一批资源做前缀缓存时，前缀取多长是个取舍：取得太短、取得太长各会带来什么后果？你会根据哪些实际情况来决定前缀切分的粒度？",
+    "keywords": [
+      "前缀粒度",
+      "命中率",
+      "取舍"
+    ],
+    "role": "大模型算法工程师",
+    "category": "缓存",
+    "level": "",
+    "difficulty": "进阶",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:LofiSu/LLM-NoteBook",
+    "license": "MIT",
+    "doc": "前缀缓存"
+  },
+  {
+    "question": "数据库里缓存了以某个字段前缀（比如以“abc”开头）的查询结果。现在先后来了两个查询，前缀相同但后续条件不同，能否直接复用同一份缓存？判断能否复用前，需要先确认哪些前提？",
+    "keywords": [
+      "查询缓存",
+      "前缀匹配",
+      "结果复用"
+    ],
+    "role": "大模型算法工程师",
+    "category": "缓存",
+    "level": "",
+    "difficulty": "进阶",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:LofiSu/LLM-NoteBook",
+    "license": "MIT",
+    "doc": "前缀缓存"
+  },
+  {
+    "question": "假设某个前缀下对应的数据或处理逻辑发生了变化（例如原来写在配置里的路由处理函数被改掉了）。此时缓存里那条前缀记录该怎么处理？请说明几种可行的失效策略以及各自的代价。",
+    "keywords": [
+      "缓存失效",
+      "一致性",
+      "路由缓存"
+    ],
+    "role": "大模型算法工程师",
+    "category": "缓存",
+    "level": "",
+    "difficulty": "深入",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:LofiSu/LLM-NoteBook",
+    "license": "MIT",
+    "doc": "前缀缓存"
+  },
+  {
+    "question": "一个系统里共享同一前缀的条目非常多、层次也很深。如果把它们都以前缀形式缓存起来，收益和内存开销分别体现在哪里？你在什么情况下会判断“不值得缓存”，而选择直接回到底层存储去查？",
+    "keywords": [
+      "内存开销",
+      "收益评估",
+      "缓存决策"
+    ],
+    "role": "大模型算法工程师",
+    "category": "缓存",
+    "level": "",
+    "difficulty": "基础",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:LofiSu/LLM-NoteBook",
+    "license": "MIT",
+    "doc": "前缀缓存"
+  }
+]

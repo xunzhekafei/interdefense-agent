@@ -1,0 +1,719 @@
+[
+  {
+    "question": "数据工程师的工作处在数据产生的地方和数据被使用的地方之间，你觉得这一段里最容易被忽视、但一出问题影响最大的环节是什么？为什么？",
+    "keywords": [
+      "管道",
+      "可靠性",
+      "数据消费",
+      "端到端"
+    ],
+    "role": "数据工程师",
+    "category": "角色与职责",
+    "level": "",
+    "difficulty": "基础",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:sarangambekar1997/data-engineering-handbook",
+    "license": "MIT",
+    "doc": "de-concepts"
+  },
+  {
+    "question": "业务系统的库和给分析用的数仓，面对的工作负载很不一样。为什么把业务数据搬进数仓时通常要重新设计表结构，而不是把源库的表直接照搬过去？",
+    "keywords": [
+      "OLTP",
+      "OLAP",
+      "规范化",
+      "星型模型"
+    ],
+    "role": "数据工程师",
+    "category": "数据建模",
+    "level": "",
+    "difficulty": "进阶",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:sarangambekar1997/data-engineering-handbook",
+    "license": "MIT",
+    "doc": "de-concepts"
+  },
+  {
+    "question": "很多管道会把数据分成原始层和加工后的成品层来存放。保留原始层、再逐层加工，相比一上来就直接加工出结果，好处主要体现在哪里？",
+    "keywords": [
+      "分层",
+      "原始层",
+      "可追溯",
+      "加工"
+    ],
+    "role": "数据工程师",
+    "category": "数据架构",
+    "level": "",
+    "difficulty": "进阶",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:sarangambekar1997/data-engineering-handbook",
+    "license": "MIT",
+    "doc": "de-concepts"
+  },
+  {
+    "question": "两份报表对同一个指标报出的数字对不上，你会按什么思路一步步把差异定位到源头？",
+    "keywords": [
+      "根因排查",
+      "数据血缘",
+      "对账",
+      "分层"
+    ],
+    "role": "数据工程师",
+    "category": "数据质量",
+    "level": "",
+    "difficulty": "深入",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:sarangambekar1997/data-engineering-handbook",
+    "license": "MIT",
+    "doc": "de-concepts"
+  },
+  {
+    "question": "一条定时从外部 API 拉数据的管道，因为上游改了返回结构而失败。除了把它修好，你还会做哪些事情避免同类问题再次发生？",
+    "keywords": [
+      "Schema 变更",
+      "告警",
+      "契约",
+      "管道修复"
+    ],
+    "role": "数据工程师",
+    "category": "可靠性",
+    "level": "",
+    "difficulty": "进阶",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:sarangambekar1997/data-engineering-handbook",
+    "license": "MIT",
+    "doc": "de-concepts"
+  },
+  {
+    "question": "团队既要每天产出报表，又要做实时告警。有人提议用 Lambda 架构同时维护批处理和流处理两条链路，也有人倾向 Kappa 架构只保留流处理、靠重放日志来补历史数据。你会怎么权衡这两种方案，选择时最关键的约束是什么？",
+    "keywords": [
+      "Lambda架构",
+      "Kappa架构",
+      "日志重放",
+      "架构取舍"
+    ],
+    "role": "数据工程师",
+    "category": "架构",
+    "level": "",
+    "difficulty": "进阶",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:sarangambekar1997/data-engineering-handbook",
+    "license": "MIT",
+    "doc": "de-concepts"
+  },
+  {
+    "question": "在数据湖里采用读时定义结构，和在数据仓库里采用写时定义结构，分别把结构约束和校验成本放在了什么环节？这对下游使用数据的人有什么影响？",
+    "keywords": [
+      "schema-on-read",
+      "schema-on-write",
+      "数据湖",
+      "数据仓库"
+    ],
+    "role": "数据工程师",
+    "category": "存储",
+    "level": "",
+    "difficulty": "基础",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:sarangambekar1997/data-engineering-handbook",
+    "license": "MIT",
+    "doc": "de-concepts"
+  },
+  {
+    "question": "湖仓里的 Bronze、Silver、Gold 三层各自解决什么问题？如果跳过 Silver 直接从原始层做业务聚合，会带来哪些风险？",
+    "keywords": [
+      "Medallion架构",
+      "分层建模",
+      "数据清洗",
+      "原始层"
+    ],
+    "role": "数据工程师",
+    "category": "数据建模",
+    "level": "",
+    "difficulty": "进阶",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:sarangambekar1997/data-engineering-handbook",
+    "license": "MIT",
+    "doc": "de-concepts"
+  },
+  {
+    "question": "列式存储为什么在分析型查询里通常比行式存储更快、压缩率也更高？在什么访问模式下反而应该选行式存储？",
+    "keywords": [
+      "列式存储",
+      "行式存储",
+      "压缩",
+      "分析查询"
+    ],
+    "role": "数据工程师",
+    "category": "存储",
+    "level": "",
+    "difficulty": "基础",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:sarangambekar1997/data-engineering-handbook",
+    "license": "MIT",
+    "doc": "de-concepts"
+  },
+  {
+    "question": "设计分析型数据集市时，事实表和维度表通常怎么划分？为什么分析场景更偏向星型模型，而不是把表拆得很细的范式化设计？",
+    "keywords": [
+      "星型模型",
+      "事实表",
+      "维度表",
+      "范式化"
+    ],
+    "role": "数据工程师",
+    "category": "数据建模",
+    "level": "",
+    "difficulty": "基础",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:sarangambekar1997/data-engineering-handbook",
+    "license": "MIT",
+    "doc": "de-concepts"
+  },
+  {
+    "question": "在数据仓库建模时，星型模型和雪花模型主要差别在哪里？为什么做分析查询时通常更偏向星型模型，而雪花模型在什么情况下仍有价值？",
+    "keywords": [
+      "星型模型",
+      "雪花模型",
+      "查询性能",
+      "存储"
+    ],
+    "role": "数据工程师",
+    "category": "数据建模",
+    "level": "",
+    "difficulty": "进阶",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:sarangambekar1997/data-engineering-handbook",
+    "license": "MIT",
+    "doc": "de-concepts"
+  },
+  {
+    "question": "如果要记录一个订单从下单、发货到签收的完整流转过程，并且希望随着状态推进不断更新同一条记录，更适合用哪种事实表？为什么它和按事件逐条记录的事实表不一样？",
+    "keywords": [
+      "累积快照",
+      "事务事实表",
+      "流程状态"
+    ],
+    "role": "数据工程师",
+    "category": "事实表",
+    "level": "",
+    "difficulty": "进阶",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:sarangambekar1997/data-engineering-handbook",
+    "license": "MIT",
+    "doc": "de-concepts"
+  },
+  {
+    "question": "客户从一个城市搬到另一个城市后，如果业务既想保留历史地址、又想支持按某个时间点还原当时的城市，你会怎么设计维度表？这种设计相比直接覆盖旧值或只保留上一个值，主要代价是什么？",
+    "keywords": [
+      "SCD Type 2",
+      "历史追溯",
+      "生效日期"
+    ],
+    "role": "数据工程师",
+    "category": "数据建模",
+    "level": "",
+    "difficulty": "进阶",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:sarangambekar1997/data-engineering-handbook",
+    "license": "MIT",
+    "doc": "de-concepts"
+  },
+  {
+    "question": "规范化能减少冗余并避免更新异常，但分析场景里又常常主动做反规范化。请结合 OLTP 和 OLAP 的不同诉求，说明为什么这两种场景会做出相反的取舍。",
+    "keywords": [
+      "规范化",
+      "反规范化",
+      "OLTP",
+      "OLAP"
+    ],
+    "role": "数据工程师",
+    "category": "数据建模",
+    "level": "",
+    "difficulty": "基础",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:sarangambekar1997/data-engineering-handbook",
+    "license": "MIT",
+    "doc": "de-concepts"
+  },
+  {
+    "question": "在数据湖里用 Parquet 存放分析数据，当查询只涉及少数几列并且带有过滤条件时，为什么通常比读取 CSV 更省 IO？请从文件组织方式的角度解释。",
+    "keywords": [
+      "Parquet",
+      "列式存储",
+      "列裁剪",
+      "谓词下推"
+    ],
+    "role": "数据工程师",
+    "category": "存储",
+    "level": "",
+    "difficulty": "进阶",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:sarangambekar1997/data-engineering-handbook",
+    "license": "MIT",
+    "doc": "de-concepts"
+  },
+  {
+    "question": "在 ETL 和 ELT 之间做选择时，你会考虑哪些因素？能不能举一个必须把转换放在写入数据仓库之前的场景，并说明原因？",
+    "keywords": [
+      "ETL",
+      "ELT",
+      "PII 脱敏",
+      "数仓算力"
+    ],
+    "role": "数据工程师",
+    "category": "数据集成",
+    "level": "",
+    "difficulty": "进阶",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:sarangambekar1997/data-engineering-handbook",
+    "license": "MIT",
+    "doc": "de-concepts"
+  },
+  {
+    "question": "一条流水线任务失败后需要重跑，你会怎样设计写入逻辑，才能保证执行多次和执行一次的结果一致？请说明具体做法。",
+    "keywords": [
+      "幂等",
+      "重跑",
+      "事务",
+      "upsert"
+    ],
+    "role": "数据工程师",
+    "category": "处理",
+    "level": "",
+    "difficulty": "进阶",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:sarangambekar1997/data-engineering-handbook",
+    "license": "MIT",
+    "doc": "de-concepts"
+  },
+  {
+    "question": "基于 updated_at 这类水位列做增量加载有什么前提和局限？CDC 相比它又是怎么绕过这些问题的？",
+    "keywords": [
+      "增量加载",
+      "水位列",
+      "CDC",
+      "事务日志"
+    ],
+    "role": "数据工程师",
+    "category": "数据集成",
+    "level": "",
+    "difficulty": "进阶",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:sarangambekar1997/data-engineering-handbook",
+    "license": "MIT",
+    "doc": "de-concepts"
+  },
+  {
+    "question": "为 Parquet 文件挑选压缩算法时，你会如何在速度和压缩比之间权衡？为什么可切分性在 Parquet 内部不像在普通文件上那么关键？",
+    "keywords": [
+      "压缩算法",
+      "Snappy",
+      "ZSTD",
+      "可切分"
+    ],
+    "role": "数据工程师",
+    "category": "存储",
+    "level": "",
+    "difficulty": "进阶",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:sarangambekar1997/data-engineering-handbook",
+    "license": "MIT",
+    "doc": "de-concepts"
+  },
+  {
+    "question": "一张按日期分区的表，查询某一天的数据为什么不需要扫描全部历史数据？设计分区键时要注意什么，才能让这种跳过真正生效？",
+    "keywords": [
+      "分区",
+      "分区裁剪",
+      "查询性能"
+    ],
+    "role": "数据工程师",
+    "category": "数据建模",
+    "level": "",
+    "difficulty": "基础",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:sarangambekar1997/data-engineering-handbook",
+    "license": "MIT",
+    "doc": "de-concepts"
+  },
+  {
+    "question": "在按日期分区的表上，查询时只带日期条件和不带日期条件，扫描的数据量差别很大。请解释分区是怎么让查询少读数据的，以及你在为一张新表选择分区列时会考虑哪些因素？",
+    "keywords": [
+      "分区裁剪",
+      "分区列",
+      "查询过滤",
+      "目录扫描"
+    ],
+    "role": "数据工程师",
+    "category": "分区",
+    "level": "",
+    "difficulty": "基础",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:sarangambekar1997/data-engineering-handbook",
+    "license": "MIT",
+    "doc": "de-concepts"
+  },
+  {
+    "question": "有人为了加速查询，把一张事件表按小时再加用户 ID 做成了成千上万个很小的分区，结果用起来反而更慢。请分析过度分区会带来哪些额外开销，并且你会怎么权衡分区的粒度？",
+    "keywords": [
+      "过度分区",
+      "元数据开销",
+      "分区粒度",
+      "小文件"
+    ],
+    "role": "数据工程师",
+    "category": "分区",
+    "level": "",
+    "difficulty": "进阶",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:sarangambekar1997/data-engineering-handbook",
+    "license": "MIT",
+    "doc": "de-concepts"
+  },
+  {
+    "question": "分区和聚簇都能减少查询扫描的数据量，它们各自剪掉的粒度有什么不同？在什么情况下你会把两者叠加使用？",
+    "keywords": [
+      "分区",
+      "聚簇",
+      "块跳过",
+      "SORTKEY/ZORDER"
+    ],
+    "role": "数据工程师",
+    "category": "存储",
+    "level": "",
+    "difficulty": "进阶",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:sarangambekar1997/data-engineering-handbook",
+    "license": "MIT",
+    "doc": "de-concepts"
+  },
+  {
+    "question": "数据质量通常从完整性、准确性、一致性、及时性、唯一性几个维度衡量。假如现在要为一套订单数据设计校验，你会怎么针对这些维度分别设计检查手段，并如何判断哪一类异常更应该触发告警？",
+    "keywords": [
+      "数据质量维度",
+      "校验规则",
+      "告警",
+      "新鲜度"
+    ],
+    "role": "数据工程师",
+    "category": "质量",
+    "level": "",
+    "difficulty": "进阶",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:sarangambekar1997/data-engineering-handbook",
+    "license": "MIT",
+    "doc": "de-concepts"
+  },
+  {
+    "question": "原始订单表里同一个订单会因多次更新出现多条记录，你需要只保留每个订单最新的一条。请讲一下思路，以及写这类去重逻辑时容易踩的坑，比如同一时间戳出现并列或者排序字段选错会怎样？",
+    "keywords": [
+      "去重",
+      "窗口函数",
+      "ROW_NUMBER",
+      "更新时间"
+    ],
+    "role": "数据工程师",
+    "category": "处理",
+    "level": "",
+    "difficulty": "进阶",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:sarangambekar1997/data-engineering-handbook",
+    "license": "MIT",
+    "doc": "de-concepts"
+  },
+  {
+    "question": "在 Kafka 里，一个消费者组能获得的并行处理能力上限由什么决定？如果组里的消费者数量超过了主题的分区数，多出来的消费者会怎样？这对我们规划消费能力有什么实际启发？",
+    "keywords": [
+      "消费者组",
+      "分区",
+      "并行度",
+      "水平扩展"
+    ],
+    "role": "数据工程师",
+    "category": "消息队列",
+    "level": "",
+    "difficulty": "基础",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:sarangambekar1997/data-engineering-handbook",
+    "license": "MIT",
+    "doc": "de-concepts"
+  },
+  {
+    "question": "消费者通过提交 offset 来记录自己的读取进度。如果业务处理逻辑和 offset 提交的先后顺序不同，消费者重启后可能分别出现什么后果？你会怎么安排这两步？",
+    "keywords": [
+      "offset 提交",
+      "重启恢复",
+      "消息丢失",
+      "重复消费"
+    ],
+    "role": "数据工程师",
+    "category": "可靠性",
+    "level": "",
+    "difficulty": "进阶",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:sarangambekar1997/data-engineering-handbook",
+    "license": "MIT",
+    "doc": "de-concepts"
+  },
+  {
+    "question": "一条下单事件因为网络延迟，晚了几个小时才到达流处理作业。如果统计报表按处理时间而不是事件时间计算，数字会怎样失真？为什么在回放历史数据时这个问题会更明显？",
+    "keywords": [
+      "事件时间",
+      "处理时间",
+      "消费延迟",
+      "数据回放"
+    ],
+    "role": "数据工程师",
+    "category": "流处理",
+    "level": "",
+    "difficulty": "进阶",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:sarangambekar1997/data-engineering-handbook",
+    "license": "MIT",
+    "doc": "de-concepts"
+  },
+  {
+    "question": "不少生产系统选择“至少一次投递 + 消费端幂等”，而不是追求端到端的恰好一次。这种取舍背后的原因是什么？消费端一般需要做什么来承受重复消息？",
+    "keywords": [
+      "投递语义",
+      "幂等消费",
+      "去重",
+      "恰好一次"
+    ],
+    "role": "数据工程师",
+    "category": "可靠性",
+    "level": "",
+    "difficulty": "深入",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:sarangambekar1997/data-engineering-handbook",
+    "license": "MIT",
+    "doc": "de-concepts"
+  },
+  {
+    "question": "如果要统计“用户从进入到离开期间的行为汇总”，而用户会在一段时间活跃后长时间空闲，再重新活跃，你会选择哪种时间窗口？为什么固定长度的窗口在这种情况下不太合适？",
+    "keywords": [
+      "会话窗口",
+      "窗口划分",
+      "空闲间隔",
+      "流聚合"
+    ],
+    "role": "数据工程师",
+    "category": "流处理",
+    "level": "",
+    "difficulty": "进阶",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:sarangambekar1997/data-engineering-handbook",
+    "license": "MIT",
+    "doc": "de-concepts"
+  },
+  {
+    "question": "团队现在用一堆 shell 脚本配合 cron 来跑数据任务，有人说换成编排器（orchestrator）是必要的。除了“任务依赖”之外，编排器还解决了这类 cron 方案里的哪些实际问题？请结合一个具体场景谈谈你的理解。",
+    "keywords": [
+      "编排器",
+      "依赖管理",
+      "重试",
+      "可观测性"
+    ],
+    "role": "数据工程师",
+    "category": "调度",
+    "level": "",
+    "difficulty": "基础",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:sarangambekar1997/data-engineering-handbook",
+    "license": "MIT",
+    "doc": "de-concepts"
+  },
+  {
+    "question": "在一个 DAG 里，每个任务都要求是幂等的（idempotent）。为什么幂等性对数据处理管道这么关键？如果某个任务不幂等，会引发什么后果，你通常怎么检查或保证它？",
+    "keywords": [
+      "幂等性",
+      "重跑",
+      "DAG",
+      "任务设计"
+    ],
+    "role": "数据工程师",
+    "category": "调度",
+    "level": "",
+    "difficulty": "进阶",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:sarangambekar1997/data-engineering-handbook",
+    "license": "MIT",
+    "doc": "de-concepts"
+  },
+  {
+    "question": "用 Airflow 按天调度跑 pipeline 时，覆盖 3 月 15 日那一天的日运行实际上是在 3 月 16 日才触发的，而且 Airflow 2 和 3 对 logical_date 的默认含义还不一样。为什么调度系统要采用“区间结束后才运行”这种设计？在实际写任务时你会怎么处理才能不被日期语义搞错？",
+    "keywords": [
+      "数据区间",
+      "logical_date",
+      "Airflow",
+      "时间语义"
+    ],
+    "role": "数据工程师",
+    "category": "调度",
+    "level": "",
+    "difficulty": "深入",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:sarangambekar1997/data-engineering-handbook",
+    "license": "MIT",
+    "doc": "de-concepts"
+  },
+  {
+    "question": "业务方要求对过去三个月的历史数据重跑一遍，以应用一个新写的转换逻辑。要让这次回填（backfill）安全可靠，你的管道需要满足哪些前提条件？如果其中某一条不满足，你会怎么补救？",
+    "keywords": [
+      "回填",
+      "参数化",
+      "幂等性",
+      "历史数据"
+    ],
+    "role": "数据工程师",
+    "category": "调度",
+    "level": "",
+    "difficulty": "进阶",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:sarangambekar1997/data-engineering-handbook",
+    "license": "MIT",
+    "doc": "de-concepts"
+  },
+  {
+    "question": "面对一个数据转换需求，你会在 Spark、dbt、Flink 和 Pandas 之间怎么选？请从数据规模、处理方式、延迟要求和团队使用习惯几个角度说明你的判断依据。",
+    "keywords": [
+      "工具选型",
+      "批处理",
+      "流处理",
+      "数据规模"
+    ],
+    "role": "数据工程师",
+    "category": "处理",
+    "level": "",
+    "difficulty": "基础",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:sarangambekar1997/data-engineering-handbook",
+    "license": "MIT",
+    "doc": "de-concepts"
+  },
+  {
+    "question": "假设你要把业务库里的数据同步到分析平台，一部分表只需要每天定时拉取全量或增量快照，另一部分表则希望下游能尽快感知到每一次插入、更新和删除。你会怎样划分这两类需求？分别会考虑哪些同步工具，理由是什么？",
+    "keywords": [
+      "CDC",
+      "Kafka",
+      "Debezium",
+      "批式采集"
+    ],
+    "role": "数据工程师",
+    "category": "数据接入",
+    "level": "",
+    "difficulty": "基础",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:sarangambekar1997/data-engineering-handbook",
+    "license": "MIT",
+    "doc": "de-concepts"
+  },
+  {
+    "question": "在对象存储上建设数据湖时，如果团队的大部分场景是频繁的增量更新和记录级的修正，为什么 Hudi 常被优先考虑？它在存储格式层面解决了普通文件存储的什么短板？",
+    "keywords": [
+      "数据湖",
+      "Hudi",
+      "Upsert",
+      "CDC"
+    ],
+    "role": "数据工程师",
+    "category": "存储",
+    "level": "",
+    "difficulty": "进阶",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:sarangambekar1997/data-engineering-handbook",
+    "license": "MIT",
+    "doc": "de-concepts"
+  },
+  {
+    "question": "在 Bronze/Silver/Gold 分层中，Bronze 层强调原始数据落地后不再修改。这样做在后续重跑、修数、追溯问题时会带来什么好处？如果为了“顺便清洗干净”而直接在 Bronze 层做加工，会破坏什么？",
+    "keywords": [
+      "Bronze 层",
+      "原始数据",
+      "可重处理",
+      "分层架构"
+    ],
+    "role": "数据工程师",
+    "category": "数据建模",
+    "level": "",
+    "difficulty": "基础",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:sarangambekar1997/data-engineering-handbook",
+    "license": "MIT",
+    "doc": "de-concepts"
+  },
+  {
+    "question": "Airflow、Prefect 和 Dagster 都能做工作流编排，但 Dagster 强调以数据资产为中心，而不是以任务为中心。什么样的团队或场景会更受益于这种视角？它在开发和观测上带来的差异体现在哪里？",
+    "keywords": [
+      "编排",
+      "Dagster",
+      "数据资产",
+      "Airflow"
+    ],
+    "role": "数据工程师",
+    "category": "调度",
+    "level": "",
+    "difficulty": "进阶",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:sarangambekar1997/data-engineering-handbook",
+    "license": "MIT",
+    "doc": "de-concepts"
+  },
+  {
+    "question": "当你需要联合查询分布在多个数据源里的数据时，Trino 这类查询引擎的价值是不用先把数据搬运到一起。什么样的场景适合这种联邦查询方式，什么情况下反而应该先把数据集成进数仓再查？",
+    "keywords": [
+      "Trino",
+      "联邦查询",
+      "数据集成",
+      "数仓"
+    ],
+    "role": "数据工程师",
+    "category": "查询",
+    "level": "",
+    "difficulty": "进阶",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:sarangambekar1997/data-engineering-handbook",
+    "license": "MIT",
+    "doc": "de-concepts"
+  }
+]

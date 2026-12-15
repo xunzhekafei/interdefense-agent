@@ -1,0 +1,1059 @@
+[
+  {
+    "question": "资料里的简单工厂用静态方法接收类型字符串创建对象。如果之后要新增一种形状，需要改动哪些地方？想让新增产品时不必再修改工厂内部的分发代码，可以往哪些方向调整？",
+    "keywords": [
+      "简单工厂",
+      "类型分发",
+      "扩展性"
+    ],
+    "role": "PHP 工程师",
+    "category": "设计模式",
+    "level": "",
+    "difficulty": "进阶",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:ag-sanjjeev/PHP-Notes",
+    "license": "MIT",
+    "doc": "design-patterns"
+  },
+  {
+    "question": "资料中的客户端代码仍然直接传入 \"circle\" 这样的类型字符串，之后才拿到对象。这样封装创建过程后，客户端与具体实现之间到底解除了哪一层依赖，又仍然保留了哪些依赖？",
+    "keywords": [
+      "解耦",
+      "客户端依赖",
+      "创建过程封装"
+    ],
+    "role": "PHP 工程师",
+    "category": "设计模式",
+    "level": "",
+    "difficulty": "进阶",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:ag-sanjjeev/PHP-Notes",
+    "license": "MIT",
+    "doc": "design-patterns"
+  },
+  {
+    "question": "工厂把创建实例的细节集中到一处后，在单元测试里有什么好处？如果工厂提供的是静态方法，测试时想把真实实现替换掉会遇到什么麻烦？",
+    "keywords": [
+      "可测试性",
+      "静态方法",
+      "mock"
+    ],
+    "role": "PHP 工程师",
+    "category": "可测试性",
+    "level": "",
+    "difficulty": "深入",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:ag-sanjjeev/PHP-Notes",
+    "license": "MIT",
+    "doc": "design-patterns"
+  },
+  {
+    "question": "抽象工厂的例子中，同一个工厂会同时创建按钮和文本框。为什么这两个产品要由同一个工厂成对产出，而不是为按钮和文本框分别建立独立工厂？",
+    "keywords": [
+      "抽象工厂",
+      "产品族",
+      "界面一致性"
+    ],
+    "role": "PHP 工程师",
+    "category": "设计模式",
+    "level": "",
+    "difficulty": "进阶",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:ag-sanjjeev/PHP-Notes",
+    "license": "MIT",
+    "doc": "design-patterns"
+  },
+  {
+    "question": "转换器模式让两个本来不兼容的接口能一起工作。这个中间层具体承担了哪些转换职责？相比直接去改原来两个接口，在什么情况下更适合引入适配器？",
+    "keywords": [
+      "结构型",
+      "接口适配",
+      "兼容性"
+    ],
+    "role": "PHP 工程师",
+    "category": "设计模式",
+    "level": "",
+    "difficulty": "进阶",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:ag-sanjjeev/PHP-Notes",
+    "license": "MIT",
+    "doc": "design-patterns"
+  },
+  {
+    "question": "在一个仍在使用旧数据格式的遗留系统上做改造，新业务需要按统一的新格式消费数据。为什么通常选择引入适配器，而不是直接改动旧类或让新代码去调用旧方法？",
+    "keywords": [
+      "适配器模式",
+      "遗留系统",
+      "第三方兼容",
+      "开放封闭"
+    ],
+    "role": "PHP 工程师",
+    "category": "设计模式",
+    "level": "",
+    "difficulty": "基础",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:ag-sanjjeev/PHP-Notes",
+    "license": "MIT",
+    "doc": "design-patterns"
+  },
+  {
+    "question": "适配器类里往往只做“取旧数据、转新格式、返回”这一件事。把转换逻辑都放在适配器里，相比散落在业务调用方，对后续维护有什么影响？",
+    "keywords": [
+      "职责隔离",
+      "适配器",
+      "可维护性",
+      "模块化"
+    ],
+    "role": "PHP 工程师",
+    "category": "设计模式",
+    "level": "",
+    "difficulty": "进阶",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:ag-sanjjeev/PHP-Notes",
+    "license": "MIT",
+    "doc": "design-patterns"
+  },
+  {
+    "question": "购物车结算时需要依次叠加折扣、税费、运费等多种计算。为什么用装饰器可以按需组合这些功能，而用继承体系实现会难以扩展？",
+    "keywords": [
+      "装饰器模式",
+      "动态组合",
+      "继承爆炸",
+      "结算计算"
+    ],
+    "role": "PHP 工程师",
+    "category": "设计模式",
+    "level": "",
+    "difficulty": "进阶",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:ag-sanjjeev/PHP-Notes",
+    "license": "MIT",
+    "doc": "design-patterns"
+  },
+  {
+    "question": "装饰器中每个具体装饰者既实现同一个接口、又持有该接口的对象，这个“包装自己人”的结构为什么是它能层层叠加功能的关键？调用时整条链是怎样执行的？",
+    "keywords": [
+      "装饰器模式",
+      "接口一致",
+      "对象包装",
+      "递归调用"
+    ],
+    "role": "PHP 工程师",
+    "category": "设计模式",
+    "level": "",
+    "difficulty": "深入",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:ag-sanjjeev/PHP-Notes",
+    "license": "MIT",
+    "doc": "design-patterns"
+  },
+  {
+    "question": "在结算的例子中，折扣按当前金额的百分比计算，而运费是后续加上的。装饰器链上各层的先后顺序会带来什么影响？实际开发中你会如何控制或约束这种顺序依赖？",
+    "keywords": [
+      "装饰器模式",
+      "顺序依赖",
+      "金额计算",
+      "设计约束"
+    ],
+    "role": "PHP 工程师",
+    "category": "设计模式",
+    "level": "",
+    "difficulty": "深入",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:ag-sanjjeev/PHP-Notes",
+    "license": "MIT",
+    "doc": "design-patterns"
+  },
+  {
+    "question": "装饰器类为什么要和被包装的对象实现同一个接口？如果装饰器不实现这个接口，多层包装时会出现什么问题？",
+    "keywords": [
+      "装饰器模式",
+      "接口一致性",
+      "多层包装",
+      "多态"
+    ],
+    "role": "PHP 工程师",
+    "category": "设计模式",
+    "level": "",
+    "difficulty": "进阶",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:ag-sanjjeev/PHP-Notes",
+    "license": "MIT",
+    "doc": "design-patterns"
+  },
+  {
+    "question": "当需要给对象叠加多种可选行为时，用装饰器逐层包装与用继承派生子类相比，各自会带来什么代价？什么情况下你更倾向使用装饰器？",
+    "keywords": [
+      "装饰器",
+      "继承",
+      "组合",
+      "类膨胀"
+    ],
+    "role": "PHP 工程师",
+    "category": "设计模式",
+    "level": "",
+    "difficulty": "进阶",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:ag-sanjjeev/PHP-Notes",
+    "license": "MIT",
+    "doc": "design-patterns"
+  },
+  {
+    "question": "在结算示例中，先包装折扣再包装配送费，如果把这两层装饰器的包装顺序对调，最终价格可能发生什么变化？这体现了装饰器链的什么特性？",
+    "keywords": [
+      "装饰器链",
+      "包装顺序",
+      "行为叠加",
+      "价格计算"
+    ],
+    "role": "PHP 工程师",
+    "category": "设计模式",
+    "level": "",
+    "difficulty": "进阶",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:ag-sanjjeev/PHP-Notes",
+    "license": "MIT",
+    "doc": "design-patterns"
+  },
+  {
+    "question": "门面模式把多个子系统的调用收拢到一个简化接口后面，这与业务代码中直接依次调用各个子系统相比，主要解决了什么问题？",
+    "keywords": [
+      "门面模式",
+      "子系统",
+      "复杂度封装",
+      "解耦"
+    ],
+    "role": "PHP 工程师",
+    "category": "设计模式",
+    "level": "",
+    "difficulty": "基础",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:ag-sanjjeev/PHP-Notes",
+    "license": "MIT",
+    "doc": "design-patterns"
+  },
+  {
+    "question": "如果用门面隐藏了子系统，但某个调用方又需要绕过门面使用底层系统的特殊能力，这种情况下你会如何权衡封装与灵活性？",
+    "keywords": [
+      "门面模式",
+      "封装",
+      "灵活性",
+      "子系统访问"
+    ],
+    "role": "PHP 工程师",
+    "category": "设计模式",
+    "level": "",
+    "difficulty": "深入",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:ag-sanjjeev/PHP-Notes",
+    "license": "MIT",
+    "doc": "design-patterns"
+  },
+  {
+    "question": "在业务代码里直接依次调用多个子系统类，会带来哪些耦合问题？Facade 是如何用单一入口把这些复杂性挡在上层的？",
+    "keywords": [
+      "Facade",
+      "子系统",
+      "解耦",
+      "单一入口"
+    ],
+    "role": "PHP 工程师",
+    "category": "设计模式",
+    "level": "",
+    "difficulty": "基础",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:ag-sanjjeev/PHP-Notes",
+    "license": "MIT",
+    "doc": "design-patterns"
+  },
+  {
+    "question": "既然 Facade 能简化调用，为什么仍不建议把大量业务逻辑都写进 Facade 中？你会根据什么标准来判断 Facade 的职责边界？",
+    "keywords": [
+      "Facade",
+      "职责边界",
+      "可维护性"
+    ],
+    "role": "PHP 工程师",
+    "category": "设计模式",
+    "level": "",
+    "difficulty": "进阶",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:ag-sanjjeev/PHP-Notes",
+    "license": "MIT",
+    "doc": "design-patterns"
+  },
+  {
+    "question": "运费计算如果要支持标准、加急、次日达三种方式，用 if/else 或 switch 集中处理会有什么问题？Strategy 模式是如何把这类变化的算法组织成一个可互换的家族？",
+    "keywords": [
+      "Strategy",
+      "算法族",
+      "可替换",
+      "条件分支"
+    ],
+    "role": "PHP 工程师",
+    "category": "设计模式",
+    "level": "",
+    "difficulty": "基础",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:ag-sanjjeev/PHP-Notes",
+    "license": "MIT",
+    "doc": "design-patterns"
+  },
+  {
+    "question": "订单对象持有策略接口并通过 setter 在运行时切换策略，这里为什么由客户端注入策略，而不是在订单内部自行决定使用哪个策略？如果同一订单对象被反复切换策略，策略类本身的设计需要注意什么？",
+    "keywords": [
+      "Context",
+      "委托",
+      "策略切换",
+      "无状态"
+    ],
+    "role": "PHP 工程师",
+    "category": "设计模式",
+    "level": "",
+    "difficulty": "进阶",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:ag-sanjjeev/PHP-Notes",
+    "license": "MIT",
+    "doc": "design-patterns"
+  },
+  {
+    "question": "策略接口的方法签名一旦固定为重量和距离两个参数，后续运费规则需要引入体积、地区、时效等更多因素时，应该如何演进接口，才能避免每个具体策略都被迫改动？",
+    "keywords": [
+      "接口设计",
+      "参数对象",
+      "演进性",
+      "Strategy"
+    ],
+    "role": "PHP 工程师",
+    "category": "设计模式",
+    "level": "",
+    "difficulty": "深入",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:ag-sanjjeev/PHP-Notes",
+    "license": "MIT",
+    "doc": "design-patterns"
+  },
+  {
+    "question": "策略模式强调可以在不修改已有类的情况下新增策略。要让这一点在 PHP 代码里真正成立，调用策略的代码需要依赖什么？请结合一个业务场景说明你会怎样组织接口和具体策略，使新增策略时不必改动现有类。",
+    "keywords": [
+      "策略模式",
+      "扩展性",
+      "抽象",
+      "调用方"
+    ],
+    "role": "PHP 工程师",
+    "category": "设计模式",
+    "level": "",
+    "difficulty": "进阶",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:ag-sanjjeev/PHP-Notes",
+    "license": "MIT",
+    "doc": "design-patterns"
+  },
+  {
+    "question": "命令模式把一次请求封装成对象，这样做主要解决了什么问题？请用文本编辑器中复制、粘贴的例子，说明请求发起的地方和真正执行动作的代码是如何分开的。",
+    "keywords": [
+      "命令模式",
+      "请求封装",
+      "解耦",
+      "调用者"
+    ],
+    "role": "PHP 工程师",
+    "category": "设计模式",
+    "level": "",
+    "difficulty": "基础",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:ag-sanjjeev/PHP-Notes",
+    "license": "MIT",
+    "doc": "design-patterns"
+  },
+  {
+    "question": "在 PHP 实现的命令模式中，Command 接口和 TextEditor 这个 Invoker 各自承担什么职责？如果 TextEditor 内部直接判断并调用具体命令，与通过 executeCommand(Command $command) 接收命令对象相比，会有什么不同？",
+    "keywords": [
+      "命令模式",
+      "Invoker",
+      "接口",
+      "职责分离"
+    ],
+    "role": "PHP 工程师",
+    "category": "设计模式",
+    "level": "",
+    "difficulty": "进阶",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:ag-sanjjeev/PHP-Notes",
+    "license": "MIT",
+    "doc": "design-patterns"
+  },
+  {
+    "question": "如果文本编辑器要新增一个“剪切”命令，怎样设计才能做到不修改 TextEditor 这个调用者？请说明命令模式支持这种扩展的原因，并谈谈命令种类变多后这种设计可能带来的取舍。",
+    "keywords": [
+      "命令模式",
+      "扩展性",
+      "Invoker",
+      "取舍"
+    ],
+    "role": "PHP 工程师",
+    "category": "设计模式",
+    "level": "",
+    "difficulty": "进阶",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:ag-sanjjeev/PHP-Notes",
+    "license": "MIT",
+    "doc": "design-patterns"
+  },
+  {
+    "question": "策略模式和命令模式都提到可以独立测试，但两者封装的重点不同。请对比说明：策略模式中可复用的单元是什么，命令模式中被封装成对象的又是什么，以及这种差异对测试方式有什么影响。",
+    "keywords": [
+      "策略模式",
+      "命令模式",
+      "可测试性",
+      "封装"
+    ],
+    "role": "PHP 工程师",
+    "category": "设计模式",
+    "level": "",
+    "difficulty": "深入",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:ag-sanjjeev/PHP-Notes",
+    "license": "MIT",
+    "doc": "design-patterns"
+  },
+  {
+    "question": "在给对象动态增加日志、缓存或权限校验这类行为时，装饰器模式和继承各有什么代价？你会根据什么来判断该用装饰器而不是继续派生子类？",
+    "keywords": [
+      "装饰器",
+      "继承",
+      "动态扩展",
+      "耦合"
+    ],
+    "role": "PHP 工程师",
+    "category": "设计模式",
+    "level": "",
+    "difficulty": "进阶",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:ag-sanjjeev/PHP-Notes",
+    "license": "MIT",
+    "doc": "design-patterns"
+  },
+  {
+    "question": "对接遗留系统或第三方库时，适配器模式能解决接口不兼容的问题；但在什么情况下引入适配器反而是在掩盖设计问题？你如何判断这个适配层该不该加？",
+    "keywords": [
+      "适配器",
+      "接口兼容",
+      "遗留系统",
+      "抽象边界"
+    ],
+    "role": "PHP 工程师",
+    "category": "设计模式",
+    "level": "",
+    "difficulty": "进阶",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:ag-sanjjeev/PHP-Notes",
+    "license": "MIT",
+    "doc": "design-patterns"
+  },
+  {
+    "question": "策略模式把同一任务的不同算法封装成可替换的对象，和直接写 if/else 分支相比，它的优势和代价分别是什么？",
+    "keywords": [
+      "策略模式",
+      "算法替换",
+      "分支逻辑",
+      "可维护性"
+    ],
+    "role": "PHP 工程师",
+    "category": "设计模式",
+    "level": "",
+    "difficulty": "基础",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:ag-sanjjeev/PHP-Notes",
+    "license": "MIT",
+    "doc": "design-patterns"
+  },
+  {
+    "question": "命令模式把一次请求封装成对象之后，为什么更容易支持撤销重做和命令排队？这种封装会带来哪些额外成本？",
+    "keywords": [
+      "命令模式",
+      "请求封装",
+      "撤销重做",
+      "解耦"
+    ],
+    "role": "PHP 工程师",
+    "category": "设计模式",
+    "level": "",
+    "difficulty": "进阶",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:ag-sanjjeev/PHP-Notes",
+    "license": "MIT",
+    "doc": "design-patterns"
+  },
+  {
+    "question": "单例模式适合日志、配置、数据库连接这类场景，但它提供的全局访问点会带来哪些问题？在什么情况下你宁愿不使用单例？",
+    "keywords": [
+      "单例模式",
+      "全局访问点",
+      "可测试性",
+      "耦合"
+    ],
+    "role": "PHP 工程师",
+    "category": "设计模式",
+    "level": "",
+    "difficulty": "基础",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:ag-sanjjeev/PHP-Notes",
+    "license": "MIT",
+    "doc": "design-patterns"
+  },
+  {
+    "question": "在向数据库写入用户提交的数据时，为什么推荐使用预编译语句和参数化查询，而不是先把用户输入拼进 SQL 字符串再执行？请结合 SQL 注入的成因说明。",
+    "keywords": [
+      "SQL注入",
+      "预编译",
+      "参数化查询"
+    ],
+    "role": "PHP 工程师",
+    "category": "安全",
+    "level": "",
+    "difficulty": "基础",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:ag-sanjjeev/PHP-Notes",
+    "license": "MIT",
+    "doc": "security-best-practices"
+  },
+  {
+    "question": "防御 XSS 时，为什么强调在把数据输出到页面前进行转义，比如使用 htmlspecialchars()，而不是只在接收用户输入时做过滤？这两者分别能防住什么、漏掉什么？",
+    "keywords": [
+      "XSS",
+      "输出转义",
+      "htmlspecialchars"
+    ],
+    "role": "PHP 工程师",
+    "category": "安全",
+    "level": "",
+    "difficulty": "进阶",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:ag-sanjjeev/PHP-Notes",
+    "license": "MIT",
+    "doc": "security-best-practices"
+  },
+  {
+    "question": "CSRF 和 XSS 都发生在浏览器与 Web 应用之间，但它们让攻击者达到目的的方式有什么本质不同？请分别说明攻击者利用了什么，以及最终可能造成什么后果。",
+    "keywords": [
+      "CSRF",
+      "XSS",
+      "攻击原理"
+    ],
+    "role": "PHP 工程师",
+    "category": "安全",
+    "level": "",
+    "difficulty": "基础",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:ag-sanjjeev/PHP-Notes",
+    "license": "MIT",
+    "doc": "security-best-practices"
+  },
+  {
+    "question": "如果应用的会话 ID 可以被预测，或者会话长期不过期，会带来什么风险？从生成会话 ID 和设置过期时间两方面谈谈如何降低会话劫持风险。",
+    "keywords": [
+      "会话劫持",
+      "会话ID",
+      "过期策略"
+    ],
+    "role": "PHP 工程师",
+    "category": "安全",
+    "level": "",
+    "difficulty": "进阶",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:ag-sanjjeev/PHP-Notes",
+    "license": "MIT",
+    "doc": "security-best-practices"
+  },
+  {
+    "question": "处理用户上传文件时，为什么不能只检查文件类型和大小就放心保存？请从文件名处理和存储目录选择两方面说明还需要注意什么。",
+    "keywords": [
+      "文件上传",
+      "文件名清洗",
+      "存储目录"
+    ],
+    "role": "PHP 工程师",
+    "category": "安全",
+    "level": "",
+    "difficulty": "进阶",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:ag-sanjjeev/PHP-Notes",
+    "license": "MIT",
+    "doc": "security-best-practices"
+  },
+  {
+    "question": "资料里把“校验用户输入”和“净化用户输入”分开来讲。请解释这两件事各自要解决什么问题，为什么通常要先校验再净化，顺序颠倒可能带来什么后果？",
+    "keywords": [
+      "输入校验",
+      "净化",
+      "处理时机"
+    ],
+    "role": "PHP 工程师",
+    "category": "安全",
+    "level": "",
+    "difficulty": "进阶",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:ag-sanjjeev/PHP-Notes",
+    "license": "MIT",
+    "doc": "security-best-practices"
+  },
+  {
+    "question": "资料建议给每个密码在哈希前加一段随机盐。如果所有用户共用同一个固定的盐，或者干脆不加盐，攻击者能利用什么条件提高破解效率？为什么强调“每个密码都要有独立的随机盐”？",
+    "keywords": [
+      "加盐",
+      "随机盐",
+      "密码安全"
+    ],
+    "role": "PHP 工程师",
+    "category": "密码存储",
+    "level": "",
+    "difficulty": "进阶",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:ag-sanjjeev/PHP-Notes",
+    "license": "MIT",
+    "doc": "security-best-practices"
+  },
+  {
+    "question": "资料提到要选用“强的密码哈希算法”，而不是随便找一个哈希函数存密码。从抵抗离线暴力破解的角度看，算法强度在这里起什么作用？使用弱哈希保存密码，在数据库泄露后会给系统带来什么风险？",
+    "keywords": [
+      "哈希算法",
+      "暴力破解",
+      "密码存储"
+    ],
+    "role": "PHP 工程师",
+    "category": "密码存储",
+    "level": "",
+    "difficulty": "基础",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:ag-sanjjeev/PHP-Notes",
+    "license": "MIT",
+    "doc": "security-best-practices"
+  },
+  {
+    "question": "资料把输入校验、输出转义、预编译查询、会话管理等措施并列给出。为什么这些措施之间不能互相替代：比如做了输入校验，也不能省掉输出转义？请说明各自防护的边界在哪里。",
+    "keywords": [
+      "纵深防御",
+      "职责边界",
+      "防护层次"
+    ],
+    "role": "PHP 工程师",
+    "category": "安全",
+    "level": "",
+    "difficulty": "深入",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:ag-sanjjeev/PHP-Notes",
+    "license": "MIT",
+    "doc": "security-best-practices"
+  },
+  {
+    "question": "资料的最后一条强调要定期做安全审计，并及时更新软件、安装安全补丁。为什么安全不能作为项目上线前的一次性检查项？请从漏洞暴露面和依赖组件变化的角度，谈谈持续审计与补丁更新对线上系统的意义。",
+    "keywords": [
+      "安全审计",
+      "补丁更新",
+      "持续维护"
+    ],
+    "role": "PHP 工程师",
+    "category": "安全",
+    "level": "",
+    "difficulty": "基础",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:ag-sanjjeev/PHP-Notes",
+    "license": "MIT",
+    "doc": "security-best-practices"
+  },
+  {
+    "question": "输出缓存和页面缓存都在缓存最终输出，但一个偏脚本输出、一个偏渲染后的 HTML。面对一个大部分内容稳定、局部区块更新频繁的页面，你会怎样判断该缓存哪一层、缓存粒度怎么切，才能既减少重复计算又不至于频繁失效？",
+    "keywords": [
+      "输出缓存",
+      "页面缓存",
+      "缓存粒度",
+      "失效"
+    ],
+    "role": "PHP 工程师",
+    "category": "缓存",
+    "level": "",
+    "difficulty": "基础",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:ag-sanjjeev/PHP-Notes",
+    "license": "MIT",
+    "doc": "performance-optimization"
+  },
+  {
+    "question": "资料提到数据库查询缓存可以用数据库视图，也可以用 Redis、Memcached 这类外部工具。对于反复出现的相同查询，这两类方案分别把缓存放在哪一侧？在数据一致性和部署条件之间，你会如何做选型取舍？",
+    "keywords": [
+      "数据库缓存",
+      "Redis",
+      "Memcached",
+      "一致性"
+    ],
+    "role": "PHP 工程师",
+    "category": "存储",
+    "level": "",
+    "difficulty": "进阶",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:ag-sanjjeev/PHP-Notes",
+    "license": "MIT",
+    "doc": "performance-optimization"
+  },
+  {
+    "question": "处理大批量数据时，资料建议循环中能使用 yield 就尽量使用。用生成器逐条产出，相比先把结果全部装进数组再遍历，省掉的主要是什么开销？这种做法又会牺牲哪些便利，什么场景下反而不适合？",
+    "keywords": [
+      "yield",
+      "生成器",
+      "内存",
+      "惰性求值"
+    ],
+    "role": "PHP 工程师",
+    "category": "代码优化",
+    "level": "",
+    "difficulty": "进阶",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:ag-sanjjeev/PHP-Notes",
+    "license": "MIT",
+    "doc": "performance-optimization"
+  },
+  {
+    "question": "把多个 CSS、JavaScript 文件合并成一个文件，或用 CSS 雪碧图把多张小图合成一张，共同目的都是减少 HTTP 请求。但把所有资源都合并成一个大文件一定更好吗？你会从哪些角度权衡减少请求数带来的收益和合并带来的副作用？",
+    "keywords": [
+      "HTTP请求",
+      "文件合并",
+      "雪碧图",
+      "权衡"
+    ],
+    "role": "PHP 工程师",
+    "category": "传输优化",
+    "level": "",
+    "difficulty": "进阶",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:ag-sanjjeev/PHP-Notes",
+    "license": "MIT",
+    "doc": "performance-optimization"
+  },
+  {
+    "question": "资料把遵循 PSR 标准放在代码优化部分，但代码规范本身并不会直接让程序跑得更快。它优化的到底是什么？在团队里，你会怎样看待规范建设和算法、缓存这类直接性能优化之间的关系？",
+    "keywords": [
+      "PSR",
+      "代码规范",
+      "可维护性",
+      "性能优化"
+    ],
+    "role": "PHP 工程师",
+    "category": "代码质量",
+    "level": "",
+    "difficulty": "基础",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:ag-sanjjeev/PHP-Notes",
+    "license": "MIT",
+    "doc": "performance-optimization"
+  },
+  {
+    "question": "连接数据库时，示例里 MySQLi 是判断连接错误后直接 die，PDO 则是开启异常模式后用 try/catch 捕获。这两种失败处理方式在程序控制流上有什么不同？什么样的项目场景下你会更倾向其中一种？",
+    "keywords": [
+      "PDO",
+      "MySQLi",
+      "异常处理",
+      "连接失败"
+    ],
+    "role": "PHP 工程师",
+    "category": "错误处理",
+    "level": "",
+    "difficulty": "进阶",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:ag-sanjjeev/PHP-Notes",
+    "license": "MIT",
+    "doc": "php-mysql-integration"
+  },
+  {
+    "question": "两个连接示例在失败时都直接把底层错误信息输出到页面上。把这些细节暴露给访问者会带来什么问题？在实际项目里，你会怎样区分“开发者需要看到的错误”和“用户应该看到的内容”？",
+    "keywords": [
+      "错误信息",
+      "信息泄露",
+      "生产环境"
+    ],
+    "role": "PHP 工程师",
+    "category": "安全",
+    "level": "",
+    "difficulty": "进阶",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:ag-sanjjeev/PHP-Notes",
+    "license": "MIT",
+    "doc": "php-mysql-integration"
+  },
+  {
+    "question": "取查询结果时，一个示例是逐行读取、在循环里边取边输出，另一个示例是一次性把全部行取回数组再遍历。这两种方式在内存占用和处理时机上有什么区别，各自更适合什么规模的查询？",
+    "keywords": [
+      "结果集",
+      "内存",
+      "fetchAll",
+      "逐行读取"
+    ],
+    "role": "PHP 工程师",
+    "category": "数据处理",
+    "level": "",
+    "difficulty": "进阶",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:ag-sanjjeev/PHP-Notes",
+    "license": "MIT",
+    "doc": "php-mysql-integration"
+  },
+  {
+    "question": "MySQLi 示例在脚本末尾显式关闭了连接，PDO 示例里没有。PHP 脚本中数据库连接的生命周期是怎样的？在什么情况下你会觉得有必要主动关闭连接，而不是等脚本结束？",
+    "keywords": [
+      "连接生命周期",
+      "资源释放",
+      "连接关闭"
+    ],
+    "role": "PHP 工程师",
+    "category": "连接管理",
+    "level": "",
+    "difficulty": "基础",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:ag-sanjjeev/PHP-Notes",
+    "license": "MIT",
+    "doc": "php-mysql-integration"
+  },
+  {
+    "question": "资料在解释为什么 PHP 常用 MySQL 时，提到了活跃的社区、易学易用、开源可定制、性能和安全等方面。如果让你在一个真实项目里评估这套技术组合是否合适，你会怎样用这些维度去权衡，而不会只看其中一条？",
+    "keywords": [
+      "MySQL",
+      "技术选型",
+      "权衡"
+    ],
+    "role": "PHP 工程师",
+    "category": "技术选型",
+    "level": "",
+    "difficulty": "基础",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:ag-sanjjeev/PHP-Notes",
+    "license": "MIT",
+    "doc": "php-mysql-integration"
+  },
+  {
+    "question": "在一段 PHP 代码中首次使用某个尚未定义的类时，自动加载是在什么时机被触发的？它把原本需要在文件开头写的加载语句省掉之后，为什么对类、接口数量很多的大型项目尤其有价值？",
+    "keywords": [
+      "自动加载",
+      "触发时机",
+      "按需加载",
+      "大型应用"
+    ],
+    "role": "PHP 工程师",
+    "category": "加载机制",
+    "level": "",
+    "difficulty": "基础",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:ag-sanjjeev/PHP-Notes",
+    "license": "MIT",
+    "doc": "autoload-in-php"
+  },
+  {
+    "question": "当类名里带有命名空间时，自动加载回调需要把类名转换成文件路径。为什么反斜杠不能原样拿去拼文件路径，而要先转换成分隔符？如果漏掉这一步，自动加载会在查找文件时表现出什么问题？",
+    "keywords": [
+      "命名空间",
+      "路径映射",
+      "分隔符"
+    ],
+    "role": "PHP 工程师",
+    "category": "命名空间",
+    "level": "",
+    "difficulty": "基础",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:ag-sanjjeev/PHP-Notes",
+    "license": "MIT",
+    "doc": "autoload-in-php"
+  },
+  {
+    "question": "自动加载器本质上是用类名去推一个文件名，再判断该文件是否存在。这种做法的前提是类名与文件位置必须遵循同一套约定。如果团队里有人的类名和文件命名对不上，问题会在什么时候暴露、以什么形式出现？这对团队制定命名规范有什么启示？",
+    "keywords": [
+      "命名约定",
+      "文件查找",
+      "排错"
+    ],
+    "role": "PHP 工程师",
+    "category": "约定与排查",
+    "level": "",
+    "difficulty": "进阶",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:ag-sanjjeev/PHP-Notes",
+    "license": "MIT",
+    "doc": "autoload-in-php"
+  },
+  {
+    "question": "资料里给出两种回调写法：一种是把命名空间中的分隔符替换后按类名找文件，另一种是把查找范围限定在某个固定目录下。如果一个项目里既有带命名空间的类，又有专门放在某个目录下的类，你会怎样划分和组织这些自动加载逻辑，避免把所有路径规则都塞进一个回调里？",
+    "keywords": [
+      "目录映射",
+      "回调设计",
+      "可维护性"
+    ],
+    "role": "PHP 工程师",
+    "category": "工程组织",
+    "level": "",
+    "difficulty": "进阶",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:ag-sanjjeev/PHP-Notes",
+    "license": "MIT",
+    "doc": "autoload-in-php"
+  },
+  {
+    "question": "自动加载是在类真正被使用时才去找文件并加载，而不是在入口处一次性把所有类文件都引进来。对于大型应用，这种按需加载在什么情况下收益最明显？同时它会带来哪些需要提前接受的代价或限制？",
+    "keywords": [
+      "按需加载",
+      "启动开销",
+      "性能取舍"
+    ],
+    "role": "PHP 工程师",
+    "category": "性能取舍",
+    "level": "",
+    "difficulty": "深入",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:ag-sanjjeev/PHP-Notes",
+    "license": "MIT",
+    "doc": "autoload-in-php"
+  },
+  {
+    "question": "在一个 PHP 项目里，过去是把第三方库的源码直接复制进项目、再手写一堆 require 引入。现在改用 Composer 在 composer.json 里声明依赖，从你作为维护者的角度看，这种做法在依赖管理和类加载两方面分别解决了哪些过去很难处理的问题？",
+    "keywords": [
+      "Composer",
+      "composer.json",
+      "依赖声明",
+      "自动加载"
+    ],
+    "role": "PHP 工程师",
+    "category": "依赖管理",
+    "level": "",
+    "difficulty": "基础",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:ag-sanjjeev/PHP-Notes",
+    "license": "MIT",
+    "doc": "composer"
+  },
+  {
+    "question": "项目部署到一台新机器时，有人建议直接执行 composer update 把依赖拉下来。composer install 和 composer update 对依赖版本的处理方式有什么不同？在依赖已经由 composer.json 明确声明的场景里，为什么发布前更倾向于用 install，而不是随手 update？",
+    "keywords": [
+      "composer install",
+      "composer update",
+      "版本",
+      "部署"
+    ],
+    "role": "PHP 工程师",
+    "category": "依赖管理",
+    "level": "",
+    "difficulty": "进阶",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:ag-sanjjeev/PHP-Notes",
+    "license": "MIT",
+    "doc": "composer"
+  },
+  {
+    "question": "Composer 生成的自动加载器让代码里不再到处写 require 或 include。结合 PSR-4 这种自动加载约定，说说为什么采用统一的目录与命名约定后，类文件该放在哪里、如何加载会变得更可预测，这对多人协作的项目结构意味着什么？",
+    "keywords": [
+      "自动加载",
+      "PSR-4",
+      "命名空间",
+      "项目结构"
+    ],
+    "role": "PHP 工程师",
+    "category": "自动加载",
+    "level": "",
+    "difficulty": "进阶",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:ag-sanjjeev/PHP-Notes",
+    "license": "MIT",
+    "doc": "composer"
+  },
+  {
+    "question": "想以某个已有的包为骨架快速起一个新项目，而不是从空目录开始逐个添加依赖。composer create-project 适用的场景是什么？它和先用 composer init 再逐个 composer require 依赖的方式相比，适合解决的问题有什么不同？",
+    "keywords": [
+      "create-project",
+      "项目初始化",
+      "模板",
+      "Composer"
+    ],
+    "role": "PHP 工程师",
+    "category": "框架",
+    "level": "",
+    "difficulty": "基础",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:ag-sanjjeev/PHP-Notes",
+    "license": "MIT",
+    "doc": "composer"
+  },
+  {
+    "question": "Composer 号称能处理库与库之间复杂的依赖关系，保证兼容性。当项目里多个依赖各自又依赖不同版本的公共库时，为什么不能简单地一路 composer update 到最新版了事？作为开发者，面对这类版本约束冲突时你会如何判断和取舍？",
+    "keywords": [
+      "依赖关系",
+      "兼容性",
+      "版本冲突",
+      "update"
+    ],
+    "role": "PHP 工程师",
+    "category": "依赖管理",
+    "level": "",
+    "difficulty": "深入",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:ag-sanjjeev/PHP-Notes",
+    "license": "MIT",
+    "doc": "composer"
+  }
+]
