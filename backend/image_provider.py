@@ -32,7 +32,7 @@ DEFAULT_BASE_URLS = {
 }
 DEFAULT_MODELS = {
     "zhipu": "cogview-3-flash",
-    "ark": "doubao-seedream-3-0-t2i-250415",
+    "ark": "doubao-seedream-5-0-flash-260915",
     "siliconflow": "Kwai-Kolors/Kolors",
     "openai_compatible": "gpt-image-1",
 }
@@ -227,7 +227,8 @@ def generate(prompt: str, size: str | None = None) -> bytes:
         payload = {"model": model, "prompt": text, "size": chosen_size}
     elif provider == "ark":
         payload = {"model": model, "prompt": text, "size": chosen_size,
-                   "response_format": "url", "watermark": False}
+                   "output_format": "jpeg", "response_format": "url",
+                   "watermark": False}
     elif provider == "siliconflow":
         payload = {"model": model, "prompt": text, "image_size": chosen_size,
                    "batch_size": 1}
