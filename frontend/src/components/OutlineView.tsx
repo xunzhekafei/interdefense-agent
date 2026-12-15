@@ -66,7 +66,7 @@ export default function OutlineView({
   const patch = (changes: Partial<OutlineSlide>) => patchAt(index, changes);
 
   const emptyImage = (): SlideImage => ({
-    source: "ai", prompt: "", focus: "", asset_id: "", position: "side", alt: "",
+    source: "ai", prompt: "", focus: "", labels: "", asset_id: "", position: "side", alt: "",
   });
 
   const updateImage = (changes: Partial<SlideImage>) => {
@@ -90,6 +90,7 @@ export default function OutlineView({
         position: base.position,
         focus: base.focus ?? "",
         layout: slide.layout ?? "bullets",
+        labels: base.labels ?? "",
       });
       const current = outlineRef.current.slides[target]?.image ?? base;
       patchAt(target, {
@@ -97,6 +98,7 @@ export default function OutlineView({
           ...current,
           prompt: result.prompt,
           alt: result.alt || current.alt || slide.heading,
+          labels: result.labels ?? current.labels ?? base.labels ?? "",
         },
       });
       if (result.configured === false) {
@@ -431,7 +433,18 @@ export default function OutlineView({
                       />
                     </label>
                     <label>
-                      图片描述 <span className="optional">可修改后再生成；画面里不要文字，信息交给要点表达</span>
+                      图中文字 <span className="optional">选填；每行或用顿号写短标签，留空时生成描述会自动提炼 2–4 个</span>
+                      <textarea
+                        value={image.labels ?? ""}
+                        onChange={(e) => updateImage({ labels: e.target.value })}
+                        rows={2}
+                        maxLength={200}
+                        placeholder="例如：数字麦、Wi-Fi驱动、屏幕触摸、按键自启"
+                        disabled={imageBusy === "prompt" || imageBusy === "generate"}
+                      />
+                    </label>
+                    <label>
+                      图片描述 <span className="optional">可修改后再生成；文字按「图中文字」逐字写入画面，其余区域不放文字</span>
                       <textarea
                         value={image.prompt ?? ""}
                         onChange={(e) => updateImage({ prompt: e.target.value })}

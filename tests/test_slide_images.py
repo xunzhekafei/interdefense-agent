@@ -192,3 +192,16 @@ def test_volc_visual_signer_and_response_parsing(monkeypatch):
     monkeypatch.setattr(image_provider.urllib.request, "urlopen",
                         lambda request, timeout=0: FakeResponse())
     assert image_provider.generate("测试画面", "1280x720") == b"fake-image-bytes"
+
+
+def test_image_prompt_with_labels_requires_exact_text(tmp_path):
+    with TestClient(create_app(tmp_path, FakeAgent(), recognizer=None)) as client:
+        response = client.post("/api/slides/image-prompt", json={
+            "heading": "技术难点", "bullets": ["数字麦", "Wi-Fi 驱动", "屏幕触摸", "按键自启"],
+            "labels": "数字麦、Wi-Fi驱动、屏幕触摸、按键自启",
+        })
+        assert response.status_code == 200
+        body = response.json()
+        assert body["labels"] == "数字麦、Wi-Fi驱动、屏幕触摸、按键自启"
+        assert "必须清晰、准确、逐字出现" in body["prompt"]
+        assert "数字麦、Wi-Fi驱动、屏幕触摸、按键自启" in body["prompt"]

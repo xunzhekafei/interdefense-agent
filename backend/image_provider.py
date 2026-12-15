@@ -98,9 +98,18 @@ STYLE_HINTS = {
 }
 
 
+def label_rule(labels: str) -> str:
+    """把图中要出现的短标签变成固定的提示词约束；没有标签时要求无字。"""
+    text = " ".join(str(labels or "").split()).strip()
+    if text:
+        return (f"\n画面中必须清晰、准确、逐字出现以下中文文字（短标签，不要改字、不要缺字）："
+                f"{text}。除这些文字外，画面中不要出现其他文字、字母、数字、logo、水印或边框。")
+    return "\n画面中不要出现任何文字、字母、数字、logo、水印或边框。"
+
+
 def fallback_image_prompt(heading: str, bullets=None, theme: str = "",
                           position: str = "side", focus: str = "",
-                          layout: str = "") -> dict:
+                          layout: str = "", labels: str = "") -> dict:
     """模型不可用时的提示词兜底：把本页标题和要点拼成一段可用的描述。"""
     heading = str(heading or "").strip()
     points = [str(item or "").strip() for item in (bullets or []) if str(item or "").strip()]
@@ -111,11 +120,12 @@ def fallback_image_prompt(heading: str, bullets=None, theme: str = "",
     composition = ("16:9 横幅构图，主体偏右，左侧留出文字空间"
                    if position != "full" else "16:9 横幅构图，主体居中，四周留白")
     extra = f"用户特别希望表现：{str(focus).strip()}。" if str(focus or "").strip() else ""
+    labels_text = " ".join(str(labels or "").split()).strip()[:120]
     prompt = (f"{subject}。{detail + '。' if detail else ''}{extra}"
               f"按本页实际内容设计画面主体，配色参考：{style}。{composition}。"
-              "画面中不要出现任何文字、字母、数字、logo、水印或边框；"
-              "不要出现真实人物正脸和可识别的注册商标。")
-    return {"prompt": prompt[:800], "alt": subject[:120]}
+              "不要出现真实人物正脸和可识别的注册商标。"
+              + label_rule(labels_text))
+    return {"prompt": prompt[:800], "alt": subject[:120], "labels": labels_text}
 
 
 def _timeout() -> int:

@@ -451,7 +451,7 @@ npm run format
 | `AUTH_SECRET` | 登录 cookie 的签名密钥；不设时自动生成 `.web-data/auth_secret` |
 | `AUTH_TTL_DAYS` | 登录有效期，默认 7 天 |
 | PPT 大纲历史 | 生成大纲时自动保存为一条记录（含版式、配图草稿与提示词）；左侧「PPT 记录」可重新打开继续编辑、删除；编辑内容约 0.8 秒自动保存，按账号隔离，管理员可看全部；大纲引用的配图资产不会被过期清理误删 |
-| PPT 配图 | 大纲页每页可选配图（默认关闭）：位置（右侧插图 / 整页背景）、AI 生成（可先生成并修改提示词，`IMAGE_PROVIDER`）或上传自己的图片；资产按账号鉴权、按日配额；`side`/`full` 两种版式接入预览与导出。未配置生图服务时提示未配置，不影响原有 PPT 功能 |
+| PPT 配图 | 大纲页每页可选配图（默认关闭）：位置（右侧插图 / 整页背景）、AI 生成（可先生成并修改提示词、填写图中短标签，`IMAGE_PROVIDER`）或上传自己的图片；资产按账号鉴权、按日配额；`side`/`full` 两种版式接入预览与导出。未配置生图服务时提示未配置，不影响原有 PPT 功能 |
 | 并发与配额 | `TURN_MAX_CONCURRENT=8`（同时问答）、`REPORT_MAX_CONCURRENT=2`（同时报告）、`TRANSCRIBE_MAX_CONCURRENT=1`（同时转写）、`SLIDES_PREVIEW_MAX_CONCURRENT=1`（同时预览）；每个账号/邀请码每天最多 10 份报告、10 份 PPT（`DAILY_REPORT_LIMIT` / `DAILY_SLIDES_LIMIT`） |
 | 评审账号 | `.web-data/auth.json`，用 `python -m backend.auth add <用户名>` 创建。**没有这个文件时默认不启用登录** |
 | `ADMIN_USERS` | 能查看全部场次的账号，逗号分隔；试用者（邀请码）只能看到自己的记录 |

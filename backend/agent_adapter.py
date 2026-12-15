@@ -12,7 +12,7 @@ from script_units import render as render_units
 
 from .interview_memory import enabled as memory_enabled
 from .interview_memory import render as render_memory
-from .image_provider import fallback_image_prompt
+from .image_provider import fallback_image_prompt, label_rule
 from .interview_memory import update as update_memory_state
 from .slides import OUTLINE_SCHEMA, build_prompt as build_slides_prompt
 
@@ -32,8 +32,9 @@ IMAGE_PROMPT_SCHEMA = {
     "properties": {
         "prompt": {"type": "string"},
         "alt": {"type": "string"},
+        "labels": {"type": "string"},
     },
-    "required": ["prompt", "alt"],
+    "required": ["prompt", "alt", "labels"],
 }
 
 SUMMARY_SCHEMA = {
@@ -380,12 +381,13 @@ class InterviewAgent:
             return None
 
     def image_prompt(self, heading, bullets=None, note="", theme="", position="side",
-                     focus="", layout=""):
+                     focus="", layout="", labels=""):
         """根据一页 PPT 的文字生成配图提示词；失败时退回本地模板。"""
         heading = str(heading or "").strip()
         points = [str(item or "").strip() for item in (bullets or []) if str(item or "").strip()]
         note_text = str(note or "").strip()
         focus_text = str(focus or "").strip()
+        labels_text = str(labels or "").strip()[:120]
         theme_name = {"classic": "经典深绿", "paper": "学术简约", "mono": "黑白极简",
                       "warm": "暖色汇报", "neon": "科技霓虹", "blue": "科技蓝",
                       "red": "中国红"}.get(str(theme or "").strip().lower(), str(theme or "classic"))
@@ -393,16 +395,23 @@ class InterviewAgent:
             agent = self._runtime()
             prompt = (
                 "你在为答辩/汇报 PPT 的一页设计一张配图。请根据下面的页面内容，"
-                "写一段直接交给文生图模型的中文提示词，并给出一句无障碍替代文本 alt。\n"
+                "写一段直接交给文生图模型的中文画面描述 prompt、一句无障碍替代文本 alt，"
+                "以及需要在画面里出现的短标签 labels。\n"
                 "先想清楚这一页想传达什么，再决定画面：\n"
                 "- 如果这一页是多个技术难点/多个模块并列（例如四块卡片），画面要用几个具体、"
                 "可区分的小场景或小模块把这几件事分别表现出来，而不是只画一块泛泛的电路板或光效；\n"
                 "- 如果这一页是流程、时间线或对比，按流程/对比关系组织画面，不要用通用科技背景凑数；\n"
                 "- 如果这一页是成果、数据或概念，优先用对应的真实物件、场景或简洁概念插画。\n"
                 "要求：画面主体必须来自本页的具体内容，不要把要点简单换成关键词后套用「科技感」模板；"
-                "只描述主体、场景、风格、构图和配色，不要在画面里安排文字、字母、数字、logo、水印或边框；"
                 "不要把页面要点逐条画成图表；不要出现真实人物正脸或可识别的注册商标；"
                 "主题只决定配色和质感，不要因为主题叫「科技霓虹」就默认画霓虹电路板。\n"
+                "labels 规则：给画面里的关键对象配 2–4 个简短中文标签（每个不超过 8 个字，"
+                "用顿号「、」分隔），内容必须直接来自本页要点；如果这页不适合在画面上放文字，"
+                "labels 返回空字符串。不要写长句、段落或说明文字。"
+                + (f"\n用户指定的图中文字（必须原样使用，不能增删改）：{labels_text}"
+                   if labels_text else "\n用户没有指定图中文字，请自动从本页要点提炼 2–4 个短标签。")
+                + "\nprompt 只描述画面主体、场景、风格、构图和配色；画面里的文字由后端根据 labels "
+                "统一追加约束，prompt 里不要重复写文字要求。\n"
                 f"页面标题：{heading}\n要点：{'；'.join(points[:5]) or '无'}\n"
                 f"备注：{note_text[:150] or '无'}\n版式：{layout or '未指定'}；"
                 f"主题：{theme_name}；"
@@ -413,13 +422,17 @@ class InterviewAgent:
                 prompt, IMAGE_PROMPT_SCHEMA, "image-prompt",
                 {"agents": 0, "tokens": 0}, api_client=_web_client(agent))
             if isinstance(data, dict) and str(data.get("prompt") or "").strip():
+                chosen_labels = labels_text or " ".join(str(data.get("labels") or "").split())[:120]
+                base_prompt = str(data["prompt"]).strip()
                 return {
-                    "prompt": str(data["prompt"]).strip()[:800],
+                    "prompt": (base_prompt + label_rule(chosen_labels)).strip()[:800],
                     "alt": (str(data.get("alt") or "").strip() or heading)[:120],
+                    "labels": chosen_labels,
                 }
         except Exception:
             logger.exception("配图提示词生成失败，改用模板")
-        return fallback_image_prompt(heading, points, theme, position, focus_text, layout)
+        return fallback_image_prompt(heading, points, theme, position, focus_text,
+                                     layout, labels_text)
 
     def report(self, session, emit, cancel, directory: Path):
         agent = self._runtime()

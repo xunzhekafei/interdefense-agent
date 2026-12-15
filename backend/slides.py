@@ -139,6 +139,7 @@ def _normalize_image(value, allow_draft: bool = False):
         "source": source,
         "prompt": _text(value.get("prompt"), 800),
         "focus": _text(value.get("focus"), 300),
+        "labels": _text(value.get("labels"), 200),
         "asset_id": asset_id,
         "position": position,
         "alt": _text(value.get("alt"), 120),

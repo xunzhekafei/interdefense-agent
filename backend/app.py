@@ -174,6 +174,7 @@ class ImagePromptInput(BaseModel):
     position: Literal["side", "full"] = "side"
     focus: str = Field(default="", max_length=300)
     layout: str = Field(default="", max_length=30)
+    labels: str = Field(default="", max_length=200)
 
 
 class ImageGenerateInput(BaseModel):
@@ -658,21 +659,22 @@ def create_app(directory=None, adapter=None, recognizer=_AUTO):
         if method is not None:
             try:
                 result = method(body.heading, bullets, body.note, body.theme,
-                                body.position, body.focus, body.layout)
+                                body.position, body.focus, body.layout, body.labels)
             except Exception:
                 logger.exception("配图提示词生成失败，改用模板")
                 result = image_provider.fallback_image_prompt(
                     body.heading, bullets, body.theme, body.position,
-                    body.focus, body.layout)
+                    body.focus, body.layout, body.labels)
         else:
             result = image_provider.fallback_image_prompt(
                 body.heading, bullets, body.theme, body.position,
-                body.focus, body.layout)
+                body.focus, body.layout, body.labels)
         prompt = str(result.get("prompt") or "").strip()[:800]
         alt = (str(result.get("alt") or "").strip() or body.heading or "配图")[:120]
+        labels = " ".join(str(result.get("labels") or body.labels or "").split())[:120]
         _record_ppt(request, "image_prompt", title=body.heading[:120],
                     source="model" if method is not None else "rules")
-        return {"prompt": prompt, "alt": alt,
+        return {"prompt": prompt, "alt": alt, "labels": labels,
                 "configured": image_provider.configured(),
                 "provider": image_provider.info()}
 

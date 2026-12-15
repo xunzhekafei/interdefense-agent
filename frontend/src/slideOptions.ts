@@ -5,6 +5,8 @@ export type SlideImage = {
   prompt?: string;
   /** 用户补充的配图要点：生成描述时优先参考 */
   focus?: string;
+  /** 要出现在画面里的短标签（顿号或换行分隔） */
+  labels?: string;
   /** 生成后由后端返回；未生成前为空字符串，预览/下载时后端会忽略 */
   asset_id: string;
   position: "side" | "full";
