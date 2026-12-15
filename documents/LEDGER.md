@@ -1589,6 +1589,21 @@ CTranslate2 能创建 CUDA 模型，推理时才报缺 DLL；原有 fallback 只
 
 **验证**：`tests/test_speech.py` 等 31 项通过；全量 **496 passed / 2 skipped**。
 
+## 2026-12-16 修复 Windows GPU 推理仍找不到 cuBLAS DLL（已完成）
+
+**现象**：装了 `nvidia-cublas-cu12` / `nvidia-cudnn-cu12` 后仍报
+`Library cublas64_12.dll is not found or cannot be loaded`。
+
+**原因**：`_register_cuda_dlls()` 只用 `os.add_dll_directory()`，实测 CTranslate2
+加载 cublas 时仍会查 `PATH`；且注册调用发生在 `import faster_whisper` 之后。
+
+**修复**：`backend/whisper_asr.py`
+- `_register_cuda_dlls()` 把 `nvidia/*/bin` 同时追加进 `PATH`；
+- `_load()` 里先注册 DLL 目录，再 import faster_whisper。
+
+**验证**：本机 RTX 4060，`WhisperRecognizer()._model.transcribe`（CUDA,
+large-v3-turbo float16）成功；首次加载约 55 秒。全量测试此前 496 passed。
+
 ## 用户/产品决定（代码里看不到的）
 
 - 2026-11-24 选三场景：答辩 + 课程汇报 + 面试，面试保留为能力底座（不是纯答辩产品）。

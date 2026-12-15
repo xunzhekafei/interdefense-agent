@@ -74,12 +74,20 @@ def _register_cuda_dlls():
         import nvidia
     except Exception:
         return
+    dirs = []
     for root in list(getattr(nvidia, "__path__", [])):
         for bin_dir in pathlib.Path(root).glob("*/bin"):
             try:
                 os.add_dll_directory(str(bin_dir))
             except OSError:
                 pass
+            dirs.append(str(bin_dir))
+    if dirs:
+        # 实测只有 add_dll_directory 不够：CTranslate2 加载 cublas64_12.dll 时还会查 PATH，
+        # 必须把 nvidia/*/bin 也塞进 PATH 才能在 encode 阶段找到这些 DLL。
+        current = os.environ.get("PATH", "")
+        os.environ["PATH"] = os.pathsep.join(dirs) + (
+            os.pathsep + current if current else "")
 
 
 def _is_cuda_runtime_error(error: BaseException) -> bool:
@@ -126,9 +134,8 @@ class WhisperRecognizer:
             if self._model is not None:
                 return self._model
             _patch_av_open()
-            from faster_whisper import WhisperModel
-
             _register_cuda_dlls()
+            from faster_whisper import WhisperModel
             failure = None
             explicit = bool(os.environ.get("WHISPER_MODEL"))
             for device, compute_type in self._candidates():
