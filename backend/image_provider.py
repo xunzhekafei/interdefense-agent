@@ -88,29 +88,31 @@ def info() -> dict:
 
 
 STYLE_HINTS = {
-    "classic": "清新扁平的学术插画，米白与深绿色调，干净的构图",
-    "paper": "简洁的手绘线稿与纸张质感，低饱和暖灰配色",
+    "classic": "米白与深绿色调的清新扁平插画，构图干净",
+    "paper": "手绘线稿与纸张质感，低饱和暖灰配色",
     "mono": "黑白灰极简几何插画，强对比、留白充足",
-    "warm": "温暖的扁平插画，橙黄与米色，柔和光线",
-    "neon": "深色背景的科技感插画，青紫霓虹光效，未来感",
-    "blue": "蓝白配色的科技扁平插画，干净、现代、理性",
+    "warm": "橙黄与米色的温暖扁平插画，柔和光线",
+    "neon": "深色背景上点缀青色与紫色光影；这只是配色，画面主体必须按本页内容设计，不要默认画电路板、芯片或数据光流",
+    "blue": "蓝白配色的扁平插画，干净、现代、理性",
     "red": "红金配色的国潮扁平插画，庄重、热烈、有仪式感",
 }
 
 
 def fallback_image_prompt(heading: str, bullets=None, theme: str = "",
-                          position: str = "side") -> dict:
+                          position: str = "side", focus: str = "",
+                          layout: str = "") -> dict:
     """模型不可用时的提示词兜底：把本页标题和要点拼成一段可用的描述。"""
     heading = str(heading or "").strip()
     points = [str(item or "").strip() for item in (bullets or []) if str(item or "").strip()]
     subject = heading or "项目汇报主题"
-    detail = "；".join(points[:3])
+    detail = "；".join(points[:4])
     style = STYLE_HINTS.get(str(theme or "").strip().lower(),
                             STYLE_HINTS["classic"])
     composition = ("16:9 横幅构图，主体偏右，左侧留出文字空间"
                    if position != "full" else "16:9 横幅构图，主体居中，四周留白")
-    prompt = (f"{subject}。{detail + '。' if detail else ''}"
-              f"画面采用{style}，{composition}。"
+    extra = f"用户特别希望表现：{str(focus).strip()}。" if str(focus or "").strip() else ""
+    prompt = (f"{subject}。{detail + '。' if detail else ''}{extra}"
+              f"按本页实际内容设计画面主体，配色参考：{style}。{composition}。"
               "画面中不要出现任何文字、字母、数字、logo、水印或边框；"
               "不要出现真实人物正脸和可识别的注册商标。")
     return {"prompt": prompt[:800], "alt": subject[:120]}

@@ -248,6 +248,8 @@ export async function slideImagePrompt(body: {
   note?: string;
   theme?: string;
   position?: "side" | "full";
+  focus?: string;
+  layout?: string;
 }): Promise<{ prompt: string; alt: string; configured?: boolean }> {
   return api("/slides/image-prompt", body, 120_000);
 }

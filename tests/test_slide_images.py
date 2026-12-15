@@ -64,11 +64,14 @@ def test_image_prompt_falls_back_without_model(tmp_path):
             "bullets": ["服务 312 所学校", "覆盖 6 省"],
             "theme": "blue",
             "position": "side",
+            "focus": "用两个并列的校园场景表现覆盖范围",
+            "layout": "cards2",
         })
         assert response.status_code == 200
         body = response.json()
         assert "项目定位" in body["prompt"]
         assert "不要出现任何文字" in body["prompt"]
+        assert "用两个并列的校园场景表现覆盖范围" in body["prompt"]
         assert body["alt"] == "项目定位"
         events = client.app.state.service.store.ppt_events()
         assert any(event["action"] == "image_prompt" for event in events)

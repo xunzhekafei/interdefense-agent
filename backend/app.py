@@ -164,6 +164,8 @@ class ImagePromptInput(BaseModel):
     note: str = Field(default="", max_length=800)
     theme: str = Field(default="", max_length=20)
     position: Literal["side", "full"] = "side"
+    focus: str = Field(default="", max_length=300)
+    layout: str = Field(default="", max_length=30)
 
 
 class ImageGenerateInput(BaseModel):
@@ -646,14 +648,17 @@ def create_app(directory=None, adapter=None, recognizer=_AUTO):
         method = getattr(app.state.service.adapter, "image_prompt", None)
         if method is not None:
             try:
-                result = method(body.heading, bullets, body.note, body.theme, body.position)
+                result = method(body.heading, bullets, body.note, body.theme,
+                                body.position, body.focus, body.layout)
             except Exception:
                 logger.exception("配图提示词生成失败，改用模板")
                 result = image_provider.fallback_image_prompt(
-                    body.heading, bullets, body.theme, body.position)
+                    body.heading, bullets, body.theme, body.position,
+                    body.focus, body.layout)
         else:
             result = image_provider.fallback_image_prompt(
-                body.heading, bullets, body.theme, body.position)
+                body.heading, bullets, body.theme, body.position,
+                body.focus, body.layout)
         prompt = str(result.get("prompt") or "").strip()[:800]
         alt = (str(result.get("alt") or "").strip() or body.heading or "配图")[:120]
         _record_ppt(request, "image_prompt", title=body.heading[:120],

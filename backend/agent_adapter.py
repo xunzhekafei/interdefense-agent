@@ -379,22 +379,35 @@ class InterviewAgent:
             logger.exception("PPT 大纲生成失败，回退到规则大纲")
             return None
 
-    def image_prompt(self, heading, bullets=None, note="", theme="", position="side"):
+    def image_prompt(self, heading, bullets=None, note="", theme="", position="side",
+                     focus="", layout=""):
         """根据一页 PPT 的文字生成配图提示词；失败时退回本地模板。"""
         heading = str(heading or "").strip()
         points = [str(item or "").strip() for item in (bullets or []) if str(item or "").strip()]
         note_text = str(note or "").strip()
+        focus_text = str(focus or "").strip()
+        theme_name = {"classic": "经典深绿", "paper": "学术简约", "mono": "黑白极简",
+                      "warm": "暖色汇报", "neon": "科技霓虹", "blue": "科技蓝",
+                      "red": "中国红"}.get(str(theme or "").strip().lower(), str(theme or "classic"))
         try:
             agent = self._runtime()
             prompt = (
-                "你在为答辩/汇报 PPT 的一页设计一张配图。请根据下面的页面文字，"
+                "你在为答辩/汇报 PPT 的一页设计一张配图。请根据下面的页面内容，"
                 "写一段直接交给文生图模型的中文提示词，并给出一句无障碍替代文本 alt。\n"
-                "要求：只描述画面主体、场景、风格、构图和配色；画面里不要出现任何文字、"
-                "字母、数字、logo、水印或边框；不要把页面要点逐条画成图表；"
-                "不要出现真实人物正脸或可识别的注册商标；风格与整套 PPT 主题保持一致。\n"
-                f"页面标题：{heading}\n要点：{'；'.join(points[:4]) or '无'}\n"
-                f"备注：{note_text[:120] or '无'}\n主题：{theme or 'classic'}；"
+                "先想清楚这一页想传达什么，再决定画面：\n"
+                "- 如果这一页是多个技术难点/多个模块并列（例如四块卡片），画面要用几个具体、"
+                "可区分的小场景或小模块把这几件事分别表现出来，而不是只画一块泛泛的电路板或光效；\n"
+                "- 如果这一页是流程、时间线或对比，按流程/对比关系组织画面，不要用通用科技背景凑数；\n"
+                "- 如果这一页是成果、数据或概念，优先用对应的真实物件、场景或简洁概念插画。\n"
+                "要求：画面主体必须来自本页的具体内容，不要把要点简单换成关键词后套用「科技感」模板；"
+                "只描述主体、场景、风格、构图和配色，不要在画面里安排文字、字母、数字、logo、水印或边框；"
+                "不要把页面要点逐条画成图表；不要出现真实人物正脸或可识别的注册商标；"
+                "主题只决定配色和质感，不要因为主题叫「科技霓虹」就默认画霓虹电路板。\n"
+                f"页面标题：{heading}\n要点：{'；'.join(points[:5]) or '无'}\n"
+                f"备注：{note_text[:150] or '无'}\n版式：{layout or '未指定'}；"
+                f"主题：{theme_name}；"
                 f"放置位置：{'整页背景，16:9 横幅，主体居中，四周留白' if position == 'full' else '右侧插图，主体偏右，左侧留白给文字'}。"
+                + (f"\n用户的配图要点（优先满足）：{focus_text}" if focus_text else "")
             )
             data = agent._workflow_agent_call(
                 prompt, IMAGE_PROMPT_SCHEMA, "image-prompt",
@@ -406,7 +419,7 @@ class InterviewAgent:
                 }
         except Exception:
             logger.exception("配图提示词生成失败，改用模板")
-        return fallback_image_prompt(heading, points, theme, position)
+        return fallback_image_prompt(heading, points, theme, position, focus_text, layout)
 
     def report(self, session, emit, cancel, directory: Path):
         agent = self._runtime()

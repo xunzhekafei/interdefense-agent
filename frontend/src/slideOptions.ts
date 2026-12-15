@@ -3,6 +3,8 @@
 export type SlideImage = {
   source: "ai" | "upload";
   prompt?: string;
+  /** 用户补充的配图要点：生成描述时优先参考 */
+  focus?: string;
   /** 生成后由后端返回；未生成前为空字符串，预览/下载时后端会忽略 */
   asset_id: string;
   position: "side" | "full";

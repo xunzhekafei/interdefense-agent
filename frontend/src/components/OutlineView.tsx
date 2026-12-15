@@ -66,7 +66,7 @@ export default function OutlineView({
   const patch = (changes: Partial<OutlineSlide>) => patchAt(index, changes);
 
   const emptyImage = (): SlideImage => ({
-    source: "ai", prompt: "", asset_id: "", position: "side", alt: "",
+    source: "ai", prompt: "", focus: "", asset_id: "", position: "side", alt: "",
   });
 
   const updateImage = (changes: Partial<SlideImage>) => {
@@ -88,6 +88,8 @@ export default function OutlineView({
         note: slide.note,
         theme,
         position: base.position,
+        focus: base.focus ?? "",
+        layout: slide.layout ?? "bullets",
       });
       const current = outlineRef.current.slides[target]?.image ?? base;
       patchAt(target, {
@@ -417,6 +419,17 @@ export default function OutlineView({
 
                 {image.source === "ai" ? (
                   <>
+                    <label>
+                      配图要点 <span className="optional">选填；告诉 AI 这页想突出什么，生成描述时会优先参考</span>
+                      <textarea
+                        value={image.focus ?? ""}
+                        onChange={(e) => updateImage({ focus: e.target.value })}
+                        rows={2}
+                        maxLength={300}
+                        placeholder="例如：四个技术难点并列，用四个具体的小攻关场景表现；不要泛泛的电路板和光效"
+                        disabled={imageBusy === "prompt" || imageBusy === "generate"}
+                      />
+                    </label>
                     <label>
                       图片描述 <span className="optional">可修改后再生成；画面里不要文字，信息交给要点表达</span>
                       <textarea
