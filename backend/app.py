@@ -13,6 +13,14 @@ from pathlib import Path
 from typing import Literal
 from urllib.parse import quote
 
+try:
+    from dotenv import load_dotenv
+except ImportError:          # 可选依赖：没装时继续只读进程环境变量
+    load_dotenv = None
+if load_dotenv is not None:
+    # 本地开发：仓库根目录的 .env 自动加载；已存在的环境变量优先（不 override）。
+    load_dotenv(Path(__file__).resolve().parent.parent / ".env", override=False)
+
 from fastapi import (FastAPI, File, HTTPException, Request, Response, UploadFile,
                      WebSocket, WebSocketDisconnect)
 from fastapi.middleware.trustedhost import TrustedHostMiddleware
