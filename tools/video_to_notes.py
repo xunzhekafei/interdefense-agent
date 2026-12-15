@@ -173,7 +173,10 @@ def download_video_subtitle(url: str, workdir: Path, cookies_from_browser: str =
         raise SystemExit(
             "处理 URL 需要 yt-dlp：先执行 pip install -r requirements-video.txt") from None
     cookie_opts = _cookie_opts(cookies_from_browser, cookies_file)
-    info_opts = {"quiet": True, "no_warnings": True, "skip_download": True, **cookie_opts}
+    # yt-dlp 默认只在需要时抓字幕元数据；不设 listsubtitles，extract_info 返回的
+    # subtitles/automatic_captions 是空的，会误判「平台没有字幕」。
+    info_opts = {"quiet": True, "no_warnings": True, "skip_download": True,
+                 "listsubtitles": True, **cookie_opts}
     try:
         with yt_dlp.YoutubeDL(info_opts) as ydl:
             info = ydl.extract_info(url, download=False)

@@ -1674,6 +1674,18 @@ database`，日志显示 cookies_from_browser=edge；换成 chrome 同样报错�
   扫码 Cookie，自动改用扫码 Cookie 重试一次。
 - 新增测试覆盖该回退；后端 **502 passed / 2 skipped**；前端 build 通过。
 
+## 2026-12-16 修复 B 站 AI 字幕被误判为不存在（已完成）
+
+**现象**：B 站视频页明明有「中文 AI」字幕，工具却显示没字幕并降级去下载音频转写。
+**原因**：`download_video_subtitle` 的 `extract_info` 没传 `listsubtitles: True`，
+yt-dlp 默认不抓字幕元数据，返回的 `subtitles/automatic_captions` 为空，于是误判。
+实测加 `listsubtitles: True` 后，`BV11P4y177ZN p9` 拿到 `ai-zh` 字幕 1959 段，
+`BV1YH4y1w7cQ p2` 拿到 411 段，均无需 Whisper。
+
+**修复**：`tools/video_to_notes.py` info_opts 加 `listsubtitles: True`。
+**验证**：实际调用 `download_video_subtitle` 两个 B 站链接均成功解析 AI 字幕；
+视频/任务测试通过。
+
 ## 用户/产品决定（代码里看不到的）
 
 - 2026-11-24 选三场景：答辩 + 课程汇报 + 面试，面试保留为能力底座（不是纯答辩产品）。
