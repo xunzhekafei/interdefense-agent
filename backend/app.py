@@ -28,6 +28,7 @@ from fastapi.responses import FileResponse, JSONResponse, PlainTextResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
+from interview.bank import fixed_question_roles
 from interview_spec import DEFAULT_ROUNDS
 from logging_setup import new_request_id, request_id_var, setup as setup_logging
 from settings import env_flag, env_int
@@ -124,6 +125,9 @@ class SessionInput(BaseModel):
     mode: Literal["text", "voice"] = "text"
     # 目标总题数（含开场和反问），只允许几个固定档位
     rounds: Literal[10, 15, 20, 30, 50] = DEFAULT_ROUNDS
+    # 练习方式：free = 现有 AI 追问；fixed = 从题库按岗位抽题，不追问
+    practice_mode: Literal["free", "fixed"] = "free"
+    fixed_count: int = Field(default=10, ge=1, le=50)
 
 
 class SummaryEdit(BaseModel):
@@ -588,6 +592,11 @@ def create_app(directory=None, adapter=None, recognizer=_AUTO):
         except KeyError:
             raise HTTPException(404, "场次不存在")
         return {"deleted": True}
+
+    @app.get("/api/fixed/options")
+    def fixed_options():
+        """固定题目练习可选的岗位与题量。"""
+        return {"roles": fixed_question_roles()}
 
     @app.post("/api/import-script")
     async def import_script(file: UploadFile | None = File(default=None),

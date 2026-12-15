@@ -1491,6 +1491,33 @@ Bearer API Key、`model`），两套产品不互通，所以 Ark 对所有模型
 **说明**：若以后想要文字真的「长在图里」的生成效果，需要切到文字能力更强的生图模型
 （对应 req_key/model），可以再评估。
 
+## 2026-12-15 固定题目练习（已完成）
+
+**需求**：利用已有 `interview/data/` 题库，新增固定题目练习模式。
+
+**后端**
+- `interview/bank.py`：`fixed_question_roles()` 统计 16 个岗位与题量（共 11,073 题），
+  `pick_fixed_questions(role, count)` 按岗位去重随机抽题。
+- `backend/service.py`：
+  - `create(..., practice_mode="fixed", fixed_count=10)` 创建固定场次，保存
+    `fixed_questions`，`rounds` 设为实际题数；
+  - `_submit_fixed()`：`start` 直接推送第 1 题，`answer` 记录回答并推下一题，
+    最后一题后提示结束；不调用模型出题、不占对话并发；
+  - `finish` 仍走原有报告流程（面试四维评分、配额/并发闸门照旧）。
+- `backend/app.py`：`SessionInput` 新增 `practice_mode`（free/fixed）与 `fixed_count`；
+  新增 `GET /api/fixed/options` 返回岗位与题量。
+
+**前端**
+- 设置页「求职面试」下新增「练习方式：自由追问 / 固定题目」；固定题目时岗位下拉
+  改为题库岗位（带题量），题量可选 5/10/15/20，隐藏压力档位。
+- 会话页欢迎语与按钮改为固定题目文案；标题下显示「固定题目」；
+  复用现有 WebSocket 命令/回复、进度与报告视图。
+
+**验证**
+- 新增 `tests/test_fixed_practice.py`：岗位统计/抽题去重、不调用模型出题与顺序推进、
+  最后一题提示与报告落库、API 创建固定场次。
+- 后端 **489 passed / 2 skipped**；前端 tsc/eslint/vitest 12/build 通过。
+
 ## 用户/产品决定（代码里看不到的）
 
 - 2026-11-24 选三场景：答辩 + 课程汇报 + 面试，面试保留为能力底座（不是纯答辩产品）。

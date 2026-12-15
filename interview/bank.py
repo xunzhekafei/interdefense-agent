@@ -2,6 +2,7 @@
 
 import json
 import pathlib
+import random
 import re
 
 from anthropic import beta_tool
@@ -119,3 +120,43 @@ def search_questions(query: str, category: str = "", level: str = "", role: str 
         )
     return (f"找到 {len(candidates)} 道匹配，返回前 {min(limit, len(candidates))} 道：\n\n"
             + "\n\n".join(lines))
+
+
+# ---------------- 固定题目练习 ----------------
+
+def fixed_question_roles() -> list[dict]:
+    """题库里可用的岗位与题量（固定题目练习用）。"""
+    bank = _load_question_bank()
+    counts: dict[str, int] = {}
+    for record in bank:
+        role = str(record.get("role", "")).strip()
+        question = str(record.get("question", "")).strip()
+        if role and question:
+            counts[role] = counts.get(role, 0) + 1
+    return [{"role": role, "count": count}
+            for role, count in sorted(counts.items(), key=lambda item: (-item[1], item[0]))]
+
+
+def pick_fixed_questions(role: str, count: int) -> list[dict]:
+    """按岗位随机抽固定题目；去重后尽量抽满 count 道。"""
+    role = str(role or "").strip()
+    bank = _load_question_bank()
+    seen = set()
+    candidates = []
+    for record in bank:
+        if str(record.get("role", "")).strip() != role:
+            continue
+        question = str(record.get("question", "")).strip()
+        if not question or question in seen:
+            continue
+        seen.add(question)
+        candidates.append({
+            "question": question[:1200],
+            "role": role,
+            "category": str(record.get("category", "")).strip()[:80],
+            "level": str(record.get("level", "")).strip()[:40],
+        })
+    if not candidates:
+        return []
+    count = max(1, min(int(count or 10), len(candidates), 50))
+    return random.sample(candidates, count)

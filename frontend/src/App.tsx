@@ -169,6 +169,10 @@ export default function App() {
   const [pressure, setPressure] = useState<Pressure>("标准");
   const [mode, setMode] = useState<SessionMode>("text");
   const [rounds, setRounds] = useState(15);
+  // 练习方式：自由追问 / 固定题目（从面试题库按岗位抽题）
+  const [practiceMode, setPracticeMode] = useState<"free" | "fixed">("free");
+  const [fixedCount, setFixedCount] = useState(10);
+  const [fixedRoles, setFixedRoles] = useState<{ role: string; count: number }[] | null>(null);
   // 练习场景：答辩 / 求职面试。答辩需要先提交讲稿。
   const [scene, setScene] = useState<Scene>("defense");
   const [script, setScript] = useState("");
@@ -736,6 +740,20 @@ export default function App() {
     };
   }, [session?.active_turn, recording, transcribing]);
 
+  useEffect(() => {
+    if (scene !== "interview" || practiceMode !== "fixed" || fixedRoles !== null) return;
+    api<{ roles: { role: string; count: number }[] }>("/fixed/options")
+      .then((result) => setFixedRoles(result.roles))
+      .catch(() => setFixedRoles([]));
+  }, [scene, practiceMode, fixedRoles]);
+
+  useEffect(() => {
+    if (practiceMode !== "fixed" || !fixedRoles?.length) return;
+    if (!fixedRoles.some((item) => item.role === role)) {
+      setRole(fixedRoles[0].role);
+    }
+  }, [practiceMode, fixedRoles, role]);
+
   const create = async (event: React.FormEvent) => {
     event.preventDefault();
     setCreating(true);
@@ -750,6 +768,8 @@ export default function App() {
         rounds,
         scene,
         script,
+        practice_mode: scene === "interview" ? practiceMode : "free",
+        fixed_count: fixedCount,
       });
       await refresh();
       if (scene !== "interview" && (s.units?.length ?? 0) > 0) {
@@ -1079,12 +1099,28 @@ export default function App() {
                 练习场景
                 <select
                   value={scene}
-                  onChange={(e) => setScene(e.target.value as Scene)}
+                  onChange={(e) => {
+                    const next = e.target.value as Scene;
+                    setScene(next);
+                    if (next !== "interview") setPracticeMode("free");
+                  }}
                 >
                   <option value="defense">答辩</option>
                   <option value="interview">求职面试</option>
                 </select>
               </label>
+              {scene === "interview" && (
+                <label>
+                  练习方式
+                  <select
+                    value={practiceMode}
+                    onChange={(e) => setPracticeMode(e.target.value as "free" | "fixed")}
+                  >
+                    <option value="free">自由追问 — AI 根据回答继续提问</option>
+                    <option value="fixed">固定题目 — 从题库按岗位抽题，不追问</option>
+                  </select>
+                </label>
+              )}
               <label>
                 怎么称呼你
                 <input
@@ -1099,6 +1135,23 @@ export default function App() {
               {scene === "interview" && (
                 <label>
                   目标岗位
+                  {practiceMode === "fixed" ? (
+                    <select
+                      value={role}
+                      onChange={(e) => setRole(e.target.value)}
+                      disabled={!fixedRoles}
+                    >
+                      {fixedRoles === null ? (
+                        <option value={role}>正在读取题库岗位…</option>
+                      ) : fixedRoles.length === 0 ? (
+                        <option value={role}>题库暂无可用岗位</option>
+                      ) : fixedRoles.map((item) => (
+                        <option key={item.role} value={item.role}>
+                          {item.role}（{item.count} 题）
+                        </option>
+                      ))}
+                    </select>
+                  ) : (
                   <select value={role} onChange={(e) => setRole(e.target.value)}>
                     <option>AI / ML 工程师</option>
                     <option>数据科学家</option>
@@ -1116,6 +1169,7 @@ export default function App() {
                     <option>算法工程师</option>
                     <option>产品经理</option>
                   </select>
+                  )}
                 </label>
               )}
               {scene !== "interview" && (
@@ -1161,7 +1215,7 @@ export default function App() {
                   </label>
                 </div>
               )}
-              {scene === "interview" && (
+              {scene === "interview" && practiceMode === "free" && (
               <label>
                 面试压力
                 <select value={pressure} onChange={(e) => setPressure(e.target.value as Pressure)}>
@@ -1172,7 +1226,20 @@ export default function App() {
               </label>
               )}
               <label>
-                {scene === "interview" ? "面试轮数" : "练习轮数"}
+                {scene === "interview" && practiceMode === "fixed"
+                  ? "题目数量"
+                  : scene === "interview" ? "面试轮数" : "练习轮数"}
+                {scene === "interview" && practiceMode === "fixed" ? (
+                  <select
+                    value={fixedCount}
+                    onChange={(e) => setFixedCount(Number(e.target.value))}
+                  >
+                    <option value={5}>5 题 — 快速热身</option>
+                    <option value={10}>10 题 — 标准</option>
+                    <option value={15}>15 题 — 深入</option>
+                    <option value={20}>20 题 — 完整一套</option>
+                  </select>
+                ) : (
                 <select
                   value={rounds}
                   onChange={(e) => setRounds(Number(e.target.value))}
@@ -1183,6 +1250,7 @@ export default function App() {
                   <option value={30}>30 轮 — 完整面试</option>
                   <option value={50}>50 轮 — 长程压力测试</option>
                 </select>
+                )}
               </label>
               <div className="mode-select">
                 <button
@@ -1192,7 +1260,7 @@ export default function App() {
                 >
                   <span className="mode-icon">Aa</span>
                   <div>
-                    <strong>{scene === "interview" ? "文字面试" : "文字练习"}</strong>
+                    <strong>{scene === "interview" ? (practiceMode === "fixed" ? "文字答题" : "文字面试") : "文字练习"}</strong>
                     <small>按自己的节奏组织回答，支持多行输入</small>
                   </div>
                   {mode === "text" && <span className="mode-check">✓</span>}
@@ -1208,7 +1276,7 @@ export default function App() {
                     <strong>纯语音</strong>
                     <small>
                       {health?.speech.asr
-                        ? (scene === "interview" ? "面试官朗读问题" : "评委朗读问题") + "，你直接说话回答"
+                        ? (scene === "interview" ? (practiceMode === "fixed" ? "系统朗读题目" : "面试官朗读问题") : "评委朗读问题") + "，你直接说话回答"
                         : "本机未启用语音识别"}
                     </small>
                   </div>
@@ -1222,19 +1290,23 @@ export default function App() {
                   // 只有明确知道「后端没配密钥」时才禁用；health 还没回来时允许尝试
                   health?.configured === false ||
                   (mode === "voice" && health?.speech.asr === false) ||
-                  (scene !== "interview" && script.trim().length < 20)
+                  (scene !== "interview" && script.trim().length < 20) ||
+                  (scene === "interview" && practiceMode === "fixed" &&
+                    (!fixedRoles || fixedRoles.length === 0))
                 }
               >
                 {creating
                   ? "正在创建…"
                   : scene === "interview"
-                    ? "进入面试室"
+                    ? (practiceMode === "fixed" ? "开始固定练习" : "进入面试室")
                     : "生成摘要卡"}{" "}
                 <span>↗</span>
               </button>
               <p className="form-note">
                 {scene === "interview"
-                  ? "结束后生成报告 · 问答自动保存到本机"
+                  ? (practiceMode === "fixed"
+                    ? "固定题目 · 答完统一评分出报告 · 问答自动保存到本机"
+                    : "结束后生成报告 · 问答自动保存到本机")
                   : "先确认 AI 的理解，再进入追问 · 问答自动保存到本机"}
               </p>
             </form>
@@ -1254,6 +1326,11 @@ export default function App() {
                     <>
                       <span>·</span>
                       {session.scene === "defense" ? "答辩" : "课程汇报"}
+                    </>
+                  )}
+                  {session.practice_mode === "fixed" && (
+                    <>
+                      <span>·</span> 固定题目
                     </>
                   )}
                   {session.rounds && (
@@ -1325,7 +1402,13 @@ export default function App() {
                       <div className="welcome-symbol">i.</div>
                       <h2>这里是你的练习时间。</h2>
                       <p>
-                        {session.scene && session.scene !== "interview" ? (
+                        {session.practice_mode === "fixed" ? (
+                          <>
+                            固定题目练习，共 {session.rounds ?? 10} 道题。
+                            <br />
+                            题目来自按岗位抽取的题库，一题一答，答完统一出报告。
+                          </>
+                        ) : session.scene && session.scene !== "interview" ? (
                           <>
                             讲稿已经提交。准备好后，
                             <br />
@@ -1345,9 +1428,11 @@ export default function App() {
                         disabled={!available}
                         onClick={() => send("start")}
                       >
-                        {session.scene && session.scene !== "interview"
-                          ? "开始复盘 →"
-                          : "开始面试 →"}
+                        {session.practice_mode === "fixed"
+                          ? "开始答题 →"
+                          : session.scene && session.scene !== "interview"
+                            ? "开始复盘 →"
+                            : "开始面试 →"}
                       </button>
                     </div>
                   )}

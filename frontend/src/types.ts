@@ -129,6 +129,9 @@ export type Session = SessionSummary & {
   /** 上一场确认的检验点，本场会定向追问 */
   focus?: FocusItem[];
   focus_from?: string | null;
+  /** free = AI 追问；fixed = 从题库抽固定题目 */
+  practice_mode?: "free" | "fixed";
+  fixed_questions?: { question: string; role?: string; category?: string; level?: string }[];
   messages: Message[];
   report: Report | null;
   active_turn: string | null;

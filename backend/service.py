@@ -8,6 +8,7 @@ from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
 from pathlib import Path
 
+from interview.bank import pick_fixed_questions
 from interview_spec import DEFAULT_ROUNDS, classify_answer
 from script_summary import apply_edits, build_card, confirm, focus_items
 from script_units import normalize_script, segment, split_markers
@@ -154,7 +155,7 @@ class InterviewService:
 
     def create(self, candidate, role, background, pressure="标准", mode="text",
                rounds=DEFAULT_ROUNDS, scene="interview", script="", focus_from=None,
-               owner=None):
+               owner=None, practice_mode="free", fixed_count=10):
         """新建场次。
 
         ``scene`` 取 interview / defense / presentation；答辩与课程汇报会先把
@@ -163,6 +164,19 @@ class InterviewService:
 
         ``focus_from`` 指向上一场：从它已确认的摘要卡里取检验点，本轮会定向追问。
         """
+        if practice_mode == "fixed":
+            questions = pick_fixed_questions(role, fixed_count)
+            if not questions:
+                raise ValueError("题库里没有找到这个岗位的题目，请换一个岗位")
+            session = dict(id=uuid.uuid4().hex, candidate=candidate, role=role,
+                           background=background, pressure=pressure, mode=mode,
+                           rounds=len(questions), created_at=now(), scene="interview",
+                           script="", units=[], owner=owner, focus=[], focus_from=None,
+                           practice_mode="fixed", fixed_questions=questions,
+                           status="ready", active_turn=None, messages=[], report=None,
+                           seq=0, error=None, last_action=None, requests=[])
+            self.store.save(session)
+            return session
         text = normalize_script(script)
         units = segment(text, scene) if text.strip() else []
         focus = []
@@ -178,10 +192,41 @@ class InterviewService:
         session = dict(id=uuid.uuid4().hex, candidate=candidate, role=role, background=background,
                        pressure=pressure, mode=mode, rounds=rounds, created_at=now(),
                        scene=scene, script=text, units=units, owner=owner,
+                       practice_mode="free",
                        focus=focus, focus_from=focus_from,
                        status="ready", active_turn=None, messages=[], report=None, seq=0,
                        error=None, last_action=None, requests=[])
         self.store.save(session)
+        return session
+
+    def _submit_fixed(self, session, action, text, request_id, input_mode):
+        """固定题目模式：不调用模型，按题库顺序出题/记录答案。"""
+        questions = session.get("fixed_questions") or []
+        if not questions:
+            raise ValueError("这场固定题目练习没有题目，请重新创建")
+        turn_id = uuid.uuid4().hex
+        if request_id:
+            session["requests"].append(request_id)
+        if action == "start":
+            self._add_message(session, turn_id, "assistant", questions[0]["question"], "completed")
+            session.update(status="ready", error=None, last_action="start")
+            self.store.save(session, "fixed.question",
+                            {"index": 0, "text": questions[0]["question"]}, turn_id)
+        else:
+            self._add_message(session, turn_id, "user", text.strip(), "completed", input_mode)
+            answered = sum(1 for m in session["messages"]
+                           if m["role"] == "user" and m["status"] == "completed")
+            if answered < len(questions):
+                next_question = questions[answered]["question"]
+                self._add_message(session, turn_id, "assistant", next_question, "completed")
+                payload = {"index": answered, "text": next_question}
+            else:
+                done_text = "全部题目已答完，点击「结束并生成报告」查看结果。"
+                self._add_message(session, turn_id, "assistant", done_text, "completed")
+                payload = {"index": answered, "text": done_text, "done": True}
+            session.update(status="ready", error=None, last_action="answer")
+            self.store.save(session, "fixed.answered", payload, turn_id)
+        self._publish_snapshot(session)
         return session
 
     def _interrupt(self, session, reason, event_type="turn.cancelled", turn_id=None):
@@ -273,6 +318,8 @@ class InterviewService:
                 raise ValueError("不支持的操作")
             if action == "finish" and not any(m["role"] == "user" for m in session["messages"]):
                 raise ValueError("至少回答一次后才能生成报告")
+            if session.get("practice_mode") == "fixed" and action in ("start", "answer") and not retry:
+                return self._submit_fixed(session, action, text, request_id, input_mode)
             report_slot = False
             if action == "finish":
                 if not self.report_slots.acquire(blocking=False):
