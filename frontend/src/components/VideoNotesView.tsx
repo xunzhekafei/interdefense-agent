@@ -1,9 +1,10 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import {
   cancelVideoJob,
   getVideoCookieStatus,
   getVideoJob,
+  listVideoJobs,
   startBilibiliCookieLogin,
   startVideoJob,
   type VideoCookieStatus,
@@ -11,6 +12,7 @@ import {
 } from "../api";
 
 const ACTIVE_STATUSES = new Set(["uploading", "queued", "running"]);
+const LAST_JOB_KEY = "interdefense.videoJobId";
 
 function formatDuration(seconds: number): string {
   const value = Math.max(0, Math.round(seconds || 0));
@@ -37,6 +39,40 @@ export default function VideoNotesView() {
   const [job, setJob] = useState<VideoJob | null>(null);
   const [notes, setNotes] = useState("");
   const [error, setError] = useState("");
+  const submittedRef = useRef(false);
+
+  // 离开本页再回来时，任务仍在后端运行：优先恢复运行中的任务，否则恢复本机记住的上一次任务。
+  useEffect(() => {
+    let cancelled = false;
+    const restore = async () => {
+      let targetId = "";
+      try {
+        const { jobs } = await listVideoJobs();
+        const active = jobs.find((item) => ACTIVE_STATUSES.has(item.status));
+        if (active) targetId = active.id;
+      } catch {
+        // 旧版后端没有列表接口时，退回本机记住的上一次任务 id
+      }
+      if (!targetId) {
+        targetId = window.localStorage.getItem(LAST_JOB_KEY) || "";
+      }
+      if (!targetId || cancelled || submittedRef.current) return;
+      try {
+        const restored = await getVideoJob(targetId);
+        if (cancelled || submittedRef.current) return;
+        window.localStorage.setItem(LAST_JOB_KEY, restored.id);
+        setJob(restored);
+      } catch {
+        if (window.localStorage.getItem(LAST_JOB_KEY) === targetId) {
+          window.localStorage.removeItem(LAST_JOB_KEY);
+        }
+      }
+    };
+    void restore();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   const jobId = job?.id;
   const jobStatus = job?.status;
@@ -100,6 +136,7 @@ export default function VideoNotesView() {
       setError("请选择视频或音频文件");
       return;
     }
+    submittedRef.current = true;
     setStarting(true);
     setError("");
     setJob(null);
@@ -115,8 +152,10 @@ export default function VideoNotesView() {
       form.append("language", language);
       form.append("force_asr", forceAsr ? "true" : "false");
       const created = await startVideoJob(form);
+      window.localStorage.setItem(LAST_JOB_KEY, created.id);
       setJob(created);
     } catch (reason) {
+      submittedRef.current = false;
       setError(reason instanceof Error ? reason.message : "提交失败");
     } finally {
       setStarting(false);
@@ -143,6 +182,7 @@ export default function VideoNotesView() {
   };
 
   const reset = () => {
+    window.localStorage.removeItem(LAST_JOB_KEY);
     setJob(null);
     setNotes("");
     setError("");
@@ -323,7 +363,7 @@ export default function VideoNotesView() {
             <div style={{ flex: 1 }}>
               <strong>{job?.stage || "准备中"}</strong>
               <p>{job?.message || "正在上传并提交任务…"}</p>
-              <small>长视频转写可能需要较长时间，可以停留在本页等待。</small>
+              <small>可以离开本页去练习或处理别的事，任务会在后台继续；返回本页会自动恢复进度。</small>
             </div>
             {job && ACTIVE_STATUSES.has(job.status) && (
               <button type="button" className="secondary" onClick={() => void stopJob()}>

@@ -213,3 +213,65 @@ def test_cancel_running_video_job(tmp_path, monkeypatch):
                 break
             time.sleep(0.02)
         assert status == "cancelled"
+
+
+def test_list_video_jobs_returns_recent_without_notes(tmp_path, monkeypatch):
+    def fake_process(source, output, **kwargs):
+        output.parent.mkdir(parents=True, exist_ok=True)
+        title = "# 第一条" if "first" in source else "# 第二条"
+        output.write_text(title, encoding="utf-8")
+        return {"title": title.strip("# "), "duration": 5,
+                "transcript_kind": "平台字幕", "notes": title}
+
+    monkeypatch.setattr(video_to_notes, "process_video", fake_process)
+    with TestClient(create_app(tmp_path, FakeAgent(), recognizer=None)) as client:
+        first = client.post("/api/video-jobs",
+                            data={"url": "https://example.com/first"}).json()["id"]
+        assert _wait_done(client, first)["status"] == "done"
+        second = client.post("/api/video-jobs",
+                             data={"url": "https://example.com/second"}).json()["id"]
+        assert _wait_done(client, second)["status"] == "done"
+
+        listed = client.get("/api/video-jobs").json()["jobs"]
+        assert [item["id"] for item in listed[:2]] == [second, first]
+        assert all(item["notes"] == "" for item in listed)
+        full = client.get(f"/api/video-jobs/{first}").json()
+        assert full["notes"] == "# 第一条"
+
+
+def test_list_video_jobs_filters_owner(tmp_path):
+    from backend.video_jobs import VideoJobManager
+
+    manager = VideoJobManager(tmp_path)
+    try:
+        alice = manager.create_upload_job("alice", "a.mp4")
+        bob = manager.create_upload_job("bob", "b.mp4")
+        assert [job["id"] for job in manager.list_jobs("alice")] == [alice["id"]]
+        assert [job["id"] for job in manager.list_jobs("bob")] == [bob["id"]]
+        assert {job["id"] for job in manager.list_jobs(None)} == {alice["id"], bob["id"]}
+    finally:
+        manager.close()
+
+
+def test_finished_video_job_survives_manager_restart(tmp_path, monkeypatch):
+    def fake_process(source, output, **kwargs):
+        output.parent.mkdir(parents=True, exist_ok=True)
+        output.write_text("# 重启后还在", encoding="utf-8")
+        return {"title": "持久化测试", "duration": 12,
+                "transcript_kind": "平台字幕", "notes": "# 重启后还在"}
+
+    monkeypatch.setattr(video_to_notes, "process_video", fake_process)
+    first_app = create_app(tmp_path, FakeAgent(), recognizer=None)
+    with TestClient(first_app) as client:
+        job_id = client.post("/api/video-jobs",
+                             data={"url": "https://example.com/persist"}).json()["id"]
+        assert _wait_done(client, job_id)["status"] == "done"
+
+    second_app = create_app(tmp_path, FakeAgent(), recognizer=None)
+    with TestClient(second_app) as client:
+        listed = client.get("/api/video-jobs").json()["jobs"]
+        assert listed and listed[0]["id"] == job_id
+        assert listed[0]["status"] == "done"
+        restored = client.get(f"/api/video-jobs/{job_id}").json()
+        assert restored["title"] == "持久化测试"
+        assert restored["notes"] == "# 重启后还在"

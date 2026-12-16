@@ -5,6 +5,7 @@
     POST /api/video-jobs 立刻返回 job_id → 后台线程执行 → GET 轮询状态。
 单进程内串行执行（默认 1 路），避免 2C2G 服务器同时跑多个 Whisper。
 """
+import json
 import logging
 import shutil
 import threading
@@ -30,10 +31,12 @@ class VideoJobManager:
         data_dir = Path(data_dir)
         self.root = data_dir / "video-jobs"
         self.notes_dir = data_dir / "video-notes"
+        self.meta_dir = data_dir / "video-jobs-meta"
         self.cookie_dir = data_dir / "video-cookies"
         self.cookie_file = self.cookie_dir / "bilibili.txt"
         self.root.mkdir(parents=True, exist_ok=True)
         self.notes_dir.mkdir(parents=True, exist_ok=True)
+        self.meta_dir.mkdir(parents=True, exist_ok=True)
         self.cookie_dir.mkdir(parents=True, exist_ok=True)
         self.lock = threading.RLock()
         self.jobs: dict[str, dict] = {}
@@ -43,10 +46,11 @@ class VideoJobManager:
             max_workers=max(1, env_int("VIDEO_MAX_CONCURRENT", 1)),
             thread_name_prefix="video")
         self._prune()
+        self._load_persisted()
 
     def _prune(self) -> None:
         cutoff = datetime.now() - timedelta(days=KEEP_DAYS)
-        for folder in (self.root, self.notes_dir):
+        for folder in (self.root, self.notes_dir, self.meta_dir):
             for item in folder.iterdir():
                 try:
                     if datetime.fromtimestamp(item.stat().st_mtime) < cutoff:
@@ -57,15 +61,72 @@ class VideoJobManager:
                 except OSError:
                     pass
 
+    def _load_persisted(self) -> None:
+        """启动时恢复最近已结束的任务（运行中的任务随进程结束无法恢复）。"""
+        loaded: list[tuple[str, str, dict]] = []
+        for path in sorted(self.meta_dir.glob("*.json")):
+            try:
+                data = json.loads(path.read_text(encoding="utf-8"))
+            except (OSError, ValueError):
+                continue
+            job_id = str(data.get("id") or path.stem)
+            if job_id in self.jobs:
+                continue
+            status = str(data.get("status") or "")
+            if status not in ("done", "error", "cancelled"):
+                continue
+            notes = ""
+            if status == "done":
+                notes_path = self.notes_dir / f"{job_id}.md"
+                try:
+                    notes = notes_path.read_text(encoding="utf-8")
+                except (OSError, UnicodeDecodeError):
+                    notes = str(data.get("notes") or "")
+            created_at = str(data.get("created_at") or "")
+            updated_at = str(data.get("updated_at") or "")
+            loaded.append((created_at or updated_at, job_id, {
+                "id": job_id,
+                "owner": str(data.get("owner") or ""),
+                "status": status,
+                "stage": str(data.get("stage") or ""),
+                "message": str(data.get("message") or ""),
+                "title": str(data.get("title") or "视频笔记"),
+                "notes": notes,
+                "error": data.get("error"),
+                "duration": float(data.get("duration") or 0),
+                "transcript_kind": str(data.get("transcript_kind") or ""),
+                "created_at": created_at,
+                "updated_at": updated_at,
+                "workdir": "",
+            }))
+        # 按创建时间升序插入，list_jobs 倒序遍历时最新任务在最前
+        loaded.sort(key=lambda item: (item[0], item[1]))
+        for _created, _job_id, job in loaded:
+            self.jobs[job["id"]] = job
+
+    def _persist(self, job_id: str) -> None:
+        """已结束任务写一份轻量元数据，后端重启后仍能在「最近任务」里看到结果。"""
+        with self.lock:
+            job = self.jobs.get(job_id)
+            if not job or job.get("status") not in ("done", "error", "cancelled"):
+                return
+            payload = {key: value for key, value in job.items()
+                       if key not in ("workdir", "notes")}
+        try:
+            (self.meta_dir / f"{job_id}.json").write_text(
+                json.dumps(payload, ensure_ascii=False), encoding="utf-8")
+        except OSError:
+            logger.warning("视频任务元数据写入失败：%s", job_id)
+
     @staticmethod
-    def _public(job: dict) -> dict:
+    def _public(job: dict, include_notes: bool = True) -> dict:
         return {
             "id": job["id"],
             "status": job["status"],
             "stage": job["stage"],
             "message": job["message"],
             "title": job["title"],
-            "notes": job["notes"] if job["status"] == "done" else "",
+            "notes": job["notes"] if include_notes and job["status"] == "done" else "",
             "error": job["error"],
             "duration": job["duration"],
             "transcript_kind": job["transcript_kind"],
@@ -235,6 +296,7 @@ class VideoJobManager:
                             duration=float(result.get("duration") or 0),
                             transcript_kind=result.get("transcript_kind") or "",
                             updated_at=_now())
+                self._persist(job_id)
         except Exception as error:
             if cancel_event.is_set() or isinstance(error, InterruptedError):
                 self._update(job_id, status="cancelled", stage="已取消",
@@ -246,6 +308,7 @@ class VideoJobManager:
                     message = "处理失败，请检查文件格式或稍后重试"
                 self._update(job_id, status="error", stage="失败", message=message,
                              error=message)
+            self._persist(job_id)
         finally:
             with self.lock:
                 self.cancel_events.pop(job_id, None)
@@ -265,7 +328,21 @@ class VideoJobManager:
                     event.set()
                 job.update(status="cancelled", stage="已取消",
                            message="任务已取消", error=None, updated_at=_now())
-            return self._public(job)
+            result = self._public(job)
+        self._persist(str(job_id))
+        return result
+
+    def list_jobs(self, owner=None, limit: int = 20) -> list[dict]:
+        """按创建时间倒序列出任务（不带 notes 正文）；owner=None 为管理员视图。"""
+        try:
+            limit = max(1, min(int(limit or 20), 50))
+        except (TypeError, ValueError):
+            limit = 20
+        with self.lock:
+            jobs = list(reversed(list(self.jobs.values())))
+            if owner is not None:
+                jobs = [job for job in jobs if job.get("owner") == str(owner or "")]
+            return [self._public(job, include_notes=False) for job in jobs[:limit]]
 
     def get(self, job_id: str, owner=None) -> dict | None:
         """owner=None 表示管理员视图；否则只返回该账号自己的任务。"""

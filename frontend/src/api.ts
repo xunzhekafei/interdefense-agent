@@ -343,6 +343,10 @@ export async function startVideoJob(form: FormData): Promise<VideoJob> {
   return response.json();
 }
 
+export async function listVideoJobs(limit = 20): Promise<{ jobs: VideoJob[] }> {
+  return api(`/video-jobs?limit=${limit}`, undefined, 15_000);
+}
+
 export async function getVideoJob(id: string): Promise<VideoJob> {
   const response = await request(`/api/video-jobs/${id}`, {}, 15_000);
   if (!response.ok) {

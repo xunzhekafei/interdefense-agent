@@ -53,6 +53,7 @@
   - 固定题目练习：按岗位抽题、免模型出题、复用报告评分（固定题目练习批次）
   - 视频转笔记：B 站分 P 批量、扫码 Cookie、AI 字幕修复、任务取消（§58–§61）
   - iOS 题库扩充 91 道中文题（来自视频课程笔记，本批次）
+  - 视频转笔记：离开页面后自动恢复运行中任务、任务列表接口与结束任务元数据持久化（本批次）
 - 当前快照（2026-12-15）：
   - 代码：本地 `main` 含至本批次（取消任务 + iOS 题库）；服务器 `/opt/interdefense-agent` 仍停在 `4978d60`（§42），§43 之后的配图/大纲历史/视频笔记/固定题练习均未部署服务器
   - 本地测试：`.env` 用 `IMAGE_PROVIDER=volc_visual` + 火山智能视觉 AK/SK（不进 git）；本地登录暂时关闭（`.web-data/auth.json.bak`）
@@ -1746,3 +1747,38 @@ yt-dlp 默认不抓字幕元数据，返回的 `subtitles/automatic_captions` �
 - 在固定题目练习里选「iOS 工程师」抽查题目与报告中追问质量；
 - 继续用视频笔记补其它薄弱岗位（Node、DevOps、产品等）；
 - 最新提交仍需确认 GitHub 推送（此前网络连接重置）。
+
+## 2026-12-16 视频任务离开页面后恢复状态 + 并发说明（已完成）
+
+**现象**：用户在视频转笔记任务运行时点「新建练习」，再回到视频页，转写状态消失，
+以为后台也停了。实际检查发现旧后端进程仍在跑该任务
+（`.web-data/video-jobs/f4a47.../p1/audio.m4a` 已下载，`GET /api/video-jobs/{id}` 返回
+`running · 第 1/17 集 · 整理笔记`）；原因是前端 `VideoNotesView` 卸载后组件内 `job` 状态丢失。
+
+**实现**
+- 后端 `backend/video_jobs.py`：
+  - 新增 `list_jobs(owner, limit)`：按创建时间倒序列出任务（不返回 notes 正文，
+    普通用户只能看自己的，管理员可看全部）；
+  - 已结束（done/error/cancelled）的任务写轻量元数据到 `.web-data/video-jobs-meta/<id>.json`，
+    启动时按 `created_at` 顺序恢复并从 `video-notes/` 读回 done 任务的笔记正文；
+    清理任务时同步清理 meta（保留 7 天）。运行中的任务无法跨进程恢复。
+- 后端 `backend/app.py`：新增 `GET /api/video-jobs?limit=20`。
+- 前端 `api.ts`：新增 `listVideoJobs(limit)`。
+- 前端 `VideoNotesView`：
+  - 进入页面先拉任务列表，优先恢复当前账号运行中的任务；否则用 `localStorage`
+    记住的上一次任务 id 恢复（兼容旧后端/刷新）；失败则清掉记录；
+  - 提交成功写入 localStorage，点「重新开始 / 再整理一个」时清除；
+  - 进度提示改为「可以离开本页，任务会在后台继续，返回本页自动恢复进度」。
+
+**并发说明**
+- 视频任务在后台 `ThreadPoolExecutor` 线程执行，与练习/PPT 的 HTTP/WebSocket 请求互不阻塞；
+- 视频任务之间默认串行（`VIDEO_MAX_CONCURRENT=1`，避免 2C2G 同时跑多个 Whisper），
+  需要时可在 `.env` 调大并重启后端；排队中的视频任务按顺序执行。
+
+**验证**
+- 新增后端测试：列表倒序且不带 notes、owner 隔离、结束任务跨 manager 重启可恢复；
+- `tests/test_video_jobs.py` 10 passed；后端全量测试退出码 0；
+- 前端 tsc / eslint / vitest 12 passed / `npm run build` 通过。
+
+**注意**：当前正在运行的旧任务由旧进程启动，新前端 `localStorage` 里没有它的 id，
+重启后端会中断它；新代码重启后生效（重启前可先在旧页查看或等它结束）。

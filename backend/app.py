@@ -695,6 +695,13 @@ def create_app(directory=None, adapter=None, recognizer=_AUTO):
             job_id, path, language=lang, force_asr=bool(force_asr),
             title=Path(filename).stem[:120])
 
+    @app.get("/api/video-jobs")
+    def list_video_jobs(request: Request, limit: int = 20):
+        """当前账号最近提交过的视频任务（倒序，不带笔记正文），用于离开页面后恢复状态。"""
+        user, admin = _actor(request)
+        return {"jobs": app.state.video_jobs.list_jobs(
+            None if admin else (user or ""), limit=limit)}
+
     @app.post("/api/video-jobs/{job_id}/cancel")
     def cancel_video_job(job_id: str, request: Request):
         user, admin = _actor(request)
