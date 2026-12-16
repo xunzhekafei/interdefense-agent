@@ -450,8 +450,12 @@ def process_video(source: str, output: Path, *, language: str = "zh", model: str
                   cookies_file: str = "", chunk_chars: int = 5000,
                   transcript_output: Path | None = None, parts: str = "",
                   progress=None, workdir: Path | None = None,
-                  cancel_event=None, pause_event=None) -> dict:
-    """完整流程：取字幕/转写 → 分段总结 → 写 Markdown；支持 B 站分 P 范围批量处理。"""
+                  cancel_event=None, pause_event=None, on_part=None) -> dict:
+    """完整流程：取字幕/转写 → 分段总结 → 写 Markdown。
+
+    支持 B 站分 P 范围批量处理：每集完成时立即写出独立 Markdown 文件并回调
+    ``on_part(episode)``；最后仍会汇总一份合并文档用于兼容。
+    """
     def check_cancel():
         _wait_if_paused(pause_event, cancel_event)
 
@@ -479,10 +483,21 @@ def process_video(source: str, output: Path, *, language: str = "zh", model: str
 
         total = len(part_numbers)
         sections: list[str] = []
+        episodes: list[dict] = []
         first_title = ""
         total_duration = 0.0
         kinds: set[str] = set()
         failed = 0
+        out_suffix = output.suffix or ".md"
+
+        def emit_part(episode: dict) -> None:
+            episodes.append(episode)
+            if on_part is not None:
+                try:
+                    on_part(episode)
+                except Exception as callback_error:
+                    print(f"[警告] 分集结果回调失败：{callback_error}", flush=True)
+
         for index, part in enumerate(part_numbers, 1):
             check_cancel()
             part_url = url_for_part(source, part)
@@ -513,6 +528,19 @@ def process_video(source: str, output: Path, *, language: str = "zh", model: str
                 body = _strip_notes_header(result["notes"])
                 sections.append(
                     f"## 第 {part} 集 · {result['title']}\n\n{body}\n")
+                part_output = output.with_name(f"{output.stem}_p{part}{out_suffix}")
+                part_output.parent.mkdir(parents=True, exist_ok=True)
+                part_output.write_text(result["notes"], encoding="utf-8")
+                emit_part({
+                    "part": part,
+                    "title": result["title"],
+                    "duration": float(result.get("duration") or 0),
+                    "transcript_kind": result.get("transcript_kind") or "",
+                    "status": "done",
+                    "error": None,
+                    "notes": result["notes"],
+                    "output": str(part_output),
+                })
             except Exception as error:
                 if cancel_event is not None and cancel_event.is_set():
                     raise InterruptedError("任务已取消") from error
@@ -521,6 +549,16 @@ def process_video(source: str, output: Path, *, language: str = "zh", model: str
                 failed += 1
                 report(f"第 {index}/{total} 集 · 失败", str(error)[:120])
                 sections.append(f"## 第 {part} 集\n\n> 处理失败：{error}\n")
+                emit_part({
+                    "part": part,
+                    "title": f"第 {part} 集",
+                    "duration": 0.0,
+                    "transcript_kind": "",
+                    "status": "error",
+                    "error": str(error)[:300],
+                    "notes": "",
+                    "output": "",
+                })
 
         if failed == total:
             raise RuntimeError("所有分集都处理失败，请检查链接或 Cookie")
@@ -546,6 +584,7 @@ def process_video(source: str, output: Path, *, language: str = "zh", model: str
             "output": str(output),
             "parts": total,
             "failed": failed,
+            "episodes": episodes,
         }
     finally:
         if owned_tmp is not None:
@@ -582,7 +621,13 @@ def main(argv=None) -> int:
         force_asr=args.force_asr, cookies_from_browser=args.cookies_from_browser,
         cookies_file=args.cookies_file, parts=args.parts,
         chunk_chars=args.chunk_chars, transcript_output=transcript_path)
-    print(f"已生成笔记：{output}")
+    files = [item["output"] for item in (result.get("episodes") or [])
+             if item.get("status") == "done" and item.get("output")]
+    if files:
+        for path in files:
+            print(f"已生成分集笔记：{path}")
+    else:
+        print(f"已生成笔记：{output}")
     print("下一步可生成题目：")
     print(f"  python tools/generate_questions_from_docs.py --input \"{output}\" "
           f"--role \"<岗位>\" --source-name \"{result.get('title', '')}\" --license \"\" --count 30")

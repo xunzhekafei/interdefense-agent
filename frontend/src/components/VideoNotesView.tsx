@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import {
   cancelVideoJob,
   getVideoCookieStatus,
+  getVideoEpisode,
   getVideoJob,
   listVideoJobs,
   pauseVideoJob,
@@ -15,6 +16,7 @@ import {
 
 const LIVE_STATUSES = new Set(["uploading", "queued", "running", "paused"]);
 const LAST_JOB_KEY = "interdefense.videoJobId";
+const NO_EPISODES: NonNullable<VideoJob["episodes"]> = [];
 
 function formatDuration(seconds: number): string {
   const value = Math.max(0, Math.round(seconds || 0));
@@ -41,7 +43,12 @@ export default function VideoNotesView() {
   const [job, setJob] = useState<VideoJob | null>(null);
   const [notes, setNotes] = useState("");
   const [error, setError] = useState("");
+  const [selectedPart, setSelectedPart] = useState<number | null>(null);
+  const [episodeNotes, setEpisodeNotes] = useState<Record<number, string>>({});
+  const [episodeLoading, setEpisodeLoading] = useState(false);
   const submittedRef = useRef(false);
+  const episodes = job?.episodes ?? NO_EPISODES;
+  const hasEpisodes = episodes.length > 0;
 
   // 离开本页再回来时，任务仍在后端运行：优先恢复运行中的任务，否则恢复本机记住的上一次任务。
   useEffect(() => {
@@ -75,6 +82,46 @@ export default function VideoNotesView() {
       cancelled = true;
     };
   }, []);
+
+  useEffect(() => {
+    setSelectedPart(null);
+    setEpisodeNotes({});
+    setEpisodeLoading(false);
+  }, [job?.id]);
+
+  useEffect(() => {
+    if (!job || !episodes.length) return;
+    if (selectedPart !== null && episodes.some((item) => item.part === selectedPart)) {
+      return;
+    }
+    const done = episodes.filter((item) => item.status === "done");
+    setSelectedPart(done.length ? done[done.length - 1].part : episodes[0].part);
+  }, [job, episodes, selectedPart]);
+
+  useEffect(() => {
+    if (!job || selectedPart === null) return;
+    const episode = episodes.find((item) => item.part === selectedPart);
+    if (!episode || episode.status !== "done") return;
+    if (episodeNotes[selectedPart] !== undefined) return;
+    let cancelled = false;
+    setEpisodeLoading(true);
+    void getVideoEpisode(job.id, selectedPart)
+      .then((data) => {
+        if (cancelled) return;
+        setEpisodeNotes((prev) => ({ ...prev, [selectedPart]: data.notes || "" }));
+      })
+      .catch((reason) => {
+        if (!cancelled) {
+          setError(reason instanceof Error ? reason.message : "读取分集笔记失败");
+        }
+      })
+      .finally(() => {
+        if (!cancelled) setEpisodeLoading(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [job, episodes, selectedPart, episodeNotes]);
 
   const jobId = job?.id;
   const jobStatus = job?.status;
@@ -183,11 +230,47 @@ export default function VideoNotesView() {
     }
   };
 
+  const selectedEpisode =
+    selectedPart !== null
+      ? episodes.find((item) => item.part === selectedPart) ?? null
+      : null;
+  const selectedEpisodeText =
+    selectedPart !== null ? episodeNotes[selectedPart] ?? "" : "";
+
+  const updateEpisodeText = (value: string) => {
+    if (selectedPart === null) return;
+    setEpisodeNotes((prev) => ({ ...prev, [selectedPart]: value }));
+  };
+
+  const copyEpisodeNotes = async () => {
+    try {
+      await navigator.clipboard.writeText(selectedEpisodeText);
+    } catch {
+      setError("浏览器不允许复制，请手动全选复制");
+    }
+  };
+
+  const downloadEpisodeNotes = () => {
+    if (!selectedEpisode) return;
+    const safe = `第${selectedEpisode.part}集_${selectedEpisode.title || "视频笔记"}`
+      .replace(/[\\/:*?"<>|]+/g, "_")
+      .slice(0, 60);
+    const blob = new Blob([selectedEpisodeText || ""], { type: "text/markdown;charset=utf-8" });
+    const link = URL.createObjectURL(blob);
+    const anchor = document.createElement("a");
+    anchor.href = link;
+    anchor.download = `${safe}.md`;
+    anchor.click();
+    URL.revokeObjectURL(link);
+  };
+
   const reset = () => {
     window.localStorage.removeItem(LAST_JOB_KEY);
     setJob(null);
     setNotes("");
     setError("");
+    setSelectedPart(null);
+    setEpisodeNotes({});
   };
 
   const stopJob = async () => {
@@ -268,7 +351,7 @@ export default function VideoNotesView() {
                 </span>
               </label>
               <label>
-                分 P 范围 <span className="optional">选填；例如 1-200 或 1,3,5-10，留空只处理当前链接</span>
+                分 P 范围 <span className="optional">选填；例如 1-200 或 1,3,5-10，留空只处理当前链接；填写后每集单独生成一份笔记</span>
                 <input
                   value={parts}
                   onChange={(e) => setParts(e.target.value)}
@@ -439,7 +522,76 @@ export default function VideoNotesView() {
 
         {error && <p className="script-note error">{error}</p>}
 
-        {job?.status === "done" && (
+        {job && hasEpisodes && (
+          <div className="video-result video-episodes">
+            <div className="video-result-head">
+              <div>
+                <strong>
+                  分集笔记（已完成 {episodes.filter((item) => item.status === "done").length}/{episodes.length} 集）
+                </strong>
+                <small>
+                  每一集单独生成，暂停、停止或离开页面后，已完成的分集仍可单独查看和下载。
+                </small>
+              </div>
+              {selectedEpisode?.status === "done" && (
+                <div className="video-result-actions">
+                  <button type="button" className="secondary" onClick={() => void copyEpisodeNotes()}>
+                    复制本集 Markdown
+                  </button>
+                  <button type="button" className="secondary" onClick={downloadEpisodeNotes}>
+                    下载本集 .md
+                  </button>
+                </div>
+              )}
+            </div>
+            <div className="video-episode-tabs">
+              {episodes.map((item) => (
+                <button
+                  key={item.part}
+                  type="button"
+                  className={`episode-tab ${item.part === selectedPart ? "active" : ""} ${
+                    item.status === "error" ? "error" : ""
+                  }`}
+                  onClick={() => setSelectedPart(item.part)}
+                >
+                  第 {item.part} 集{item.status === "error" ? "（失败）" : ""}
+                </button>
+              ))}
+            </div>
+            {selectedEpisode?.status === "error" ? (
+              <p className="script-note error">
+                第 {selectedEpisode.part} 集处理失败：{selectedEpisode.error || "未知错误"}
+              </p>
+            ) : selectedEpisode ? (
+              <>
+                <p className="script-note">
+                  {selectedEpisode.title}
+                  {selectedEpisode.duration
+                    ? ` · 时长 ${formatDuration(selectedEpisode.duration)}`
+                    : ""}
+                  {selectedEpisode.transcript_kind ? ` · ${selectedEpisode.transcript_kind}` : ""}
+                </p>
+                {episodeLoading && episodeNotes[selectedEpisode.part] === undefined ? (
+                  <p className="script-note">正在读取第 {selectedEpisode.part} 集笔记…</p>
+                ) : (
+                  <textarea
+                    value={selectedEpisodeText}
+                    onChange={(e) => updateEpisodeText(e.target.value)}
+                    rows={18}
+                    spellCheck={false}
+                  />
+                )}
+                <p className="script-note">
+                  修改仅保留在当前页面；下载前请确认内容。下载的文件名会带集数，方便单独使用。
+                </p>
+              </>
+            ) : (
+              <p className="script-note">等待分集完成…</p>
+            )}
+          </div>
+        )}
+
+        {job?.status === "done" && !hasEpisodes && (
           <div className="video-result">
             <div className="video-result-head">
               <div>

@@ -143,3 +143,33 @@ def test_build_notes_markdown_waits_while_paused(monkeypatch):
     assert not thread.is_alive()
     assert called.is_set()
     assert "### 已整理" in output[0]
+
+
+def test_process_video_batch_writes_separate_episode_files(tmp_path, monkeypatch):
+    seen = []
+
+    def fake_single(source, output, **kwargs):
+        part = source.split("p=")[-1]
+        notes = f"# 第{part}集标题\n\n> 来源：{source}\n\n## 第 1 部分\n\n- 知识点{part}"
+        Path(output).parent.mkdir(parents=True, exist_ok=True)
+        Path(output).write_text(notes, encoding="utf-8")
+        return {"title": f"第{part}集标题", "duration": 30,
+                "transcript_kind": "平台字幕", "notes": notes,
+                "output": str(output)}
+
+    monkeypatch.setattr("tools.video_to_notes._process_single", fake_single)
+    output = tmp_path / "series.md"
+    result = process_video(
+        "https://www.bilibili.com/video/BV1test", output,
+        parts="1-2", workdir=tmp_path / "work",
+        on_part=lambda episode: seen.append(dict(episode)))
+    assert [item["part"] for item in seen] == [1, 2]
+    assert all(item["status"] == "done" for item in seen)
+    assert len(result["episodes"]) == 2
+    part1 = tmp_path / "series_p1.md"
+    part2 = tmp_path / "series_p2.md"
+    assert part1.is_file() and part2.is_file()
+    assert "知识点1" in part1.read_text(encoding="utf-8")
+    assert "知识点2" not in part1.read_text(encoding="utf-8")
+    assert "知识点2" in part2.read_text(encoding="utf-8")
+    assert "知识点1" not in part2.read_text(encoding="utf-8")

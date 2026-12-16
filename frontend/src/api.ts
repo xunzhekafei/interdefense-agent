@@ -316,6 +316,16 @@ export async function deleteSlideProject(id: string): Promise<void> {
   if (!response.ok) throw new Error(await readError(response, "删除失败，请重试"));
 }
 
+export type VideoEpisode = {
+  part: number;
+  title: string;
+  duration: number;
+  transcript_kind: string;
+  status: "done" | "error";
+  error: string | null;
+  notes: string;
+};
+
 export type VideoJob = {
   id: string;
   status: "uploading" | "queued" | "running" | "paused" | "done" | "error" | "cancelled";
@@ -323,6 +333,7 @@ export type VideoJob = {
   message: string;
   title: string;
   notes: string;
+  episodes: VideoEpisode[];
   error: string | null;
   duration: number;
   transcript_kind: string;
@@ -345,6 +356,14 @@ export async function startVideoJob(form: FormData): Promise<VideoJob> {
 
 export async function listVideoJobs(limit = 20): Promise<{ jobs: VideoJob[] }> {
   return api(`/video-jobs?limit=${limit}`, undefined, 15_000);
+}
+
+export async function getVideoEpisode(jobId: string, part: number): Promise<VideoEpisode> {
+  const response = await request(`/api/video-jobs/${jobId}/episodes/${part}`, {}, 15_000);
+  if (!response.ok) {
+    throw new Error(await readError(response, "读取分集笔记失败"));
+  }
+  return response.json();
 }
 
 export async function getVideoJob(id: string): Promise<VideoJob> {

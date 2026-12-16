@@ -85,6 +85,32 @@ class VideoJobManager:
                     notes = str(data.get("notes") or "")
             created_at = str(data.get("created_at") or "")
             updated_at = str(data.get("updated_at") or "")
+            episodes = []
+            for raw_episode in data.get("episodes") or []:
+                if not isinstance(raw_episode, dict):
+                    continue
+                ep_status = str(raw_episode.get("status") or "done")
+                ep_notes = ""
+                try:
+                    ep_part = int(raw_episode.get("part") or 0)
+                except (TypeError, ValueError):
+                    ep_part = 0
+                if ep_part and ep_status == "done":
+                    ep_path = self.notes_dir / f"{job_id}_p{ep_part}.md"
+                    try:
+                        ep_notes = ep_path.read_text(encoding="utf-8")
+                    except (OSError, UnicodeDecodeError):
+                        ep_notes = ""
+                episodes.append({
+                    "part": ep_part,
+                    "title": str(raw_episode.get("title") or f"第 {ep_part} 集"),
+                    "duration": float(raw_episode.get("duration") or 0),
+                    "transcript_kind": str(raw_episode.get("transcript_kind") or ""),
+                    "status": ep_status,
+                    "error": raw_episode.get("error"),
+                    "notes": ep_notes,
+                })
+            episodes.sort(key=lambda item: item.get("part", 0))
             loaded.append((created_at or updated_at, job_id, {
                 "id": job_id,
                 "owner": str(data.get("owner") or ""),
@@ -93,6 +119,7 @@ class VideoJobManager:
                 "message": str(data.get("message") or ""),
                 "title": str(data.get("title") or "视频笔记"),
                 "notes": notes,
+                "episodes": episodes,
                 "error": data.get("error"),
                 "duration": float(data.get("duration") or 0),
                 "transcript_kind": str(data.get("transcript_kind") or ""),
@@ -113,6 +140,12 @@ class VideoJobManager:
                 return
             payload = {key: value for key, value in job.items()
                        if key not in ("workdir", "notes") and not key.startswith("_")}
+            if job.get("episodes"):
+                payload["episodes"] = [
+                    {key: value for key, value in episode.items()
+                     if key not in ("notes", "output")}
+                    for episode in job["episodes"]
+                ]
         try:
             (self.meta_dir / f"{job_id}.json").write_text(
                 json.dumps(payload, ensure_ascii=False), encoding="utf-8")
@@ -120,14 +153,29 @@ class VideoJobManager:
             logger.warning("视频任务元数据写入失败：%s", job_id)
 
     @staticmethod
-    def _public(job: dict, include_notes: bool = True) -> dict:
+    def _public_episode(episode: dict) -> dict:
+        return {
+            "part": int(episode.get("part") or 0),
+            "title": str(episode.get("title") or ""),
+            "duration": float(episode.get("duration") or 0),
+            "transcript_kind": str(episode.get("transcript_kind") or ""),
+            "status": str(episode.get("status") or "done"),
+            "error": episode.get("error"),
+            "notes": "",
+        }
+
+    @classmethod
+    def _public(cls, job: dict, include_notes: bool = True) -> dict:
+        episodes = [cls._public_episode(item) for item in (job.get("episodes") or [])]
         return {
             "id": job["id"],
             "status": job["status"],
             "stage": job["stage"],
             "message": job["message"],
             "title": job["title"],
-            "notes": job["notes"] if include_notes and job["status"] == "done" else "",
+            "notes": (job["notes"] if include_notes and job["status"] == "done"
+                      and not episodes else ""),
+            "episodes": episodes,
             "error": job["error"],
             "duration": job["duration"],
             "transcript_kind": job["transcript_kind"],
@@ -259,6 +307,9 @@ class VideoJobManager:
             self._update(job_id, status="running", stage=stage,
                          message=message or stage)
 
+        def on_part(episode: dict) -> None:
+            self._record_episode(job_id, episode)
+
         if not pause_event.is_set():
             self._update(job_id, status="running", stage="开始", message="正在处理…")
         try:
@@ -268,7 +319,7 @@ class VideoJobManager:
                     source, notes_path, language=language, force_asr=force_asr,
                     cookies_from_browser=cookies_from_browser, cookies_file=cookies_file,
                     parts=parts, workdir=workdir, progress=progress,
-                    cancel_event=cancel_event, pause_event=pause_event)
+                    cancel_event=cancel_event, pause_event=pause_event, on_part=on_part)
             except RuntimeError as error:
                 saved_cookie = (self.cookie_file.is_file()
                                 and self.cookie_file.stat().st_size > 0)
@@ -283,7 +334,8 @@ class VideoJobManager:
                         source, notes_path, language=language, force_asr=force_asr,
                         cookies_from_browser="", cookies_file=str(self.cookie_file),
                         parts=parts, workdir=workdir, progress=progress,
-                        cancel_event=cancel_event, pause_event=pause_event)
+                        cancel_event=cancel_event, pause_event=pause_event,
+                        on_part=on_part)
                 else:
                     raise
             with self.lock:
@@ -294,8 +346,23 @@ class VideoJobManager:
                                    message="任务已取消", notes="", error=None,
                                    updated_at=_now())
                     else:
+                        episodes = result.get("episodes")
+                        if episodes:
+                            job["episodes"] = [
+                                {
+                                    "part": int(item.get("part") or 0),
+                                    "title": str(item.get("title") or ""),
+                                    "duration": float(item.get("duration") or 0),
+                                    "transcript_kind": str(item.get("transcript_kind") or ""),
+                                    "status": str(item.get("status") or "done"),
+                                    "error": item.get("error"),
+                                    "notes": str(item.get("notes") or ""),
+                                }
+                                for item in episodes
+                            ]
                         job.update(
-                            status="done", stage="完成", message="笔记已生成",
+                            status="done", stage="完成",
+                            message=("分集笔记已生成" if episodes else "笔记已生成"),
                             title=str(result.get("title") or job["title"])[:120],
                             notes=result.get("notes") or "",
                             duration=float(result.get("duration") or 0),
@@ -388,6 +455,56 @@ class VideoJobManager:
             if owner is not None:
                 jobs = [job for job in jobs if job.get("owner") == str(owner or "")]
             return [self._public(job, include_notes=False) for job in jobs[:limit]]
+
+    def _record_episode(self, job_id: str, episode: dict) -> None:
+        """分集完成/失败时立刻写入任务状态，暂停或取消后已完成分集仍可查看。"""
+        try:
+            part = int(episode.get("part") or 0)
+        except (TypeError, ValueError):
+            return
+        if not part:
+            return
+        item = {
+            "part": part,
+            "title": str(episode.get("title") or f"第 {part} 集"),
+            "duration": float(episode.get("duration") or 0),
+            "transcript_kind": str(episode.get("transcript_kind") or ""),
+            "status": str(episode.get("status") or "done"),
+            "error": episode.get("error"),
+            "notes": str(episode.get("notes") or "") if episode.get("status") != "error" else "",
+        }
+        with self.lock:
+            job = self.jobs.get(job_id)
+            if not job:
+                return
+            episodes = [ep for ep in (job.get("episodes") or [])
+                        if int(ep.get("part") or 0) != part]
+            episodes.append(item)
+            episodes.sort(key=lambda ep: int(ep.get("part") or 0))
+            job["episodes"] = episodes
+            if item["status"] == "done" and job.get("title") in ("", "视频笔记"):
+                job["title"] = item["title"][:120]
+            job["updated_at"] = _now()
+
+    def get_episode(self, job_id: str, part: int, owner=None) -> dict | None:
+        """获取某一集已完成的笔记正文（分P批量任务用）。"""
+        try:
+            wanted = int(part)
+        except (TypeError, ValueError):
+            return None
+        with self.lock:
+            job = self.jobs.get(str(job_id or ""))
+            if not job:
+                return None
+            if owner is not None and job.get("owner") != str(owner or ""):
+                return None
+            for episode in job.get("episodes") or []:
+                if int(episode.get("part") or 0) == wanted:
+                    result = self._public_episode(episode)
+                    result["notes"] = (str(episode.get("notes") or "")
+                                       if result["status"] == "done" else "")
+                    return result
+            return None
 
     def get(self, job_id: str, owner=None) -> dict | None:
         """owner=None 表示管理员视图；否则只返回该账号自己的任务。"""

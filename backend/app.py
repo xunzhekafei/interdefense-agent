@@ -734,6 +734,16 @@ def create_app(directory=None, adapter=None, recognizer=_AUTO):
             raise HTTPException(404, "找不到这个视频任务")
         return job
 
+    @app.get("/api/video-jobs/{job_id}/episodes/{part}")
+    def get_video_episode(job_id: str, part: int, request: Request):
+        """分P任务某一集已完成的笔记正文。"""
+        user, admin = _actor(request)
+        episode = app.state.video_jobs.get_episode(
+            job_id, part, None if admin else (user or ""))
+        if not episode:
+            raise HTTPException(404, "找不到这一集的笔记")
+        return episode
+
     @app.get("/api/fixed/options")
     def fixed_options():
         """固定题目练习可选的岗位与题量。"""

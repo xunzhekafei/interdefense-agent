@@ -55,6 +55,7 @@
   - iOS 题库扩充 91 道中文题（来自视频课程笔记，本批次）
   - 视频转笔记：离开页面后自动恢复运行中任务、任务列表接口与结束任务元数据持久化（本批次）
   - 视频转笔记：暂停 / 继续任务（暂停释放 CPU/GPU，取消可唤醒暂停中的任务）
+  - 视频转笔记：分 P 任务每集单独生成 Markdown，按集查看/复制/下载，暂停或取消后已完成集仍保留（本批次）
 - 当前快照（2026-12-15）：
   - 代码：本地 `main` 含至本批次（取消任务 + iOS 题库）；服务器 `/opt/interdefense-agent` 仍停在 `4978d60`（§42），§43 之后的配图/大纲历史/视频笔记/固定题练习均未部署服务器
   - 本地测试：`.env` 用 `IMAGE_PROVIDER=volc_visual` + 火山智能视觉 AK/SK（不进 git）；本地登录暂时关闭（`.web-data/auth.json.bak`）
@@ -1821,3 +1822,38 @@ yt-dlp 默认不抓字幕元数据，返回的 `subtitles/automatic_captions` �
   暂停中取消→cancelled；`build_notes_markdown` 暂停时阻塞、恢复后继续；
 - `tests/test_video_jobs.py` + `tests/test_video_notes.py` 共 20 passed；
   后端全量测试退出码 0；前端 tsc / eslint / vitest 12 passed / `npm run build` 通过。
+
+## 2026-12-16 视频转笔记：分 P 任务按集生成独立笔记（已完成）
+
+**需求**：分 P 长视频原来只把各集合并进一个 Markdown，暂停/中途停止后想单独拿某一集不方便。
+现在每集完成即单独落盘，前端按集查看、复制、下载；暂停或取消后已完成的分集仍可访问。
+
+**实现**
+- `tools/video_to_notes.py`：
+  - `process_video(..., on_part=None)`：每集 `_process_single` 成功后立即写入独立文件
+    `<output_stem>_p<part>.md`，并回调 `on_part(episode)`；失败分集也会回调
+    `{part, status:"error", error}`，不中断后续分集；
+  - 返回结果新增 `episodes` 列表（每项含 part/title/duration/transcript_kind/status/
+    error/notes/output）；仍保留一份合并 `output`（兼容 CLI 与旧调用）。
+- `backend/video_jobs.py`：
+  - `_run` 把 `on_part` 接到 `_record_episode`，每集完成立刻写入 `job["episodes"]`；
+  - 任务公开字段新增 `episodes` 元数据（`notes` 恒为空，避免轮询带大段正文），
+    新接口按集取正文；分集任务完成时顶层 `notes` 置空；
+  - 新增 `get_episode(job_id, part, owner=None)`；
+  - 终态元数据持久化 `episodes`（不含 notes），启动时从
+    `video-notes/<job_id>_p<part>.md` 恢复各集正文；取消/失败也保留已完成分集。
+- `backend/app.py`：新增 `GET /api/video-jobs/{job_id}/episodes/{part}`。
+- 前端 `api.ts`：新增 `VideoEpisode` 类型、`VideoJob.episodes`、`getVideoEpisode`。
+- 前端 `VideoNotesView`：
+  - 存在分集时显示「分集笔记（已完成 x/y 集）」：集数标签切换、当前集 textarea、
+    「复制本集 Markdown」「下载本集 .md」；失败集显示错误；
+  - 分集列表在运行中、暂停、取消、完成状态下都显示，已完成集可随时获取；
+  - 只有单视频/无分 P 时保留原来的整篇笔记区域；分 P 提示补充「每集单独生成一份笔记」；
+  - 选中集正文首次按需请求 episode 接口并缓存在本地状态，避免轮询重复拉大段文本。
+
+**验证**
+- 新增测试：批量流水线写独立 `_p1/_p2` 文件且内容互不混入；暂停时仅完成第 1 集可经
+  episode 接口读取，取消后仍可读取，重启后端后恢复；完成的多任务顶层 notes 为空、
+  episodes 元数据、各集正文接口可用；
+- 视频相关测试 23 passed；后端全量测试退出码 0；
+- 前端 tsc / eslint 无警告 / vitest 12 passed / `npm run build` 通过。

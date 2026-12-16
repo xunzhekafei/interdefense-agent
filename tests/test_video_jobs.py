@@ -358,3 +358,107 @@ def test_cancel_paused_video_job(tmp_path, monkeypatch):
                 break
             time.sleep(0.02)
         assert client.get(f"/api/video-jobs/{job_id}").json()["status"] == "cancelled"
+
+
+def test_multipart_episodes_are_available_while_paused_and_after_cancel(tmp_path, monkeypatch):
+    import threading
+
+    started = threading.Event()
+    paused_seen = threading.Event()
+
+    def fake_process(source, output, **kwargs):
+        on_part = kwargs.get("on_part")
+        pause_event = kwargs.get("pause_event")
+        cancel_event = kwargs.get("cancel_event")
+        part1_notes = "# 第 1 集\n\n- 第一集知识点"
+        part1_file = Path(output).with_name(Path(output).stem + "_p1.md")
+        part1_file.parent.mkdir(parents=True, exist_ok=True)
+        part1_file.write_text(part1_notes, encoding="utf-8")
+        if on_part:
+            on_part({"part": 1, "title": "第 1 集", "duration": 30,
+                     "transcript_kind": "平台字幕", "status": "done",
+                     "error": None, "notes": part1_notes, "output": str(part1_file)})
+        started.set()
+        while True:
+            if cancel_event is not None and cancel_event.is_set():
+                raise InterruptedError("任务已取消")
+            if pause_event is not None and pause_event.is_set():
+                paused_seen.set()
+            time.sleep(0.01)
+
+    monkeypatch.setattr(video_to_notes, "process_video", fake_process)
+    app1 = create_app(tmp_path, FakeAgent(), recognizer=None)
+    with TestClient(app1) as client:
+        job_id = client.post("/api/video-jobs", data={
+            "url": "https://www.bilibili.com/video/BV1test",
+            "parts": "1-2",
+        }).json()["id"]
+        assert started.wait(2)
+        assert client.post(f"/api/video-jobs/{job_id}/pause").json()["status"] == "paused"
+        assert paused_seen.wait(2)
+
+        paused_job = client.get(f"/api/video-jobs/{job_id}").json()
+        assert paused_job["status"] == "paused"
+        assert [ep["part"] for ep in paused_job["episodes"]] == [1]
+        assert paused_job["episodes"][0]["notes"] == ""  # 列表/轮询不携带大段正文
+        episode = client.get(f"/api/video-jobs/{job_id}/episodes/1").json()
+        assert episode["status"] == "done"
+        assert "第一集知识点" in episode["notes"]
+        assert client.get(f"/api/video-jobs/{job_id}/episodes/2").status_code == 404
+
+        cancelled = client.post(f"/api/video-jobs/{job_id}/cancel")
+        assert cancelled.json()["status"] == "cancelled"
+        deadline = time.monotonic() + 3
+        while time.monotonic() < deadline:
+            if client.get(f"/api/video-jobs/{job_id}").json()["status"] == "cancelled":
+                break
+            time.sleep(0.02)
+        after_cancel = client.get(f"/api/video-jobs/{job_id}").json()
+        assert [ep["part"] for ep in after_cancel["episodes"]] == [1]
+        assert "第一集知识点" in client.get(
+            f"/api/video-jobs/{job_id}/episodes/1").json()["notes"]
+
+    # 重启后端后，已取消任务的分集笔记仍能从磁盘恢复
+    app2 = create_app(tmp_path, FakeAgent(), recognizer=None)
+    with TestClient(app2) as client:
+        restored = client.get(f"/api/video-jobs/{job_id}").json()
+        assert restored["status"] == "cancelled"
+        assert [ep["part"] for ep in restored["episodes"]] == [1]
+        assert "第一集知识点" in client.get(
+            f"/api/video-jobs/{job_id}/episodes/1").json()["notes"]
+
+
+def test_multipart_done_job_exposes_episode_metadata(tmp_path, monkeypatch):
+    def fake_process(source, output, **kwargs):
+        on_part = kwargs.get("on_part")
+        episodes = []
+        for part in (1, 2):
+            notes = f"# 第 {part} 集\n\n- 知识点{part}"
+            path = Path(output).with_name(Path(output).stem + f"_p{part}.md")
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text(notes, encoding="utf-8")
+            episode = {"part": part, "title": f"第 {part} 集", "duration": 20,
+                       "transcript_kind": "平台字幕", "status": "done",
+                       "error": None, "notes": notes, "output": str(path)}
+            episodes.append(episode)
+            if on_part:
+                on_part(episode)
+        combined = "# 合并笔记"
+        Path(output).write_text(combined, encoding="utf-8")
+        return {"title": "第 1 集", "duration": 40, "transcript_kind": "分集处理",
+                "notes": combined, "episodes": episodes}
+
+    monkeypatch.setattr(video_to_notes, "process_video", fake_process)
+    with TestClient(create_app(tmp_path, FakeAgent(), recognizer=None)) as client:
+        job_id = client.post("/api/video-jobs", data={
+            "url": "https://www.bilibili.com/video/BV1test",
+            "parts": "1-2",
+        }).json()["id"]
+        job = _wait_done(client, job_id)
+        assert job["status"] == "done"
+        assert job["notes"] == ""  # 分集任务不再把合并正文放进轮询结果
+        assert [ep["part"] for ep in job["episodes"]] == [1, 2]
+        assert [ep["status"] for ep in job["episodes"]] == ["done", "done"]
+        assert all(ep["notes"] == "" for ep in job["episodes"])
+        assert "知识点1" in client.get(f"/api/video-jobs/{job_id}/episodes/1").json()["notes"]
+        assert "知识点2" in client.get(f"/api/video-jobs/{job_id}/episodes/2").json()["notes"]

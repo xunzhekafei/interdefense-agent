@@ -2880,6 +2880,31 @@ body {
   flex-wrap: wrap;
   justify-content: flex-end;
 }
+.video-episode-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 10px 0 12px;
+}
+.episode-tab {
+  border: 1px solid #dfe7d8;
+  background: #fff;
+  border-radius: 999px;
+  padding: 5px 12px;
+  font-size: 12px;
+  color: #50635b;
+  cursor: pointer;
+}
+.episode-tab.active {
+  border-color: #ca7349;
+  color: #1d3630;
+  font-weight: 600;
+  background: #fff7f0;
+}
+.episode-tab.error {
+  color: #b4472e;
+  border-color: #e7c4b8;
+}
 .spinner-dot {
   width: 16px;
   height: 16px;
