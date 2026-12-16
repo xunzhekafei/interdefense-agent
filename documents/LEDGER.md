@@ -1857,3 +1857,12 @@ yt-dlp 默认不抓字幕元数据，返回的 `subtitles/automatic_captions` �
   episodes 元数据、各集正文接口可用；
 - 视频相关测试 23 passed；后端全量测试退出码 0；
 - 前端 tsc / eslint 无警告 / vitest 12 passed / `npm run build` 通过。
+
+## 2026-12-16 生成第二批 20 个试用邀请码（已完成）
+
+- 在服务器 `/opt/interdefense-agent` 执行：
+  `.venv/bin/python -m backend.participants create --count 20 --channel campus`
+- 服务器 `participants` 表现有 **50** 个可用邀请码（首批 30 + 本次 20），均未启用；
+- 导出文件放在仓库外：`D:\刘宇童\2026软件创新大赛\邀请码_20261216.csv` /
+  `邀请码_20261216.xlsx`（邀请码内容不写入仓库/台账）；
+- 注意：服务器当前代码仍停在 `4978d60`，新功能（视频笔记/暂停/分集/固定题等）尚未部署到线上。
