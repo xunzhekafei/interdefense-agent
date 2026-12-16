@@ -46,6 +46,7 @@ export default function VideoNotesView() {
   const [selectedPart, setSelectedPart] = useState<number | null>(null);
   const [episodeNotes, setEpisodeNotes] = useState<Record<number, string>>({});
   const [episodeLoading, setEpisodeLoading] = useState(false);
+  const [downloadingAll, setDownloadingAll] = useState(false);
   const submittedRef = useRef(false);
   const episodes = job?.episodes ?? NO_EPISODES;
   const hasEpisodes = episodes.length > 0;
@@ -211,9 +212,9 @@ export default function VideoNotesView() {
     }
   };
 
-  const downloadNotes = () => {
-    const safe = (job?.title || "视频笔记").replace(/[\\/:*?"<>|]+/g, "_").slice(0, 60);
-    const blob = new Blob([notes || ""], { type: "text/markdown;charset=utf-8" });
+  const triggerDownload = (baseName: string, content: string) => {
+    const safe = baseName.replace(/[\\/:*?"<>|]+/g, "_").slice(0, 80);
+    const blob = new Blob([content || ""], { type: "text/markdown;charset=utf-8" });
     const link = URL.createObjectURL(blob);
     const anchor = document.createElement("a");
     anchor.href = link;
@@ -222,12 +223,8 @@ export default function VideoNotesView() {
     URL.revokeObjectURL(link);
   };
 
-  const copyNotes = async () => {
-    try {
-      await navigator.clipboard.writeText(notes || "");
-    } catch {
-      setError("浏览器不允许复制，请手动全选复制");
-    }
+  const downloadNotes = () => {
+    triggerDownload(job?.title || "视频笔记", notes);
   };
 
   const selectedEpisode =
@@ -242,26 +239,73 @@ export default function VideoNotesView() {
     setEpisodeNotes((prev) => ({ ...prev, [selectedPart]: value }));
   };
 
-  const copyEpisodeNotes = async () => {
-    try {
-      await navigator.clipboard.writeText(selectedEpisodeText);
-    } catch {
-      setError("浏览器不允许复制，请手动全选复制");
-    }
-  };
-
   const downloadEpisodeNotes = () => {
     if (!selectedEpisode) return;
-    const safe = `第${selectedEpisode.part}集_${selectedEpisode.title || "视频笔记"}`
-      .replace(/[\\/:*?"<>|]+/g, "_")
-      .slice(0, 60);
-    const blob = new Blob([selectedEpisodeText || ""], { type: "text/markdown;charset=utf-8" });
-    const link = URL.createObjectURL(blob);
-    const anchor = document.createElement("a");
-    anchor.href = link;
-    anchor.download = `${safe}.md`;
-    anchor.click();
-    URL.revokeObjectURL(link);
+    triggerDownload(
+      `第${selectedEpisode.part}集_${selectedEpisode.title || "视频笔记"}`,
+      selectedEpisodeText,
+    );
+  };
+
+  const stripNoteHeader = (markdown: string): string => {
+    const lines = markdown.split(/\r?\n/);
+    while (
+      lines.length
+      && (lines[0].startsWith("# ") || lines[0].startsWith(">") || !lines[0].trim())
+    ) {
+      lines.shift();
+    }
+    return lines.join("\n").trim();
+  };
+
+  const buildAllEpisodesMarkdown = (
+    targetJob: VideoJob,
+    list: VideoJob["episodes"],
+    notesMap: Record<number, string>,
+  ): string => {
+    const doneCount = list.filter((item) => item.status === "done").length;
+    const lines = [
+      `# ${targetJob.title || "视频笔记"}（共 ${list.length} 集）`,
+      "",
+      `> 分集笔记汇总：已完成 ${doneCount}/${list.length} 集`,
+      "",
+    ];
+    for (const item of list) {
+      lines.push(`## 第 ${item.part} 集 · ${item.title || `第 ${item.part} 集`}`, "");
+      if (item.status === "error") {
+        lines.push(`> 处理失败：${item.error || "未知错误"}`, "");
+      } else {
+        lines.push(stripNoteHeader(notesMap[item.part] || ""), "");
+      }
+    }
+    return lines.join("\n").trim() + "\n";
+  };
+
+  const downloadAllEpisodes = async () => {
+    if (!job || !hasEpisodes || downloadingAll) return;
+    setDownloadingAll(true);
+    setError("");
+    try {
+      const missing = episodes.filter(
+        (item) => item.status === "done" && episodeNotes[item.part] === undefined,
+      );
+      const fetched: Record<number, string> = {};
+      await Promise.all(
+        missing.map(async (item) => {
+          const data = await getVideoEpisode(job.id, item.part);
+          fetched[item.part] = data.notes || "";
+        }),
+      );
+      if (missing.length) {
+        setEpisodeNotes((prev) => ({ ...prev, ...fetched }));
+      }
+      const merged = buildAllEpisodesMarkdown(job, episodes, { ...episodeNotes, ...fetched });
+      triggerDownload(`${job.title || "视频笔记"}_全部`, merged);
+    } catch (reason) {
+      setError(reason instanceof Error ? reason.message : "下载全部笔记失败");
+    } finally {
+      setDownloadingAll(false);
+    }
   };
 
   const reset = () => {
@@ -533,16 +577,33 @@ export default function VideoNotesView() {
                   每一集单独生成，暂停、停止或离开页面后，已完成的分集仍可单独查看和下载。
                 </small>
               </div>
-              {selectedEpisode?.status === "done" && (
-                <div className="video-result-actions">
-                  <button type="button" className="secondary" onClick={() => void copyEpisodeNotes()}>
-                    复制本集 Markdown
-                  </button>
-                  <button type="button" className="secondary" onClick={downloadEpisodeNotes}>
+              <div className="video-result-actions">
+                {selectedEpisode?.status === "done" && (
+                  <button
+                    type="button"
+                    className="secondary"
+                    onClick={downloadEpisodeNotes}
+                    disabled={
+                      episodeLoading
+                      && selectedPart !== null
+                      && episodeNotes[selectedPart] === undefined
+                    }
+                  >
                     下载本集 .md
                   </button>
-                </div>
-              )}
+                )}
+                <button
+                  type="button"
+                  className="secondary"
+                  onClick={() => void downloadAllEpisodes()}
+                  disabled={
+                    downloadingAll
+                    || !episodes.some((item) => item.status === "done")
+                  }
+                >
+                  {downloadingAll ? "正在打包…" : "下载全部 .md"}
+                </button>
+              </div>
             </div>
             <div className="video-episode-tabs">
               {episodes.map((item) => (
@@ -602,9 +663,6 @@ export default function VideoNotesView() {
                 </small>
               </div>
               <div className="video-result-actions">
-                <button type="button" className="secondary" onClick={() => void copyNotes()}>
-                  复制 Markdown
-                </button>
                 <button type="button" className="secondary" onClick={downloadNotes}>
                   下载 .md
                 </button>
