@@ -318,7 +318,7 @@ export async function deleteSlideProject(id: string): Promise<void> {
 
 export type VideoJob = {
   id: string;
-  status: "uploading" | "queued" | "running" | "done" | "error" | "cancelled";
+  status: "uploading" | "queued" | "running" | "paused" | "done" | "error" | "cancelled";
   stage: string;
   message: string;
   title: string;
@@ -375,6 +375,22 @@ export async function cancelVideoJob(id: string): Promise<VideoJob> {
   const response = await request(`/api/video-jobs/${id}/cancel`, { method: "POST" }, 15_000);
   if (!response.ok) {
     throw new Error(await readError(response, "停止任务失败"));
+  }
+  return response.json();
+}
+
+export async function pauseVideoJob(id: string): Promise<VideoJob> {
+  const response = await request(`/api/video-jobs/${id}/pause`, { method: "POST" }, 15_000);
+  if (!response.ok) {
+    throw new Error(await readError(response, "暂停任务失败"));
+  }
+  return response.json();
+}
+
+export async function resumeVideoJob(id: string): Promise<VideoJob> {
+  const response = await request(`/api/video-jobs/${id}/resume`, { method: "POST" }, 15_000);
+  if (!response.ok) {
+    throw new Error(await readError(response, "继续任务失败"));
   }
   return response.json();
 }

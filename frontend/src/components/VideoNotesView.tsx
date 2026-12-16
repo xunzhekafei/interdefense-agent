@@ -5,13 +5,15 @@ import {
   getVideoCookieStatus,
   getVideoJob,
   listVideoJobs,
+  pauseVideoJob,
+  resumeVideoJob,
   startBilibiliCookieLogin,
   startVideoJob,
   type VideoCookieStatus,
   type VideoJob,
 } from "../api";
 
-const ACTIVE_STATUSES = new Set(["uploading", "queued", "running"]);
+const LIVE_STATUSES = new Set(["uploading", "queued", "running", "paused"]);
 const LAST_JOB_KEY = "interdefense.videoJobId";
 
 function formatDuration(seconds: number): string {
@@ -48,7 +50,7 @@ export default function VideoNotesView() {
       let targetId = "";
       try {
         const { jobs } = await listVideoJobs();
-        const active = jobs.find((item) => ACTIVE_STATUSES.has(item.status));
+        const active = jobs.find((item) => LIVE_STATUSES.has(item.status));
         if (active) targetId = active.id;
       } catch {
         // 旧版后端没有列表接口时，退回本机记住的上一次任务 id
@@ -77,7 +79,7 @@ export default function VideoNotesView() {
   const jobId = job?.id;
   const jobStatus = job?.status;
   useEffect(() => {
-    if (!jobId || !jobStatus || !ACTIVE_STATUSES.has(jobStatus)) return;
+    if (!jobId || !jobStatus || !LIVE_STATUSES.has(jobStatus)) return;
     const timer = window.setInterval(() => {
       void getVideoJob(jobId)
         .then((next) => setJob(next))
@@ -189,7 +191,7 @@ export default function VideoNotesView() {
   };
 
   const stopJob = async () => {
-    if (!job || !ACTIVE_STATUSES.has(job.status)) return;
+    if (!job || !LIVE_STATUSES.has(job.status)) return;
     try {
       setJob(await cancelVideoJob(job.id));
     } catch (reason) {
@@ -197,7 +199,25 @@ export default function VideoNotesView() {
     }
   };
 
-  const busy = starting || (job !== null && ACTIVE_STATUSES.has(job.status));
+  const pauseJob = async () => {
+    if (!job) return;
+    try {
+      setJob(await pauseVideoJob(job.id));
+    } catch (reason) {
+      setError(reason instanceof Error ? reason.message : "暂停任务失败");
+    }
+  };
+
+  const resumeJob = async () => {
+    if (!job) return;
+    try {
+      setJob(await resumeVideoJob(job.id));
+    } catch (reason) {
+      setError(reason instanceof Error ? reason.message : "继续任务失败");
+    }
+  };
+
+  const busy = starting || (job !== null && LIVE_STATUSES.has(job.status));
 
   return (
     <div className="slides-page video-page">
@@ -353,23 +373,57 @@ export default function VideoNotesView() {
             type="submit"
             disabled={busy || (mode === "url" ? !url.trim() : !file)}
           >
-            {starting ? "正在提交…" : busy ? "正在整理…" : "开始整理笔记"}
+            {starting
+              ? "正在提交…"
+              : job?.status === "paused"
+                ? "已暂停"
+                : busy
+                  ? "正在整理…"
+                  : "开始整理笔记"}
           </button>
         </form>
 
-        {busy && (
+        {busy && job?.status !== "paused" && (
           <div className="video-progress" role="status">
             <span className="spinner-dot" />
             <div style={{ flex: 1 }}>
               <strong>{job?.stage || "准备中"}</strong>
               <p>{job?.message || "正在上传并提交任务…"}</p>
-              <small>可以离开本页去练习或处理别的事，任务会在后台继续；返回本页会自动恢复进度。</small>
+              <small>
+                可以离开本页去练习或处理别的事，任务会在后台继续；长任务可以点「暂停任务」释放资源，返回本页会自动恢复进度。
+              </small>
             </div>
-            {job && ACTIVE_STATUSES.has(job.status) && (
+            {job && (
+              <div className="video-progress-actions">
+                <button type="button" className="secondary" onClick={() => void pauseJob()}>
+                  暂停任务
+                </button>
+                <button type="button" className="secondary" onClick={() => void stopJob()}>
+                  停止任务
+                </button>
+              </div>
+            )}
+          </div>
+        )}
+
+        {job?.status === "paused" && (
+          <div className="video-progress" role="status">
+            <div style={{ flex: 1 }}>
+              <strong>任务已暂停</strong>
+              <p>{job.message || "点击「继续任务」从暂停处恢复。"}</p>
+              <small>
+                暂停期间不会继续下载、转写或调用模型；已经下载的音频和完成的进度会保留，
+                离开本页后回来仍可以继续。
+              </small>
+            </div>
+            <div className="video-progress-actions">
+              <button type="button" className="secondary" onClick={() => void resumeJob()}>
+                继续任务
+              </button>
               <button type="button" className="secondary" onClick={() => void stopJob()}>
                 停止任务
               </button>
-            )}
+            </div>
           </div>
         )}
 

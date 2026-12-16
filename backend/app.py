@@ -710,6 +710,22 @@ def create_app(directory=None, adapter=None, recognizer=_AUTO):
             raise HTTPException(404, "找不到这个视频任务")
         return job
 
+    @app.post("/api/video-jobs/{job_id}/pause")
+    def pause_video_job(job_id: str, request: Request):
+        user, admin = _actor(request)
+        job = app.state.video_jobs.pause(job_id, None if admin else (user or ""))
+        if not job:
+            raise HTTPException(404, "找不到这个视频任务")
+        return job
+
+    @app.post("/api/video-jobs/{job_id}/resume")
+    def resume_video_job(job_id: str, request: Request):
+        user, admin = _actor(request)
+        job = app.state.video_jobs.resume(job_id, None if admin else (user or ""))
+        if not job:
+            raise HTTPException(404, "找不到这个视频任务")
+        return job
+
     @app.get("/api/video-jobs/{job_id}")
     def get_video_job(job_id: str, request: Request):
         user, admin = _actor(request)

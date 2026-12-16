@@ -21,6 +21,7 @@ import json
 import re
 import sys
 import tempfile
+import time
 import urllib.request
 from pathlib import Path
 
@@ -36,6 +37,18 @@ MARKDOWN_SCHEMA = {
 PREFERRED_SUBTITLE_LANGS = (
     "zh-Hans", "zh-CN", "zh", "ai-zh", "zh-Hant", "zh-TW", "en",
 )
+
+
+def _wait_if_paused(pause_event=None, cancel_event=None) -> None:
+    """暂停时阻塞当前工作线程，恢复后返回；取消优先于暂停。"""
+    if cancel_event is not None and cancel_event.is_set():
+        raise InterruptedError("任务已取消")
+    while pause_event is not None and pause_event.is_set():
+        if cancel_event is not None and cancel_event.is_set():
+            raise InterruptedError("任务已取消")
+        time.sleep(0.1)
+    if cancel_event is not None and cancel_event.is_set():
+        raise InterruptedError("任务已取消")
 
 
 def format_time(seconds: float) -> str:
@@ -235,14 +248,14 @@ def download_audio(url: str, workdir: Path, cookies_from_browser: str = "",
 
 
 def transcribe_audio(path: Path, language: str = "zh", model_name: str = "",
-                     cancel_event=None) -> list[tuple[float, float, str]]:
+                     cancel_event=None, pause_event=None) -> list[tuple[float, float, str]]:
     """用仓库已有的 faster-whisper 配置转写音视频文件（本地运行）。"""
     from backend.whisper_asr import ZH_PROMPT, WhisperRecognizer
 
     recognizer = WhisperRecognizer(model_name=model_name or None, language=language)
     recognizer.warmup()
     return recognizer.transcribe_file_segments(
-        path, language=language, cancel_event=cancel_event)
+        path, language=language, cancel_event=cancel_event, pause_event=pause_event)
 
 
 def segments_to_lines(segments: list[tuple[float, float, str]]) -> list[str]:
@@ -293,7 +306,7 @@ def summarize_chunk(chunk: str, index: int, total: int, title: str) -> str:
 
 def build_notes_markdown(title: str, source: str, duration: float,
                          transcript_kind: str, chunks: list[str], progress=None,
-                         cancel_event=None) -> str:
+                         cancel_event=None, pause_event=None) -> str:
     header = [
         f"# {title}",
         "",
@@ -304,8 +317,7 @@ def build_notes_markdown(title: str, source: str, duration: float,
     ]
     sections = []
     for index, chunk in enumerate(chunks, 1):
-        if cancel_event is not None and cancel_event.is_set():
-            raise InterruptedError("任务已取消")
+        _wait_if_paused(pause_event, cancel_event)
         if progress:
             progress("整理笔记", f"正在整理第 {index}/{len(chunks)} 段")
         body = summarize_chunk(chunk, index, len(chunks), title)
@@ -361,12 +373,13 @@ def _strip_notes_header(markdown: str) -> str:
 def _process_single(source: str, output: Path, *, language: str, model: str,
                     force_asr: bool, cookies_from_browser: str, cookies_file: str,
                     chunk_chars: int, transcript_output: Path | None,
-                    progress, workdir: Path, cancel_event=None) -> dict:
+                    progress, workdir: Path, cancel_event=None,
+                    pause_event=None) -> dict:
     def check_cancel():
-        if cancel_event is not None and cancel_event.is_set():
-            raise InterruptedError("任务已取消")
+        _wait_if_paused(pause_event, cancel_event)
 
     def report(stage: str, message: str = ""):
+        check_cancel()
         if progress:
             progress(stage, message)
 
@@ -391,14 +404,16 @@ def _process_single(source: str, output: Path, *, language: str, model: str,
                 source, workdir, cookies_from_browser, cookies_file)
             check_cancel()
             report("语音转写", "使用 faster-whisper 转写（首次会加载/下载模型）…")
-            segments = transcribe_audio(audio, language, model, cancel_event=cancel_event)
+            segments = transcribe_audio(audio, language, model,
+                                        cancel_event=cancel_event, pause_event=pause_event)
             transcript_kind = f"Whisper（{model or '环境默认模型'}）"
     else:
         path = Path(source)
         if not path.is_file():
             raise RuntimeError(f"找不到本地文件：{path}")
         report("语音转写", "使用 faster-whisper 转写…")
-        segments = transcribe_audio(path, language, model, cancel_event=cancel_event)
+        segments = transcribe_audio(path, language, model,
+                                    cancel_event=cancel_event, pause_event=pause_event)
         transcript_kind = f"Whisper（{model or '环境默认模型'}）"
         title = path.stem
 
@@ -419,7 +434,7 @@ def _process_single(source: str, output: Path, *, language: str, model: str,
     report("整理笔记", f"共 {len(segments)} 段 / {len(chunks)} 个片段，开始整理…")
     markdown = build_notes_markdown(
         title, source, duration, transcript_kind, chunks, progress=progress,
-        cancel_event=cancel_event)
+        cancel_event=cancel_event, pause_event=pause_event)
     output.write_text(markdown, encoding="utf-8")
     return {
         "title": title,
@@ -435,11 +450,10 @@ def process_video(source: str, output: Path, *, language: str = "zh", model: str
                   cookies_file: str = "", chunk_chars: int = 5000,
                   transcript_output: Path | None = None, parts: str = "",
                   progress=None, workdir: Path | None = None,
-                  cancel_event=None) -> dict:
+                  cancel_event=None, pause_event=None) -> dict:
     """完整流程：取字幕/转写 → 分段总结 → 写 Markdown；支持 B 站分 P 范围批量处理。"""
     def check_cancel():
-        if cancel_event is not None and cancel_event.is_set():
-            raise InterruptedError("任务已取消")
+        _wait_if_paused(pause_event, cancel_event)
 
     def report(stage: str, message: str = ""):
         check_cancel()
@@ -460,7 +474,8 @@ def process_video(source: str, output: Path, *, language: str = "zh", model: str
                 force_asr=force_asr, cookies_from_browser=cookies_from_browser,
                 cookies_file=cookies_file, chunk_chars=chunk_chars,
                 transcript_output=transcript_output,
-                progress=report, workdir=workdir, cancel_event=cancel_event)
+                progress=report, workdir=workdir, cancel_event=cancel_event,
+                pause_event=pause_event)
 
         total = len(part_numbers)
         sections: list[str] = []
@@ -490,7 +505,7 @@ def process_video(source: str, output: Path, *, language: str = "zh", model: str
                     cookies_file=cookies_file, chunk_chars=chunk_chars,
                     transcript_output=part_transcript,
                     progress=part_progress, workdir=part_dir,
-                    cancel_event=cancel_event)
+                    cancel_event=cancel_event, pause_event=pause_event)
                 first_title = first_title or result["title"]
                 total_duration += float(result.get("duration") or 0)
                 if result.get("transcript_kind"):

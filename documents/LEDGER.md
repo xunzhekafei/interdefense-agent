@@ -54,6 +54,7 @@
   - 视频转笔记：B 站分 P 批量、扫码 Cookie、AI 字幕修复、任务取消（§58–§61）
   - iOS 题库扩充 91 道中文题（来自视频课程笔记，本批次）
   - 视频转笔记：离开页面后自动恢复运行中任务、任务列表接口与结束任务元数据持久化（本批次）
+  - 视频转笔记：暂停 / 继续任务（暂停释放 CPU/GPU，取消可唤醒暂停中的任务）
 - 当前快照（2026-12-15）：
   - 代码：本地 `main` 含至本批次（取消任务 + iOS 题库）；服务器 `/opt/interdefense-agent` 仍停在 `4978d60`（§42），§43 之后的配图/大纲历史/视频笔记/固定题练习均未部署服务器
   - 本地测试：`.env` 用 `IMAGE_PROVIDER=volc_visual` + 火山智能视觉 AK/SK（不进 git）；本地登录暂时关闭（`.web-data/auth.json.bak`）
@@ -1782,3 +1783,41 @@ yt-dlp 默认不抓字幕元数据，返回的 `subtitles/automatic_captions` �
 
 **注意**：当前正在运行的旧任务由旧进程启动，新前端 `localStorage` 里没有它的 id，
 重启后端会中断它；新代码重启后生效（重启前可先在旧页查看或等它结束）。
+
+## 2026-12-16 视频转笔记：暂停 / 继续任务（已完成）
+
+**需求**：长视频走 Whisper 音频转写可能连续跑 1 小时以上，希望任务可以暂停，释放 CPU/GPU，
+之后从断点继续，提升容错。
+
+**实现**
+- `tools/video_to_notes.py`：新增 `_wait_if_paused(pause_event, cancel_event)`（取消优先）；
+  `process_video` / `_process_single` / `build_notes_markdown` / `transcribe_audio`
+  透传 `pause_event`，在流程入口、字幕/音频下载前后、每集循环、每段总结、
+  每次 `report` 前检查暂停。
+- `backend/whisper_asr.py`：`transcribe_file_segments(..., pause_event=None)` 在模型加载后、
+  每得到一段 segment 前等待暂停（当前正在解码的那一段会在返回后停住）。
+- `backend/video_jobs.py`：
+  - 每个任务增加 `pause_events`；`_run` 透传给 `process_video`；暂停期间忽略 progress
+    更新，不用「正在运行」覆盖 paused 状态；`_persist` 排除 `_paused_*` 内部字段；
+  - `pause()`：记录暂停前状态/阶段/信息，把 status 置为 `paused`、stage 置为 `已暂停`；
+    幂等；`resume()`：清除暂停标记并恢复原 status/stage/message；
+  - `cancel()` 支持取消 `paused` 任务（唤醒等待线程退出）；`_run` finally 清理 pause_events。
+- `backend/app.py`：新增 `POST /api/video-jobs/{job_id}/pause`、`POST .../resume`。
+- 前端 `api.ts`：VideoJob 状态加 `paused`；新增 `pauseVideoJob` / `resumeVideoJob`。
+- 前端 `VideoNotesView`：
+  - 轮询与恢复任务的活跃状态集合加入 `paused`，离开页面回来仍能恢复暂停任务；
+  - 运行中进度区增加「暂停任务」按钮；暂停时显示「任务已暂停」卡片与「继续任务 / 停止任务」；
+  - 进度提示说明长任务可暂停释放资源。
+
+**行为与边界**
+- 暂停在下一个检查点生效：Whisper 当前一段、单次 yt-dlp 下载、单次模型调用/文件写入
+  不会被强行打断；当前段返回后线程进入等待，不再继续下一段。
+- 暂停期间任务仍占用单路视频 worker（默认 `VIDEO_MAX_CONCURRENT=1`），新的视频任务会排队；
+  但 CPU/GPU 不再做推理。暂停任务不落盘，后端重启会丢失（与运行中任务一致）。
+- 取消暂停中的任务会立刻唤醒并结束；已结束任务会照常持久化。
+
+**验证**
+- 新增后端测试：暂停→确认 worker 停住且状态不被覆盖→恢复→完成；
+  暂停中取消→cancelled；`build_notes_markdown` 暂停时阻塞、恢复后继续；
+- `tests/test_video_jobs.py` + `tests/test_video_notes.py` 共 20 passed；
+  后端全量测试退出码 0；前端 tsc / eslint / vitest 12 passed / `npm run build` 通过。

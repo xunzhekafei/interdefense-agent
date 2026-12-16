@@ -109,3 +109,37 @@ def test_write_netscape_cookies(tmp_path):
     assert text.startswith("# Netscape HTTP Cookie File")
     assert ".bilibili.com	TRUE	/	TRUE	1800000000	SESSDATA	abc" in text
     assert "www.bilibili.com	FALSE	/	FALSE	0	bili_jct	def" in text
+
+
+def test_build_notes_markdown_waits_while_paused(monkeypatch):
+    import threading
+    import time
+
+    from tools import video_to_notes
+
+    called = threading.Event()
+
+    def fake_summarize(chunk, index, total, title):
+        called.set()
+        return "### 已整理"
+
+    monkeypatch.setattr(video_to_notes, "summarize_chunk", fake_summarize)
+    pause_event = threading.Event()
+    pause_event.set()
+    output = []
+
+    def work():
+        output.append(video_to_notes.build_notes_markdown(
+            "标题", "来源", 10, "Whisper", ["第一段"], pause_event=pause_event))
+
+    thread = threading.Thread(target=work)
+    thread.start()
+    time.sleep(0.2)
+    assert thread.is_alive()
+    assert not called.is_set()
+    assert output == []
+    pause_event.clear()
+    thread.join(2)
+    assert not thread.is_alive()
+    assert called.is_set()
+    assert "### 已整理" in output[0]

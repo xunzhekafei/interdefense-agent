@@ -14,6 +14,7 @@ import os
 import pathlib
 import sys
 import threading
+import time
 import uuid
 
 from .speech import Transcript
@@ -194,21 +195,33 @@ class WhisperRecognizer:
                 return "".join(segment.text for segment in segments).strip()
         return self._with_device_fallback(run)
 
-    def transcribe_file_segments(self, path, language: str = "zh", cancel_event=None):
+    def transcribe_file_segments(self, path, language: str = "zh", cancel_event=None,
+                                 pause_event=None):
         """转录音/视频文件并返回 [(start, end, text)]，带 CUDA→CPU 自动回退。"""
         lang = None if str(language or "").lower() in ("", "auto") else language
         prompt = ZH_PROMPT if lang == "zh" else None
 
+        def wait_if_paused():
+            if cancel_event is not None and cancel_event.is_set():
+                raise InterruptedError("任务已取消")
+            while pause_event is not None and pause_event.is_set():
+                if cancel_event is not None and cancel_event.is_set():
+                    raise InterruptedError("任务已取消")
+                time.sleep(0.1)
+            if cancel_event is not None and cancel_event.is_set():
+                raise InterruptedError("任务已取消")
+
         def run(model):
+            wait_if_paused()
             with self._lock:
+                wait_if_paused()
                 segments, _info = model.transcribe(
                     str(path), language=lang, initial_prompt=prompt,
                     vad_filter=True, beam_size=5,
                 )
                 result = []
                 for segment in segments:
-                    if cancel_event is not None and cancel_event.is_set():
-                        raise InterruptedError("任务已取消")
+                    wait_if_paused()
                     text = (segment.text or "").strip()
                     if text:
                         result.append((float(segment.start or 0),

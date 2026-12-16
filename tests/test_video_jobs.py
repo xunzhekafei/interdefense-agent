@@ -275,3 +275,86 @@ def test_finished_video_job_survives_manager_restart(tmp_path, monkeypatch):
         restored = client.get(f"/api/video-jobs/{job_id}").json()
         assert restored["title"] == "持久化测试"
         assert restored["notes"] == "# 重启后还在"
+
+
+def test_pause_and_resume_video_job(tmp_path, monkeypatch):
+    import threading
+
+    started = threading.Event()
+    allow_finish = threading.Event()
+    paused_seen = threading.Event()
+
+    def fake_process(source, output, **kwargs):
+        pause_event = kwargs.get("pause_event")
+        cancel_event = kwargs.get("cancel_event")
+        kwargs["progress"]("语音转写", "正在转写第 1 段")
+        started.set()
+        while not allow_finish.is_set():
+            if cancel_event is not None and cancel_event.is_set():
+                raise InterruptedError("任务已取消")
+            if pause_event is not None and pause_event.is_set():
+                paused_seen.set()
+                time.sleep(0.02)
+                continue
+            time.sleep(0.01)
+        output.parent.mkdir(parents=True, exist_ok=True)
+        output.write_text("# 暂停后继续完成", encoding="utf-8")
+        return {"title": "暂停测试", "duration": 8,
+                "transcript_kind": "Whisper", "notes": "# 暂停后继续完成"}
+
+    monkeypatch.setattr(video_to_notes, "process_video", fake_process)
+    with TestClient(create_app(tmp_path, FakeAgent(), recognizer=None)) as client:
+        job_id = client.post("/api/video-jobs",
+                             data={"url": "https://example.com/pause"}).json()["id"]
+        assert started.wait(2)
+        paused = client.post(f"/api/video-jobs/{job_id}/pause")
+        assert paused.status_code == 200
+        assert paused.json()["status"] == "paused"
+        assert paused_seen.wait(2)
+        time.sleep(0.1)
+        assert client.get(f"/api/video-jobs/{job_id}").json()["status"] == "paused"
+
+        resumed = client.post(f"/api/video-jobs/{job_id}/resume")
+        assert resumed.status_code == 200
+        assert resumed.json()["status"] == "running"
+        # 幂等：重复暂停/恢复不会报错
+        assert client.post(f"/api/video-jobs/{job_id}/resume").json()["status"] == "running"
+        allow_finish.set()
+        job = _wait_done(client, job_id)
+        assert job["status"] == "done"
+        assert job["notes"] == "# 暂停后继续完成"
+
+
+def test_cancel_paused_video_job(tmp_path, monkeypatch):
+    import threading
+
+    started = threading.Event()
+    paused_seen = threading.Event()
+
+    def fake_process(source, output, **kwargs):
+        pause_event = kwargs.get("pause_event")
+        cancel_event = kwargs.get("cancel_event")
+        started.set()
+        while True:
+            if cancel_event is not None and cancel_event.is_set():
+                raise InterruptedError("任务已取消")
+            if pause_event is not None and pause_event.is_set():
+                paused_seen.set()
+            time.sleep(0.01)
+
+    monkeypatch.setattr(video_to_notes, "process_video", fake_process)
+    with TestClient(create_app(tmp_path, FakeAgent(), recognizer=None)) as client:
+        job_id = client.post("/api/video-jobs",
+                             data={"url": "https://example.com/paused-cancel"}).json()["id"]
+        assert started.wait(2)
+        assert client.post(f"/api/video-jobs/{job_id}/pause").json()["status"] == "paused"
+        assert paused_seen.wait(2)
+        cancelled = client.post(f"/api/video-jobs/{job_id}/cancel")
+        assert cancelled.status_code == 200
+        assert cancelled.json()["status"] == "cancelled"
+        deadline = time.monotonic() + 3
+        while time.monotonic() < deadline:
+            if client.get(f"/api/video-jobs/{job_id}").json()["status"] == "cancelled":
+                break
+            time.sleep(0.02)
+        assert client.get(f"/api/video-jobs/{job_id}").json()["status"] == "cancelled"

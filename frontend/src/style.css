@@ -2873,6 +2873,13 @@ body {
   font-size: 11px;
   color: #8a9585;
 }
+.video-progress-actions {
+  display: flex;
+  gap: 8px;
+  flex: none;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
 .spinner-dot {
   width: 16px;
   height: 16px;

@@ -41,6 +41,7 @@ class VideoJobManager:
         self.lock = threading.RLock()
         self.jobs: dict[str, dict] = {}
         self.cancel_events: dict[str, threading.Event] = {}
+        self.pause_events: dict[str, threading.Event] = {}
         self.cookie_state = {"status": "idle", "message": "", "updated_at": ""}
         self.executor = ThreadPoolExecutor(
             max_workers=max(1, env_int("VIDEO_MAX_CONCURRENT", 1)),
@@ -111,7 +112,7 @@ class VideoJobManager:
             if not job or job.get("status") not in ("done", "error", "cancelled"):
                 return
             payload = {key: value for key, value in job.items()
-                       if key not in ("workdir", "notes")}
+                       if key not in ("workdir", "notes") and not key.startswith("_")}
         try:
             (self.meta_dir / f"{job_id}.json").write_text(
                 json.dumps(payload, ensure_ascii=False), encoding="utf-8")
@@ -165,6 +166,7 @@ class VideoJobManager:
         with self.lock:
             self.jobs[job_id] = job
             self.cancel_events[job_id] = threading.Event()
+            self.pause_events[job_id] = threading.Event()
         return self._public(job)
 
     def input_path(self, job_id: str, filename: str) -> Path:
@@ -234,6 +236,7 @@ class VideoJobManager:
         with self.lock:
             self.jobs[job_id] = job
             self.cancel_events[job_id] = threading.Event()
+            self.pause_events[job_id] = threading.Event()
         self.executor.submit(self._run, job_id, url, url, language, force_asr,
                              parts, cookies_from_browser, cookies_path)
         return self._public(job)
@@ -247,15 +250,17 @@ class VideoJobManager:
                 return
             workdir = Path(job["workdir"])
             cancel_event = self.cancel_events.get(job_id) or threading.Event()
+            pause_event = self.pause_events.get(job_id) or threading.Event()
         notes_path = self.notes_dir / f"{job_id}.md"
 
         def progress(stage: str, message: str = "") -> None:
-            if cancel_event.is_set():
+            if cancel_event.is_set() or pause_event.is_set():
                 return
             self._update(job_id, status="running", stage=stage,
                          message=message or stage)
 
-        self._update(job_id, status="running", stage="开始", message="正在处理…")
+        if not pause_event.is_set():
+            self._update(job_id, status="running", stage="开始", message="正在处理…")
         try:
             from tools import video_to_notes
             try:
@@ -263,7 +268,7 @@ class VideoJobManager:
                     source, notes_path, language=language, force_asr=force_asr,
                     cookies_from_browser=cookies_from_browser, cookies_file=cookies_file,
                     parts=parts, workdir=workdir, progress=progress,
-                    cancel_event=cancel_event)
+                    cancel_event=cancel_event, pause_event=pause_event)
             except RuntimeError as error:
                 saved_cookie = (self.cookie_file.is_file()
                                 and self.cookie_file.stat().st_size > 0)
@@ -278,7 +283,7 @@ class VideoJobManager:
                         source, notes_path, language=language, force_asr=force_asr,
                         cookies_from_browser="", cookies_file=str(self.cookie_file),
                         parts=parts, workdir=workdir, progress=progress,
-                        cancel_event=cancel_event)
+                        cancel_event=cancel_event, pause_event=pause_event)
                 else:
                     raise
             with self.lock:
@@ -312,6 +317,7 @@ class VideoJobManager:
         finally:
             with self.lock:
                 self.cancel_events.pop(job_id, None)
+                self.pause_events.pop(job_id, None)
             shutil.rmtree(workdir, ignore_errors=True)
 
     def cancel(self, job_id: str, owner=None) -> dict | None:
@@ -322,7 +328,7 @@ class VideoJobManager:
                 return None
             if owner is not None and job.get("owner") != str(owner or ""):
                 return None
-            if job["status"] in ("uploading", "queued", "running"):
+            if job["status"] in ("uploading", "queued", "running", "paused"):
                 event = self.cancel_events.get(str(job_id))
                 if event is not None:
                     event.set()
@@ -331,6 +337,45 @@ class VideoJobManager:
             result = self._public(job)
         self._persist(str(job_id))
         return result
+
+    def pause(self, job_id: str, owner=None) -> dict | None:
+        """暂停排队/运行中的任务；worker 在下一个检查点阻塞，释放 CPU/GPU。"""
+        with self.lock:
+            job = self.jobs.get(str(job_id or ""))
+            if not job:
+                return None
+            if owner is not None and job.get("owner") != str(owner or ""):
+                return None
+            if job["status"] in ("uploading", "queued", "running"):
+                event = self.pause_events.get(str(job_id))
+                if event is not None:
+                    event.set()
+                job["_paused_from"] = job["status"]
+                job["_paused_stage"] = job.get("stage", "")
+                job["_paused_message"] = job.get("message", "")
+                job.update(status="paused", stage="已暂停",
+                           message="任务已暂停，点击「继续任务」恢复",
+                           updated_at=_now())
+            return self._public(job)
+
+    def resume(self, job_id: str, owner=None) -> dict | None:
+        """恢复已暂停的任务；worker 从暂停的检查点继续执行。"""
+        with self.lock:
+            job = self.jobs.get(str(job_id or ""))
+            if not job:
+                return None
+            if owner is not None and job.get("owner") != str(owner or ""):
+                return None
+            if job["status"] == "paused":
+                event = self.pause_events.get(str(job_id))
+                if event is not None:
+                    event.clear()
+                previous = job.pop("_paused_from", "running") or "running"
+                stage = job.pop("_paused_stage", "") or "继续处理"
+                message = job.pop("_paused_message", "") or "正在继续…"
+                job.update(status=previous if previous in ("queued", "running") else "running",
+                           stage=stage, message=message, updated_at=_now())
+            return self._public(job)
 
     def list_jobs(self, owner=None, limit: int = 20) -> list[dict]:
         """按创建时间倒序列出任务（不带 notes 正文）；owner=None 为管理员视图。"""
