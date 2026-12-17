@@ -173,3 +173,13 @@ def test_process_video_batch_writes_separate_episode_files(tmp_path, monkeypatch
     assert "知识点2" not in part1.read_text(encoding="utf-8")
     assert "知识点2" in part2.read_text(encoding="utf-8")
     assert "知识点1" not in part2.read_text(encoding="utf-8")
+
+
+def test_pick_subtitle_lang_ignores_danmaku():
+    from tools.video_to_notes import _pick_subtitle_lang
+
+    assert _pick_subtitle_lang({"subtitles": {"danmaku": [{}]}, "automatic_captions": {}}) == ("", "")
+    assert _pick_subtitle_lang({
+        "subtitles": {"danmaku": [{}]},
+        "automatic_captions": {"ai-zh": [{}]},
+    }) == ("ai-zh", "auto")

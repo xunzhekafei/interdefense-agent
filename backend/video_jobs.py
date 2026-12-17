@@ -486,6 +486,22 @@ class VideoJobManager:
                 job["title"] = item["title"][:120]
             job["updated_at"] = _now()
 
+    def get_all_episodes(self, job_id: str, owner=None) -> list[dict] | None:
+        """一次返回某任务全部分集（含正文），供「下载全部」使用，避免 N 个请求触发限流。"""
+        with self.lock:
+            job = self.jobs.get(str(job_id or ""))
+            if not job:
+                return None
+            if owner is not None and job.get("owner") != str(owner or ""):
+                return None
+            result = []
+            for episode in job.get("episodes") or []:
+                item = self._public_episode(episode)
+                if item["status"] == "done":
+                    item["notes"] = str(episode.get("notes") or "")
+                result.append(item)
+            return result
+
     def get_episode(self, job_id: str, part: int, owner=None) -> dict | None:
         """获取某一集已完成的笔记正文（分P批量任务用）。"""
         try:

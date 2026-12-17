@@ -1876,3 +1876,31 @@ yt-dlp 默认不抓字幕元数据，返回的 `subtitles/automatic_captions` �
     文件名 `<标题>_全部.md`；下载全部时按钮显示「正在打包…」并禁用防重复点击；
   - 当前集正文未加载完成时禁用「下载本集 .md」，避免下载到空文件。
 - 验证：前端 tsc / eslint / vitest 12 passed / `npm run build` 通过。
+
+## 2026-12-17 修复分集「下载全部」触发 429 + 99–119 集失败排查（已完成）
+
+**现象 1：下载全部时后端 429 Too Many Requests**
+- 原因：前端 `downloadAllEpisodes` 对未缓存分集用 `Promise.all` 并发请求
+  `/api/video-jobs/{id}/episodes/{part}`，137 集瞬间发出 100+ 请求，
+  触发全局限流 `RATE_LIMIT_PER_MINUTE=60`。
+
+**修复**
+- `backend/video_jobs.py`：新增 `get_all_episodes(job_id, owner)`，一次返回全部分集正文；
+- `backend/app.py`：新增 `GET /api/video-jobs/{job_id}/episodes`（含正文，按 owner 隔离）；
+- 前端 `api.ts` 新增 `getVideoAllEpisodes`；`VideoNotesView.downloadAllEpisodes`
+  改为**只发一次请求**取回全部分集，再与本地已加载/编辑内容合并生成 `<标题>_全部.md`。
+
+**现象 2：137 集任务中 99–119 集失败「没有得到可用的字幕或转写内容」**
+- 排查任务 `446032fe...`：137 集中 116 集 done，失败集中在 99–119 共 21 集；
+- 该批分集没有平台字幕，流程降级下载音频并用 Whisper 转写；
+- 复测 p99/p100 音频发现近乎静音（峰值约 0.005、RMS 约 0.0033，而正常 p137 峰值 1.0 / RMS 0.12）；
+  `vad_filter=True` 直接返回 0 段（不走 VAD 时 Whisper 只会重复幻觉句），因此被标记失败，
+  不是后端崩溃或任务中断；
+- 另外发现 `_pick_subtitle_lang` 会把 yt-dlp 的 `danmaku` 伪字幕当成语言（挡住自动字幕判断），
+  已改为忽略 `danmaku`；失败错误文案补充「该集可能没有平台字幕，且音频近乎静音或无法识别，可稍后只重跑该集」；
+- 当前本地 `video-cookies/bilibili.txt` 中未见 `SESSDATA`，重跑 99–119 前建议重新扫码登录 B 站或上传有效 cookies。
+- 已完成 116 集的分集文件与任务元数据均已落盘（`video-notes/446032fe..._p*.md`、`video-jobs-meta/...json`），
+  重启后端后可恢复查看；重跑失败集只需以同一链接把分 P 范围填 `99-119` 再提交。
+
+**验证**：新增全部分集接口与 danmaku 过滤测试；视频相关测试 24 passed，后端全量测试退出码 0；
+前端 tsc / eslint / vitest 12 passed / `npm run build` 通过。

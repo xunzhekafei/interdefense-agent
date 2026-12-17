@@ -734,6 +734,16 @@ def create_app(directory=None, adapter=None, recognizer=_AUTO):
             raise HTTPException(404, "找不到这个视频任务")
         return job
 
+    @app.get("/api/video-jobs/{job_id}/episodes")
+    def get_video_episodes(job_id: str, request: Request):
+        """分P任务全部分集（含正文），一次请求供下载全部使用。"""
+        user, admin = _actor(request)
+        episodes = app.state.video_jobs.get_all_episodes(
+            job_id, None if admin else (user or ""))
+        if episodes is None:
+            raise HTTPException(404, "找不到这个视频任务")
+        return {"episodes": episodes}
+
     @app.get("/api/video-jobs/{job_id}/episodes/{part}")
     def get_video_episode(job_id: str, part: int, request: Request):
         """分P任务某一集已完成的笔记正文。"""

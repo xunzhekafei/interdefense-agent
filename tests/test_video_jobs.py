@@ -462,3 +462,7 @@ def test_multipart_done_job_exposes_episode_metadata(tmp_path, monkeypatch):
         assert all(ep["notes"] == "" for ep in job["episodes"])
         assert "知识点1" in client.get(f"/api/video-jobs/{job_id}/episodes/1").json()["notes"]
         assert "知识点2" in client.get(f"/api/video-jobs/{job_id}/episodes/2").json()["notes"]
+        all_episodes = client.get(f"/api/video-jobs/{job_id}/episodes").json()["episodes"]
+        assert [ep["part"] for ep in all_episodes] == [1, 2]
+        assert "知识点1" in all_episodes[0]["notes"]
+        assert "知识点2" in all_episodes[1]["notes"]

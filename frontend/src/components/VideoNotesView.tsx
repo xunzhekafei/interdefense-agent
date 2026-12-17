@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 
 import {
   cancelVideoJob,
+  getVideoAllEpisodes,
   getVideoCookieStatus,
   getVideoEpisode,
   getVideoJob,
@@ -286,20 +287,19 @@ export default function VideoNotesView() {
     setDownloadingAll(true);
     setError("");
     try {
-      const missing = episodes.filter(
-        (item) => item.status === "done" && episodeNotes[item.part] === undefined,
-      );
+      // 一次请求取回所有分集，避免逐集请求触发接口限流（429）
+      const data = await getVideoAllEpisodes(job.id);
       const fetched: Record<number, string> = {};
-      await Promise.all(
-        missing.map(async (item) => {
-          const data = await getVideoEpisode(job.id, item.part);
-          fetched[item.part] = data.notes || "";
-        }),
-      );
-      if (missing.length) {
-        setEpisodeNotes((prev) => ({ ...prev, ...fetched }));
+      for (const item of data.episodes) {
+        if (item.status === "done") fetched[item.part] = item.notes || "";
       }
-      const merged = buildAllEpisodesMarkdown(job, episodes, { ...episodeNotes, ...fetched });
+      // 本页已经加载/编辑过的分集优先保留本地内容
+      const notesMap: Record<number, string> = { ...fetched };
+      for (const [part, text] of Object.entries(episodeNotes)) {
+        notesMap[Number(part)] = text;
+      }
+      setEpisodeNotes((prev) => ({ ...fetched, ...prev }));
+      const merged = buildAllEpisodesMarkdown(job, episodes, notesMap);
       triggerDownload(`${job.title || "视频笔记"}_全部`, merged);
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : "下载全部笔记失败");

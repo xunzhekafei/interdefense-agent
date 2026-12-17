@@ -143,13 +143,15 @@ def _pick_subtitle_lang(info: dict) -> tuple[str, str]:
     def pick(table: dict) -> str:
         if not isinstance(table, dict):
             return ""
+        real = {key: value for key, value in table.items()
+                if "danmaku" not in str(key).lower()}
         for lang in PREFERRED_SUBTITLE_LANGS:
-            if lang in table:
+            if lang in real:
                 return lang
-        for lang in table:
+        for lang in real:
             if str(lang).lower().startswith("zh"):
                 return lang
-        return next(iter(table), "") if table else ""
+        return next(iter(real), "") if real else ""
 
     lang = pick(manual)
     if lang:
@@ -418,7 +420,9 @@ def _process_single(source: str, output: Path, *, language: str, model: str,
         title = path.stem
 
     if not segments:
-        raise RuntimeError("没有得到可用的字幕或转写内容")
+        raise RuntimeError(
+            "没有得到可用的字幕或转写内容（该集可能没有平台字幕，"
+            "且下载到的音频近乎静音或无法识别，可稍后只重跑该集）")
     lines = segments_to_lines(segments)
     if not duration:
         duration = segments[-1][1] if segments else 0

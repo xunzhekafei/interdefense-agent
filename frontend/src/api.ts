@@ -366,6 +366,16 @@ export async function getVideoEpisode(jobId: string, part: number): Promise<Vide
   return response.json();
 }
 
+export async function getVideoAllEpisodes(
+  jobId: string,
+): Promise<{ episodes: VideoEpisode[] }> {
+  const response = await request(`/api/video-jobs/${jobId}/episodes`, {}, 60_000);
+  if (!response.ok) {
+    throw new Error(await readError(response, "读取全部分集笔记失败"));
+  }
+  return response.json();
+}
+
 export async function getVideoJob(id: string): Promise<VideoJob> {
   const response = await request(`/api/video-jobs/${id}`, {}, 15_000);
   if (!response.ok) {
