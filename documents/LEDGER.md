@@ -1930,3 +1930,9 @@ yt-dlp 默认不抓字幕元数据，返回的 `subtitles/automatic_captions` �
 后端全量测试退出码 0；前端 tsc / eslint / vitest 12 passed / `npm run build` 通过。
 
 **后续**：等用户把收集的题目整理完，再新增一轮到 `算法工程师`（含算法题、机器学习、大模型）。
+
+## 2026-12-17 重置线上 admin 密码（已完成）
+
+- 在服务器 `/opt/interdefense-agent` 重置 `admin` 账号密码（新密码只在交付消息中给出，
+  不写入仓库/台账）；`ADMIN_USERS=admin` 未变；旧 admin 登录会话随版本号提升自动失效。
+- `AuthStore.verify("admin", 新密码)` 返回通过；`trial` 账号未改动。
