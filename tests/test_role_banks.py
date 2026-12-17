@@ -1,5 +1,6 @@
 """新增岗位题库：结构、角色、来源与真实检索。"""
 import json
+from collections import Counter
 from pathlib import Path
 
 import pytest
@@ -55,3 +56,15 @@ def test_role_banks_source_document():
     assert "Apache-2.0" in text
     assert "Unlicense" in text
     assert "CC0-1.0" in text
+
+def test_algorithm_and_llm_roles_merged():
+    """原「大模型算法工程师」题库已合并进「算法工程师」，不再区分。"""
+    roles = Counter()
+    for path in sorted(DATA.glob("*.json")):
+        records = json.loads(path.read_text(encoding="utf-8"))
+        if isinstance(records, list):
+            for record in records:
+                if isinstance(record, dict) and record.get("role"):
+                    roles[record["role"]] += 1
+    assert "大模型算法工程师" not in roles
+    assert roles["算法工程师"] >= 250

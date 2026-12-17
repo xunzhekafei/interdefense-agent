@@ -76,7 +76,7 @@ def test_bank_loads_multiple_json_files(iso):
         json.dumps([FAKE_BANK[0]], ensure_ascii=False), encoding="utf-8")
     (iso.QUESTION_BANK_PATH.parent / "zh.json").write_text(
         json.dumps([{"question": "请讲讲「Transformer模型结构」的关键点", "keywords": [],
-                     "role": "大模型算法工程师", "category": "大模型应用基础", "level": "",
+                     "role": "算法工程师", "category": "大模型应用基础", "level": "",
                      "stage": "", "lang": "zh", "source": "test"}], ensure_ascii=False),
         encoding="utf-8")
     iso._QUESTION_CACHE = None
@@ -301,7 +301,7 @@ def test_real_zh_bank_shape():
     assert len(records) > 500
     assert all(r["question"].strip() and r["role"] for r in records)
     assert not any("](" in r["question"] for r in records)
-    assert {"AI 应用开发", "AI Agent 开发", "大模型算法工程师"} <= {r["role"] for r in records}
+    assert {"AI 应用开发", "AI Agent 开发", "算法工程师"} <= {r["role"] for r in records}
 
 
 def test_role_filters_but_does_not_score(iso):

@@ -502,7 +502,7 @@ def test_reply_keeps_model_in_phase_on_last_question(monkeypatch):
         messages.append({"role": "assistant", "text": f"Q{index}", "status": "completed"})
         messages.append({"role": "user", "text": f"A{index}", "status": "completed"})
     messages.append({"role": "assistant", "text": "", "status": "streaming"})
-    session = {"id": "s1", "candidate": "甲", "role": "大模型算法工程师", "background": "",
+    session = {"id": "s1", "candidate": "甲", "role": "算法工程师", "background": "",
                "pressure": "标准", "rounds": 50, "messages": messages}
     InterviewAgent().reply(session, lambda *args: None, threading.Event())
     assert "本场阶段：项目深挖（本阶段只剩最后 1 题）" in captured["system"]

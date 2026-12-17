@@ -1168,7 +1168,6 @@ export default function App() {
                     <option>数据科学家</option>
                     <option>数据分析师</option>
                     <option>AI Agent 开发</option>
-                    <option>大模型算法工程师</option>
                     <option>前端工程师</option>
                     <option>后端开发工程师</option>
                     <option>Android 工程师</option>

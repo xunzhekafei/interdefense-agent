@@ -222,7 +222,7 @@ CLI 启动会恢复最近一次对话，开始新场面试前建议先 `/clear`�
 | [FEGuideTeam/FEGuide](https://github.com/FEGuideTeam/FEGuide) | `fe_questions.json` | 245 | 前端 | MIT |
 | [bcefghj/ai-agent-interview-guide](https://github.com/bcefghj/ai-agent-interview-guide) | `zh_questions.json` | 181 | AI Agent 开发 | MIT |
 | [bcefghj/learn-nanobot](https://github.com/bcefghj/learn-nanobot) | `zh_questions.json` | 134 | AI Agent（10 个板块） | MIT |
-| [aceliuchanghong/FAQ_Of_LLM_Interview](https://github.com/aceliuchanghong/FAQ_Of_LLM_Interview) | `zh_questions.json` | 20 | 大模型算法 | MIT |
+| [aceliuchanghong/FAQ_Of_LLM_Interview](https://github.com/aceliuchanghong/FAQ_Of_LLM_Interview) | `zh_questions.json` | 20 | 算法（机器学习/大模型） | MIT |
 | [yongxinz/backend-interview](https://github.com/yongxinz/backend-interview) | `backend_questions.json` | 492 | 后端（Go / MySQL / Redis / 网络 / 系统编程等） | MIT |
 | [JsonChao/Awesome-Android-Interview](https://github.com/JsonChao/Awesome-Android-Interview) · [stormzhang/android-interview-questions-cn](https://github.com/stormzhang/android-interview-questions-cn) · [amitshekhariitbhu/android-interview-questions](https://github.com/amitshekhariitbhu/android-interview-questions) | `android_questions.json` | 812 | Android（含 Java 基础） | Apache-2.0 |
 | [dashvlas/awesome-ios-interview](https://github.com/dashvlas/awesome-ios-interview) | `ios_questions.json` | 100 | iOS | MIT |
@@ -250,12 +250,12 @@ python interview/import_github_bank.py
 
 - `level` **只有英文题库有**（`Level 1/2/3`），中文题库全是空的，传了就一道都搜不到
 - 关键词要跟题库语言一致：中文词匹配不到英文题，反之亦然
-- **`category` 和 `role` 是绑定的**：`Python` 只挂在 `AI 应用开发` 下、`机器学习` 只挂在
-  `大模型算法工程师` 下，跨岗位取会落空
+- **`category` 和 `role` 是绑定的**：`Python` 只挂在 `AI 应用开发` 下、`机器学习` / 大模型相关分类
+  现在统一挂在 `算法工程师` 下，跨岗位取会落空
 
 `role` 取值：`AI 应用开发`（AI 岗主力）、`AI/ML Engineer`、`Data Scientist`、`Data Analyst`、
-`AI Agent 开发`、`大模型算法工程师`、`前端工程师`、`后端开发工程师`、`Android 工程师`、
-`iOS 工程师`、`DevOps 工程师`、`数据工程师`、`PHP 工程师`、`Node.js 工程师`、`算法工程师`、`产品经理`。
+`AI Agent 开发`、`前端工程师`、`后端开发工程师`、`Android 工程师`、
+`iOS 工程师`、`DevOps 工程师`、`数据工程师`、`PHP 工程师`、`Node.js 工程师`、`算法工程师`（含原大模型算法方向）、`产品经理`。
 `stage="Stage 3"` 可筛出行为面/团队协作类
 题目（导入时按信号词标注）。英文题检索到后由面试官翻译/改写成中文提问。
 

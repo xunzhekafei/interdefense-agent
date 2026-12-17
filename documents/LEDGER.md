@@ -1904,3 +1904,29 @@ yt-dlp 默认不抓字幕元数据，返回的 `subtitles/automatic_captions` �
 
 **验证**：新增全部分集接口与 danmaku 过滤测试；视频相关测试 24 passed，后端全量测试退出码 0；
 前端 tsc / eslint / vitest 12 passed / `npm run build` 通过。
+
+## 2026-12-17 岗位合并：大模型算法工程师 → 算法工程师（已完成）
+
+**决定**：算法岗默认已包含机器学习/大模型内容，不再区分「算法工程师」与「大模型算法工程师」，
+统一为 `算法工程师`；后续用户收集的新题也直接加到 `算法工程师`。
+
+**数据**
+- `interview/data/zh_questions.json`：120 条 `大模型算法工程师` → `算法工程师`；
+- `interview/data/llm_docs.json`：24 条 `大模型算法工程师` → `算法工程师`；
+- `interview/data/algorithm_questions.json` 原有 133 条 `算法工程师` 不变；
+- 合并后 `算法工程师` 共 **277** 题；题库中旧岗位名计数为 0（跨文件去重检查：合并前
+  仅 algorithm_questions 内 1 组大小写/空格差异，合并前后均无新增跨文件重复）。
+
+**代码与文档同步**
+- `frontend/src/App.tsx`：自由面试岗位下拉框移除「大模型算法工程师」，保留「算法工程师」；
+- `interview/import_github_bank.py`：LLM FAQ、BAT_interviews 机器学习两个来源的 role 改为 `算法工程师`，
+  避免以后重跑导入脚本重新引入旧岗位；
+- `interview/bank.py` 工具说明更新；`tests/test_interview.py`、`tests/test_web.py` 旧岗位引用更新；
+- `tests/test_role_banks.py` 新增合并回归测试（旧岗位不存在、算法工程师 ≥250 题）；
+- 同步 `README.md`、`skills/mock-interviewer/SKILL.md`、`ROLE_BANKS_SOURCE.md`、
+  `ALGORITHM_SOURCE.md`（`documents/PROGRESS.md` 属历史记录保留原样）。
+
+**验证**：题库加载后 `算法工程师` 277 题、旧岗位无；固定题练习抽题正常；
+后端全量测试退出码 0；前端 tsc / eslint / vitest 12 passed / `npm run build` 通过。
+
+**后续**：等用户把收集的题目整理完，再新增一轮到 `算法工程师`（含算法题、机器学习、大模型）。

@@ -71,3 +71,11 @@
 
 说明：该视频笔记仅作为用户本地出题依据，未复制课程原句；如后续对外分发题目，
 需自行确认课程内容的授权范围。
+
+# 2026-12-17 岗位合并：大模型算法工程师 → 算法工程师
+
+- 将 `zh_questions.json` 中原 `大模型算法工程师` 的 120 题、`llm_docs.json` 中的 24 题
+  的 `role` 统一改为 `算法工程师`；`algorithm_questions.json` 原有 133 题不变；
+- 合并后 `算法工程师` 共 **277** 题（133 + 120 + 24）；题库中不再有 `大模型算法工程师`；
+- 同步更新：`interview/import_github_bank.py` 两个来源的 role、前端岗位下拉框、
+  `interview/bank.py` 工具说明、`skills/mock-interviewer/SKILL.md`、`README.md`。

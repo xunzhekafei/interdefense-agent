@@ -25,3 +25,7 @@
 - `BAT/knowledge.md`：基础知识条目
 
 未导入：根目录 LeetCode 题解、`LeetCode/`、`dp_challenge/`、`剑指offer（第二版）/`、`src/` 与 PDF。
+## 2026-12-17 岗位合并
+
+原「大模型算法工程师」题库（`zh_questions.json` 120 题 + `llm_docs.json` 24 题）已并入
+`算法工程师`，本岗位合计 277 题，不再区分两个岗位。
