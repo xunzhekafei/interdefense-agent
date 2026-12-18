@@ -242,9 +242,12 @@ export default function VideoNotesView() {
       void lookupVideoHistory(raw)
         .then((data) => {
           if (cancelled) return;
-          // 当前页面正在显示/刚提交的任务也会被写进历史，不能把它当成「以前处理过」
+          // 仅在当前任务还在运行中时排除它，避免刚提交就把自己报成「以前处理过」；
+          // 任务结束后再次输入同一 URL 应能看到历史提示。
           const entry = data.found ? data.entry : null;
-          setHistoryMatch(entry && entry.last_job_id !== job?.id ? entry : null);
+          const currentIsLive = Boolean(job?.id && job?.status && LIVE_STATUSES.has(job.status));
+          const isCurrentLiveJob = currentIsLive && entry?.last_job_id === job?.id;
+          setHistoryMatch(entry && !isCurrentLiveJob ? entry : null);
         })
         .catch(() => {
           if (!cancelled) setHistoryMatch(null);
