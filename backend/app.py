@@ -695,6 +695,14 @@ def create_app(directory=None, adapter=None, recognizer=_AUTO):
             job_id, path, language=lang, force_asr=bool(force_asr),
             title=Path(filename).stem[:120])
 
+    @app.get("/api/video-history")
+    def get_video_history(url: str, request: Request):
+        """按 URL 查询当前账号是否处理过该视频（B站/YouTube 自动归一，忽略跟踪参数）。"""
+        user, admin = _actor(request)
+        entry = app.state.video_jobs.lookup_history(
+            url, None if admin else (user or ""))
+        return {"found": bool(entry), "entry": entry}
+
     @app.get("/api/video-jobs")
     def list_video_jobs(request: Request, limit: int = 20):
         """当前账号最近提交过的视频任务（倒序，不带笔记正文），用于离开页面后恢复状态。"""

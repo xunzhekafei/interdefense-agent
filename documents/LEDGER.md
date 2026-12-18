@@ -2061,3 +2061,30 @@ AI Agent 开发 315→345、iOS 工程师 191→216、Android 工程师 812→83
 
 **注意**：本地已有正在运行的视频任务（第 2/16 集 · 语音转写），因此未自动重启后端；
 需等该任务结束后重启本地后端，再强刷页面生效。
+
+## 2026-12-18 视频转笔记：按 URL 记录已处理视频并提示重复（已完成）
+
+**需求**：B 站按关键词找课容易忘记哪些已经处理过；希望按 URL 记录历史，重复输入 URL 时提示。
+
+**实现**
+- 新增 `backend/video_history.py`：
+  - `canonical_video_key(url)`：B 站按 BV 号归一（忽略 `?p=` / `spm_id_from` / `vd_source` 等参数），
+    YouTube 按视频 ID 归一，通用 URL 去掉跟踪参数并排序查询串；
+  - `VideoHistoryStore`：`.web-data/video-history.json` 持久化，按 `(owner, key)` 保留最近一条，
+    记录标题、最近分P范围、状态、总集数/完成集数、最近任务 id、首次/最近时间；
+- `backend/video_jobs.py`：
+  - 任务 dict 保存 `source_url` / `parts_spec` / `expected_parts`；
+  - 提交链接、开始运行、每集完成、暂停/继续/取消、任务结束都会同步历史；
+  - 启动 `_load_persisted` 时从旧笔记头部 `> 来源：` / `> 分集：` 解析 URL 并补种历史（只补空缺）；
+  - 新增 `lookup_history(url, owner)`。
+- `backend/app.py`：新增 `GET /api/video-history?url=...`（按当前账号返回最近记录）；
+- 前端 `api.ts`：新增 `VideoHistoryEntry`、`lookupVideoHistory`；
+- 前端 `VideoNotesView`：URL 输入停止 450ms 后自动查询（B 站换分P/推荐参数也能匹配），
+  命中时显示黄色提示卡：之前处理过的标题、分P范围、状态、完成集数、最近时间，并提示可只补跑缺失分集；
+  切换模式/修改 URL 自动清除旧提示，不影响用户仍要重新提交。
+
+**验证**
+- 新增 `tests/test_video_history.py`：B站/YouTube/通用 URL 归一、历史持久化与账号隔离、
+  提交任务后 `/api/video-history` 命中且重启后端仍可查到；视频相关测试 29 passed；
+  后端全量测试退出码 0；前端 tsc / eslint / vitest 12 passed / `npm run build` 通过。
+- 按用户要求本地后端已停止（8000 端口空闲）；用户稍后自行启动即可生效。

@@ -7,6 +7,7 @@
 """
 import json
 import logging
+import re
 import shutil
 import threading
 import uuid
@@ -15,6 +16,8 @@ from datetime import datetime, timedelta
 from pathlib import Path
 
 from settings import env_int
+
+from .video_history import VideoHistoryStore
 
 logger = logging.getLogger(__name__)
 
@@ -34,6 +37,7 @@ class VideoJobManager:
         self.meta_dir = data_dir / "video-jobs-meta"
         self.cookie_dir = data_dir / "video-cookies"
         self.cookie_file = self.cookie_dir / "bilibili.txt"
+        self.history = VideoHistoryStore(data_dir)
         self.root.mkdir(parents=True, exist_ok=True)
         self.notes_dir.mkdir(parents=True, exist_ok=True)
         self.meta_dir.mkdir(parents=True, exist_ok=True)
@@ -111,6 +115,15 @@ class VideoJobManager:
                     "notes": ep_notes,
                 })
             episodes.sort(key=lambda item: item.get("part", 0))
+            source_url = str(data.get("source_url") or "")
+            parts_spec = str(data.get("parts_spec") or "")
+            if not source_url and notes:
+                source_match = re.search(r"^>\s*来源\s*[:：]\s*(\S+)", notes, re.M)
+                if source_match:
+                    source_url = source_match.group(1)
+                parts_match = re.search(r"^>\s*分集\s*[:：]\s*(\S+)", notes, re.M)
+                if parts_match and not parts_spec:
+                    parts_spec = parts_match.group(1)
             loaded.append((created_at or updated_at, job_id, {
                 "id": job_id,
                 "owner": str(data.get("owner") or ""),
@@ -127,11 +140,16 @@ class VideoJobManager:
                 "created_at": created_at,
                 "updated_at": updated_at,
                 "workdir": "",
+                "source_url": source_url,
+                "parts_spec": parts_spec,
+                "expected_parts": max(len(episodes), int(data.get("expected_parts") or 0)),
             }))
         # 按创建时间升序插入，list_jobs 倒序遍历时最新任务在最前
         loaded.sort(key=lambda item: (item[0], item[1]))
         for _created, _job_id, job in loaded:
             self.jobs[job["id"]] = job
+            if job.get("source_url"):
+                self._seed_history(job)
 
     def _persist(self, job_id: str) -> None:
         """已结束任务写一份轻量元数据，后端重启后仍能在「最近任务」里看到结果。"""
@@ -273,6 +291,9 @@ class VideoJobManager:
             "created_at": _now(),
             "updated_at": _now(),
             "workdir": str(workdir),
+            "source_url": str(url),
+            "parts_spec": str(parts or ""),
+            "expected_parts": self._expected_parts(parts),
         }
         cookies_path = ""
         if cookies_bytes:
@@ -289,6 +310,7 @@ class VideoJobManager:
             self.pause_events[job_id] = threading.Event()
         self.executor.submit(self._run, job_id, url, url, language, force_asr,
                              parts, cookies_from_browser, cookies_path)
+        self._sync_history(job_id)
         return self._public(job)
 
     def _run(self, job_id: str, source: str, source_name: str,
@@ -317,6 +339,7 @@ class VideoJobManager:
 
         if not pause_event.is_set():
             self._update(job_id, status="running", stage="开始", message="正在处理…")
+        self._sync_history(job_id)
         try:
             from tools import video_to_notes
             try:
@@ -391,6 +414,7 @@ class VideoJobManager:
             with self.lock:
                 self.cancel_events.pop(job_id, None)
                 self.pause_events.pop(job_id, None)
+            self._sync_history(job_id)
             shutil.rmtree(workdir, ignore_errors=True)
 
     def cancel(self, job_id: str, owner=None) -> dict | None:
@@ -409,6 +433,7 @@ class VideoJobManager:
                            message="任务已取消", error=None, updated_at=_now())
             result = self._public(job)
         self._persist(str(job_id))
+        self._sync_history(str(job_id))
         return result
 
     def pause(self, job_id: str, owner=None) -> dict | None:
@@ -429,7 +454,9 @@ class VideoJobManager:
                 job.update(status="paused", stage="已暂停",
                            message="任务已暂停，点击「继续任务」恢复",
                            updated_at=_now())
-            return self._public(job)
+            result = self._public(job)
+        self._sync_history(str(job_id))
+        return result
 
     def resume(self, job_id: str, owner=None) -> dict | None:
         """恢复已暂停的任务；worker 从暂停的检查点继续执行。"""
@@ -448,7 +475,9 @@ class VideoJobManager:
                 message = job.pop("_paused_message", "") or "正在继续…"
                 job.update(status=previous if previous in ("queued", "running") else "running",
                            stage=stage, message=message, updated_at=_now())
-            return self._public(job)
+            result = self._public(job)
+        self._sync_history(str(job_id))
+        return result
 
     def list_jobs(self, owner=None, limit: int = 20) -> list[dict]:
         """按创建时间倒序列出任务（不带 notes 正文）；owner=None 为管理员视图。"""
@@ -530,6 +559,66 @@ class VideoJobManager:
             if item["status"] == "done" and job.get("title") in ("", "视频笔记"):
                 job["title"] = item["title"][:120]
             job["updated_at"] = _now()
+        self._sync_history(job_id)
+
+    # ---- 历史记录（按 URL 提示是否处理过） ----
+
+    @staticmethod
+    def _expected_parts(parts: str) -> int:
+        text = str(parts or "").strip()
+        if not text:
+            return 1
+        try:
+            from tools.video_to_notes import parse_parts
+            return max(1, len(parse_parts(text)))
+        except Exception:
+            return 0
+
+    def _seed_history(self, job: dict) -> None:
+        """启动时把旧任务（从笔记头部解析出 URL）补进历史记录，只补空缺。"""
+        url = str(job.get("source_url") or "")
+        owner = str(job.get("owner") or "")
+        if not url or self.history.lookup(url, owner) is not None:
+            return
+        episodes = job.get("episodes") or []
+        done = sum(1 for item in episodes if item.get("status") == "done")
+        total = max(int(job.get("expected_parts") or 0), len(episodes))
+        if job.get("status") == "done" and not episodes:
+            done, total = 1, 1
+        self.history.record(
+            job_id=str(job.get("id") or ""), owner=owner, url=url,
+            parts=str(job.get("parts_spec") or ""), title=str(job.get("title") or ""),
+            status=str(job.get("status") or ""), total_parts=total, done_parts=done,
+            updated_at=str(job.get("updated_at") or ""))
+
+    def _sync_history(self, job_id: str) -> None:
+        with self.lock:
+            job = self.jobs.get(job_id)
+            if not job:
+                return
+            url = str(job.get("source_url") or "")
+            if not url:
+                return
+            episodes = job.get("episodes") or []
+            done = sum(1 for item in episodes if item.get("status") == "done")
+            total = max(int(job.get("expected_parts") or 0), len(episodes))
+            status = str(job.get("status") or "")
+            if status == "done" and not episodes:
+                done, total = 1, 1
+            title = str(job.get("title") or "")
+            if title == "视频笔记" and episodes:
+                title = next((str(item.get("title") or "") for item in episodes
+                              if item.get("title")), title)
+            snapshot = {
+                "owner": str(job.get("owner") or ""), "url": url,
+                "parts": str(job.get("parts_spec") or ""), "title": title,
+                "status": status, "total_parts": total, "done_parts": done,
+                "updated_at": str(job.get("updated_at") or ""),
+            }
+        self.history.record(job_id=job_id, **snapshot)
+
+    def lookup_history(self, url: str, owner=None) -> dict | None:
+        return self.history.lookup(url, owner)
 
     def get_all_episodes(self, job_id: str, owner=None) -> list[dict] | None:
         """一次返回某任务全部分集（含正文），供「下载全部」使用，避免 N 个请求触发限流。"""

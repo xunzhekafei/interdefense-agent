@@ -2873,6 +2873,29 @@ body {
   font-size: 11px;
   color: #8a9585;
 }
+.video-duplicate-hint {
+  margin: -4px 0 14px;
+  padding: 10px 12px;
+  border: 1px solid #ecd9b0;
+  border-radius: 9px;
+  background: #fff9ec;
+}
+.video-duplicate-hint strong {
+  display: block;
+  font-size: 13px;
+  color: #7a5a17;
+  margin-bottom: 3px;
+}
+.video-duplicate-hint p {
+  margin: 0 0 3px;
+  font-size: 12px;
+  color: #6b5322;
+  line-height: 1.5;
+}
+.video-duplicate-hint small {
+  font-size: 11px;
+  color: #91794b;
+}
 .video-subtitle-plan {
   margin-top: 16px;
   padding: 12px 16px;

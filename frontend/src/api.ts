@@ -326,6 +326,19 @@ export type SubtitlePlan = {
   unknown_parts: number[];
 };
 
+export type VideoHistoryEntry = {
+  key: string;
+  url: string;
+  title: string;
+  parts: string;
+  status: string;
+  total_parts: number;
+  done_parts: number;
+  last_job_id: string;
+  first_seen: string;
+  updated_at: string;
+};
+
 export type VideoEpisode = {
   part: number;
   title: string;
@@ -367,6 +380,17 @@ export async function startVideoJob(form: FormData): Promise<VideoJob> {
 
 export async function listVideoJobs(limit = 20): Promise<{ jobs: VideoJob[] }> {
   return api(`/video-jobs?limit=${limit}`, undefined, 15_000);
+}
+
+export async function lookupVideoHistory(
+  url: string,
+): Promise<{ found: boolean; entry: VideoHistoryEntry | null }> {
+  const response = await request(
+    `/api/video-history?url=${encodeURIComponent(url)}`, {}, 10_000);
+  if (!response.ok) {
+    throw new Error(await readError(response, "查询历史记录失败"));
+  }
+  return response.json();
 }
 
 export async function getVideoEpisode(jobId: string, part: number): Promise<VideoEpisode> {

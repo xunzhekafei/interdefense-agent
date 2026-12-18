@@ -7,17 +7,32 @@ import {
   getVideoEpisode,
   getVideoJob,
   listVideoJobs,
+  lookupVideoHistory,
   pauseVideoJob,
   resumeVideoJob,
   startBilibiliCookieLogin,
   startVideoJob,
   type VideoCookieStatus,
+  type VideoHistoryEntry,
   type VideoJob,
 } from "../api";
 
 const LIVE_STATUSES = new Set(["uploading", "queued", "running", "paused"]);
 const LAST_JOB_KEY = "interdefense.videoJobId";
 const NO_EPISODES: NonNullable<VideoJob["episodes"]> = [];
+
+function historyStatusLabel(status: string): string {
+  switch (status) {
+    case "done": return "已完成";
+    case "running": return "处理中";
+    case "queued": return "排队中";
+    case "paused": return "已暂停";
+    case "cancelled": return "已取消";
+    case "error": return "失败";
+    case "uploading": return "上传中";
+    default: return status || "已提交";
+  }
+}
 
 function formatPartRanges(parts: number[]): string {
   const sorted = Array.from(new Set(parts)).sort((a, b) => a - b);
@@ -68,6 +83,7 @@ export default function VideoNotesView() {
   const [episodeNotes, setEpisodeNotes] = useState<Record<number, string>>({});
   const [episodeLoading, setEpisodeLoading] = useState(false);
   const [downloadingAll, setDownloadingAll] = useState(false);
+  const [historyMatch, setHistoryMatch] = useState<VideoHistoryEntry | null>(null);
   const submittedRef = useRef(false);
   const episodes = job?.episodes ?? NO_EPISODES;
   const hasEpisodes = episodes.length > 0;
@@ -195,6 +211,33 @@ export default function VideoNotesView() {
     if (job?.status === "done") setNotes(job.notes || "");
     if (job?.status === "error") setError(job.error || job.message || "处理失败");
   }, [job?.status, job?.notes, job?.error, job?.message]);
+
+  // URL 查重：输入停止后询问后端这个视频是否已经处理过
+  useEffect(() => {
+    if (mode !== "url") {
+      setHistoryMatch(null);
+      return;
+    }
+    const raw = url.trim();
+    if (!/^https?:\/\//i.test(raw)) {
+      setHistoryMatch(null);
+      return;
+    }
+    let cancelled = false;
+    const timer = window.setTimeout(() => {
+      void lookupVideoHistory(raw)
+        .then((data) => {
+          if (!cancelled) setHistoryMatch(data.found ? data.entry : null);
+        })
+        .catch(() => {
+          if (!cancelled) setHistoryMatch(null);
+        });
+    }, 450);
+    return () => {
+      cancelled = true;
+      window.clearTimeout(timer);
+    };
+  }, [mode, url, job?.status]);
 
   const submit = async (event: React.FormEvent) => {
     event.preventDefault();
@@ -414,6 +457,25 @@ export default function VideoNotesView() {
                   B 站 / YouTube 等平台优先读取字幕；分 P 合集可在下方填范围一次跑完。
                 </span>
               </label>
+              {historyMatch && (
+                <div className="video-duplicate-hint" role="status">
+                  <strong>这个视频之前处理过</strong>
+                  <p>
+                    {historyMatch.title || "历史任务"}
+                    {historyMatch.parts ? ` · 分P：${historyMatch.parts}` : ""}
+                    {` · 状态：${historyStatusLabel(historyMatch.status)}`}
+                    {historyMatch.total_parts > 0
+                      ? ` · 已完成 ${historyMatch.done_parts}/${historyMatch.total_parts} 集`
+                      : ""}
+                    {historyMatch.updated_at
+                      ? ` · 最近：${historyMatch.updated_at.replace("T", " ").slice(0, 16)}`
+                      : ""}
+                  </p>
+                  <small>
+                    仍可重新提交；如果只想补跑缺失分集，可以在下方分P范围里填写对应集数。
+                  </small>
+                </div>
+              )}
               <label>
                 分 P 范围 <span className="optional">选填；例如 1-200 或 1,3,5-10，留空只处理当前链接；填写后每集单独生成一份笔记，并会先检测字幕：有字幕的优先处理，需语音转写的排最后</span>
                 <input
