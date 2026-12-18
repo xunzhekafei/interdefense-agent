@@ -67,7 +67,7 @@ def search_questions(query: str, category: str = "", level: str = "", role: str 
             前端题库如 "js"、"css"、"html"、"软技能"。
         level: 难度过滤，如 "Level 1"。**只有英文题库有这个字段**，中文题库全是空的，
             传了会一道都搜不到——中文题用提问方式控制难度。
-        role: 岗位过滤。取值："AI/ML Engineer"、"Data Scientist"、"Data Analyst"、
+        role: 岗位过滤。取值："AI/ML Engineer"、"Data Scientist"、
             "AI Agent 开发"、"前端工程师"、"后端开发工程师"、
             "Android 工程师"、"iOS 工程师"、"DevOps 工程师"、"数据工程师"、
             "PHP 工程师"、"Node.js 工程师"、"算法工程师"、"产品经理"。

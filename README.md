@@ -253,9 +253,9 @@ python interview/import_github_bank.py
 - **`category` 和 `role` 是绑定的**：`Python` 只挂在 `AI 应用开发` 下、`机器学习` / 大模型相关分类
   现在统一挂在 `算法工程师` 下，跨岗位取会落空
 
-`role` 取值：`AI 应用开发`（AI 岗主力）、`AI/ML Engineer`、`Data Scientist`、`Data Analyst`、
+`role` 取值：`AI 应用开发`（AI 岗主力）、`AI/ML Engineer`、`Data Scientist`、
 `AI Agent 开发`、`前端工程师`、`后端开发工程师`、`Android 工程师`、
-`iOS 工程师`、`DevOps 工程师`、`数据工程师`、`PHP 工程师`、`Node.js 工程师`、`算法工程师`（含原大模型算法方向）、`产品经理`。
+`iOS 工程师`、`DevOps 工程师`、`数据工程师`（含原 Data Analyst / 数据分析方向）、`PHP 工程师`、`Node.js 工程师`、`算法工程师`（含原大模型算法方向）、`产品经理`。
 `stage="Stage 3"` 可筛出行为面/团队协作类
 题目（导入时按信号词标注）。英文题检索到后由面试官翻译/改写成中文提问。
 

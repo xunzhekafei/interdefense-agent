@@ -68,3 +68,17 @@ def test_algorithm_and_llm_roles_merged():
                     roles[record["role"]] += 1
     assert "大模型算法工程师" not in roles
     assert roles["算法工程师"] >= 250
+
+
+def test_data_analyst_merged_into_data_engineer():
+    """原 Data Analyst 题库已合并进「数据工程师」，不再单独区分。"""
+    roles = Counter()
+    for path in sorted(DATA.glob("*.json")):
+        records = json.loads(path.read_text(encoding="utf-8"))
+        if isinstance(records, list):
+            for record in records:
+                if isinstance(record, dict) and record.get("role"):
+                    roles[record["role"]] += 1
+    assert "Data Analyst" not in roles
+    assert roles["数据工程师"] >= 600
+    assert roles["Data Scientist"] >= 400

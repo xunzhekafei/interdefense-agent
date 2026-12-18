@@ -2183,3 +2183,26 @@ tid=1488407457）。通过页面 RPC 拿到完整课程结构：8 单元 / 58 �
   未知类型、HTML）、按小节合并与类型跳过统计、课程任务 API/重启恢复、扫码登录接口；
 - 后端全量测试退出码 0；前端 tsc / eslint / vitest 12 passed / build 通过；
 - 示例 PDF 用 pypdf 提取成功；真实后端扫码登录 + 全流程还需重启后端后由用户微信扫码验证。
+
+## 2026-12-19 岗位合并：Data Analyst → 数据工程师；新增 9 个课程笔记待处理
+
+**岗位合并决定**：数据分析师（Data Analyst）与数据工程师（Data Engineer）在平台里定位接近、
+且题库体量小，统一合并为 `数据工程师`；`Data Scientist`（偏统计/建模）仍单独保留。
+- `interview/data/ai_questions.json`：576 条 `Data Analyst` role 改为 `数据工程师`；
+  加上原 `data_engineering_questions.json` 36 条 + `data_engineering_docs.json` 40 条，
+  `数据工程师` 共 **652 题**；
+- 前端自由面试岗位下拉移除「数据分析师」；`tools/generate_questions_from_docs.py`
+  目录映射新增 `"数据分析" → "数据工程师"`；
+- `interview/bank.py` 说明、`README.md`、`skills/mock-interviewer/SKILL.md`、
+  `ROLE_BANKS_SOURCE.md` 同步；`tests/test_role_banks.py` 增加合并回归测试；
+- 前端 tsc / eslint / vitest / build 通过；后端全量测试退出码 0。
+
+**视频转写内容新增（已写入 index.json / 转换状态.md，标为未转换）**
+- 共 56 个文件：43 已转换、13 未转换（本轮新增 9 个）；
+- 产品经理 4 个：
+  - 产品经理基础入门（172集）_全部.md：171 集，164/171 完成（缺 105-111）
+  - 产品经理基础入门 p105_全部.md：105-111 共 7 集（补上前者缺失）
+  - 产品经理必刷的200道面试题_全部.md：146/146
+  - 产品经理必懂技术120课_全部.md：47/47
+- 数据分析目录 5 个（目录映射到 `数据工程师`）：79、65、43、12、77 集，均全部完成；
+- 尚未把这些新文件跑题（等用户确认/下一批执行）。

@@ -101,3 +101,12 @@
 - 合并后题库总数 11438 道；各岗位：产品经理 117、算法工程师 322、AI Agent 开发 345、
   iOS 工程师 216、Android 工程师 832；
 - 未包含「未确认岗位」的 4 份机器学习/AI 产品经理课程；后续确认岗位后再跑。
+
+# 2026-12-19 岗位合并：Data Analyst → 数据工程师
+
+- `ai_questions.json` 中原 `Data Analyst` 的 576 题 role 改为 `数据工程师`；
+  加上 `data_engineering_questions.json` 36 题与 `data_engineering_docs.json` 40 题，
+  `数据工程师` 合计 **652 题**（中英文混合）；`Data Scientist` 仍单独保留。
+- 同步更新：前端岗位下拉框移除「数据分析师」、`interview/bank.py` 工具说明、
+  `skills/mock-interviewer/SKILL.md`、`README.md`；出题流水线目录映射新增
+  `"数据分析" → "数据工程师"`。

@@ -15,7 +15,7 @@ FAKE_BANK = [
      "category": "Coding & Problem Solving", "level": "Level 1: Foundational",
      "stage": "Technical"},
     {"question": "How do you handle a conflict with a stakeholder about metrics?",
-     "keywords": ["conflict", "metrics"], "role": "Data Analyst",
+     "keywords": ["conflict", "metrics"], "role": "数据工程师",
      "category": "Conflict Resolution", "level": "Level 3: Edge Case & Conflict",
      "stage": "Behavioral"},
 ]
