@@ -79,3 +79,25 @@
 - 合并后 `算法工程师` 共 **277** 题（133 + 120 + 24）；题库中不再有 `大模型算法工程师`；
 - 同步更新：`interview/import_github_bank.py` 两个来源的 role、前端岗位下拉框、
   `interview/bank.py` 工具说明、`skills/mock-interviewer/SKILL.md`、`README.md`。
+
+# 2026-12-18 视频课程笔记生成题（第一批，150 题）
+
+来源：用户整理的 `/视频转写内容` 课程转写笔记（D 盘 `2026软件创新大赛/视频转写内容`，
+由本项目视频转笔记功能生成；`未确认岗位` 目录的 4 个文件未映射岗位、本轮跳过）。
+生成工具：`tools/generate_questions_from_docs.py` 固定流水线（按 `## 第 N 集` 拆分集、
+3500 字切块、等间距抽样、模型按 JSON Schema 出题、质量过滤、规范化+近似去重）。
+
+| 岗位（role） | 文件 | 新增题数 | 来源课程 | 备注 |
+| --- | --- | --- | --- | --- |
+| 产品经理 | `product_video_docs.json` | 30 | 产品经理入门基础课程（48 集） | 渠道/来源 `doc:video-courses-product` |
+| 算法工程师 | `algorithm_video_docs.json` | 45 | 算法工程师路线/自学路线/AI 岗算法课程（3 文件） | `doc:video-courses-algorithm` |
+| AI Agent 开发 | `agent_video_docs.json` | 30 | AI Agent 零基础全套教程（100 集） | `doc:video-courses-agent` |
+| iOS 工程师 | `ios_video_docs.json` | 25 | iOS 架构与开发工程化 + 面试教程（37 文件） | `doc:video-courses-ios` |
+| Android 工程师 | `android_video_docs.json` | 20 | 现代 Android 完整课程（159 集） | `doc:video-courses-android` |
+
+- 每题字段：`question / keywords / role / category / level / difficulty / stage / lang /
+  source / license / doc`（合并文档还带 `section` 标注第几集）；`license` 为
+  `用户提供的视频转写笔记`，未附答案与原文片段；
+- 合并后题库总数 11438 道；各岗位：产品经理 117、算法工程师 322、AI Agent 开发 345、
+  iOS 工程师 216、Android 工程师 832；
+- 未包含「未确认岗位」的 4 份机器学习/AI 产品经理课程；后续确认岗位后再跑。

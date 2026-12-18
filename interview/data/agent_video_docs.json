@@ -1,0 +1,555 @@
+[
+  {
+    "question": "一个有多年经验的后端工程师转做 Agent 开发，写代码本身不是问题。你觉得他真正容易卡住的地方是哪些工程问题？请从框架选型、多 Agent 协作、RAG 落地和出错后的保底处理这几方面说说你的理解。",
+    "keywords": [
+      "工程方法论",
+      "框架选型",
+      "RAG 落地",
+      "异常兜底"
+    ],
+    "role": "AI Agent 开发",
+    "category": "面试问答集",
+    "level": "",
+    "difficulty": "进阶",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-agent",
+    "license": "用户提供的视频转写笔记",
+    "doc": "【全748集】目前B站最全最细的AI Agent零基础全套教程，2026最新版，包含所有干货！七天就能从小白到大神！少走99%的弯路！学完即就业，带你玩转AI！.md",
+    "section": "第1集 · 【全748集】目前B站最全最细的AI Agent零基础全套教程，2026最新版，包含所有干货！七天就能从小白到大神！少走99%的弯路！学完即就业，带你玩转AI！ p01 2026最新AI Agent零基础入门到精通指南"
+  },
+  {
+    "question": "假设你要做一个智能客服 Agent，目标是让它从识别用户意图一路走到自动生成并流转工单。请说说这条链路上你认为最容易出问题的环节，以及你会怎么设计保底处理。",
+    "keywords": [
+      "意图识别",
+      "工单流转",
+      "异常处理"
+    ],
+    "role": "AI Agent 开发",
+    "category": "Agent 应用场景",
+    "level": "",
+    "difficulty": "进阶",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-agent",
+    "license": "用户提供的视频转写笔记",
+    "doc": "【全748集】目前B站最全最细的AI Agent零基础全套教程，2026最新版，包含所有干货！七天就能从小白到大神！少走99%的弯路！学完即就业，带你玩转AI！.md",
+    "section": "第1集 · 【全748集】目前B站最全最细的AI Agent零基础全套教程，2026最新版，包含所有干货！七天就能从小白到大神！少走99%的弯路！学完即就业，带你玩转AI！ p01 2026最新AI Agent零基础入门到精通指南"
+  },
+  {
+    "question": "如果一个 Agent 的项目任务是让用户上传一份 Excel，然后自动产出分析报告和图表，你会怎么设计这个系统，才能让用户敢信它给出的结论？",
+    "keywords": [
+      "数据分析",
+      "工具调用",
+      "结果校验"
+    ],
+    "role": "AI Agent 开发",
+    "category": "Agent 应用场景",
+    "level": "",
+    "difficulty": "进阶",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-agent",
+    "license": "用户提供的视频转写笔记",
+    "doc": "【全748集】目前B站最全最细的AI Agent零基础全套教程，2026最新版，包含所有干货！七天就能从小白到大神！少走99%的弯路！学完即就业，带你玩转AI！.md",
+    "section": "第1集 · 【全748集】目前B站最全最细的AI Agent零基础全套教程，2026最新版，包含所有干货！七天就能从小白到大神！少走99%的弯路！学完即就业，带你玩转AI！ p01 2026最新AI Agent零基础入门到精通指南"
+  },
+  {
+    "question": "面试官问「你做过什么 Agent 项目」。你会怎样组织讲述，让一个没看过你代码的人也能判断你的真实能力和边界？",
+    "keywords": [
+      "项目表达",
+      "能力边界",
+      "面试沟通"
+    ],
+    "role": "AI Agent 开发",
+    "category": "面试问答集",
+    "level": "",
+    "difficulty": "基础",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-agent",
+    "license": "用户提供的视频转写笔记",
+    "doc": "【全748集】目前B站最全最细的AI Agent零基础全套教程，2026最新版，包含所有干货！七天就能从小白到大神！少走99%的弯路！学完即就业，带你玩转AI！.md",
+    "section": "第1集 · 【全748集】目前B站最全最细的AI Agent零基础全套教程，2026最新版，包含所有干货！七天就能从小白到大神！少走99%的弯路！学完即就业，带你玩转AI！ p01 2026最新AI Agent零基础入门到精通指南"
+  },
+  {
+    "question": "把 Agent 拆成「感知、大脑、行动」三层之后，工程落地时往往还要单独拆出「记忆」和「规划」两块。这两块各自补上了三层划分里没说清的东西？为什么不能直接塞进大脑里？",
+    "keywords": [
+      "Agent 架构",
+      "记忆",
+      "规划",
+      "组件拆分"
+    ],
+    "role": "AI Agent 开发",
+    "category": "Agent 基础（Q1-Q15）",
+    "level": "",
+    "difficulty": "进阶",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-agent",
+    "license": "用户提供的视频转写笔记",
+    "doc": "【全748集】目前B站最全最细的AI Agent零基础全套教程，2026最新版，包含所有干货！七天就能从小白到大神！少走99%的弯路！学完即就业，带你玩转AI！.md",
+    "section": "第7集 · 【全748集】目前B站最全最细的AI Agent零基础全套教程，2026最新版，包含所有干货！七天就能从小白到大神！少走99%的弯路！学完即就业，带你玩转AI！ p07 【Agent原理】06.什么是Agent"
+  },
+  {
+    "question": "有同学认为 Agent 的感知模块就是把用户输入的文字读进来。考虑到用户可能发语音、发图片，任务里还要去查外部 API 拿数据，你觉得感知模块的职责边界应该划到哪里？",
+    "keywords": [
+      "感知模块",
+      "多模态输入",
+      "职责边界"
+    ],
+    "role": "AI Agent 开发",
+    "category": "Agent 基础（Q1-Q15）",
+    "level": "",
+    "difficulty": "基础",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-agent",
+    "license": "用户提供的视频转写笔记",
+    "doc": "【全748集】目前B站最全最细的AI Agent零基础全套教程，2026最新版，包含所有干货！七天就能从小白到大神！少走99%的弯路！学完即就业，带你玩转AI！.md",
+    "section": "第7集 · 【全748集】目前B站最全最细的AI Agent零基础全套教程，2026最新版，包含所有干货！七天就能从小白到大神！少走99%的弯路！学完即就业，带你玩转AI！ p07 【Agent原理】06.什么是Agent"
+  },
+  {
+    "question": "用户要求 Agent 判断明天下不下雨，如果下雨就提醒带伞，结果天气 API 调用失败了。此时为什么宁可重试或明确告知失败，也不能给用户一个看起来合理的天气结论？你会怎么设计这种失败时的降级行为？",
+    "keywords": [
+      "工具调用失败",
+      "降级重试",
+      "避免编造",
+      "反馈闭环"
+    ],
+    "role": "AI Agent 开发",
+    "category": "Agent 基础（Q1-Q15）",
+    "level": "",
+    "difficulty": "进阶",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-agent",
+    "license": "用户提供的视频转写笔记",
+    "doc": "【全748集】目前B站最全最细的AI Agent零基础全套教程，2026最新版，包含所有干货！七天就能从小白到大神！少走99%的弯路！学完即就业，带你玩转AI！.md",
+    "section": "第7集 · 【全748集】目前B站最全最细的AI Agent零基础全套教程，2026最新版，包含所有干货！七天就能从小白到大神！少走99%的弯路！学完即就业，带你玩转AI！ p07 【Agent原理】06.什么是Agent"
+  },
+  {
+    "question": "用户提出「分析本月销售数据、找出销量下滑的原因，并生成一份报告」，为什么这件事不能当成一次普通的文本生成来完成？模型在动手之前需要先把任务理解成哪些环节？",
+    "keywords": [
+      "任务理解",
+      "任务拆解",
+      "决策引擎"
+    ],
+    "role": "AI Agent 开发",
+    "category": "Agent 基础（Q1-Q15）",
+    "level": "",
+    "difficulty": "基础",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-agent",
+    "license": "用户提供的视频转写笔记",
+    "doc": "【全748集】目前B站最全最细的AI Agent零基础全套教程，2026最新版，包含所有干货！七天就能从小白到大神！少走99%的弯路！学完即就业，带你玩转AI！.md",
+    "section": "第7集 · 【全748集】目前B站最全最细的AI Agent零基础全套教程，2026最新版，包含所有干货！七天就能从小白到大神！少走99%的弯路！学完即就业，带你玩转AI！ p07 【Agent原理】06.什么是Agent"
+  },
+  {
+    "question": "模型返回工具名和参数时，很多人以为工具已经执行完了。真正执行工具的是哪一层？程序拿到这个名字后怎么找到要运行的函数，为什么需要这层从名字到函数的映射？",
+    "keywords": [
+      "工具调用",
+      "执行链路",
+      "调度程序"
+    ],
+    "role": "AI Agent 开发",
+    "category": "工具调用",
+    "level": "",
+    "difficulty": "基础",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-agent",
+    "license": "用户提供的视频转写笔记",
+    "doc": "【全748集】目前B站最全最细的AI Agent零基础全套教程，2026最新版，包含所有干货！七天就能从小白到大神！少走99%的弯路！学完即就业，带你玩转AI！.md",
+    "section": "第11集 · 【全748集】目前B站最全最细的AI Agent零基础全套教程，2026最新版，包含所有干货！七天就能从小白到大神！少走99%的弯路！学完即就业，带你玩转AI！ p11 【Agent原理】10.Agent工具的定义和调用"
+  },
+  {
+    "question": "模型给出的工具参数是一段 JSON 文本。在 Python 里调用工具函数前，为什么要先做 json.loads 之类的解析，再用解包方式把参数传给函数？如果直接把原始参数塞进去会怎样？",
+    "keywords": [
+      "参数解析",
+      "json.loads",
+      "参数解包"
+    ],
+    "role": "AI Agent 开发",
+    "category": "工具调用",
+    "level": "",
+    "difficulty": "基础",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-agent",
+    "license": "用户提供的视频转写笔记",
+    "doc": "【全748集】目前B站最全最细的AI Agent零基础全套教程，2026最新版，包含所有干货！七天就能从小白到大神！少走99%的弯路！学完即就业，带你玩转AI！.md",
+    "section": "第11集 · 【全748集】目前B站最全最细的AI Agent零基础全套教程，2026最新版，包含所有干货！七天就能从小白到大神！少走99%的弯路！学完即就业，带你玩转AI！ p11 【Agent原理】10.Agent工具的定义和调用"
+  },
+  {
+    "question": "工具已经执行完、结果也拿到了，为什么通常还要把结果回填到消息里再调用一次模型，而不是直接把工具的返回值丢给用户？",
+    "keywords": [
+      "Agent 循环",
+      "结果回填",
+      "模型再推理"
+    ],
+    "role": "AI Agent 开发",
+    "category": "工具调用",
+    "level": "",
+    "difficulty": "进阶",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-agent",
+    "license": "用户提供的视频转写笔记",
+    "doc": "【全748集】目前B站最全最细的AI Agent零基础全套教程，2026最新版，包含所有干货！七天就能从小白到大神！少走99%的弯路！学完即就业，带你玩转AI！.md",
+    "section": "第11集 · 【全748集】目前B站最全最细的AI Agent零基础全套教程，2026最新版，包含所有干货！七天就能从小白到大神！少走99%的弯路！学完即就业，带你玩转AI！ p11 【Agent原理】10.Agent工具的定义和调用"
+  },
+  {
+    "question": "程序按模型返回的工具名去本地映射里找函数，如果找不到，你会怎么处理？直接忽略这个调用、或者让异常抛出去，分别会带来什么问题？",
+    "keywords": [
+      "未知工具",
+      "容错兜底",
+      "健壮性"
+    ],
+    "role": "AI Agent 开发",
+    "category": "工具调用",
+    "level": "",
+    "difficulty": "进阶",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-agent",
+    "license": "用户提供的视频转写笔记",
+    "doc": "【全748集】目前B站最全最细的AI Agent零基础全套教程，2026最新版，包含所有干货！七天就能从小白到大神！少走99%的弯路！学完即就业，带你玩转AI！.md",
+    "section": "第11集 · 【全748集】目前B站最全最细的AI Agent零基础全套教程，2026最新版，包含所有干货！七天就能从小白到大神！少走99%的弯路！学完即就业，带你玩转AI！ p11 【Agent原理】10.Agent工具的定义和调用"
+  },
+  {
+    "question": "一个 Agent 在运行过程中会调用大模型、查数据库、请求第三方接口和执行外部工具，为什么实际开发中它通常更适合用异步方式来实现？",
+    "keywords": [
+      "异步编程",
+      "网络I/O",
+      "Agent运行时"
+    ],
+    "role": "AI Agent 开发",
+    "category": "异步编程与并发",
+    "level": "",
+    "difficulty": "基础",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-agent",
+    "license": "用户提供的视频转写笔记",
+    "doc": "【全748集】目前B站最全最细的AI Agent零基础全套教程，2026最新版，包含所有干货！七天就能从小白到大神！少走99%的弯路！学完即就业，带你玩转AI！.md",
+    "section": "第15集 · 【全748集】目前B站最全最细的AI Agent零基础全套教程，2026最新版，包含所有干货！七天就能从小白到大神！少走99%的弯路！学完即就业，带你玩转AI！ p15 【Agent原理】14.Agent框架使用和异步编程"
+  },
+  {
+    "question": "在 Python 里调用一个用 async 定义的函数，如果直接写 foo() 而不交给事件循环，函数内部的代码为什么不会执行？这背后的执行机制是什么？",
+    "keywords": [
+      "协程对象",
+      "事件循环",
+      "async/await"
+    ],
+    "role": "AI Agent 开发",
+    "category": "异步编程与并发",
+    "level": "",
+    "difficulty": "进阶",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-agent",
+    "license": "用户提供的视频转写笔记",
+    "doc": "【全748集】目前B站最全最细的AI Agent零基础全套教程，2026最新版，包含所有干货！七天就能从小白到大神！少走99%的弯路！学完即就业，带你玩转AI！.md",
+    "section": "第15集 · 【全748集】目前B站最全最细的AI Agent零基础全套教程，2026最新版，包含所有干货！七天就能从小白到大神！少走99%的弯路！学完即就业，带你玩转AI！ p15 【Agent原理】14.Agent框架使用和异步编程"
+  },
+  {
+    "question": "现在有一个能正常跑通的同步 Agent，你需要把它改成异步版本，最少要动哪几处代码？改完之后返回结果会不会有明显变化？",
+    "keywords": [
+      "同步转异步",
+      "改造步骤",
+      "runner.run"
+    ],
+    "role": "AI Agent 开发",
+    "category": "异步编程与并发",
+    "level": "",
+    "difficulty": "进阶",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-agent",
+    "license": "用户提供的视频转写笔记",
+    "doc": "【全748集】目前B站最全最细的AI Agent零基础全套教程，2026最新版，包含所有干货！七天就能从小白到大神！少走99%的弯路！学完即就业，带你玩转AI！.md",
+    "section": "第15集 · 【全748集】目前B站最全最细的AI Agent零基础全套教程，2026最新版，包含所有干货！七天就能从小白到大神！少走99%的弯路！学完即就业，带你玩转AI！ p15 【Agent原理】14.Agent框架使用和异步编程"
+  },
+  {
+    "question": "有同学认为“把 Agent 改成异步就一定会跑得更快”，这个说法对吗？请说明异步真正带来收益的场景，以及什么情况下同步和异步差别不大。",
+    "keywords": [
+      "性能取舍",
+      "并发能力",
+      "异步收益"
+    ],
+    "role": "AI Agent 开发",
+    "category": "异步编程与并发",
+    "level": "",
+    "difficulty": "深入",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-agent",
+    "license": "用户提供的视频转写笔记",
+    "doc": "【全748集】目前B站最全最细的AI Agent零基础全套教程，2026最新版，包含所有干货！七天就能从小白到大神！少走99%的弯路！学完即就业，带你玩转AI！.md",
+    "section": "第15集 · 【全748集】目前B站最全最细的AI Agent零基础全套教程，2026最新版，包含所有干货！七天就能从小白到大神！少走99%的弯路！学完即就业，带你玩转AI！ p15 【Agent原理】14.Agent框架使用和异步编程"
+  },
+  {
+    "question": "在 LangChain 里定义工具参数时，你会用 Pydantic 模型来描述字段类型和字段说明，而不是手写一份 JSON Schema。这样做的价值在哪里？如果参数比较复杂，比如需要限定取值范围的筛选条件，你会怎么利用 Pydantic 把约束表达清楚？",
+    "keywords": [
+      "Pydantic",
+      "参数约束",
+      "工具定义"
+    ],
+    "role": "AI Agent 开发",
+    "category": "Tool Use / Tool Calling",
+    "level": "",
+    "difficulty": "进阶",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-agent",
+    "license": "用户提供的视频转写笔记",
+    "doc": "【全748集】目前B站最全最细的AI Agent零基础全套教程，2026最新版，包含所有干货！七天就能从小白到大神！少走99%的弯路！学完即就业，带你玩转AI！.md",
+    "section": "第22集 · 【全748集】目前B站最全最细的AI Agent零基础全套教程，2026最新版，包含所有干货！七天就能从小白到大神！少走99%的弯路！学完即就业，带你玩转AI！ p22 【LangChain】21.Agent和Tool"
+  },
+  {
+    "question": "假设天气查询、汇率转换这类工具主要耗时在等待网络返回。把它们声明成异步工具、并用异步方式调用 Agent，能带来什么好处？在异步工具里忘记加 await，或者混用同步调用和异步调用，可能会出现什么现象？",
+    "keywords": [
+      "异步工具",
+      "IO 密集型",
+      "ainvoke",
+      "await"
+    ],
+    "role": "AI Agent 开发",
+    "category": "Agent 异步调用",
+    "level": "",
+    "difficulty": "进阶",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-agent",
+    "license": "用户提供的视频转写笔记",
+    "doc": "【全748集】目前B站最全最细的AI Agent零基础全套教程，2026最新版，包含所有干货！七天就能从小白到大神！少走99%的弯路！学完即就业，带你玩转AI！.md",
+    "section": "第22集 · 【全748集】目前B站最全最细的AI Agent零基础全套教程，2026最新版，包含所有干货！七天就能从小白到大神！少走99%的弯路！学完即就业，带你玩转AI！ p22 【LangChain】21.Agent和Tool"
+  },
+  {
+    "question": "你要做一个同时挂载天气查询、数学计算、时间查询、汇率转换和信息搜索五个工具的智能助手。给它的系统提示词里应该写些什么，才能让模型知道该在什么场景下挑哪个工具？写好之后你会怎么看它到底有没有选对？",
+    "keywords": [
+      "系统提示词",
+      "工具选择",
+      "验证"
+    ],
+    "role": "AI Agent 开发",
+    "category": "Agent 基础",
+    "level": "",
+    "difficulty": "基础",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-agent",
+    "license": "用户提供的视频转写笔记",
+    "doc": "【全748集】目前B站最全最细的AI Agent零基础全套教程，2026最新版，包含所有干货！七天就能从小白到大神！少走99%的弯路！学完即就业，带你玩转AI！.md",
+    "section": "第22集 · 【全748集】目前B站最全最细的AI Agent零基础全套教程，2026最新版，包含所有干货！七天就能从小白到大神！少走99%的弯路！学完即就业，带你玩转AI！ p22 【LangChain】21.Agent和Tool"
+  },
+  {
+    "question": "声明一个工具时，除了写清这个工具是干什么的，为什么还要把返回值的组织形式也说明白？如果返回值形式事先没说清楚，会对模型后续处理和整个链路造成什么麻烦？",
+    "keywords": [
+      "工具声明",
+      "返回值",
+      "结构化输出"
+    ],
+    "role": "AI Agent 开发",
+    "category": "Tool Use / Tool Calling",
+    "level": "",
+    "difficulty": "基础",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-agent",
+    "license": "用户提供的视频转写笔记",
+    "doc": "【全748集】目前B站最全最细的AI Agent零基础全套教程，2026最新版，包含所有干货！七天就能从小白到大神！少走99%的弯路！学完即就业，带你玩转AI！.md",
+    "section": "第22集 · 【全748集】目前B站最全最细的AI Agent零基础全套教程，2026最新版，包含所有干货！七天就能从小白到大神！少走99%的弯路！学完即就业，带你玩转AI！ p22 【LangChain】21.Agent和Tool"
+  },
+  {
+    "question": "在需要向大模型发起大量请求的场景下，串行调用、批量调用和异步调用各自的特点是什么？你会怎么选，为什么异步通常更推荐？",
+    "keywords": [
+      "批量调用",
+      "异步",
+      "并发",
+      "性能优化"
+    ],
+    "role": "AI Agent 开发",
+    "category": "生产环境与性能优化",
+    "level": "",
+    "difficulty": "进阶",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-agent",
+    "license": "用户提供的视频转写笔记",
+    "doc": "【全748集】目前B站最全最细的AI Agent零基础全套教程，2026最新版，包含所有干货！七天就能从小白到大神！少走99%的弯路！学完即就业，带你玩转AI！.md",
+    "section": "第27集 · 【全748集】目前B站最全最细的AI Agent零基础全套教程，2026最新版，包含所有干货！七天就能从小白到大神！少走99%的弯路！学完即就业，带你玩转AI！ p27 【LangChain】26.生产环境"
+  },
+  {
+    "question": "为什么生产环境的大模型接口往往要做流式输出？在实现流式传输时，SSE 和 WebSocket 相比有什么取舍，什么场景下选 SSE 更合适？",
+    "keywords": [
+      "流式输出",
+      "SSE",
+      "WebSocket",
+      "用户体验"
+    ],
+    "role": "AI Agent 开发",
+    "category": "流式响应",
+    "level": "",
+    "difficulty": "基础",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-agent",
+    "license": "用户提供的视频转写笔记",
+    "doc": "【全748集】目前B站最全最细的AI Agent零基础全套教程，2026最新版，包含所有干货！七天就能从小白到大神！少走99%的弯路！学完即就业，带你玩转AI！.md",
+    "section": "第27集 · 【全748集】目前B站最全最细的AI Agent零基础全套教程，2026最新版，包含所有干货！七天就能从小白到大神！少走99%的弯路！学完即就业，带你玩转AI！ p27 【LangChain】26.生产环境"
+  },
+  {
+    "question": "把一个基于 LangChain 的 Agent 服务上线时，LangSmith 能帮你看到哪些东西？如果部署在内网、不能依赖外部服务，你会怎么设计监控方案？",
+    "keywords": [
+      "LangSmith",
+      "监控",
+      "日志",
+      "内网部署"
+    ],
+    "role": "AI Agent 开发",
+    "category": "生产监控与日志",
+    "level": "",
+    "difficulty": "进阶",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-agent",
+    "license": "用户提供的视频转写笔记",
+    "doc": "【全748集】目前B站最全最细的AI Agent零基础全套教程，2026最新版，包含所有干货！七天就能从小白到大神！少走99%的弯路！学完即就业，带你玩转AI！.md",
+    "section": "第27集 · 【全748集】目前B站最全最细的AI Agent零基础全套教程，2026最新版，包含所有干货！七天就能从小白到大神！少走99%的弯路！学完即就业，带你玩转AI！ p27 【LangChain】26.生产环境"
+  },
+  {
+    "question": "用 FastAPI 包装一个 LangChain 对话服务时，模型应该在什么时候初始化？接口层面你会怎么划分职责，除了对话端点外还需要哪些端点来支撑线上运行？",
+    "keywords": [
+      "FastAPI",
+      "服务化",
+      "健康检查",
+      "初始化"
+    ],
+    "role": "AI Agent 开发",
+    "category": "服务化与部署",
+    "level": "",
+    "difficulty": "进阶",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-agent",
+    "license": "用户提供的视频转写笔记",
+    "doc": "【全748集】目前B站最全最细的AI Agent零基础全套教程，2026最新版，包含所有干货！七天就能从小白到大神！少走99%的弯路！学完即就业，带你玩转AI！.md",
+    "section": "第27集 · 【全748集】目前B站最全最细的AI Agent零基础全套教程，2026最新版，包含所有干货！七天就能从小白到大神！少走99%的弯路！学完即就业，带你玩转AI！ p27 【LangChain】26.生产环境"
+  },
+  {
+    "question": "在 LangGraph 中，同一个只调用模型的节点，如果不配置 checkpointer，长对话中模型就记不住用户前面说过的内容。请解释原因，并说明如何开启持久化以及开启前后状态分别保存在哪里。",
+    "keywords": [
+      "checkpointer",
+      "状态持久化",
+      "多轮对话"
+    ],
+    "role": "AI Agent 开发",
+    "category": "LangGraph 持久化",
+    "level": "",
+    "difficulty": "基础",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-agent",
+    "license": "用户提供的视频转写笔记",
+    "doc": "【全748集】目前B站最全最细的AI Agent零基础全套教程，2026最新版，包含所有干货！七天就能从小白到大神！少走99%的弯路！学完即就业，带你玩转AI！.md",
+    "section": "第36集 · 【全748集】目前B站最全最细的AI Agent零基础全套教程，2026最新版，包含所有干货！七天就能从小白到大神！少走99%的弯路！学完即就业，带你玩转AI！ p36 【LangGraph】35.持久化与记忆-基本运用：相乘"
+  },
+  {
+    "question": "在 LangGraph 持久化设计中，thread id 和 user id 各自解决什么问题？为什么已经做了线程隔离，跨线程共享用户记忆时还需要 user id？请结合同一用户开启新会话的场景说明。",
+    "keywords": [
+      "thread id",
+      "user id",
+      "跨线程记忆",
+      "隔离"
+    ],
+    "role": "AI Agent 开发",
+    "category": "LangGraph 持久化",
+    "level": "",
+    "difficulty": "进阶",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-agent",
+    "license": "用户提供的视频转写笔记",
+    "doc": "【全748集】目前B站最全最细的AI Agent零基础全套教程，2026最新版，包含所有干货！七天就能从小白到大神！少走99%的弯路！学完即就业，带你玩转AI！.md",
+    "section": "第36集 · 【全748集】目前B站最全最细的AI Agent零基础全套教程，2026最新版，包含所有干货！七天就能从小白到大神！少走99%的弯路！学完即就业，带你玩转AI！ p36 【LangGraph】35.持久化与记忆-基本运用：相乘"
+  },
+  {
+    "question": "有同学用 InMemoryStore 存向量化记忆，换了一个 embedding 模型后没有同步修改存储配置的维度，结果记忆写入或检索异常。请解释维度的作用、为什么必须与 embedding 模型一致，以及线上更换 embedding 模型时还要考虑什么。",
+    "keywords": [
+      "InMemoryStore",
+      "embedding 维度",
+      "记忆写入",
+      "模型迁移"
+    ],
+    "role": "AI Agent 开发",
+    "category": "记忆存储",
+    "level": "",
+    "difficulty": "进阶",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-agent",
+    "license": "用户提供的视频转写笔记",
+    "doc": "【全748集】目前B站最全最细的AI Agent零基础全套教程，2026最新版，包含所有干货！七天就能从小白到大神！少走99%的弯路！学完即就业，带你玩转AI！.md",
+    "section": "第36集 · 【全748集】目前B站最全最细的AI Agent零基础全套教程，2026最新版，包含所有干货！七天就能从小白到大神！少走99%的弯路！学完即就业，带你玩转AI！ p36 【LangGraph】35.持久化与记忆-基本运用：相乘"
+  },
+  {
+    "question": "一个跨线程用户记忆方案是：每次用用户最新一条消息去向量记忆库检索相关记录，拼进系统提示前缀，并在输入出现“记住”之类关键词时写入新记忆。请分析这种设计在检索、写入触发和记忆更新上的主要局限，并给出改进思路。",
+    "keywords": [
+      "向量检索",
+      "记忆写入",
+      "提示词注入",
+      "记忆更新"
+    ],
+    "role": "AI Agent 开发",
+    "category": "Agent 记忆设计",
+    "level": "",
+    "difficulty": "深入",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-agent",
+    "license": "用户提供的视频转写笔记",
+    "doc": "【全748集】目前B站最全最细的AI Agent零基础全套教程，2026最新版，包含所有干货！七天就能从小白到大神！少走99%的弯路！学完即就业，带你玩转AI！.md",
+    "section": "第36集 · 【全748集】目前B站最全最细的AI Agent零基础全套教程，2026最新版，包含所有干货！七天就能从小白到大神！少走99%的弯路！学完即就业，带你玩转AI！ p36 【LangGraph】35.持久化与记忆-基本运用：相乘"
+  },
+  {
+    "question": "在 LangGraph 里练习工具调用时，常用返回固定值的桩函数替代真实的天气接口：少数城市返回特例结果，其余城市一律走默认返回值。这样做在验证整条流程时有什么好处，又容易把哪些问题掩盖过去？",
+    "keywords": [
+      "LangGraph",
+      "工具调用",
+      "桩函数",
+      "默认分支"
+    ],
+    "role": "AI Agent 开发",
+    "category": "LangGraph 与工具调用",
+    "level": "",
+    "difficulty": "进阶",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-agent",
+    "license": "用户提供的视频转写笔记",
+    "doc": "【全748集】目前B站最全最细的AI Agent零基础全套教程，2026最新版，包含所有干货！七天就能从小白到大神！少走99%的弯路！学完即就业，带你玩转AI！.md",
+    "section": "第44集 · 【全748集】目前B站最全最细的AI Agent零基础全套教程，2026最新版，包含所有干货！七天就能从小白到大神！少走99%的弯路！学完即就业，带你玩转AI！ p44 【LangGraph】43.LangGraph 核心组件"
+  },
+  {
+    "question": "在企业知识库里做 RAG 时，只把文档切片存进向量库往往不够，还需要给每个片段附加元数据。请说明这些元数据具体能解决哪些问题，并各举一个典型场景。",
+    "keywords": [
+      "元数据注入",
+      "权限控制",
+      "可追溯性",
+      "降低幻觉"
+    ],
+    "role": "AI Agent 开发",
+    "category": "RAG（Q101-Q110）",
+    "level": "",
+    "difficulty": "进阶",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-agent",
+    "license": "用户提供的视频转写笔记",
+    "doc": "【全748集】目前B站最全最细的AI Agent零基础全套教程，2026最新版，包含所有干货！七天就能从小白到大神！少走99%的弯路！学完即就业，带你玩转AI！.md",
+    "section": "第51集 · 【全748集】目前B站最全最细的AI Agent零基础全套教程，2026最新版，包含所有干货！七天就能从小白到大神！少走99%的弯路！学完即就业，带你玩转AI！ p51 【RAG基础】50.RAG文档分块"
+  }
+]
