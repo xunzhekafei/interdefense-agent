@@ -110,3 +110,17 @@
 - 同步更新：前端岗位下拉框移除「数据分析师」、`interview/bank.py` 工具说明、
   `skills/mock-interviewer/SKILL.md`、`README.md`；出题流水线目录映射新增
   `"数据分析" → "数据工程师"`。
+
+# 2026-12-19 视频课程笔记第二轮（产品经理 + 数据分析，共 120 题）
+
+来源：用户新增的 9 个视频课程转写 Markdown（产品经理 4 个 + 数据分析 5 个）。
+生成工具：`tools/generate_questions_from_docs.py` 固定流水线：每岗位目标 60 题，每块最多 4 题，
+规范化/近似去重与质量过滤，均无新增重复。
+
+| 岗位（role） | 文件 | 新增题数 | 来源文件 / 备注 |
+| --- | --- | ---: | --- |
+| 产品经理 | `product_video_docs_round2.json` | 60 | 产品经理基础入门（172集，含 105-111 重试补集）、产品经理必刷200道面试题、产品经理必懂技术120课；`doc:video-courses-product-20261219` |
+| 数据工程师 | `data_engineer_video_docs.json` | 60 | 数据分析 5 个文件（数据分析入门/分析师/数据治理/CDGA/吴恩达 Data Engineering）；`doc:video-courses-data-20261219` |
+
+- 合并后题库总数 **11558**；产品经理 177 题，数据工程师 712 题；
+- `视频转写内容/index.json` 与 `转换状态.md` 已把本轮 9 个文件标为已转换。

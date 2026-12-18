@@ -164,7 +164,7 @@ def resolve_role(path: Path, root: Path, explicit_role: str,
         rel = path.relative_to(root).as_posix()
     except ValueError:
         rel = path.name
-    candidates = [rel, path.name, path.stem]
+    candidates = [rel, path.name, path.stem, root.name]
     if "/" in rel:
         candidates.append(rel.split("/", 1)[0])
     for key in candidates:
