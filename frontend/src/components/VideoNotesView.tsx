@@ -19,6 +19,26 @@ const LIVE_STATUSES = new Set(["uploading", "queued", "running", "paused"]);
 const LAST_JOB_KEY = "interdefense.videoJobId";
 const NO_EPISODES: NonNullable<VideoJob["episodes"]> = [];
 
+function formatPartRanges(parts: number[]): string {
+  const sorted = Array.from(new Set(parts)).sort((a, b) => a - b);
+  if (!sorted.length) return "";
+  const ranges: string[] = [];
+  let start = sorted[0];
+  let prev = sorted[0];
+  for (let index = 1; index < sorted.length; index += 1) {
+    const value = sorted[index];
+    if (value === prev + 1) {
+      prev = value;
+      continue;
+    }
+    ranges.push(start === prev ? `${start}` : `${start}-${prev}`);
+    start = value;
+    prev = value;
+  }
+  ranges.push(start === prev ? `${start}` : `${start}-${prev}`);
+  return ranges.join("、");
+}
+
 function formatDuration(seconds: number): string {
   const value = Math.max(0, Math.round(seconds || 0));
   const minutes = Math.floor(value / 60);
@@ -395,7 +415,7 @@ export default function VideoNotesView() {
                 </span>
               </label>
               <label>
-                分 P 范围 <span className="optional">选填；例如 1-200 或 1,3,5-10，留空只处理当前链接；填写后每集单独生成一份笔记</span>
+                分 P 范围 <span className="optional">选填；例如 1-200 或 1,3,5-10，留空只处理当前链接；填写后每集单独生成一份笔记，并会先检测字幕：有字幕的优先处理，需语音转写的排最后</span>
                 <input
                   value={parts}
                   onChange={(e) => setParts(e.target.value)}
@@ -565,6 +585,29 @@ export default function VideoNotesView() {
         )}
 
         {error && <p className="script-note error">{error}</p>}
+
+        {job?.subtitle_plan && job.subtitle_plan.total > 1 && (
+          <div className="video-subtitle-plan" role="status">
+            <strong>
+              分P字幕检测：有字幕 {job.subtitle_plan.with_subtitle} 集，需语音转写 {job.subtitle_plan.without_subtitle} 集
+              {job.subtitle_plan.unknown > 0 ? `，检测失败 ${job.subtitle_plan.unknown} 集` : ""}
+            </strong>
+            {job.subtitle_plan.without_subtitle_parts.length > 0 ? (
+              <p>
+                需语音转写的分P：{formatPartRanges(job.subtitle_plan.without_subtitle_parts)}
+                （已排在最后处理，可以先拿有字幕分集的笔记）
+              </p>
+            ) : (
+              <p>所有分P都检测到平台字幕，将直接快速处理。</p>
+            )}
+            {job.subtitle_plan.unknown_parts.length > 0 && (
+              <small>
+                检测失败的分P：{formatPartRanges(job.subtitle_plan.unknown_parts)}
+                ，处理到这些分集时会再次尝试获取字幕或转写。
+              </small>
+            )}
+          </div>
+        )}
 
         {job && hasEpisodes && (
           <div className="video-result video-episodes">

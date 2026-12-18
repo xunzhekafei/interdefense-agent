@@ -120,6 +120,7 @@ class VideoJobManager:
                 "title": str(data.get("title") or "视频笔记"),
                 "notes": notes,
                 "episodes": episodes,
+                "subtitle_plan": data.get("subtitle_plan") or None,
                 "error": data.get("error"),
                 "duration": float(data.get("duration") or 0),
                 "transcript_kind": str(data.get("transcript_kind") or ""),
@@ -176,6 +177,7 @@ class VideoJobManager:
             "notes": (job["notes"] if include_notes and job["status"] == "done"
                       and not episodes else ""),
             "episodes": episodes,
+            "subtitle_plan": job.get("subtitle_plan") or None,
             "error": job["error"],
             "duration": job["duration"],
             "transcript_kind": job["transcript_kind"],
@@ -310,6 +312,9 @@ class VideoJobManager:
         def on_part(episode: dict) -> None:
             self._record_episode(job_id, episode)
 
+        def on_plan(plan: dict) -> None:
+            self._record_plan(job_id, plan)
+
         if not pause_event.is_set():
             self._update(job_id, status="running", stage="开始", message="正在处理…")
         try:
@@ -319,7 +324,8 @@ class VideoJobManager:
                     source, notes_path, language=language, force_asr=force_asr,
                     cookies_from_browser=cookies_from_browser, cookies_file=cookies_file,
                     parts=parts, workdir=workdir, progress=progress,
-                    cancel_event=cancel_event, pause_event=pause_event, on_part=on_part)
+                    cancel_event=cancel_event, pause_event=pause_event, on_part=on_part,
+                    on_plan=on_plan)
             except RuntimeError as error:
                 saved_cookie = (self.cookie_file.is_file()
                                 and self.cookie_file.stat().st_size > 0)
@@ -335,7 +341,7 @@ class VideoJobManager:
                         cookies_from_browser="", cookies_file=str(self.cookie_file),
                         parts=parts, workdir=workdir, progress=progress,
                         cancel_event=cancel_event, pause_event=pause_event,
-                        on_part=on_part)
+                        on_part=on_part, on_plan=on_plan)
                 else:
                     raise
             with self.lock:
@@ -455,6 +461,45 @@ class VideoJobManager:
             if owner is not None:
                 jobs = [job for job in jobs if job.get("owner") == str(owner or "")]
             return [self._public(job, include_notes=False) for job in jobs[:limit]]
+
+    def _record_plan(self, job_id: str, plan: dict) -> None:
+        """记录分P字幕预检结果：哪些集有平台字幕、哪些需要语音转写。"""
+        if not isinstance(plan, dict):
+            return
+
+        def int_list(values) -> list[int]:
+            result = []
+            for value in values or []:
+                try:
+                    number = int(value)
+                except (TypeError, ValueError):
+                    continue
+                if number > 0:
+                    result.append(number)
+            return result
+
+        try:
+            total = int(plan.get("total") or 0)
+            with_count = int(plan.get("with_subtitle") or 0)
+            without_count = int(plan.get("without_subtitle") or 0)
+            unknown_count = int(plan.get("unknown") or 0)
+        except (TypeError, ValueError):
+            return
+        clean = {
+            "total": total,
+            "with_subtitle": with_count,
+            "without_subtitle": without_count,
+            "unknown": unknown_count,
+            "with_subtitle_parts": int_list(plan.get("with_subtitle_parts")),
+            "without_subtitle_parts": int_list(plan.get("without_subtitle_parts")),
+            "unknown_parts": int_list(plan.get("unknown_parts")),
+        }
+        with self.lock:
+            job = self.jobs.get(job_id)
+            if not job:
+                return
+            job["subtitle_plan"] = clean
+            job["updated_at"] = _now()
 
     def _record_episode(self, job_id: str, episode: dict) -> None:
         """分集完成/失败时立刻写入任务状态，暂停或取消后已完成分集仍可查看。"""

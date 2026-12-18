@@ -179,6 +179,32 @@ def _cookie_opts(cookies_from_browser: str = "", cookies_file: str = "") -> dict
     return {}
 
 
+def probe_video_subtitle(url: str, cookies_from_browser: str = "",
+                         cookies_file: str = "") -> dict:
+    """只探测该链接是否有可用平台字幕（不下载字幕/音频/video）。"""
+    try:
+        import yt_dlp
+    except ImportError:
+        raise SystemExit(
+            "处理 URL 需要 yt-dlp：先执行 pip install -r requirements-video.txt") from None
+    cookie_opts = _cookie_opts(cookies_from_browser, cookies_file)
+    info_opts = {"quiet": True, "no_warnings": True, "skip_download": True,
+                 "listsubtitles": True, **cookie_opts}
+    try:
+        with yt_dlp.YoutubeDL(info_opts) as ydl:
+            info = ydl.extract_info(url, download=False)
+    except Exception as error:
+        raise _friendly_ytdlp_error(error) from error
+    lang, kind = _pick_subtitle_lang(info)
+    return {
+        "title": str(info.get("title") or "").strip(),
+        "duration": float(info.get("duration") or 0),
+        "has_subtitle": bool(lang),
+        "lang": lang,
+        "kind": kind,
+    }
+
+
 def download_video_subtitle(url: str, workdir: Path, cookies_from_browser: str = "",
                             cookies_file: str = ""):
     """返回 (title, duration, subtitle_segments, language, kind)。无字幕返回 None。"""
@@ -454,7 +480,8 @@ def process_video(source: str, output: Path, *, language: str = "zh", model: str
                   cookies_file: str = "", chunk_chars: int = 5000,
                   transcript_output: Path | None = None, parts: str = "",
                   progress=None, workdir: Path | None = None,
-                  cancel_event=None, pause_event=None, on_part=None) -> dict:
+                  cancel_event=None, pause_event=None, on_part=None,
+                  on_plan=None) -> dict:
     """完整流程：取字幕/转写 → 分段总结 → 写 Markdown。
 
     支持 B 站分 P 范围批量处理：每集完成时立即写出独立 Markdown 文件并回调
@@ -502,6 +529,51 @@ def process_video(source: str, output: Path, *, language: str = "zh", model: str
                 except Exception as callback_error:
                     print(f"[警告] 分集结果回调失败：{callback_error}", flush=True)
 
+        # 多分 P 任务先探测字幕：有字幕的优先处理，需语音转写的排到最后，避免长视频
+        # 一开始就卡在 Whisper 上，用户可以先拿到绝大部分有字幕分集的笔记。
+        if not force_asr and len(part_numbers) > 1:
+            report("检测字幕", f"开始检测 {total} 个分P是否有平台字幕（不下载视频）…")
+            probe_rows: list[dict] = []
+            for probe_index, part in enumerate(part_numbers, 1):
+                check_cancel()
+                report("检测字幕",
+                       f"正在检测第 {probe_index}/{total} 个分P（P{part}）是否有平台字幕…")
+                try:
+                    info = probe_video_subtitle(
+                        url_for_part(source, part), cookies_from_browser, cookies_file)
+                    has_subtitle = bool(info.get("has_subtitle"))
+                except Exception as probe_error:
+                    if "Cookie 数据库" in str(probe_error):
+                        raise RuntimeError(str(probe_error)) from probe_error
+                    has_subtitle = None
+                probe_rows.append({"part": part, "has_subtitle": has_subtitle})
+            with_parts = [row["part"] for row in probe_rows if row["has_subtitle"] is True]
+            without_parts = [row["part"] for row in probe_rows if row["has_subtitle"] is False]
+            unknown_parts = [row["part"] for row in probe_rows if row["has_subtitle"] is None]
+            subtitle_plan = {
+                "total": len(part_numbers),
+                "with_subtitle": len(with_parts),
+                "without_subtitle": len(without_parts),
+                "unknown": len(unknown_parts),
+                "with_subtitle_parts": with_parts,
+                "without_subtitle_parts": without_parts,
+                "unknown_parts": unknown_parts,
+            }
+            if on_plan is not None:
+                try:
+                    on_plan(subtitle_plan)
+                except Exception as callback_error:
+                    print(f"[警告] 字幕检测结果回调失败：{callback_error}", flush=True)
+            summary = (
+                f"检测完成：有字幕 {len(with_parts)} 集，需语音转写 {len(without_parts)} 集"
+                + (f"，检测失败/未知 {len(unknown_parts)} 集" if unknown_parts else "")
+                + "；将先处理有字幕分集，语音转写分集排在最后"
+            )
+            print(f"[检测字幕] {summary}", flush=True)
+            report("检测字幕", summary)
+            part_numbers = with_parts + unknown_parts + without_parts
+            total = len(part_numbers)
+
         for index, part in enumerate(part_numbers, 1):
             check_cancel()
             part_url = url_for_part(source, part)
@@ -509,8 +581,8 @@ def process_video(source: str, output: Path, *, language: str = "zh", model: str
             part_dir.mkdir(parents=True, exist_ok=True)
 
             def part_progress(stage: str, message: str = "", _index=index, _part=part):
-                report(f"第 {_index}/{total} 集 · {stage}",
-                       f"P{_part} {message}".strip())
+                report(f"P{_part} · {stage}",
+                       f"第 {_index}/{total} 个任务" + (f" · {message}" if message else ""))
 
             part_transcript = None
             if transcript_output:
@@ -551,7 +623,7 @@ def process_video(source: str, output: Path, *, language: str = "zh", model: str
                 if "Cookie 数据库" in str(error):
                     raise RuntimeError(str(error)) from error
                 failed += 1
-                report(f"第 {index}/{total} 集 · 失败", str(error)[:120])
+                report(f"P{part} · 失败", f"第 {index}/{total} 个任务 · {str(error)[:120]}")
                 sections.append(f"## 第 {part} 集\n\n> 处理失败：{error}\n")
                 emit_part({
                     "part": part,

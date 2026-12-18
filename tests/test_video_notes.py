@@ -85,6 +85,9 @@ def test_process_video_batch_merges_parts(tmp_path, monkeypatch):
                 "transcript_kind": "平台字幕（zh，auto）", "notes": notes,
                 "output": str(output)}
 
+    monkeypatch.setattr("tools.video_to_notes.probe_video_subtitle",
+                        lambda url, *args, **kwargs: {"has_subtitle": True,
+                                                      "title": "", "duration": 0})
     monkeypatch.setattr("tools.video_to_notes._process_single", fake_single)
     output = tmp_path / "all.md"
     result = process_video(
@@ -157,6 +160,9 @@ def test_process_video_batch_writes_separate_episode_files(tmp_path, monkeypatch
                 "transcript_kind": "平台字幕", "notes": notes,
                 "output": str(output)}
 
+    monkeypatch.setattr("tools.video_to_notes.probe_video_subtitle",
+                        lambda url, *args, **kwargs: {"has_subtitle": True,
+                                                      "title": "", "duration": 0})
     monkeypatch.setattr("tools.video_to_notes._process_single", fake_single)
     output = tmp_path / "series.md"
     result = process_video(
@@ -183,3 +189,36 @@ def test_pick_subtitle_lang_ignores_danmaku():
         "subtitles": {"danmaku": [{}]},
         "automatic_captions": {"ai-zh": [{}]},
     }) == ("ai-zh", "auto")
+
+
+def test_preflight_orders_subtitle_parts_first(tmp_path, monkeypatch):
+    calls = []
+    plans = []
+
+    def fake_probe(url, *args, **kwargs):
+        part = int(url.split("p=")[-1])
+        return {"has_subtitle": part in (2, 4), "title": "", "duration": 0}
+
+    def fake_single(source, output, **kwargs):
+        part = int(source.split("p=")[-1])
+        calls.append(part)
+        notes = f"# 第{part}集标题\n\n- 知识点{part}"
+        Path(output).parent.mkdir(parents=True, exist_ok=True)
+        Path(output).write_text(notes, encoding="utf-8")
+        return {"title": f"第{part}集标题", "duration": 10,
+                "transcript_kind": "平台字幕", "notes": notes, "output": str(output)}
+
+    monkeypatch.setattr("tools.video_to_notes.probe_video_subtitle", fake_probe)
+    monkeypatch.setattr("tools.video_to_notes._process_single", fake_single)
+    result = process_video(
+        "https://www.bilibili.com/video/BV1test", tmp_path / "out.md",
+        parts="1-4", workdir=tmp_path / "work",
+        on_plan=lambda plan: plans.append(dict(plan)))
+    assert calls == [2, 4, 1, 3]
+    plan = plans[0]
+    assert plan["total"] == 4
+    assert plan["with_subtitle_parts"] == [2, 4]
+    assert plan["without_subtitle_parts"] == [1, 3]
+    assert plan["with_subtitle"] == 2 and plan["without_subtitle"] == 2
+    assert plan["unknown"] == 0
+    assert len(result["episodes"]) == 4

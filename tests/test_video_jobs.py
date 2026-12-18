@@ -466,3 +466,36 @@ def test_multipart_done_job_exposes_episode_metadata(tmp_path, monkeypatch):
         assert [ep["part"] for ep in all_episodes] == [1, 2]
         assert "知识点1" in all_episodes[0]["notes"]
         assert "知识点2" in all_episodes[1]["notes"]
+
+
+def test_subtitle_plan_is_exposed_and_restored(tmp_path, monkeypatch):
+    def fake_process(source, output, **kwargs):
+        on_plan = kwargs.get("on_plan")
+        if on_plan:
+            on_plan({
+                "total": 4, "with_subtitle": 2, "without_subtitle": 2, "unknown": 0,
+                "with_subtitle_parts": [1, 3], "without_subtitle_parts": [2, 4],
+                "unknown_parts": [],
+            })
+        output.parent.mkdir(parents=True, exist_ok=True)
+        output.write_text("# 笔记", encoding="utf-8")
+        return {"title": "课程", "duration": 10, "transcript_kind": "平台字幕",
+                "notes": "# 笔记"}
+
+    monkeypatch.setattr(video_to_notes, "process_video", fake_process)
+    app1 = create_app(tmp_path, FakeAgent(), recognizer=None)
+    with TestClient(app1) as client:
+        job_id = client.post("/api/video-jobs", data={
+            "url": "https://www.bilibili.com/video/BV1test", "parts": "1-4",
+        }).json()["id"]
+        job = _wait_done(client, job_id)
+        assert job["status"] == "done"
+        plan = job["subtitle_plan"]
+        assert plan["with_subtitle_parts"] == [1, 3]
+        assert plan["without_subtitle_parts"] == [2, 4]
+        assert plan["with_subtitle"] == 2 and plan["without_subtitle"] == 2
+
+    app2 = create_app(tmp_path, FakeAgent(), recognizer=None)
+    with TestClient(app2) as client:
+        restored = client.get(f"/api/video-jobs/{job_id}").json()
+        assert restored["subtitle_plan"]["without_subtitle_parts"] == [2, 4]

@@ -2873,6 +2873,30 @@ body {
   font-size: 11px;
   color: #8a9585;
 }
+.video-subtitle-plan {
+  margin-top: 16px;
+  padding: 12px 16px;
+  border: 1px solid #dfe7d8;
+  border-radius: 10px;
+  background: #f8faf5;
+}
+.video-subtitle-plan strong {
+  display: block;
+  font-size: 13px;
+  color: #1d3630;
+  margin-bottom: 4px;
+}
+.video-subtitle-plan p {
+  margin: 0;
+  font-size: 12px;
+  color: #50635b;
+}
+.video-subtitle-plan small {
+  display: block;
+  margin-top: 4px;
+  font-size: 11px;
+  color: #8a9585;
+}
 .video-progress-actions {
   display: flex;
   gap: 8px;

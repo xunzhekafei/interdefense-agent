@@ -316,6 +316,16 @@ export async function deleteSlideProject(id: string): Promise<void> {
   if (!response.ok) throw new Error(await readError(response, "删除失败，请重试"));
 }
 
+export type SubtitlePlan = {
+  total: number;
+  with_subtitle: number;
+  without_subtitle: number;
+  unknown: number;
+  with_subtitle_parts: number[];
+  without_subtitle_parts: number[];
+  unknown_parts: number[];
+};
+
 export type VideoEpisode = {
   part: number;
   title: string;
@@ -334,6 +344,7 @@ export type VideoJob = {
   title: string;
   notes: string;
   episodes: VideoEpisode[];
+  subtitle_plan?: SubtitlePlan | null;
   error: string | null;
   duration: number;
   transcript_kind: string;
