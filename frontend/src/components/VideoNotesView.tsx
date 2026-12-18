@@ -241,7 +241,10 @@ export default function VideoNotesView() {
     const timer = window.setTimeout(() => {
       void lookupVideoHistory(raw)
         .then((data) => {
-          if (!cancelled) setHistoryMatch(data.found ? data.entry : null);
+          if (cancelled) return;
+          // 当前页面正在显示/刚提交的任务也会被写进历史，不能把它当成「以前处理过」
+          const entry = data.found ? data.entry : null;
+          setHistoryMatch(entry && entry.last_job_id !== job?.id ? entry : null);
         })
         .catch(() => {
           if (!cancelled) setHistoryMatch(null);
@@ -251,7 +254,7 @@ export default function VideoNotesView() {
       cancelled = true;
       window.clearTimeout(timer);
     };
-  }, [mode, url, job?.status]);
+  }, [mode, url, job?.id, job?.status]);
 
   const submit = async (event: React.FormEvent) => {
     event.preventDefault();
