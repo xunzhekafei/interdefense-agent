@@ -2149,3 +2149,37 @@ AI Agent 开发 315→345、iOS 工程师 191→216、Android 工程师 812→83
 **修复**：前端历史查重从「永远排除当前 job.id」改为「只在当前任务仍为运行中/排队/暂停时排除」，
 任务结束后再次输入同一 URL 会显示历史提示；刚提交运行中的任务仍不会误报「以前处理过」。
 前端 tsc / eslint / vitest 12 passed / build 通过。
+
+## 2026-12-19 新增「课程文档转笔记」：中国大学MOOC 课程文档按小节合并生成笔记
+
+**调研**：用户在浏览器登录中国大学MOOC 后打开 `Node.js应用开发`（CCIT-1464628180，
+tid=1488407457）。通过页面 RPC 拿到完整课程结构：8 单元 / 58 小节 / 170 个内容项：
+视频 52、文档（PPT/案例 PDF）95、附件 16、讨论 7。
+- 课程结构接口：`POST /web/j/courseBean.getLastLearnedMocTermDto.rpc?csrfKey=<NTESSTUDYSI>`，
+  需要 `edu-script-token: <NTESSTUDYSI>` 请求头；
+- 文档地址接口：`POST /dwr/call/plaincall/CourseBean.getLessonUnitLearnVo.dwr`，
+  返回 `textOrigUrl/textUrl`（PDF）或 `htmlContent/htmlUrl`（富文本）；
+- 样例 PDF 13 页，有文字层（pypdf 可提取），每页有重复的「中国大学MOOC」水印需要清理。
+
+**实现（灵活性：按内容返回字段识别文档，不按「PPT/案例」文件名硬编码）**
+- `tools/icourse163_cookie_login.py`：微信扫码登录中国大学MOOC，保存全部 icourse163.org
+  Cookie（含 HttpOnly，供后端 RPC 使用）到 `.web-data/course-cookies/icourse163.txt`；
+- `tools/icourse163_to_notes.py`：
+  - 解析课程链接 `tid` → 获取章节/小节/内容项；视频(1)/讨论(6) 直接跳过；其他未知
+    `contentType` 也调用内容接口探测，返回 PDF/HTML 即当文档，否则归入 other/附件跳过；
+  - 支持同一小节多份文档（如 PPT + 案例）合并：下载 PDF / 富文本 → pypdf/HTML 提取 →
+    清理水印/页码 → 合并后按小节调用文本模型生成一份 Markdown；
+  - 输出独立文件 `NN_小节名.md`，带课程/章节/小节/文档列表头部；支持暂停/取消/失败跳过；
+- `backend/course_jobs.py`：课程任务管理器（队列、进度、暂停/暂停恢复/取消、按小节增量
+  状态、笔记文件持久化、启动恢复、课程 Cookie 状态与扫码登录线程）；
+- `backend/app.py`：新增 `/api/course-cookies/icourse163/{status,login}`、
+  `/api/course-jobs` 及 `/{id}`、`/{id}/lessons`、`/lessons/{index}`、pause/resume/cancel；
+- 前端：新增 `CourseNotesView` 和侧栏「课程转笔记」入口；支持课程链接、微信扫码登录、
+  可选 cookies.txt、进度/暂停/继续/停止、课程结构摘要（含跳过视频/讨论/其他数量）、
+  按小节标签查看笔记、下载本节 .md / 下载全部 .md；api.ts 增加对应类型与接口。
+
+**验证**
+- 新增 `tests/test_course_notes.py`（5 项）：term id/文本清洗、DWR 文档识别（contentType 3 与
+  未知类型、HTML）、按小节合并与类型跳过统计、课程任务 API/重启恢复、扫码登录接口；
+- 后端全量测试退出码 0；前端 tsc / eslint / vitest 12 passed / build 通过；
+- 示例 PDF 用 pypdf 提取成功；真实后端扫码登录 + 全流程还需重启后端后由用户微信扫码验证。

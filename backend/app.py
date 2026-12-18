@@ -53,6 +53,7 @@ from .slides import (PPTX_MIME, SlideError, fallback_outline, normalize_outline,
 from .speech import CAPABILITIES
 from .video_jobs import MAX_UPLOAD_BYTES as VIDEO_MAX_UPLOAD_BYTES
 from .video_jobs import VideoJobManager
+from .course_jobs import CourseJobManager
 
 ROOT = Path(__file__).resolve().parent.parent
 logger = logging.getLogger(__name__)
@@ -241,6 +242,7 @@ def create_app(directory=None, adapter=None, recognizer=_AUTO):
         app.state.participants = ParticipantStore(data_dir)
         app.state.slide_assets = SlideAssetStore(data_dir)
         app.state.video_jobs = VideoJobManager(data_dir)
+        app.state.course_jobs = CourseJobManager(data_dir)
         try:
             referenced = app.state.service.store.slide_project_asset_ids()
             app.state.slide_assets.prune(keep_ids=referenced)
@@ -253,6 +255,7 @@ def create_app(directory=None, adapter=None, recognizer=_AUTO):
             yield
         finally:
             app.state.video_jobs.close()
+            app.state.course_jobs.close()
             app.state.slide_assets.close()
             app.state.participants.close()
             await asyncio.to_thread(app.state.service.close)
@@ -774,6 +777,96 @@ def create_app(directory=None, adapter=None, recognizer=_AUTO):
         if not episode:
             raise HTTPException(404, "找不到这一集的笔记")
         return episode
+
+    # ---- 中国大学MOOC 课程文档转笔记 ----
+
+    def _check_course_url(url: str) -> str:
+        value = str(url or "").strip()
+        parsed = urlparse(value)
+        host = (parsed.hostname or "").lower()
+        if parsed.scheme not in ("http", "https") or not (host == "icourse163.org" or host.endswith(".icourse163.org")):
+            raise HTTPException(400, "请输入中国大学MOOC课程链接（icourse163.org）")
+        return value
+
+    @app.get("/api/course-cookies/icourse163/status")
+    def course_cookie_status():
+        return app.state.course_jobs.cookie_status()
+
+    @app.post("/api/course-cookies/icourse163/login")
+    def course_cookie_login(url: str = ""):
+        return app.state.course_jobs.start_cookie_login(url)
+
+    @app.post("/api/course-jobs")
+    async def create_course_job(request: Request,
+                                url: str = Form(default=""),
+                                cookies_file: UploadFile | None = File(default=None)):
+        user, _admin = _actor(request)
+        checked = _check_course_url(url)
+        cookies_bytes = None
+        if cookies_file is not None:
+            cookies_bytes = await cookies_file.read(2 * 1024 * 1024 + 1)
+            if len(cookies_bytes) > 2 * 1024 * 1024:
+                raise HTTPException(413, "cookies.txt 不能超过 2 MB")
+            if not cookies_bytes:
+                cookies_bytes = None
+        try:
+            return app.state.course_jobs.submit_url(user or "", checked, cookies_bytes)
+        except ValueError as error:
+            raise HTTPException(400, str(error)) from error
+
+    @app.get("/api/course-jobs")
+    def list_course_jobs(request: Request, limit: int = 20):
+        user, admin = _actor(request)
+        return {"jobs": app.state.course_jobs.list_jobs(
+            None if admin else (user or ""), limit=limit)}
+
+    @app.get("/api/course-jobs/{job_id}")
+    def get_course_job(job_id: str, request: Request):
+        user, admin = _actor(request)
+        job = app.state.course_jobs.get(job_id, None if admin else (user or ""))
+        if not job:
+            raise HTTPException(404, "找不到这个课程任务")
+        return job
+
+    @app.get("/api/course-jobs/{job_id}/lessons")
+    def get_course_lessons(job_id: str, request: Request):
+        user, admin = _actor(request)
+        lessons = app.state.course_jobs.get_lessons(job_id, None if admin else (user or ""))
+        if lessons is None:
+            raise HTTPException(404, "找不到这个课程任务")
+        return {"lessons": lessons}
+
+    @app.get("/api/course-jobs/{job_id}/lessons/{index}")
+    def get_course_lesson(job_id: str, index: int, request: Request):
+        user, admin = _actor(request)
+        lesson = app.state.course_jobs.get_lesson(job_id, index, None if admin else (user or ""))
+        if not lesson:
+            raise HTTPException(404, "找不到这个小节的笔记")
+        return lesson
+
+    @app.post("/api/course-jobs/{job_id}/pause")
+    def pause_course_job(job_id: str, request: Request):
+        user, admin = _actor(request)
+        job = app.state.course_jobs.pause(job_id, None if admin else (user or ""))
+        if not job:
+            raise HTTPException(404, "找不到这个课程任务")
+        return job
+
+    @app.post("/api/course-jobs/{job_id}/resume")
+    def resume_course_job(job_id: str, request: Request):
+        user, admin = _actor(request)
+        job = app.state.course_jobs.resume(job_id, None if admin else (user or ""))
+        if not job:
+            raise HTTPException(404, "找不到这个课程任务")
+        return job
+
+    @app.post("/api/course-jobs/{job_id}/cancel")
+    def cancel_course_job(job_id: str, request: Request):
+        user, admin = _actor(request)
+        job = app.state.course_jobs.cancel(job_id, None if admin else (user or ""))
+        if not job:
+            raise HTTPException(404, "找不到这个课程任务")
+        return job
 
     @app.get("/api/fixed/options")
     def fixed_options():

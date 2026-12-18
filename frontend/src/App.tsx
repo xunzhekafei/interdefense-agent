@@ -40,6 +40,7 @@ import LayoutGalleryView from "./components/LayoutGalleryView";
 import OutlineView from "./components/OutlineView";
 import SlideHistoryView from "./components/SlideHistoryView";
 import VideoNotesView from "./components/VideoNotesView";
+import CourseNotesView from "./components/CourseNotesView";
 import SlidesView, { type SlidesDraft } from "./components/SlidesView";
 import type { SlideOutline } from "./slideOptions";
 import SummaryCardView from "./components/SummaryCardView";
@@ -194,7 +195,7 @@ export default function App() {
   const [view, setView] = useState<"chat" | "report">("chat");
   // 顶层页面：会话工作区 / 跨场次能力画像
   const [page, setPage] = useState<
-    "session" | "profile" | "history" | "slides" | "outline" | "layouts" | "ppthistory" | "video"
+    "session" | "profile" | "history" | "slides" | "outline" | "layouts" | "ppthistory" | "video" | "course"
   >("session");
   const [outline, setOutline] = useState<SlideOutline | null>(null);
   const [outlineTheme, setOutlineTheme] = useState("classic");
@@ -882,6 +883,12 @@ export default function App() {
             视频转笔记 <span>▶</span>
           </button>
           <button
+            className={`profile-link ${page === "course" ? "active" : ""}`}
+            onClick={() => setPage("course")}
+          >
+            课程转笔记 <span>▤</span>
+          </button>
+          <button
             className={`profile-link ${page === "ppthistory" ? "active" : ""}`}
             onClick={() => setPage("ppthistory")}
           >
@@ -932,7 +939,9 @@ export default function App() {
                         ? "PPT 记录"
                         : page === "video"
                           ? "视频转笔记"
-                          : page === "layouts"
+                          : page === "course"
+                            ? "课程文档转笔记"
+                            : page === "layouts"
                           ? "PPT 版式预览"
                   : selected
                   ? session?.scene === "defense"
@@ -973,6 +982,8 @@ export default function App() {
         )}
         {page === "video" ? (
           <VideoNotesView />
+        ) : page === "course" ? (
+          <CourseNotesView />
         ) : page === "ppthistory" ? (
           <SlideHistoryView
             onNew={() => {

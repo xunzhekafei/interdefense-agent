@@ -467,3 +467,97 @@ export async function resumeVideoJob(id: string): Promise<VideoJob> {
   }
   return response.json();
 }
+
+// ---- 中国大学MOOC 课程文档转笔记 ----
+
+export type CourseLesson = {
+  index: number;
+  chapter: string;
+  lesson: string;
+  title: string;
+  status: "pending" | "done" | "error";
+  error: string | null;
+  document_count: number;
+  documents: string[];
+  file: string;
+  notes: string;
+};
+
+export type CourseJob = {
+  id: string;
+  status: "queued" | "running" | "paused" | "done" | "error" | "cancelled";
+  stage: string;
+  message: string;
+  title: string;
+  course_title: string;
+  url: string;
+  term_id: string;
+  chapters: number;
+  lessons_total: number;
+  lessons_with_documents: number;
+  documents_total: number;
+  skipped: Record<string, number>;
+  lessons: CourseLesson[];
+  error: string | null;
+  created_at: string;
+  updated_at: string;
+};
+
+export type CourseCookieStatus = {
+  status: "idle" | "running" | "done" | "error";
+  message: string;
+  saved: boolean;
+  saved_at?: string;
+  updated_at?: string;
+};
+
+export async function getCourseCookieStatus(): Promise<CourseCookieStatus> {
+  return api("/course-cookies/icourse163/status", undefined, 10_000);
+}
+
+export async function startCourseCookieLogin(url = ""): Promise<CourseCookieStatus> {
+  const query = url ? `?url=${encodeURIComponent(url)}` : "";
+  return api(`/course-cookies/icourse163/login${query}`, { method: "POST" }, 60_000);
+}
+
+export async function startCourseJob(form: FormData): Promise<CourseJob> {
+  const response = await request("/api/course-jobs", { method: "POST", body: form }, 60_000);
+  if (!response.ok) throw new Error(await readError(response, "提交课程任务失败"));
+  return response.json();
+}
+
+export async function getCourseJob(id: string): Promise<CourseJob> {
+  const response = await request(`/api/course-jobs/${id}`, {}, 15_000);
+  if (!response.ok) throw new Error(await readError(response, "读取课程任务失败"));
+  return response.json();
+}
+
+export async function getCourseLesson(jobId: string, index: number): Promise<CourseLesson> {
+  const response = await request(`/api/course-jobs/${jobId}/lessons/${index}`, {}, 15_000);
+  if (!response.ok) throw new Error(await readError(response, "读取小节笔记失败"));
+  return response.json();
+}
+
+export async function getCourseAllLessons(jobId: string): Promise<{ lessons: CourseLesson[] }> {
+  const response = await request(`/api/course-jobs/${jobId}/lessons`, {}, 60_000);
+  if (!response.ok) throw new Error(await readError(response, "读取全部小节笔记失败"));
+  return response.json();
+}
+
+export async function pauseCourseJob(id: string): Promise<CourseJob> {
+  const response = await request(`/api/course-jobs/${id}/pause`, { method: "POST" }, 15_000);
+  if (!response.ok) throw new Error(await readError(response, "暂停任务失败"));
+  return response.json();
+}
+
+export async function resumeCourseJob(id: string): Promise<CourseJob> {
+  const response = await request(`/api/course-jobs/${id}/resume`, { method: "POST" }, 15_000);
+  if (!response.ok) throw new Error(await readError(response, "继续任务失败"));
+  return response.json();
+}
+
+export async function cancelCourseJob(id: string): Promise<CourseJob> {
+  const response = await request(`/api/course-jobs/${id}/cancel`, { method: "POST" }, 15_000);
+  if (!response.ok) throw new Error(await readError(response, "停止任务失败"));
+  return response.json();
+}
