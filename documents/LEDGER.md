@@ -2088,3 +2088,37 @@ AI Agent 开发 315→345、iOS 工程师 191→216、Android 工程师 812→83
   提交任务后 `/api/video-history` 命中且重启后端仍可查到；视频相关测试 29 passed；
   后端全量测试退出码 0；前端 tsc / eslint / vitest 12 passed / `npm run build` 通过。
 - 按用户要求本地后端已停止（8000 端口空闲）；用户稍后自行启动即可生效。
+
+## 2026-12-18 视频转笔记：失败分集友好提示 + 一键重试失败分集（已完成）
+
+**问题**：最新任务（171 集）中 105–111 共 7 集失败；前端只显示原始 yt-dlp 日志
+（含 ANSI 颜色码、`Failed to resolve 'www.bilibili.com' ([Errno 11001] getaddrinfo failed)`），
+用户不知道原因也无法只重跑失败集。
+
+**排查结论**：7 集失败原因是运行中 DNS 解析 `www.bilibili.com` 失败（网络/DNS 临时异常），
+不是字幕缺失；任务本身其余 164 集已成功保存。
+
+**实现**
+- `tools/video_to_notes.py`：新增 `friendly_video_error()`：去掉 ANSI 控制符和 yt-dlp 前缀，
+  把 DNS 解析失败、超时、HTTP 412/403/404、下载中断、Cookie 数据库、格式不可用等归类成中文提示；
+  批量处理失败分集时使用该文案记录错误和进度消息。
+- `backend/video_jobs.py`：
+  - `_display_error()` 统一清洗错误文案（含旧任务从 meta 恢复时）；`_public_episode` /
+    `_public` 返回的用户错误不再带堆栈/颜色码；
+  - `submit_url` 保存 `language / force_asr / cookies_from_browser` 供重试复用；
+  - `_public` 新增 `can_retry_failed`（有源 URL 且存在失败分集时为 true）；
+  - 新增 `retry_failed(job_id, owner)`：收集 `status=error` 的分P编号，压缩成区间（如 `105-111`），
+    用原 URL/原参数新建只处理失败分集的任务；
+- `backend/app.py`：新增 `POST /api/video-jobs/{job_id}/retry-failed`。
+- 前端：
+  - `api.ts` 新增 `retryFailedVideoJob`、`VideoJob.can_retry_failed`；
+  - 分集区在有失败集时显示红色失败摘要：失败集数、分P区间、按错误分组的中文原因；
+  - 增加「重试失败分集（N 集）」按钮，点击后创建新任务只跑失败分集，并把当前任务切到新任务；
+  - 失败分集 tab 仍能查看单集错误原因。
+
+**验证**
+- 新增测试：DNS/ANSI/Cookie/超时/412/下载中断错误文案映射；失败结果 `can_retry_failed=true`、
+  错误已中文化、`retry-failed` 新任务 `parts_spec` 只包含失败集合并成功完成；
+- 视频相关测试 31 passed；后端全量测试退出码 0；前端 tsc / eslint / vitest 12 passed / build 通过。
+- 本地后端当前在 8000 端口运行（PID 12228，应为用户自行启动），未自动重启以免打扰；
+  重启后端并强刷页面后新按钮与提示生效（旧任务 37aa... 的 7 个失败集也可重试）。

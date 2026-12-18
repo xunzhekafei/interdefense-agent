@@ -171,6 +171,44 @@ def _friendly_ytdlp_error(error: Exception) -> Exception:
     return error
 
 
+ANSI_ESCAPE_RE = re.compile(r"\x1b\[[0-9;]*[A-Za-z]")
+
+
+def friendly_video_error(error) -> str:
+    """把 yt-dlp / 网络异常整理成用户能看懂的一句话（去掉 ANSI 控制符和技术堆栈）。"""
+    text = ANSI_ESCAPE_RE.sub("", str(error or "")).replace("\r", " ").strip()
+    if not text:
+        return "处理失败"
+    low = text.lower()
+    if "could not copy" in low and "cookie" in low:
+        return "无法读取浏览器 Cookie 数据库：请完全关闭浏览器或改用 cookies.txt / 扫码登录"
+    if ("failed to resolve" in low or "getaddrinfo failed" in low
+            or "name or service not known" in low or "nodename nor servname" in low):
+        return "网络连接失败：无法解析视频网站域名（DNS 失败或网络断开），请检查网络后重试"
+    if "timed out" in low or "timeout" in low:
+        return "请求超时：网络不稳定或平台响应过慢，请稍后重试"
+    if "http error 412" in low or "status code 412" in low or " 412 " in text:
+        return "平台拒绝了请求（HTTP 412）：访问可能被风控拦截，请稍后重试或更新 Cookie"
+    if "http error 403" in low or "status code 403" in low:
+        return "平台拒绝访问（HTTP 403）：可能需要登录 Cookie，或该分P受限"
+    if "http error 404" in low or "status code 404" in low or "not found" in low and "video" in low:
+        return "视频不存在或已下架（HTTP 404）"
+    if ("got error" in low and "bytes read" in low or "incompleteread" in low
+            or "connection reset" in low or "connection aborted" in low
+            or "connection broken" in low):
+        return "下载中断：网络连接不稳定，请重试"
+    if "requested format is not available" in low:
+        return "平台没有返回可用的音视频格式，请稍后重试或更新 yt-dlp"
+    if "unsupported url" in low:
+        return "这个链接暂不支持，请检查视频地址是否正确"
+    if "没有得到可用的字幕" in text:
+        return text[:200]
+    # 去掉 yt-dlp 的 `ERROR: [BiliBili] BVxxx: ` 前缀，保留简明原因
+    cleaned = re.sub(r"^ERROR:\s*(\[[^\]]+\]\s*)?([^:：]{1,80}[:：]\s*)?", "", text)
+    cleaned = re.sub(r"\s+", " ", cleaned).strip()
+    return (cleaned or text)[:220]
+
+
 def _cookie_opts(cookies_from_browser: str = "", cookies_file: str = "") -> dict:
     if cookies_file:
         return {"cookiefile": str(cookies_file)}
@@ -623,15 +661,16 @@ def process_video(source: str, output: Path, *, language: str = "zh", model: str
                 if "Cookie 数据库" in str(error):
                     raise RuntimeError(str(error)) from error
                 failed += 1
-                report(f"P{part} · 失败", f"第 {index}/{total} 个任务 · {str(error)[:120]}")
-                sections.append(f"## 第 {part} 集\n\n> 处理失败：{error}\n")
+                friendly = friendly_video_error(error)
+                report(f"P{part} · 失败", f"第 {index}/{total} 个任务 · {friendly}")
+                sections.append(f"## 第 {part} 集\n\n> 处理失败：{friendly}\n")
                 emit_part({
                     "part": part,
                     "title": f"第 {part} 集",
                     "duration": 0.0,
                     "transcript_kind": "",
                     "status": "error",
-                    "error": str(error)[:300],
+                    "error": friendly[:300],
                     "notes": "",
                     "output": "",
                 })

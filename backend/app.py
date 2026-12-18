@@ -710,6 +710,19 @@ def create_app(directory=None, adapter=None, recognizer=_AUTO):
         return {"jobs": app.state.video_jobs.list_jobs(
             None if admin else (user or ""), limit=limit)}
 
+    @app.post("/api/video-jobs/{job_id}/retry-failed")
+    def retry_failed_video_job(job_id: str, request: Request):
+        """只重跑该任务里失败的分集（例如个别分P网络失败），返回新任务。"""
+        user, admin = _actor(request)
+        try:
+            job = app.state.video_jobs.retry_failed(
+                job_id, None if admin else (user or ""))
+        except ValueError as error:
+            raise HTTPException(400, str(error)) from error
+        if not job:
+            raise HTTPException(404, "找不到这个视频任务")
+        return job
+
     @app.post("/api/video-jobs/{job_id}/cancel")
     def cancel_video_job(job_id: str, request: Request):
         user, admin = _actor(request)

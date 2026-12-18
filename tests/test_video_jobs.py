@@ -499,3 +499,61 @@ def test_subtitle_plan_is_exposed_and_restored(tmp_path, monkeypatch):
     with TestClient(app2) as client:
         restored = client.get(f"/api/video-jobs/{job_id}").json()
         assert restored["subtitle_plan"]["without_subtitle_parts"] == [2, 4]
+
+
+def test_retry_failed_episodes_creates_new_job_with_friendly_errors(tmp_path, monkeypatch):
+    calls = []
+
+    def fake_process(source, output, **kwargs):
+        parts_spec = kwargs.get("parts", "")
+        calls.append(parts_spec)
+        on_part = kwargs.get("on_part")
+        output.parent.mkdir(parents=True, exist_ok=True)
+        if parts_spec == "1-2":
+            episodes = [
+                {"part": 1, "title": "第一集", "duration": 10,
+                 "transcript_kind": "平台字幕", "status": "done",
+                 "error": None, "notes": "# 第1集"},
+                {"part": 2, "title": "第 2 集", "duration": 0,
+                 "transcript_kind": "", "status": "error",
+                 "error": "\x1b[0;31mERROR:\x1b[0m [BiliBili] BV1x: Failed to resolve "
+                          "'www.bilibili.com' ([Errno 11001] getaddrinfo failed)",
+                 "notes": ""},
+            ]
+        else:
+            episodes = [{"part": 2, "title": "第二集", "duration": 12,
+                         "transcript_kind": "平台字幕", "status": "done",
+                         "error": None, "notes": "# 第2集"}]
+        if on_part:
+            for episode in episodes:
+                on_part(episode)
+        output.write_text("# 合并", encoding="utf-8")
+        return {"title": "第一集", "duration": 20, "transcript_kind": "分集处理",
+                "notes": "# 合并", "episodes": episodes}
+
+    monkeypatch.setattr(video_to_notes, "process_video", fake_process)
+    with TestClient(create_app(tmp_path, FakeAgent(), recognizer=None)) as client:
+        created = client.post("/api/video-jobs", data={
+            "url": "https://www.bilibili.com/video/BV1retrytest",
+            "parts": "1-2", "language": "zh",
+        }).json()
+        job = _wait_done(client, created["id"])
+        assert job["status"] == "done"
+        assert job["can_retry_failed"] is True
+        error = job["episodes"][1]["error"]
+        assert "Failed to resolve" not in error
+        assert "getaddrinfo" not in error
+        assert "网络连接失败" in error
+        assert "\x1b" not in error
+
+        retried = client.post(f"/api/video-jobs/{created['id']}/retry-failed")
+        assert retried.status_code == 200
+        retry_job = retried.json()
+        assert retry_job["id"] != created["id"]
+        assert retry_job["status"] in ("queued", "running")
+        finished = _wait_done(client, retry_job["id"])
+        assert finished["status"] == "done"
+        assert [ep["part"] for ep in finished["episodes"]] == [2]
+        episode = client.get(f"/api/video-jobs/{retry_job['id']}/episodes/2").json()
+        assert "第2集" in episode["notes"]
+        assert calls == ["1-2", "2"]

@@ -358,6 +358,7 @@ export type VideoJob = {
   notes: string;
   episodes: VideoEpisode[];
   subtitle_plan?: SubtitlePlan | null;
+  can_retry_failed?: boolean;
   error: string | null;
   duration: number;
   transcript_kind: string;
@@ -433,6 +434,14 @@ export async function getVideoCookieStatus(): Promise<VideoCookieStatus> {
 
 export async function startBilibiliCookieLogin(): Promise<VideoCookieStatus> {
   return api("/video-cookies/bilibili/login", {}, 60_000);
+}
+
+export async function retryFailedVideoJob(id: string): Promise<VideoJob> {
+  const response = await request(`/api/video-jobs/${id}/retry-failed`, { method: "POST" }, 15_000);
+  if (!response.ok) {
+    throw new Error(await readError(response, "重试失败分集失败"));
+  }
+  return response.json();
 }
 
 export async function cancelVideoJob(id: string): Promise<VideoJob> {

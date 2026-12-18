@@ -222,3 +222,17 @@ def test_preflight_orders_subtitle_parts_first(tmp_path, monkeypatch):
     assert plan["with_subtitle"] == 2 and plan["without_subtitle"] == 2
     assert plan["unknown"] == 0
     assert len(result["episodes"]) == 4
+
+
+def test_friendly_video_error_maps_common_failures():
+    from tools.video_to_notes import friendly_video_error
+
+    dns = ("\x1b[0;31mERROR:\x1b[0m [BiliBili] BV1x: Unable to download webpage: "
+           "Failed to resolve 'www.bilibili.com' ([Errno 11001] getaddrinfo failed)")
+    assert "网络连接失败" in friendly_video_error(dns)
+    assert "\x1b" not in friendly_video_error(dns)
+    assert "Cookie" in friendly_video_error(
+        RuntimeError("无法读取浏览器 Cookie 数据库：Could not copy Chrome cookie database"))
+    assert "超时" in friendly_video_error(RuntimeError("Read timed out"))
+    assert "HTTP 412" in friendly_video_error(RuntimeError("ERROR: HTTP Error 412: Precondition Failed"))
+    assert "下载中断" in friendly_video_error(RuntimeError("ERROR: [download] Got error: 10 bytes read, 20 more expected"))

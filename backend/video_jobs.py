@@ -29,6 +29,21 @@ def _now() -> str:
     return datetime.now().isoformat(timespec="seconds")
 
 
+def _display_error(error) -> str | None:
+    """给前端展示的错误文案：去掉 ANSI/堆栈，归类网络、平台限流、Cookie 等常见原因。"""
+    if error is None:
+        return None
+    text = str(error).strip()
+    if not text:
+        return None
+    try:
+        from tools.video_to_notes import friendly_video_error
+        return friendly_video_error(text)
+    except Exception:
+        cleaned = re.sub(r"\x1b\[[0-9;]*[A-Za-z]", "", text)
+        return re.sub(r"\s+", " ", cleaned).strip()[:200] or "处理失败"
+
+
 class VideoJobManager:
     def __init__(self, data_dir: Path):
         data_dir = Path(data_dir)
@@ -111,7 +126,7 @@ class VideoJobManager:
                     "duration": float(raw_episode.get("duration") or 0),
                     "transcript_kind": str(raw_episode.get("transcript_kind") or ""),
                     "status": ep_status,
-                    "error": raw_episode.get("error"),
+                    "error": _display_error(raw_episode.get("error")),
                     "notes": ep_notes,
                 })
             episodes.sort(key=lambda item: item.get("part", 0))
@@ -134,7 +149,7 @@ class VideoJobManager:
                 "notes": notes,
                 "episodes": episodes,
                 "subtitle_plan": data.get("subtitle_plan") or None,
-                "error": data.get("error"),
+                "error": _display_error(data.get("error")),
                 "duration": float(data.get("duration") or 0),
                 "transcript_kind": str(data.get("transcript_kind") or ""),
                 "created_at": created_at,
@@ -143,6 +158,9 @@ class VideoJobManager:
                 "source_url": source_url,
                 "parts_spec": parts_spec,
                 "expected_parts": max(len(episodes), int(data.get("expected_parts") or 0)),
+                "language": str(data.get("language") or "zh"),
+                "force_asr": bool(data.get("force_asr") or False),
+                "cookies_from_browser": str(data.get("cookies_from_browser") or ""),
             }))
         # 按创建时间升序插入，list_jobs 倒序遍历时最新任务在最前
         loaded.sort(key=lambda item: (item[0], item[1]))
@@ -179,7 +197,7 @@ class VideoJobManager:
             "duration": float(episode.get("duration") or 0),
             "transcript_kind": str(episode.get("transcript_kind") or ""),
             "status": str(episode.get("status") or "done"),
-            "error": episode.get("error"),
+            "error": _display_error(episode.get("error")),
             "notes": "",
         }
 
@@ -196,7 +214,10 @@ class VideoJobManager:
                       and not episodes else ""),
             "episodes": episodes,
             "subtitle_plan": job.get("subtitle_plan") or None,
-            "error": job["error"],
+            "can_retry_failed": bool(
+                job.get("source_url")
+                and any(item["status"] == "error" for item in episodes)),
+            "error": _display_error(job.get("error")),
             "duration": job["duration"],
             "transcript_kind": job["transcript_kind"],
             "created_at": job["created_at"],
@@ -294,6 +315,9 @@ class VideoJobManager:
             "source_url": str(url),
             "parts_spec": str(parts or ""),
             "expected_parts": self._expected_parts(parts),
+            "language": str(language or "zh"),
+            "force_asr": bool(force_asr),
+            "cookies_from_browser": str(cookies_from_browser or ""),
         }
         cookies_path = ""
         if cookies_bytes:
@@ -404,9 +428,7 @@ class VideoJobManager:
                              message="任务已取消", error=None)
             else:
                 logger.exception("视频转笔记失败：%s", job_id)
-                message = str(error) if isinstance(error, (RuntimeError, ValueError)) else ""
-                if not message:
-                    message = "处理失败，请检查文件格式或稍后重试"
+                message = _display_error(error) or "处理失败，请检查文件格式或稍后重试"
                 self._update(job_id, status="error", stage="失败", message=message,
                              error=message)
             self._persist(job_id)
@@ -616,6 +638,54 @@ class VideoJobManager:
                 "updated_at": str(job.get("updated_at") or ""),
             }
         self.history.record(job_id=job_id, **snapshot)
+
+    @staticmethod
+    def _format_parts_spec(parts: list[int]) -> str:
+        numbers = sorted({int(part) for part in parts if int(part) > 0})
+        if not numbers:
+            return ""
+        ranges: list[str] = []
+        start = previous = numbers[0]
+        for value in numbers[1:]:
+            if value == previous + 1:
+                previous = value
+                continue
+            ranges.append(str(start) if start == previous else f"{start}-{previous}")
+            start = previous = value
+        ranges.append(str(start) if start == previous else f"{start}-{previous}")
+        return ",".join(ranges)
+
+    def retry_failed(self, job_id: str, owner=None) -> dict | None:
+        """只重跑失败分集：用原 URL、原参数和失败分P列表新建一个任务。"""
+        with self.lock:
+            job = self.jobs.get(str(job_id or ""))
+            if not job:
+                return None
+            if owner is not None and job.get("owner") != str(owner or ""):
+                return None
+            source_url = str(job.get("source_url") or "")
+            if not source_url:
+                raise ValueError("这个任务不是链接任务，无法按分集重试")
+            failed = sorted({
+                int(episode.get("part") or 0)
+                for episode in (job.get("episodes") or [])
+                if episode.get("status") == "error" and int(episode.get("part") or 0) > 0
+            })
+            if not failed:
+                raise ValueError("这个任务没有失败的分集需要重试")
+            params = {
+                "owner": str(job.get("owner") or ""),
+                "language": str(job.get("language") or "zh"),
+                "force_asr": bool(job.get("force_asr") or False),
+                "title": str(job.get("title") or "视频笔记")[:120],
+                "cookies_from_browser": str(job.get("cookies_from_browser") or ""),
+            }
+        return self.submit_url(
+            params["owner"], source_url, language=params["language"],
+            force_asr=params["force_asr"], title=params["title"],
+            parts=self._format_parts_spec(failed),
+            cookies_from_browser=params["cookies_from_browser"],
+            cookies_bytes=None)
 
     def lookup_history(self, url: str, owner=None) -> dict | None:
         return self.history.lookup(url, owner)

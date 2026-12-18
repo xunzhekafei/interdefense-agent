@@ -10,6 +10,7 @@ import {
   lookupVideoHistory,
   pauseVideoJob,
   resumeVideoJob,
+  retryFailedVideoJob,
   startBilibiliCookieLogin,
   startVideoJob,
   type VideoCookieStatus,
@@ -84,9 +85,22 @@ export default function VideoNotesView() {
   const [episodeLoading, setEpisodeLoading] = useState(false);
   const [downloadingAll, setDownloadingAll] = useState(false);
   const [historyMatch, setHistoryMatch] = useState<VideoHistoryEntry | null>(null);
+  const [retryingFailed, setRetryingFailed] = useState(false);
   const submittedRef = useRef(false);
   const episodes = job?.episodes ?? NO_EPISODES;
   const hasEpisodes = episodes.length > 0;
+  const failedEpisodes = episodes.filter((item) => item.status === "error");
+  const failedParts = failedEpisodes.map((item) => item.part);
+  const failedGroups = (() => {
+    const groups = new Map<string, number[]>();
+    for (const item of failedEpisodes) {
+      const message = item.error || "未知错误";
+      const existing = groups.get(message);
+      if (existing) existing.push(item.part);
+      else groups.set(message, [item.part]);
+    }
+    return Array.from(groups.entries()).map(([message, parts]) => ({ message, parts }));
+  })();
 
   // 离开本页再回来时，任务仍在后端运行：优先恢复运行中的任务，否则恢复本机记住的上一次任务。
   useEffect(() => {
@@ -368,6 +382,23 @@ export default function VideoNotesView() {
       setError(reason instanceof Error ? reason.message : "下载全部笔记失败");
     } finally {
       setDownloadingAll(false);
+    }
+  };
+
+  const retryFailedEpisodes = async () => {
+    if (!job || retryingFailed) return;
+    setRetryingFailed(true);
+    setError("");
+    try {
+      const retried = await retryFailedVideoJob(job.id);
+      window.localStorage.setItem(LAST_JOB_KEY, retried.id);
+      setSelectedPart(null);
+      setEpisodeNotes({});
+      setJob(retried);
+    } catch (reason) {
+      setError(reason instanceof Error ? reason.message : "重试失败分集失败");
+    } finally {
+      setRetryingFailed(false);
     }
   };
 
@@ -683,6 +714,16 @@ export default function VideoNotesView() {
                 </small>
               </div>
               <div className="video-result-actions">
+                {failedEpisodes.length > 0 && job.can_retry_failed && (
+                  <button
+                    type="button"
+                    className="secondary"
+                    onClick={() => void retryFailedEpisodes()}
+                    disabled={retryingFailed}
+                  >
+                    {retryingFailed ? "正在重试…" : `重试失败分集（${failedEpisodes.length} 集）`}
+                  </button>
+                )}
                 {selectedEpisode?.status === "done" && (
                   <button
                     type="button"
@@ -710,6 +751,23 @@ export default function VideoNotesView() {
                 </button>
               </div>
             </div>
+            {failedEpisodes.length > 0 && (
+              <div className="video-failed-summary" role="status">
+                <strong>
+                  有 {failedEpisodes.length} 集处理失败：第 {formatPartRanges(failedParts)} 集
+                </strong>
+                {failedGroups.map((group) => (
+                  <p key={group.message}>
+                    第 {formatPartRanges(group.parts)} 集：{group.message}
+                  </p>
+                ))}
+                <small>
+                  {job.can_retry_failed
+                    ? "已完成的分集不受影响；可以点击「重试失败分集」只重跑这些集。"
+                    : "当前任务无法自动重试失败分集，请重新提交。"}
+                </small>
+              </div>
+            )}
             <div className="video-episode-tabs">
               {episodes.map((item) => (
                 <button
