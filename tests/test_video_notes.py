@@ -275,3 +275,42 @@ def test_bilibili_direct_subtitle_and_probe_retry(monkeypatch):
     direct = video_to_notes._bilibili_direct_subtitle(url, "cookies.txt")
     assert direct["has_subtitle"] is True
     assert direct["segments"] == [(0.5, 2.5, "课程字幕内容")]
+
+
+def test_bilibili_new_subtitle_proto_detection(monkeypatch):
+    from tools import video_to_notes
+
+    def varint(value):
+        out = bytearray()
+        while True:
+            byte = value & 0x7F
+            value >>= 7
+            if value:
+                out.append(byte | 0x80)
+            else:
+                out.append(byte)
+                return bytes(out)
+
+    def field_bytes(number, data):
+        return varint((number << 3) | 2) + varint(len(data)) + data
+
+    entry = (field_bytes(3, b"ai-zh")
+             + field_bytes(5, b"//subtitle.bilibili.com/encrypted"))
+    inner = field_bytes(3, entry)
+    raw = field_bytes(1, inner)
+    assert video_to_notes._parse_bilibili_subtitle_proto(raw) == [
+        ("ai-zh", b"//subtitle.bilibili.com/encrypted")]
+
+    monkeypatch.setattr(video_to_notes, "_bilibili_view_data", lambda bvid, cookies_file="": {
+        "title": "DevOps", "aid": 1, "duration": 100,
+        "pages": [{"page": 1, "cid": 11, "part": "第一讲", "duration": 100}],
+    })
+    monkeypatch.setattr(video_to_notes, "_bilibili_wbi_key", lambda cookies_file="": "k" * 32)
+    monkeypatch.setattr(video_to_notes, "_bilibili_get_bytes", lambda *a, **k: raw)
+    monkeypatch.setattr(video_to_notes, "_bilibili_wait_slot", lambda *_a, **_k: None)
+    monkeypatch.setattr(video_to_notes, "_bilibili_sign_params", lambda params, key: dict(params))
+    video_to_notes._BILIBILI_NEW_SUB_CACHE.clear()
+    info = video_to_notes._bilibili_new_subtitle_info(
+        "https://www.bilibili.com/video/BV1newtest/?p=1", "cookies.txt")
+    assert info["has_subtitle"] is True and info["lang"] == "ai-zh"
+    assert info["title"].startswith("DevOps")

@@ -16,6 +16,7 @@ URL 需要安装 yt-dlp（requirements-video.txt）；本地视频只需 faster-
 之后可用 tools/generate_questions_from_docs.py 把生成的 Markdown 变成候选题。
 """
 import argparse
+import hashlib
 import html
 import json
 import re
@@ -221,9 +222,17 @@ def _cookie_opts(cookies_from_browser: str = "", cookies_file: str = "") -> dict
 
 
 _BILIBILI_VIEW_CACHE: dict[str, tuple[float, dict]] = {}
+_BILIBILI_NEW_SUB_CACHE: dict[tuple[str, int], tuple[float, dict]] = {}
+_BILIBILI_WBI_CACHE = {"key": "", "ts": 0.0}
 _BILIBILI_CALL_LOCK = threading.Lock()
 _BILIBILI_LAST_CALL = 0.0
 _BILIBILI_COOLDOWN_UNTIL = 0.0
+_BILIBILI_WBI_MIX_TAB = [
+    46, 47, 18, 2, 53, 8, 23, 32, 15, 50, 10, 31, 58, 3, 45, 35, 27, 43, 5, 49,
+    33, 9, 42, 19, 29, 28, 14, 39, 12, 38, 41, 13, 37, 48, 7, 16, 24, 55, 40,
+    61, 26, 17, 0, 1, 60, 51, 30, 4, 22, 25, 54, 21, 56, 59, 6, 63, 57, 62, 11,
+    36, 20, 34, 44, 52,
+]
 
 
 def _bilibili_cookie_header(cookies_file: str) -> str:
@@ -246,39 +255,52 @@ def _bilibili_cookie_header(cookies_file: str) -> str:
     return "; ".join(pairs)
 
 
-def _bilibili_get_text(url: str, cookies_file: str = "") -> str:
+def _bilibili_get_bytes(url: str, cookies_file: str = "", timeout: int = 25,
+                        referer: str = "https://www.bilibili.com/") -> bytes:
     headers = {
         "User-Agent": ("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
                        "(KHTML, like Gecko) Chrome/131.0 Safari/537.36"),
-        "Referer": "https://www.bilibili.com/",
+        "Referer": referer,
+        "Origin": "https://www.bilibili.com",
+        "Accept": "application/json, text/plain, */*",
     }
     cookie = _bilibili_cookie_header(cookies_file)
     if cookie:
         headers["Cookie"] = cookie
     request = urllib.request.Request(url, headers=headers)
-    with urllib.request.urlopen(request, timeout=25) as response:
-        return response.read().decode("utf-8", errors="ignore")
+    with urllib.request.urlopen(request, timeout=timeout) as response:
+        return response.read()
+
+
+def _bilibili_get_text(url: str, cookies_file: str = "") -> str:
+    return _bilibili_get_bytes(url, cookies_file).decode("utf-8", errors="ignore")
+
+
+def _bilibili_wait_slot(min_interval: float = 0.5) -> None:
+    global _BILIBILI_LAST_CALL
+    with _BILIBILI_CALL_LOCK:
+        now = time.time()
+        wait = max(0.0, _BILIBILI_COOLDOWN_UNTIL - now,
+                   min_interval - (now - _BILIBILI_LAST_CALL))
+        if wait > 0:
+            time.sleep(wait)
+        _BILIBILI_LAST_CALL = time.time()
 
 
 def _bilibili_get_json(endpoint: str, params: dict, cookies_file: str = "") -> dict:
-    """B 站 API 请求：全局限速 + 412/429 退避，避免连续探测触发风控。"""
-    global _BILIBILI_LAST_CALL, _BILIBILI_COOLDOWN_UNTIL
+    """B 站旧 API 请求：限速 + 412/429 退避（最多 2 次退避，避免长时间卡住）。"""
+    global _BILIBILI_COOLDOWN_UNTIL
     query = urllib.parse.urlencode(params)
     url = f"{endpoint}?{query}"
     last_error = None
-    for attempt in range(4):
-        with _BILIBILI_CALL_LOCK:
-            now = time.time()
-            wait = max(0.0, _BILIBILI_COOLDOWN_UNTIL - now, 0.5 - (now - _BILIBILI_LAST_CALL))
-            if wait > 0:
-                time.sleep(wait)
-            _BILIBILI_LAST_CALL = time.time()
+    for attempt in range(3):
+        _bilibili_wait_slot(0.5)
         try:
             return json.loads(_bilibili_get_text(url, cookies_file))
         except urllib.error.HTTPError as error:
             last_error = error
-            if error.code in (412, 429) and attempt < 3:
-                cooldown = 2.0 * (3 ** attempt)  # 2s / 6s / 18s
+            if error.code in (412, 429) and attempt < 2:
+                cooldown = 2.0 if attempt == 0 else 5.0
                 with _BILIBILI_CALL_LOCK:
                     _BILIBILI_COOLDOWN_UNTIL = time.time() + cooldown
                 continue
@@ -324,8 +346,197 @@ def _bilibili_video_ref(url: str) -> tuple[str, int] | None:
     return match.group(1), max(1, page)
 
 
+def _bilibili_wbi_key(cookies_file: str = "") -> str:
+    if _BILIBILI_WBI_CACHE["key"] and time.time() - _BILIBILI_WBI_CACHE["ts"] < 600:
+        return _BILIBILI_WBI_CACHE["key"]
+    try:
+        nav = _bilibili_get_json("https://api.bilibili.com/x/web-interface/nav",
+                                 {}, cookies_file)
+    except Exception:
+        return ""
+    wbi = ((nav.get("data") or {}).get("wbi_img") or {})
+    img_url = str(wbi.get("img_url") or "")
+    sub_url = str(wbi.get("sub_url") or "")
+    lookup = (img_url.rpartition("/")[2].partition(".")[0]
+              + sub_url.rpartition("/")[2].partition(".")[0])
+    if len(lookup) < 64:
+        return ""
+    key = "".join(lookup[index] for index in _BILIBILI_WBI_MIX_TAB)[:32]
+    _BILIBILI_WBI_CACHE.update({"key": key, "ts": time.time()})
+    return key
+
+
+def _bilibili_sign_params(params: dict, key: str) -> dict:
+    signed = dict(params)
+    signed["wts"] = round(time.time())
+    cleaned = {
+        name: "".join(char for char in str(value) if char not in "!'()*")
+        for name, value in sorted(signed.items())
+    }
+    query = urllib.parse.urlencode(cleaned)
+    cleaned["w_rid"] = hashlib.md5((query + key).encode()).hexdigest()
+    return cleaned
+
+
+def _read_varint(data: bytes, pos: int) -> tuple[int, int]:
+    value = 0
+    shift = 0
+    while pos < len(data):
+        byte = data[pos]
+        pos += 1
+        value |= (byte & 0x7F) << shift
+        if not byte & 0x80:
+            return value, pos
+        shift += 7
+        if shift > 63:
+            raise ValueError("varint too long")
+    raise ValueError("truncated varint")
+
+
+def _proto_fields(data: bytes):
+    pos = 0
+    fields = []
+    while pos < len(data):
+        try:
+            key, pos = _read_varint(data, pos)
+        except ValueError:
+            break
+        field = key >> 3
+        wire = key & 7
+        if field <= 0:
+            break
+        try:
+            if wire == 0:
+                value, pos = _read_varint(data, pos)
+            elif wire == 2:
+                length, pos = _read_varint(data, pos)
+                value = data[pos:pos + length]
+                pos += length
+            elif wire == 1:
+                value = data[pos:pos + 8]
+                pos += 8
+            elif wire == 5:
+                value = data[pos:pos + 4]
+                pos += 4
+            else:
+                break
+        except ValueError:
+            break
+        fields.append((field, wire, value))
+    return fields
+
+
+def _parse_bilibili_subtitle_proto(raw: bytes) -> list[tuple[str, bytes]]:
+    """解析新接口 /x/v2/subtitle/web/view 的 protobuf，返回 [(lan, url_bytes)]。"""
+    entries: list[tuple[str, bytes]] = []
+    for field, wire, value in _proto_fields(raw):
+        if field != 1 or wire != 2 or not isinstance(value, bytes):
+            continue
+        for sub_field, sub_wire, sub_value in _proto_fields(value):
+            if sub_field != 3 or sub_wire != 2 or not isinstance(sub_value, bytes):
+                continue
+            entry = {}
+            for key, w, v in _proto_fields(sub_value):
+                if key in (3, 4, 5):
+                    entry[key] = v
+            lan_raw = entry.get(3)
+            url_raw = entry.get(5)
+            if isinstance(lan_raw, bytes) and lan_raw and isinstance(url_raw, bytes) and url_raw:
+                lan = lan_raw.decode("utf-8", errors="ignore").strip()
+                if lan:
+                    entries.append((lan, url_raw))
+    return entries
+
+
+def _bilibili_new_subtitle_info(url: str, cookies_file: str = "") -> dict | None:
+    """B 站网页新版字幕列表接口（WBI 签名、protobuf），只用于探测不拿正文。"""
+    ref = _bilibili_video_ref(url)
+    if not ref:
+        return None
+    bvid, page = ref
+    cache_key = (bvid, page)
+    cached = _BILIBILI_NEW_SUB_CACHE.get(cache_key)
+    if cached and time.time() - cached[0] < 600:
+        return dict(cached[1])
+    try:
+        data = _bilibili_view_data(bvid, cookies_file)
+        if not data:
+            return None
+        pages = data.get("pages") or []
+        target = None
+        for item in pages:
+            try:
+                if int(item.get("page") or 0) == page:
+                    target = item
+                    break
+            except (TypeError, ValueError):
+                continue
+        if target is None and 1 <= page <= len(pages):
+            target = pages[page - 1]
+        if not target:
+            return None
+        base_title = str(data.get("title") or "").strip()
+        part_title = str(target.get("part") or "").strip()
+        title = f"{base_title} p{page:02d} {part_title}".strip() if base_title else part_title
+        duration = float(target.get("duration") or data.get("duration") or 0)
+        key = _bilibili_wbi_key(cookies_file)
+        if not key:
+            return None
+        params = {
+            "oid": target.get("cid"),
+            "pid": data.get("aid"),
+            "context_ext": json.dumps({"video_type": 1, "season_type": None},
+                                      separators=(",", ":")),
+            "type": 1,
+            "cur_production_type": 0,
+            "playlist_switch": 0,
+            "arc_video_language": "cmn",
+        }
+        signed = _bilibili_sign_params(params, key)
+        endpoint = "https://api.bilibili.com/x/v2/subtitle/web/view"
+        query_url = f"{endpoint}?{urllib.parse.urlencode(signed)}"
+        raw = None
+        for attempt in range(2):
+            _bilibili_wait_slot(0.25)
+            try:
+                raw = _bilibili_get_bytes(
+                    query_url, cookies_file,
+                    referer=f"https://www.bilibili.com/video/{bvid}/")
+                break
+            except urllib.error.HTTPError as error:
+                if error.code in (412, 429) and attempt == 0:
+                    time.sleep(2.0)
+                    continue
+                return None
+            except Exception:
+                return None
+        if raw is None:
+            return None
+        entries = _parse_bilibili_subtitle_proto(raw)
+        by_lang = {lan: url for lan, url in entries}
+        chosen_lang = ""
+        for lang in PREFERRED_SUBTITLE_LANGS:
+            if lang in by_lang:
+                chosen_lang = lang
+                break
+        if not chosen_lang:
+            for lang in by_lang:
+                if str(lang).lower().startswith("zh"):
+                    chosen_lang = lang
+                    break
+        if not chosen_lang and by_lang:
+            chosen_lang = next(iter(by_lang))
+        kind = "auto" if chosen_lang.startswith("ai-") else "manual"
+        info = {"title": title, "duration": duration, "has_subtitle": bool(entries),
+                "lang": chosen_lang, "kind": kind if chosen_lang else ""}
+        _BILIBILI_NEW_SUB_CACHE[cache_key] = (time.time(), info)
+        return dict(info)
+    except Exception:
+        return None
+
+
 def _bilibili_direct_subtitle(url: str, cookies_file: str = "") -> dict | None:
-    """直接调用 B 站 view / player/v2 API 查字幕（绕开 yt-dlp wbi/v2 返回空的问题）。"""
+    """通过旧版 player/v2 取字幕正文（仅在有字幕时使用；做了限速与少量重试）。"""
     ref = _bilibili_video_ref(url)
     if not ref:
         return None
@@ -353,6 +564,7 @@ def _bilibili_direct_subtitle(url: str, cookies_file: str = "") -> dict | None:
         part_title = str(target.get("part") or "").strip()
         title = f"{base_title} p{page:02d} {part_title}".strip() if base_title else part_title
         duration = float(target.get("duration") or data.get("duration") or 0)
+
         def lang_rank(lang: str) -> tuple[int, str]:
             if lang in PREFERRED_SUBTITLE_LANGS:
                 return PREFERRED_SUBTITLE_LANGS.index(lang), lang
@@ -360,16 +572,14 @@ def _bilibili_direct_subtitle(url: str, cookies_file: str = "") -> dict | None:
                 return len(PREFERRED_SUBTITLE_LANGS), lang
             return len(PREFERRED_SUBTITLE_LANGS) + 10, lang
 
-        # B 站 player/v2 偶尔返回空的 subtitles（风控/缓存抖动）；重试几次并交替
-        # 用 aid / bvid 两种查询参数，避免把「有字幕」误判成「需要语音转写」。
-        for attempt in range(6):
+        for attempt in range(4):
             params = ({"aid": aid, "cid": cid} if attempt % 2 == 0
                       else {"bvid": bvid, "cid": cid})
             try:
                 player = _bilibili_get_json("https://api.bilibili.com/x/player/v2",
                                             params, cookies_file)
             except Exception:
-                player = {}
+                return None
             subtitle_data = ((player.get("data") or {}).get("subtitle") or {})
             subs = subtitle_data.get("subtitles") or []
             candidates = sorted(
@@ -401,9 +611,8 @@ def _bilibili_direct_subtitle(url: str, cookies_file: str = "") -> dict | None:
                 kind = "auto" if lang.startswith("ai-") else "manual"
                 return {"title": title, "duration": duration, "has_subtitle": True,
                         "segments": segments, "lang": lang, "kind": kind}
-            if attempt < 5:
+            if attempt < 3:
                 time.sleep(0.35)
-        # 最后再查一次 player/v2 是否有字幕列表但正文获取失败；都为空则判无字幕
         return {"title": title, "duration": duration, "has_subtitle": False,
                 "segments": [], "lang": "", "kind": ""}
     except Exception:
@@ -414,6 +623,13 @@ def probe_video_subtitle(url: str, cookies_from_browser: str = "",
                          cookies_file: str = "") -> dict:
     """只探测该链接是否有可用平台字幕（不下载字幕/音频/video）。"""
     if _bilibili_video_ref(url):
+        new_info = _bilibili_new_subtitle_info(url, cookies_file)
+        if new_info is not None:
+            return {"title": new_info.get("title") or "",
+                    "duration": new_info.get("duration") or 0,
+                    "has_subtitle": bool(new_info.get("has_subtitle")),
+                    "lang": new_info.get("lang") or "",
+                    "kind": new_info.get("kind") or ""}
         direct = _bilibili_direct_subtitle(url, cookies_file)
         if direct is not None:
             return {"title": direct.get("title") or "",
@@ -449,6 +665,10 @@ def download_video_subtitle(url: str, workdir: Path, cookies_from_browser: str =
                             cookies_file: str = ""):
     """返回 (title, duration, subtitle_segments, language, kind)。无字幕返回 None。"""
     if _bilibili_video_ref(url):
+        new_info = _bilibili_new_subtitle_info(url, cookies_file)
+        if new_info is not None and not new_info.get("has_subtitle"):
+            return (new_info.get("title") or "视频笔记",
+                    float(new_info.get("duration") or 0), None, "", "")
         direct = _bilibili_direct_subtitle(url, cookies_file)
         if direct is not None:
             segments = direct.get("segments") or None
@@ -458,8 +678,12 @@ def download_video_subtitle(url: str, workdir: Path, cookies_from_browser: str =
                 return (direct.get("title") or "视频笔记",
                         float(direct.get("duration") or 0),
                         segments, lang, f"平台字幕（{lang}，{kind}）")
+            if new_info is not None and new_info.get("has_subtitle"):
+                raise RuntimeError("B站检测到有字幕，但字幕内容获取失败（可能被平台限流），请稍后重试")
             return (direct.get("title") or "视频笔记",
                     float(direct.get("duration") or 0), None, "", "")
+        if new_info is not None and new_info.get("has_subtitle"):
+            raise RuntimeError("B站字幕接口暂时不可用，字幕获取失败，请稍后重试")
     try:
         import yt_dlp
     except ImportError:
