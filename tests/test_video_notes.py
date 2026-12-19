@@ -236,3 +236,42 @@ def test_friendly_video_error_maps_common_failures():
     assert "超时" in friendly_video_error(RuntimeError("Read timed out"))
     assert "HTTP 412" in friendly_video_error(RuntimeError("ERROR: HTTP Error 412: Precondition Failed"))
     assert "下载中断" in friendly_video_error(RuntimeError("ERROR: [download] Got error: 10 bytes read, 20 more expected"))
+
+
+def test_bilibili_direct_subtitle_and_probe_retry(monkeypatch):
+    from tools import video_to_notes
+
+    calls = {"player": 0}
+
+    def fake_json(url, params, cookies_file=""):
+        if "web-interface/view" in url:
+            return {"code": 0, "data": {
+                "title": "DevOps课程", "aid": 100,
+                "pages": [{"page": 1, "cid": 11, "part": "第一讲", "duration": 120}],
+            }}
+        if "player/v2" in url:
+            calls["player"] += 1
+            if calls["player"] < 3:
+                return {"code": 0, "data": {"subtitle": {"subtitles": []}}}
+            return {"code": 0, "data": {"subtitle": {"subtitles": [{
+                "lan": "ai-zh", "subtitle_url": "//aisubtitle.example/sub.json",
+            }]}}}
+        raise AssertionError(url)
+
+    def fake_text(url, cookies_file=""):
+        assert url.startswith("https://aisubtitle.example/")
+        return '{"body":[{"from":0.5,"to":2.5,"content":"课程字幕内容"}]}'
+
+    monkeypatch.setattr(video_to_notes, "_bilibili_get_json", fake_json)
+    monkeypatch.setattr(video_to_notes, "_bilibili_get_text", fake_text)
+    monkeypatch.setattr(video_to_notes.time, "sleep", lambda *_a: None)
+
+    url = "https://www.bilibili.com/video/BV1dummy/?spm_id_from=333&p=1"
+    info = video_to_notes.probe_video_subtitle(url, cookies_file="cookies.txt")
+    assert info["has_subtitle"] is True
+    assert info["lang"] == "ai-zh" and info["kind"] == "auto"
+    assert calls["player"] == 3
+
+    direct = video_to_notes._bilibili_direct_subtitle(url, "cookies.txt")
+    assert direct["has_subtitle"] is True
+    assert direct["segments"] == [(0.5, 2.5, "课程字幕内容")]

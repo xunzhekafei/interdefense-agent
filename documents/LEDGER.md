@@ -2278,3 +2278,31 @@ tid=1488407457）。通过页面 RPC 拿到完整课程结构：8 单元 / 58 �
 AI Agent 345→365（30→50）、Android 832→852（20→40）。
 
 **待办**：重启后端并强刷页面后，固定练习/检索才能看到新题与更新后的题量（当前若有运行中任务先等结束）。
+
+## 2026-12-20 修复 B 站视频误判「全部需要语音转写」（字幕探测改为直连 B 站 API）
+
+**现象**：视频 `BV1E8wezmE4H`（DevOps工具链实践训练营，139 个分P）在 B 站网页上大部分分P有字幕，
+但前端字幕预检显示 0 或仅少量分P有字幕（任务记录 `d74500ce` 36/139、`31736044` 0/139），
+其余全被排到语音转写。
+
+**根因**
+- yt-dlp 2026.12.12 的 Bilibili 提取器在 `_get_subtitles()` 里请求 `x/player/wbi/v2`（未做 WBI 签名），
+  该接口对当前视频返回空 `subtitle.subtitles`，只剩 `danmaku` 伪字幕；
+- 实测带登录 Cookie 直接请求 `api.bilibili.com/x/player/v2?aid=...&cid=...` 可返回 `ai-zh` 字幕；
+  但短时间高频请求会返回 HTTP 412，或偶发空 `subtitles`，需要限速/退避/重试；
+- B 站网页新版已改用 `x/v2/subtitle/web/view`（protobuf 响应且 URL 为混淆格式），
+  暂未解析该新接口。
+
+**修复**（`tools/video_to_notes.py`）
+- 新增 B 站直连字幕探测 `_bilibili_direct_subtitle`：`x/web-interface/view` 取 aid/cid（按 bvid
+  缓存 10 分钟）→ `x/player/v2` 取 `subtitles`；空列表时最多 6 次重试（交替 aid/bvid 参数、
+  间隔 0.35s）；多字幕轨道按文本总长度选最长，避免误选只有一条广告的伪字幕；
+- `_bilibili_get_json` 全局 0.5s 间隔限速；遇到 HTTP 412/429 退避 2s/6s/18s 重试；
+- `probe_video_subtitle` 对 B 站优先走直连 API；直连失败时抛错，让预检标记该集为 unknown
+  （而不是用 yt-dlp 的空字幕误判为需要 ASR）；
+- `download_video_subtitle` 对 B 站直接返回直连 API 字幕（支持 ai-zh 等），失败再回退 yt-dlp；
+- `process_video` 预检兼容 unknown 三态；
+- 新增单元测试覆盖 `player/v2` 前两次返回空、后续返回字幕的重试探测。
+
+**验证**：`tests/test_video_notes.py` / `tests/test_video_jobs.py` 29 passed；后端全量测试通过；
+无运行中任务后已重启本地后端（新 PID 3096，health 200）。
