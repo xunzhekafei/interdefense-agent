@@ -448,6 +448,45 @@ def _parse_bilibili_subtitle_proto(raw: bytes) -> list[tuple[str, bytes]]:
     return entries
 
 
+_BILIBILI_SUB_OBFUSCATION = [
+    ('nP](wOFRvU.+<fjS{jn-!$D|Dz&",zT`', '=CFxYRn{.y|uVyO$uh&sikph?N.ilF/`'),
+    ('Bn"q~|albg@]Go~ACgyDvKnd+)_D}^&J?', "Cu~L!xs~f^&r@'vh=q]q{eeng*sEg^kp#J"),
+]
+
+
+def _bilibili_lang_rank(lang: str) -> tuple[int, str]:
+    if lang in PREFERRED_SUBTITLE_LANGS:
+        return PREFERRED_SUBTITLE_LANGS.index(lang), lang
+    if str(lang).lower().startswith("zh"):
+        return len(PREFERRED_SUBTITLE_LANGS), str(lang)
+    return len(PREFERRED_SUBTITLE_LANGS) + 10, str(lang)
+
+
+def _bilibili_decode_subtitle_url(raw_url) -> str:
+    """还原新版字幕接口返回的混淆 URL（算法来自 B 站网页播放器 JS）。"""
+    text = (raw_url.decode("ascii", errors="ignore")
+            if isinstance(raw_url, (bytes, bytearray)) else str(raw_url or ""))
+    match = re.search(r"//subtitle\.bilibili\.com/([^?]+)", text)
+    if not match:
+        return ""
+    path = match.group(1)
+    query = text.split("?", 1)[1] if "?" in text else ""
+    try:
+        decoded = urllib.parse.unquote(path, encoding="utf-8", errors="strict")
+    except Exception:
+        decoded = urllib.parse.unquote(path, encoding="latin-1", errors="ignore")
+    for prefix, key in _BILIBILI_SUB_OBFUSCATION:
+        full_key = key + "bilibili"
+        xored = "".join(
+            chr(ord(char) ^ ord(full_key[index % len(full_key)]))
+            for index, char in enumerate(decoded)
+        )
+        if xored.startswith(prefix):
+            rest = xored[len(prefix):]
+            return "https://aisubtitle.hdslb.com" + rest + (f"?{query}" if query else "")
+    return ""
+
+
 def _bilibili_new_subtitle_info(url: str, cookies_file: str = "") -> dict | None:
     """B 站网页新版字幕列表接口（WBI 签名、protobuf），只用于探测不拿正文。"""
     ref = _bilibili_video_ref(url)
@@ -513,22 +552,17 @@ def _bilibili_new_subtitle_info(url: str, cookies_file: str = "") -> dict | None
         if raw is None:
             return None
         entries = _parse_bilibili_subtitle_proto(raw)
-        by_lang = {lan: url for lan, url in entries}
-        chosen_lang = ""
-        for lang in PREFERRED_SUBTITLE_LANGS:
-            if lang in by_lang:
-                chosen_lang = lang
-                break
-        if not chosen_lang:
-            for lang in by_lang:
-                if str(lang).lower().startswith("zh"):
-                    chosen_lang = lang
-                    break
-        if not chosen_lang and by_lang:
-            chosen_lang = next(iter(by_lang))
+        tracks = []
+        for lan, raw_url in entries:
+            decoded_url = _bilibili_decode_subtitle_url(raw_url)
+            if decoded_url:
+                tracks.append({"lang": str(lan), "url": decoded_url})
+        tracks.sort(key=lambda item: _bilibili_lang_rank(item["lang"]))
+        chosen_lang = tracks[0]["lang"] if tracks else (str(entries[0][0]) if entries else "")
         kind = "auto" if chosen_lang.startswith("ai-") else "manual"
         info = {"title": title, "duration": duration, "has_subtitle": bool(entries),
-                "lang": chosen_lang, "kind": kind if chosen_lang else ""}
+                "lang": chosen_lang, "kind": kind if chosen_lang else "",
+                "tracks": tracks}
         _BILIBILI_NEW_SUB_CACHE[cache_key] = (time.time(), info)
         return dict(info)
     except Exception:
@@ -666,9 +700,35 @@ def download_video_subtitle(url: str, workdir: Path, cookies_from_browser: str =
     """返回 (title, duration, subtitle_segments, language, kind)。无字幕返回 None。"""
     if _bilibili_video_ref(url):
         new_info = _bilibili_new_subtitle_info(url, cookies_file)
-        if new_info is not None and not new_info.get("has_subtitle"):
-            return (new_info.get("title") or "视频笔记",
-                    float(new_info.get("duration") or 0), None, "", "")
+        if new_info is not None:
+            if not new_info.get("has_subtitle"):
+                return (new_info.get("title") or "视频笔记",
+                        float(new_info.get("duration") or 0), None, "", "")
+            best_track = None
+            best_segments = None
+            best_score = (-1, -1)
+            for track in new_info.get("tracks") or []:
+                try:
+                    raw_sub = _bilibili_get_bytes(
+                        track["url"], cookies_file, timeout=25,
+                        referer="https://www.bilibili.com/")
+                    segments = parse_bilibili_json(raw_sub.decode("utf-8", errors="ignore"))
+                except Exception:
+                    continue
+                if not segments:
+                    continue
+                score = (sum(len(item[2]) for item in segments), len(segments))
+                if score > best_score:
+                    best_score = score
+                    best_track = track
+                    best_segments = segments
+            if best_segments:
+                lang = best_track["lang"]
+                kind = "auto" if lang.startswith("ai-") else "manual"
+                return (new_info.get("title") or "视频笔记",
+                        float(new_info.get("duration") or 0),
+                        best_segments, lang, f"平台字幕（{lang}，{kind}）")
+            raise RuntimeError("B站检测到有字幕，但字幕内容获取失败，请稍后重试")
         direct = _bilibili_direct_subtitle(url, cookies_file)
         if direct is not None:
             segments = direct.get("segments") or None

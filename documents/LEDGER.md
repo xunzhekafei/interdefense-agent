@@ -2333,3 +2333,32 @@ AI Agent 345→365（30→50）、Android 832→852（20→40）。
 **验证**：真实探测本视频多个分P：0.25s 限速下 9 个分P 共约 2.8 秒，P2/P3/P4/P50/P100/P129/P130
 均识别到 `ai-zh`，无 412；P1/P139 确为无平台字幕。视频测试 30 passed，后端全量测试通过。
 已取消卡住的 `dd6febd0` 任务并重启本地后端（PID 28396，health 200）。
+
+## 2026-12-20 视频字幕正文改走新版接口（解码 protobuf 混淆 URL）
+
+**现象**：新任务 `97fb28f9` 预检已正确识别 113/139 有字幕、26 集无字幕（P1/P6/P8/P22...），
+但进度到 118/139 时已有 9 集失败（P2/P3/P4/P5/P9...，错误「B站字幕接口暂时不可用，
+字幕获取失败」）；其余无字幕分集进入 Whisper（P22/P23 等，日志显示 faster_whisper 在处理音频），
+看起来像卡住。另有一个任务 `81809a78` 处于排队状态。
+
+**原因**
+- 预检已切到新版 `x/v2/subtitle/web/view`，但字幕正文仍通过旧 `x/player/v2` 获取；
+  旧接口在连续请求下仍会 412/空列表，导致部分有字幕分集报错。
+- 新版字号接口返回的 `subtitle_url` 是经过 `subtitle.bilibili.com/<混淆路径>` 的地址：
+  从 B 站播放器 `core.c21a5527.js` 反查到解码算法（decodeURIComponent → 用
+  `O[i][1] + "bilibili"` 做逐字符 XOR → 校验前缀 `O[i][0]` → 拼成
+  `https://aisubtitle.hdslb.com<路径>?<auth_key>`）。
+
+**修复**（`tools/video_to_notes.py`）
+- 新增 `_bilibili_decode_subtitle_url`（复刻播放器 JS 解码）与 `_bilibili_lang_rank`；
+- `_bilibili_new_subtitle_info` 为每条字幕轨道解码出真实 URL，缓存到 `tracks`；
+- `download_video_subtitle` 对 B 站优先直接从新版接口解码出的 `aisubtitle.hdslb.com`
+  URL 下载字幕正文，不再依赖旧 `player/v2`；多轨道仍按文本长度选最长；
+- 旧 `_bilibili_direct_subtitle` 仅保留作新版接口完全不可用时的后备。
+
+**验证**：真实下载 P2（376 段/4518 字）、P129（450 段/4841 字）、P130（450 段/4840 字）
+字幕正文成功；视频测试 30 passed，后端全量测试通过。
+
+**当前运行状态**：旧进程还在跑 `97fb28f9`（108 完成 / 9 失败，正在 P23 无字幕 Whisper），
+未自动重启以免丢失 108 集进度；需等它结束后重启后端，再用「重试失败分集」重跑那 9 集。
+后端日志已重定向到 `.web-data/uvicorn.out.log` / `.web-data/uvicorn.err.log`。
