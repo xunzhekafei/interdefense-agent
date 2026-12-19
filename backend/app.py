@@ -844,6 +844,18 @@ def create_app(directory=None, adapter=None, recognizer=_AUTO):
             raise HTTPException(404, "找不到这个小节的笔记")
         return lesson
 
+    @app.post("/api/course-jobs/{job_id}/retry-failed")
+    def retry_failed_course_job(job_id: str, request: Request):
+        user, admin = _actor(request)
+        try:
+            job = app.state.course_jobs.retry_failed(
+                job_id, None if admin else (user or ""))
+        except ValueError as error:
+            raise HTTPException(400, str(error)) from error
+        if not job:
+            raise HTTPException(404, "找不到这个课程任务")
+        return job
+
     @app.post("/api/course-jobs/{job_id}/pause")
     def pause_course_job(job_id: str, request: Request):
         user, admin = _actor(request)

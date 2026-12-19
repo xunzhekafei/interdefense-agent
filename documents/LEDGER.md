@@ -2221,3 +2221,21 @@ tid=1488407457）。通过页面 RPC 拿到完整课程结构：8 单元 / 58 �
 
 **注意**：本地后端当前有运行中的课程任务和视频任务，未自动重启；重启后端 + 强刷页面后
 固定练习/检索才会加载本轮新题与合并后的岗位题量。
+
+## 2026-12-19 课程文档转笔记：新增「重试失败小节」
+
+- `tools/icourse163_to_notes.py`：`process_course(..., lesson_indices=None)` 支持只处理指定小节编号；
+  retry 任务解析目录后会过滤到失败小节，只在计划/结果里展示这些小节；
+- `backend/course_jobs.py`：
+  - 上传的 cookies.txt 改为保存到 `.web-data/course-cookies/jobs/<job_id>.txt`（7 天清理），
+    任务记录 `cookie_file` 与 `lesson_indices`，重试可复用原 Cookie/原链接；
+  - `_public` 新增 `can_retry_failed`；
+  - 新增 `retry_failed(job_id, owner)`：收集 `status=error` 的小节编号，创建只处理这些小节的新任务；
+  - 持久化/恢复记录 `cookie_file` 与 `lesson_indices`；
+- `backend/app.py`：新增 `POST /api/course-jobs/{job_id}/retry-failed`；
+- 前端 `api.ts` 新增 `retryFailedCourseJob` 和 `CourseJob.can_retry_failed`；
+- 前端 `CourseNotesView`：失败小结摘要增加「重试失败小节（N 个）」按钮与提示，点击后切到只重跑
+  失败小节的新任务；失败列表仍显示各小节错误原因。
+
+**验证**：新增 `process_course` lesson_indices 过滤测试、retry-failed API 测试（验证第二次任务只收到
+失败小节 [2]）；课程测试 7 passed，后端全量测试退出码 0；前端 tsc / eslint / vitest 12 passed / build 通过。

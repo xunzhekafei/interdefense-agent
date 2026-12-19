@@ -406,6 +406,7 @@ def process_course(course_url: str, cookies_file, output_dir, *,
                    workdir: Path | None = None, progress=None,
                    cancel_event=None, pause_event=None, on_plan=None,
                    on_lesson=None, max_lessons: int = 0,
+                   lesson_indices: list[int] | None = None,
                    chunk_chars: int = 5500) -> dict:
     """完整流程：解析目录 → 逐小节下载文档 → 提取文字 → 合并整理笔记。"""
     def report(stage: str, message: str = ""):
@@ -417,13 +418,18 @@ def process_course(course_url: str, cookies_file, output_dir, *,
     cookies = load_cookie_file(cookies_file)
     plan = discover_course(course_url, cookies, progress=report,
                           pause_event=pause_event, cancel_event=cancel_event)
+    selected_lessons = plan["lessons"]
+    if lesson_indices is not None:
+        wanted = {int(index) for index in lesson_indices if int(index) > 0}
+        selected_lessons = [item for item in selected_lessons
+                            if int(item.get("index") or 0) in wanted]
     public_lessons = [{
         "index": item["index"],
         "chapter": item["chapter"],
         "lesson": item["lesson"],
         "documents": [doc["name"] for doc in item["documents"]],
         "document_count": len(item["documents"]),
-    } for item in plan["lessons"]]
+    } for item in selected_lessons]
     if on_plan is not None:
         try:
             on_plan({
@@ -431,14 +437,14 @@ def process_course(course_url: str, cookies_file, output_dir, *,
                 "term_id": plan["term_id"],
                 "chapters": plan["chapters"],
                 "lessons_total": plan["lessons_total"],
-                "lessons_with_documents": len(plan["lessons"]),
-                "documents_total": plan["documents_total"],
+                "lessons_with_documents": len(selected_lessons),
+                "documents_total": sum(len(item["documents"]) for item in selected_lessons),
                 "skipped": plan["skipped"],
                 "lessons": public_lessons,
             })
         except Exception as error:
             print(f"[警告] 课程计划回调失败：{error}", flush=True)
-    lessons = plan["lessons"]
+    lessons = selected_lessons
     if max_lessons > 0:
         lessons = lessons[:max_lessons]
     if not lessons:

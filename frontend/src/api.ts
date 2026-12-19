@@ -498,6 +498,7 @@ export type CourseJob = {
   documents_total: number;
   skipped: Record<string, number>;
   lessons: CourseLesson[];
+  can_retry_failed?: boolean;
   error: string | null;
   created_at: string;
   updated_at: string;
@@ -553,6 +554,12 @@ export async function pauseCourseJob(id: string): Promise<CourseJob> {
 export async function resumeCourseJob(id: string): Promise<CourseJob> {
   const response = await request(`/api/course-jobs/${id}/resume`, { method: "POST" }, 15_000);
   if (!response.ok) throw new Error(await readError(response, "继续任务失败"));
+  return response.json();
+}
+
+export async function retryFailedCourseJob(id: string): Promise<CourseJob> {
+  const response = await request(`/api/course-jobs/${id}/retry-failed`, { method: "POST" }, 15_000);
+  if (!response.ok) throw new Error(await readError(response, "重试失败小节失败"));
   return response.json();
 }
 

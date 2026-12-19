@@ -240,3 +240,115 @@ def test_course_cookie_login_endpoint(tmp_path, monkeypatch):
                 break
             time.sleep(0.02)
         assert status["status"] == "done" and status["saved"] is True
+
+
+def test_process_course_filters_selected_lesson_indices(tmp_path, monkeypatch):
+    plan = {
+        "course": "课程", "term_id": "1", "chapters": 1, "lessons_total": 2,
+        "documents_total": 2, "skipped": {},
+        "lessons": [
+            {"index": 1, "chapter": "单元1", "lesson": "第1节",
+             "documents": [{"name": "1-PPT", "format": "pdf", "url": "https://x/1.pdf"}]},
+            {"index": 2, "chapter": "单元1", "lesson": "第2节",
+             "documents": [{"name": "2-PPT", "format": "pdf", "url": "https://x/2.pdf"}]},
+        ],
+    }
+    monkeypatch.setattr(course_tool, "discover_course", lambda *a, **k: plan)
+    monkeypatch.setattr(course_tool, "fetch_document_text",
+                        lambda doc, cookies: "知识点正文：" + doc["name"])
+    monkeypatch.setattr(course_tool, "summarize_lesson_documents",
+                        lambda course, lesson, docs, **kw: "### 笔记\n\n- 内容")
+    cookie_file = tmp_path / "cookies.txt"
+    cookie_file.write_text("# Netscape HTTP Cookie File\n.icourse163.org\tTRUE\t/\tFALSE\t0\tNTESSTUDYSI\tabc\n",
+                           encoding="utf-8")
+    seen = []
+    result = course_tool.process_course(
+        "https://www.icourse163.org/learn/X?tid=1", cookie_file,
+        tmp_path / "notes", progress=lambda *a: None,
+        on_plan=lambda p: seen.append(p), lesson_indices=[2])
+    assert [item["index"] for item in seen[0]["lessons"]] == [2]
+    assert seen[0]["documents_total"] == 1
+    assert result["total"] == 1 and result["done"] == 1
+    assert [item["index"] for item in result["lessons"]] == [2]
+    assert "第2节" in result["lessons"][0]["notes"]
+
+
+def test_course_retry_failed_lessons_creates_new_job(tmp_path, monkeypatch):
+    calls = []
+
+    def fake_process(course_url, cookies_file, output_dir, **kwargs):
+        only = kwargs.get("lesson_indices")
+        calls.append(only)
+        on_plan = kwargs.get("on_plan")
+        on_lesson = kwargs.get("on_lesson")
+        output_dir = Path(output_dir)
+        output_dir.mkdir(parents=True, exist_ok=True)
+        if not only:
+            plan_lessons = [
+                {"index": 1, "chapter": "单元1", "lesson": "1.1", "document_count": 1, "documents": ["a"]},
+                {"index": 2, "chapter": "单元1", "lesson": "1.2", "document_count": 1, "documents": ["b"]},
+            ]
+            if on_plan:
+                on_plan({"course": "课程", "term_id": "1", "chapters": 1,
+                         "lessons_total": 2, "lessons_with_documents": 2,
+                         "documents_total": 2, "skipped": {}, "lessons": plan_lessons})
+            if on_lesson:
+                on_lesson({"index": 1, "chapter": "单元1", "lesson": "1.1", "title": "1.1",
+                           "status": "done", "error": None, "notes": "# 1.1", "file": "01.md",
+                           "document_count": 1, "documents": ["a"]})
+                on_lesson({"index": 2, "chapter": "单元1", "lesson": "1.2", "title": "1.2",
+                           "status": "error", "error": "PDF 下载失败", "notes": "", "file": "",
+                           "document_count": 1, "documents": ["b"]})
+            return {"course": "课程", "title": "课程", "term_id": "1", "chapters": 1,
+                    "lessons_total": 2, "documents_total": 2, "skipped": {},
+                    "lessons": [
+                        {"index": 1, "chapter": "单元1", "lesson": "1.1", "title": "1.1",
+                         "status": "done", "error": None, "notes": "# 1.1", "file": "01.md",
+                         "document_count": 1, "documents": ["a"]},
+                        {"index": 2, "chapter": "单元1", "lesson": "1.2", "title": "1.2",
+                         "status": "error", "error": "PDF 下载失败", "notes": "", "file": "",
+                         "document_count": 1, "documents": ["b"]},
+                    ],
+                    "total": 2, "done": 1, "failed": 1}
+        if on_plan:
+            on_plan({"course": "课程", "term_id": "1", "chapters": 1,
+                     "lessons_total": 2, "lessons_with_documents": 1,
+                     "documents_total": 1, "skipped": {},
+                     "lessons": [{"index": 2, "chapter": "单元1", "lesson": "1.2",
+                                  "document_count": 1, "documents": ["b"]}]})
+        if on_lesson:
+            on_lesson({"index": 2, "chapter": "单元1", "lesson": "1.2", "title": "1.2",
+                       "status": "done", "error": None, "notes": "# 重试后的 1.2",
+                       "file": "02_1.2.md", "document_count": 1, "documents": ["b"]})
+        return {"course": "课程", "title": "课程", "term_id": "1", "chapters": 1,
+                "lessons_total": 2, "documents_total": 1, "skipped": {},
+                "lessons": [{"index": 2, "chapter": "单元1", "lesson": "1.2", "title": "1.2",
+                             "status": "done", "error": None, "notes": "# 重试后的 1.2",
+                             "file": "02_1.2.md", "document_count": 1, "documents": ["b"]}],
+                "total": 1, "done": 1, "failed": 0}
+
+    monkeypatch.setattr("tools.icourse163_to_notes.process_course", fake_process)
+    data_dir = tmp_path / "data"
+    with TestClient(create_app(data_dir, FakeAgent(), recognizer=None)) as client:
+        cookie_dir = data_dir / "course-cookies"
+        cookie_dir.mkdir(parents=True, exist_ok=True)
+        (cookie_dir / "icourse163.txt").write_text(
+            "# Netscape HTTP Cookie File\n.icourse163.org\tTRUE\t/\tFALSE\t0\tNTESSTUDYSI\tabc\n",
+            encoding="utf-8")
+        created = client.post("/api/course-jobs", data={
+            "url": "https://www.icourse163.org/learn/X?tid=1"}).json()
+        job = _wait_course_done(client, created["id"])
+        assert job["status"] == "done"
+        assert job["can_retry_failed"] is True
+        assert job["lessons"][1]["status"] == "error"
+
+        retried = client.post(f"/api/course-jobs/{created['id']}/retry-failed")
+        assert retried.status_code == 200
+        retry_job = retried.json()
+        assert retry_job["id"] != created["id"]
+        finished = _wait_course_done(client, retry_job["id"])
+        assert finished["status"] == "done"
+        assert [item["index"] for item in finished["lessons"]] == [2]
+        assert "重试后的 1.2" in client.get(
+            f"/api/course-jobs/{retry_job['id']}/lessons/2").json()["notes"]
+        assert calls == [None, [2]]

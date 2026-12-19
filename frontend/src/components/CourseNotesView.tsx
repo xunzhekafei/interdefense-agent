@@ -8,6 +8,7 @@ import {
   getCourseLesson,
   pauseCourseJob,
   resumeCourseJob,
+  retryFailedCourseJob,
   startCourseCookieLogin,
   startCourseJob,
   type CourseCookieStatus,
@@ -55,6 +56,7 @@ export default function CourseNotesView() {
   const [lessonNotes, setLessonNotes] = useState<Record<number, string>>({});
   const [lessonLoading, setLessonLoading] = useState(false);
   const [downloadingAll, setDownloadingAll] = useState(false);
+  const [retryingFailed, setRetryingFailed] = useState(false);
   const [error, setError] = useState("");
 
   const lessons = job?.lessons ?? NO_LESSONS;
@@ -175,6 +177,23 @@ export default function CourseNotesView() {
       setError(reason instanceof Error ? reason.message : "提交课程任务失败");
     } finally {
       setStarting(false);
+    }
+  };
+
+  const retryFailedLessons = async () => {
+    if (!job || retryingFailed) return;
+    setRetryingFailed(true);
+    setError("");
+    try {
+      const retried = await retryFailedCourseJob(job.id);
+      window.localStorage.setItem(LAST_JOB_KEY, retried.id);
+      setSelectedIndex(null);
+      setLessonNotes({});
+      setJob(retried);
+    } catch (reason) {
+      setError(reason instanceof Error ? reason.message : "重试失败小节失败");
+    } finally {
+      setRetryingFailed(false);
     }
   };
 
@@ -425,6 +444,16 @@ export default function CourseNotesView() {
                 <small>按小节合并该节的 PPT / 案例等文档；暂停、停止或离开页面后，已完成的小节仍可查看和下载。</small>
               </div>
               <div className="video-result-actions">
+                {failedLessons.length > 0 && job.can_retry_failed && (
+                  <button
+                    type="button"
+                    className="secondary"
+                    onClick={() => void retryFailedLessons()}
+                    disabled={retryingFailed}
+                  >
+                    {retryingFailed ? "正在重试…" : `重试失败小节（${failedLessons.length} 个）`}
+                  </button>
+                )}
                 {selectedLesson?.status === "done" && (
                   <button
                     type="button"
@@ -454,6 +483,11 @@ export default function CourseNotesView() {
                     {item.chapter ? `${item.chapter} · ` : ""}{item.title || item.lesson}：{item.error || "未知错误"}
                   </p>
                 ))}
+                <small>
+                  {job.can_retry_failed
+                    ? "已完成的小节不受影响；可以点击「重试失败小节」只重跑失败的小节。"
+                    : "当前任务无法自动重试失败小节，请重新提交。"}
+                </small>
               </div>
             )}
 

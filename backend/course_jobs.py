@@ -27,7 +27,8 @@ class CourseJobManager:
         self.meta_dir = data_dir / "course-jobs-meta"
         self.cookie_dir = data_dir / "course-cookies"
         self.cookie_file = self.cookie_dir / "icourse163.txt"
-        for folder in (self.root, self.notes_dir, self.meta_dir, self.cookie_dir):
+        self.upload_dir = self.cookie_dir / "jobs"
+        for folder in (self.root, self.notes_dir, self.meta_dir, self.cookie_dir, self.upload_dir):
             folder.mkdir(parents=True, exist_ok=True)
         self.lock = threading.RLock()
         self.jobs: dict[str, dict] = {}
@@ -42,7 +43,7 @@ class CourseJobManager:
 
     def _prune(self) -> None:
         cutoff = datetime.now() - timedelta(days=KEEP_DAYS)
-        for folder in (self.root, self.notes_dir, self.meta_dir):
+        for folder in (self.root, self.notes_dir, self.meta_dir, self.upload_dir):
             for item in folder.iterdir():
                 try:
                     if datetime.fromtimestamp(item.stat().st_mtime) < cutoff:
@@ -87,6 +88,10 @@ class CourseJobManager:
             "skipped": dict(job.get("skipped") or {}),
             "lessons": [cls._public_lesson(item, include_notes)
                         for item in (job.get("lessons") or [])],
+            "can_retry_failed": bool(
+                job.get("url")
+                and any(str(item.get("status")) == "error"
+                        for item in (job.get("lessons") or []))),
             "error": job.get("error"),
             "created_at": job.get("created_at") or "",
             "updated_at": job.get("updated_at") or "",
@@ -148,6 +153,8 @@ class CourseJobManager:
                 "updated_at": str(data.get("updated_at") or ""),
                 "workdir": "",
                 "output_dir": str(self.notes_dir / job_id),
+                "cookie_file": str(data.get("cookie_file") or ""),
+                "lesson_indices": [int(value) for value in (data.get("lesson_indices") or [])],
             }
             loaded.append((job["created_at"] or job["updated_at"], job_id, job))
         loaded.sort(key=lambda item: (item[0], item[1]))
@@ -173,29 +180,19 @@ class CourseJobManager:
 
     # ---- 提交与执行 ----
 
-    def submit_url(self, owner, url: str, cookies_bytes: bytes | None = None) -> dict:
-        from tools.icourse163_to_notes import extract_term_id
-        term_id = extract_term_id(url)
+    def _submit_job(self, owner: str, url: str, cookie_path: str, term_id: str,
+                    lesson_indices: list[int] | None = None) -> dict:
         job_id = uuid.uuid4().hex
         workdir = self.root / job_id
         workdir.mkdir(parents=True, exist_ok=True)
         output_dir = self.notes_dir / job_id
         output_dir.mkdir(parents=True, exist_ok=True)
-        cookie_path = ""
-        if cookies_bytes:
-            path = workdir / "cookies.txt"
-            path.write_bytes(cookies_bytes)
-            cookie_path = str(path)
-        elif self.cookie_file.is_file() and self.cookie_file.stat().st_size > 0:
-            cookie_path = str(self.cookie_file)
-        if not cookie_path:
-            shutil.rmtree(workdir, ignore_errors=True)
-            raise ValueError("请先扫码登录中国大学MOOC，或上传 cookies.txt")
+        indices = sorted({int(index) for index in (lesson_indices or []) if int(index) > 0})
         job = {
             "id": job_id,
             "owner": str(owner or ""),
             "url": str(url),
-            "term_id": term_id,
+            "term_id": str(term_id or ""),
             "status": "queued",
             "stage": "排队",
             "message": "已收到课程链接，等待解析…",
@@ -212,15 +209,38 @@ class CourseJobManager:
             "updated_at": _now(),
             "workdir": str(workdir),
             "output_dir": str(output_dir),
+            "cookie_file": str(cookie_path),
+            "lesson_indices": indices,
         }
         with self.lock:
             self.jobs[job_id] = job
             self.cancel_events[job_id] = threading.Event()
             self.pause_events[job_id] = threading.Event()
-        self.executor.submit(self._run, job_id, url, cookie_path)
+        self.executor.submit(self._run, job_id, url, cookie_path, indices)
         return self._public(job)
 
-    def _run(self, job_id: str, url: str, cookies_file: str) -> None:
+    def submit_url(self, owner, url: str, cookies_bytes: bytes | None = None) -> dict:
+        from tools.icourse163_to_notes import extract_term_id
+        term_id = extract_term_id(url)
+        job_id = uuid.uuid4().hex
+        cookie_path = ""
+        if cookies_bytes:
+            self.upload_dir.mkdir(parents=True, exist_ok=True)
+            path = self.upload_dir / f"{job_id}.txt"
+            path.write_bytes(cookies_bytes)
+            try:
+                path.chmod(0o600)
+            except OSError:
+                pass
+            cookie_path = str(path)
+        elif self.cookie_file.is_file() and self.cookie_file.stat().st_size > 0:
+            cookie_path = str(self.cookie_file)
+        if not cookie_path:
+            raise ValueError("请先扫码登录中国大学MOOC，或上传 cookies.txt")
+        return self._submit_job(str(owner or ""), str(url), cookie_path, term_id)
+
+    def _run(self, job_id: str, url: str, cookies_file: str,
+             lesson_indices: list[int] | None = None) -> None:
         with self.lock:
             job = self.jobs.get(job_id)
             if not job:
@@ -299,7 +319,8 @@ class CourseJobManager:
             result = icourse163_to_notes.process_course(
                 url, cookies_file, output_dir,
                 workdir=workdir, progress=progress, cancel_event=cancel_event,
-                pause_event=pause_event, on_plan=on_plan, on_lesson=on_lesson)
+                pause_event=pause_event, on_plan=on_plan, on_lesson=on_lesson,
+                lesson_indices=lesson_indices or None)
             with self.lock:
                 job = self.jobs.get(job_id)
                 if job:
@@ -389,6 +410,35 @@ class CourseJobManager:
                 return None
             return [self._public_lesson(item, include_notes=True)
                     for item in (job.get("lessons") or [])]
+
+    def retry_failed(self, job_id: str, owner=None) -> dict | None:
+        """只重跑失败的小节：复用原课程链接和原 Cookie，新建任务。"""
+        with self.lock:
+            job = self._find(job_id, owner)
+            if not job:
+                return None
+            url = str(job.get("url") or "")
+            if not url:
+                raise ValueError("这个任务没有课程链接，无法重试")
+            failed = sorted({
+                int(item.get("index") or 0)
+                for item in (job.get("lessons") or [])
+                if item.get("status") == "error" and int(item.get("index") or 0) > 0
+            })
+            if not failed:
+                raise ValueError("这个课程任务没有失败的小节需要重试")
+            cookie_path = str(job.get("cookie_file") or "")
+            owner_value = str(job.get("owner") or "")
+            term_id = str(job.get("term_id") or "")
+        if not cookie_path or not Path(cookie_path).is_file():
+            if self.cookie_file.is_file() and self.cookie_file.stat().st_size > 0:
+                cookie_path = str(self.cookie_file)
+            else:
+                raise ValueError("登录 Cookie 已失效，请重新扫码登录中国大学MOOC或重新提交课程")
+        if not term_id:
+            from tools.icourse163_to_notes import extract_term_id
+            term_id = extract_term_id(url)
+        return self._submit_job(owner_value, url, cookie_path, term_id, failed)
 
     def cancel(self, job_id: str, owner=None) -> dict | None:
         with self.lock:
