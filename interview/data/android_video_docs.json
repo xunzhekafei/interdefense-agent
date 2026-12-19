@@ -1,11 +1,10 @@
 [
   {
-    "question": "你了解 Kotlin Multiplatform（KMP）吗？它的本质是什么？一套代码可以运行在哪些平台上？",
+    "question": "Kotlin Multiplatform 被用来做跨平台开发，同一套代码可以运行在 Web、Android、iOS 甚至鸿蒙上。请解释一下 KMP 的基本概念，以及它在跨平台复用思路上和「每端各写一套」相比有什么差别？",
     "keywords": [
       "KMP",
       "Kotlin",
-      "跨平台",
-      "代码复用"
+      "跨平台复用"
     ],
     "role": "Android 工程师",
     "category": "跨平台开发",
@@ -19,15 +18,14 @@
     "section": "第1集 · 2026 现代 Android 开发完整课程｜Kotlin + Jetpack Compose p01 01-课程安排介绍"
   },
   {
-    "question": "假设一家公司已有 Android 团队，现在还要支持 iOS 和鸿蒙，从团队和成本角度看，为什么 KMP 会是一个值得认真考虑的方案？做出这个选择时要注意什么？",
+    "question": "有企业原本就有安卓开发人手，现在考虑引入 KMP，让一套代码复用到 iOS 和鸿蒙。请从企业成本和人力的角度分析，这个选择在什么情况下划算，又隐含哪些风险？",
     "keywords": [
       "KMP",
       "技术选型",
-      "成本",
-      "多端"
+      "企业视角"
     ],
     "role": "Android 工程师",
-    "category": "技术选型",
+    "category": "跨平台开发",
     "level": "",
     "difficulty": "进阶",
     "stage": "",
@@ -38,15 +36,14 @@
     "section": "第1集 · 2026 现代 Android 开发完整课程｜Kotlin + Jetpack Compose p01 01-课程安排介绍"
   },
   {
-    "question": "做原生与 Web 混合开发时，Web 端页面本身可能不是由你写的，那原生侧需要承担哪些职责？你会怎么划分原生代码和 Web 页面之间的能力边界？",
+    "question": "做鸿蒙与 Web 的混合开发时，负责鸿蒙侧的工程师即使不写 Web 端代码，也需要掌握哪些能力？请具体说说鸿蒙侧通过 SDK 对外提供能力是怎么回事。",
     "keywords": [
       "混合开发",
-      "SDK",
-      "原生能力",
-      "职责划分"
+      "鸿蒙",
+      "SDK"
     ],
     "role": "Android 工程师",
-    "category": "混合开发",
+    "category": "Android相关",
     "level": "",
     "difficulty": "进阶",
     "stage": "",
@@ -57,11 +54,119 @@
     "section": "第1集 · 2026 现代 Android 开发完整课程｜Kotlin + Jetpack Compose p01 01-课程安排介绍"
   },
   {
-    "question": "在 Kotlin 中写 while 循环时，如果循环条件一直为真，程序会发生什么？为了让循环能够正常结束，循环体内通常需要保证什么？在什么场景下反而会故意写一个不会退出的循环？",
+    "question": "有人认为应该先系统学完安卓基础和 Compose UI，具备独立写项目的能力之后，再去做已有项目的安卓版迁移。你怎么理解这个先后顺序的必要性？",
     "keywords": [
-      "while循环",
-      "退出条件",
-      "死循环"
+      "Compose",
+      "学习路径",
+      "项目迁移"
+    ],
+    "role": "Android 工程师",
+    "category": "Android相关",
+    "level": "",
+    "difficulty": "进阶",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-android",
+    "license": "用户提供的视频转写笔记",
+    "doc": "2026 现代 Android 开发完整课程｜Kotlin + Jetpack Compose p01 01-课程安排介绍_全部.md",
+    "section": "第1集 · 2026 现代 Android 开发完整课程｜Kotlin + Jetpack Compose p01 01-课程安排介绍"
+  },
+  {
+    "question": "团队实战中小组成员各负责一部分模块。有人说复习时可以先跳过自己负责的那块，重点去写别人做的模块。这种做法在学习效果上有什么道理，又可能带来什么问题？",
+    "keywords": [
+      "学习方法",
+      "代码复写",
+      "团队协作"
+    ],
+    "role": "Android 工程师",
+    "category": "其它",
+    "level": "",
+    "difficulty": "基础",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-android",
+    "license": "用户提供的视频转写笔记",
+    "doc": "2026 现代 Android 开发完整课程｜Kotlin + Jetpack Compose p01 01-课程安排介绍_全部.md",
+    "section": "第1集 · 2026 现代 Android 开发完整课程｜Kotlin + Jetpack Compose p01 01-课程安排介绍"
+  },
+  {
+    "question": "如果让你把参与过的项目整理进简历，你会怎么挑出值得写的模块和技术点，避免把简历写成流水账？",
+    "keywords": [
+      "简历",
+      "项目描述",
+      "技术提炼"
+    ],
+    "role": "Android 工程师",
+    "category": "其它",
+    "level": "",
+    "difficulty": "基础",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-android",
+    "license": "用户提供的视频转写笔记",
+    "doc": "2026 现代 Android 开发完整课程｜Kotlin + Jetpack Compose p01 01-课程安排介绍_全部.md",
+    "section": "第1集 · 2026 现代 Android 开发完整课程｜Kotlin + Jetpack Compose p01 01-课程安排介绍"
+  },
+  {
+    "question": "就业阶段一边白天集中安排面试，一边利用晚上补 Flutter。从求职节奏看，这样安排的意义是什么？如果面试和技能补强冲突，你会怎么取舍？",
+    "keywords": [
+      "求职节奏",
+      "Flutter",
+      "时间管理"
+    ],
+    "role": "Android 工程师",
+    "category": "其它",
+    "level": "",
+    "difficulty": "进阶",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-android",
+    "license": "用户提供的视频转写笔记",
+    "doc": "2026 现代 Android 开发完整课程｜Kotlin + Jetpack Compose p01 01-课程安排介绍_全部.md",
+    "section": "第1集 · 2026 现代 Android 开发完整课程｜Kotlin + Jetpack Compose p01 01-课程安排介绍"
+  },
+  {
+    "question": "在做项目的安卓版迁移时，通常先搭出整体架子，再完成一两个核心功能模块。为什么不一开始就把所有功能模块都铺开写？",
+    "keywords": [
+      "项目架构",
+      "模块划分",
+      "迭代"
+    ],
+    "role": "Android 工程师",
+    "category": "Android相关",
+    "level": "",
+    "difficulty": "进阶",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-android",
+    "license": "用户提供的视频转写笔记",
+    "doc": "2026 现代 Android 开发完整课程｜Kotlin + Jetpack Compose p01 01-课程安排介绍_全部.md",
+    "section": "第1集 · 2026 现代 Android 开发完整课程｜Kotlin + Jetpack Compose p01 01-课程安排介绍"
+  },
+  {
+    "question": "面对企业提出的安卓原生、KMP 跨平台、鸿蒙原生、Flutter 等多种技术需求，一个准备求职的开发者应该如何排定学习优先级？请结合自身情况说说判断依据。",
+    "keywords": [
+      "技术规划",
+      "多端开发",
+      "优先级"
+    ],
+    "role": "Android 工程师",
+    "category": "其它",
+    "level": "",
+    "difficulty": "深入",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-android",
+    "license": "用户提供的视频转写笔记",
+    "doc": "2026 现代 Android 开发完整课程｜Kotlin + Jetpack Compose p01 01-课程安排介绍_全部.md",
+    "section": "第1集 · 2026 现代 Android 开发完整课程｜Kotlin + Jetpack Compose p01 01-课程安排介绍"
+  },
+  {
+    "question": "Kotlin 里经常能看到 A.B().C().D() 这种连续点下去的写法。请说说链式调用成立的前提是什么？如果中间某一步不返回对象，链还能继续吗？",
+    "keywords": [
+      "链式调用",
+      "返回值",
+      "对象"
     ],
     "role": "Android 工程师",
     "category": "Kotlin相关",
@@ -72,15 +177,14 @@
     "source": "doc:video-courses-android",
     "license": "用户提供的视频转写笔记",
     "doc": "2026 现代 Android 开发完整课程｜Kotlin + Jetpack Compose p01 01-课程安排介绍_全部.md",
-    "section": "第19集 · 2026 现代 Android 开发完整课程｜Kotlin + Jetpack Compose p19 17-kotlin-流程控制-下"
+    "section": "第25集 · 2026 现代 Android 开发完整课程｜Kotlin + Jetpack Compose p25 06-kotlin-链式调用"
   },
   {
-    "question": "Kotlin 的 for 循环中，如果想从 1 遍历到 20 并每次跳过两个数，或者从 20 倒序递减到 1，分别应该怎么写？step 和 downTo 各自起什么作用？",
+    "question": "对集合先过滤、再排序、最后取第一个元素，这种多步操作为什么在 Kotlin 中可以一路点下去？每一步调用之后的返回值大致是什么？",
     "keywords": [
-      "for循环",
-      "step",
-      "downTo",
-      "范围遍历"
+      "链式调用",
+      "集合操作",
+      "返回值"
     ],
     "role": "Android 工程师",
     "category": "Kotlin相关",
@@ -91,33 +195,15 @@
     "source": "doc:video-courses-android",
     "license": "用户提供的视频转写笔记",
     "doc": "2026 现代 Android 开发完整课程｜Kotlin + Jetpack Compose p01 01-课程安排介绍_全部.md",
-    "section": "第19集 · 2026 现代 Android 开发完整课程｜Kotlin + Jetpack Compose p19 17-kotlin-流程控制-下"
+    "section": "第25集 · 2026 现代 Android 开发完整课程｜Kotlin + Jetpack Compose p25 06-kotlin-链式调用"
   },
   {
-    "question": "在 Kotlin 中用 for 遍历一个 List 时，如果既需要当前元素又需要它的下标，你会怎么写？withIndex() 在循环中解构出来的两个值分别代表什么？",
+    "question": "现在要在一个题目集合里筛选出难度大于等于 3 的条目，按浏览量从高到低排序，再取第一条并读取它的某个字段。请描述你会怎样组织这段链式调用，并说明每一步在做什么。",
     "keywords": [
-      "withIndex",
-      "解构",
-      "集合遍历"
-    ],
-    "role": "Android 工程师",
-    "category": "Kotlin相关",
-    "level": "",
-    "difficulty": "基础",
-    "stage": "",
-    "lang": "zh",
-    "source": "doc:video-courses-android",
-    "license": "用户提供的视频转写笔记",
-    "doc": "2026 现代 Android 开发完整课程｜Kotlin + Jetpack Compose p01 01-课程安排介绍_全部.md",
-    "section": "第19集 · 2026 现代 Android 开发完整课程｜Kotlin + Jetpack Compose p19 17-kotlin-流程控制-下"
-  },
-  {
-    "question": "相比 Java 传统的循环写法，Kotlin 的 for 循环在遍历数值范围和集合时提供了哪些常见形式？请结合范围、步长、降序和带索引这几个点，说说你实际开发中会怎么选。",
-    "keywords": [
-      "for循环",
-      "范围",
-      "遍历集合",
-      "使用场景"
+      "链式调用",
+      "过滤",
+      "排序",
+      "取值"
     ],
     "role": "Android 工程师",
     "category": "Kotlin相关",
@@ -128,14 +214,68 @@
     "source": "doc:video-courses-android",
     "license": "用户提供的视频转写笔记",
     "doc": "2026 现代 Android 开发完整课程｜Kotlin + Jetpack Compose p01 01-课程安排介绍_全部.md",
-    "section": "第19集 · 2026 现代 Android 开发完整课程｜Kotlin + Jetpack Compose p19 17-kotlin-流程控制-下"
+    "section": "第25集 · 2026 现代 Android 开发完整课程｜Kotlin + Jetpack Compose p25 06-kotlin-链式调用"
   },
   {
-    "question": "在 Kotlin 中，如果一个变量或属性可能为空，需要用哪个操作符来标记它的类型？这样标记后对后续访问有什么约束？",
+    "question": "在链式调用里用 firstOrNull 取第一个元素后，为什么后面接字段访问时推荐用 ?. 而不是直接点？如果不加安全调用，可能遇到什么问题？",
     "keywords": [
-      "Kotlin",
+      "firstOrNull",
       "空安全",
-      "可空类型"
+      "安全调用"
+    ],
+    "role": "Android 工程师",
+    "category": "Kotlin相关",
+    "level": "",
+    "difficulty": "进阶",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-android",
+    "license": "用户提供的视频转写笔记",
+    "doc": "2026 现代 Android 开发完整课程｜Kotlin + Jetpack Compose p01 01-课程安排介绍_全部.md",
+    "section": "第25集 · 2026 现代 Android 开发完整课程｜Kotlin + Jetpack Compose p25 06-kotlin-链式调用"
+  },
+  {
+    "question": "在一条集合链式调用里，前几步的结果还是列表，到了 firstOrNull 之后却变成可能为空的单个元素。请解释这个类型变化会怎样影响后面还能调用哪些操作。",
+    "keywords": [
+      "类型变化",
+      "firstOrNull",
+      "链式调用"
+    ],
+    "role": "Android 工程师",
+    "category": "Kotlin相关",
+    "level": "",
+    "difficulty": "进阶",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-android",
+    "license": "用户提供的视频转写笔记",
+    "doc": "2026 现代 Android 开发完整课程｜Kotlin + Jetpack Compose p01 01-课程安排介绍_全部.md",
+    "section": "第25集 · 2026 现代 Android 开发完整课程｜Kotlin + Jetpack Compose p25 06-kotlin-链式调用"
+  },
+  {
+    "question": "有人把过滤、排序、取第一条、读取字段写成一条很长的链式调用，运行结果不符合预期。你会怎样一步步定位问题出在哪一环？",
+    "keywords": [
+      "链式调用",
+      "调试",
+      "中间结果"
+    ],
+    "role": "Android 工程师",
+    "category": "Kotlin相关",
+    "level": "",
+    "difficulty": "进阶",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-android",
+    "license": "用户提供的视频转写笔记",
+    "doc": "2026 现代 Android 开发完整课程｜Kotlin + Jetpack Compose p01 01-课程安排介绍_全部.md",
+    "section": "第25集 · 2026 现代 Android 开发完整课程｜Kotlin + Jetpack Compose p25 06-kotlin-链式调用"
+  },
+  {
+    "question": "Kotlin 中链式调用在什么场景下特别合适？请举一个需要多步集合操作才能得到结果的例子，并说明为什么用链式写更自然。",
+    "keywords": [
+      "链式调用",
+      "集合操作",
+      "场景"
     ],
     "role": "Android 工程师",
     "category": "Kotlin相关",
@@ -146,223 +286,143 @@
     "source": "doc:video-courses-android",
     "license": "用户提供的视频转写笔记",
     "doc": "2026 现代 Android 开发完整课程｜Kotlin + Jetpack Compose p01 01-课程安排介绍_全部.md",
-    "section": "第36集 · 2026 现代 Android 开发完整课程｜Kotlin + Jetpack Compose p36 17-kotlin-空安全处理"
+    "section": "第25集 · 2026 现代 Android 开发完整课程｜Kotlin + Jetpack Compose p25 06-kotlin-链式调用"
   },
   {
-    "question": "对可能为空的对象使用 ?. 进行安全调用时，如果对象为 null 会发生什么？如果对象有值又会怎样？",
+    "question": "阅读一段较长的链式调用时，你会从哪些方面判断它是否成立、是否安全？请结合返回值、空值和操作顺序谈谈。",
     "keywords": [
-      "安全调用",
+      "链式调用",
+      "返回值",
       "空安全",
-      "Kotlin"
+      "操作顺序"
     ],
     "role": "Android 工程师",
     "category": "Kotlin相关",
     "level": "",
-    "difficulty": "基础",
+    "difficulty": "深入",
     "stage": "",
     "lang": "zh",
     "source": "doc:video-courses-android",
     "license": "用户提供的视频转写笔记",
     "doc": "2026 现代 Android 开发完整课程｜Kotlin + Jetpack Compose p01 01-课程安排介绍_全部.md",
-    "section": "第36集 · 2026 现代 Android 开发完整课程｜Kotlin + Jetpack Compose p36 17-kotlin-空安全处理"
+    "section": "第25集 · 2026 现代 Android 开发完整课程｜Kotlin + Jetpack Compose p25 06-kotlin-链式调用"
   },
   {
-    "question": "Kotlin 中的 ?: 操作符如何工作？左侧表达式有值和没有值时分别会得到什么结果？",
+    "question": "网络请求、数据库读写、文件操作这类耗时任务，为什么不能直接放在 UI 线程里执行？协程在处理这类任务时扮演什么角色？",
     "keywords": [
-      "默认值",
-      "空值处理",
-      "Kotlin"
-    ],
-    "role": "Android 工程师",
-    "category": "Kotlin相关",
-    "level": "",
-    "difficulty": "基础",
-    "stage": "",
-    "lang": "zh",
-    "source": "doc:video-courses-android",
-    "license": "用户提供的视频转写笔记",
-    "doc": "2026 现代 Android 开发完整课程｜Kotlin + Jetpack Compose p01 01-课程安排介绍_全部.md",
-    "section": "第36集 · 2026 现代 Android 开发完整课程｜Kotlin + Jetpack Compose p36 17-kotlin-空安全处理"
-  },
-  {
-    "question": "为什么通常不推荐使用 !! 非空断言？当它作用的值为 null 时可能导致什么后果？",
-    "keywords": [
-      "非空断言",
-      "崩溃",
-      "Kotlin"
-    ],
-    "role": "Android 工程师",
-    "category": "Kotlin相关",
-    "level": "",
-    "difficulty": "进阶",
-    "stage": "",
-    "lang": "zh",
-    "source": "doc:video-courses-android",
-    "license": "用户提供的视频转写笔记",
-    "doc": "2026 现代 Android 开发完整课程｜Kotlin + Jetpack Compose p01 01-课程安排介绍_全部.md",
-    "section": "第36集 · 2026 现代 Android 开发完整课程｜Kotlin + Jetpack Compose p36 17-kotlin-空安全处理"
-  },
-  {
-    "question": "在 Jetpack Compose 中，给同一个组件同时设置 padding 和 background 时，把 padding 写在 background 前面和后面，视觉上的效果有什么不同？如果你希望组件既有外边距又有内边距，基于这个特性应该怎么写？",
-    "keywords": [
-      "Jetpack Compose",
-      "Modifier顺序",
-      "padding",
-      "background"
-    ],
-    "role": "Android 工程师",
-    "category": "Android相关",
-    "level": "",
-    "difficulty": "进阶",
-    "stage": "",
-    "lang": "zh",
-    "source": "doc:video-courses-android",
-    "license": "用户提供的视频转写笔记",
-    "doc": "2026 现代 Android 开发完整课程｜Kotlin + Jetpack Compose p01 01-课程安排介绍_全部.md",
-    "section": "第54集 · 2026 现代 Android 开发完整课程｜Kotlin + Jetpack Compose p54 17-modifier常用属性速查表"
-  },
-  {
-    "question": "你用 Jetpack Compose 给一个组件设置了背景色、边框和圆角，期望背景和边框都被裁成圆角，但运行后圆角裁剪似乎没有生效。从 Modifier 的写法上看，问题可能出在哪里？应该怎样调整顺序？",
-    "keywords": [
-      "Modifier顺序",
-      "clip",
-      "border",
-      "圆角裁剪"
-    ],
-    "role": "Android 工程师",
-    "category": "Android相关",
-    "level": "",
-    "difficulty": "进阶",
-    "stage": "",
-    "lang": "zh",
-    "source": "doc:video-courses-android",
-    "license": "用户提供的视频转写笔记",
-    "doc": "2026 现代 Android 开发完整课程｜Kotlin + Jetpack Compose p01 01-课程安排介绍_全部.md",
-    "section": "第54集 · 2026 现代 Android 开发完整课程｜Kotlin + Jetpack Compose p54 17-modifier常用属性速查表"
-  },
-  {
-    "question": "在 Jetpack Compose 的 Column 中，给某个子组件加上 weight(1f) 之后会发生什么？请结合一个具体场景说明它的效果。",
-    "keywords": [
-      "Jetpack Compose",
-      "weight",
-      "Column",
-      "布局"
-    ],
-    "role": "Android 工程师",
-    "category": "Android相关",
-    "level": "",
-    "difficulty": "基础",
-    "stage": "",
-    "lang": "zh",
-    "source": "doc:video-courses-android",
-    "license": "用户提供的视频转写笔记",
-    "doc": "2026 现代 Android 开发完整课程｜Kotlin + Jetpack Compose p01 01-课程安排介绍_全部.md",
-    "section": "第54集 · 2026 现代 Android 开发完整课程｜Kotlin + Jetpack Compose p54 17-modifier常用属性速查表"
-  },
-  {
-    "question": "在 Jetpack Compose 中，如果给组件只指定了宽度并设置了 aspectRatio，它的高度是如何确定的？这个属性适合解决什么样的问题？",
-    "keywords": [
-      "Jetpack Compose",
-      "aspectRatio",
-      "尺寸",
-      "Modifier"
-    ],
-    "role": "Android 工程师",
-    "category": "Android相关",
-    "level": "",
-    "difficulty": "基础",
-    "stage": "",
-    "lang": "zh",
-    "source": "doc:video-courses-android",
-    "license": "用户提供的视频转写笔记",
-    "doc": "2026 现代 Android 开发完整课程｜Kotlin + Jetpack Compose p01 01-课程安排介绍_全部.md",
-    "section": "第54集 · 2026 现代 Android 开发完整课程｜Kotlin + Jetpack Compose p54 17-modifier常用属性速查表"
-  },
-  {
-    "question": "当你为一个页面注册了各类监听器后，为了避免内存泄漏，注册和清理应该遵循什么原则？清理操作最好放在生命周期的哪个时机，为什么？",
-    "keywords": [
-      "内存泄漏",
-      "监听器注销",
-      "生命周期",
-      "组件销毁"
-    ],
-    "role": "Android 工程师",
-    "category": "Android相关",
-    "level": "",
-    "difficulty": "基础",
-    "stage": "",
-    "lang": "zh",
-    "source": "doc:video-courses-android",
-    "license": "用户提供的视频转写笔记",
-    "doc": "2026 现代 Android 开发完整课程｜Kotlin + Jetpack Compose p01 01-课程安排介绍_全部.md",
-    "section": "第72集 · 2026 现代 Android 开发完整课程｜Kotlin + Jetpack Compose p72 18-面试梳理-内存泄露"
-  },
-  {
-    "question": "定时器或延时任务如果有遗漏，会给组件带来哪些问题？为什么建议用成员变量保存这个句柄，并在什么时候成对地清除它？",
-    "keywords": [
-      "定时器",
-      "句柄",
-      "内存泄漏",
-      "生命周期配对"
-    ],
-    "role": "Android 工程师",
-    "category": "Android相关",
-    "level": "",
-    "difficulty": "进阶",
-    "stage": "",
-    "lang": "zh",
-    "source": "doc:video-courses-android",
-    "license": "用户提供的视频转写笔记",
-    "doc": "2026 现代 Android 开发完整课程｜Kotlin + Jetpack Compose p01 01-课程安排介绍_全部.md",
-    "section": "第72集 · 2026 现代 Android 开发完整课程｜Kotlin + Jetpack Compose p72 18-面试梳理-内存泄露"
-  },
-  {
-    "question": "异步回调里使用 this 引用页面对象，为什么会造成内存泄漏？在不改动回调业务逻辑的前提下，有哪几种解除这种长期强引用的做法？",
-    "keywords": [
-      "回调",
-      "this引用",
-      "强引用",
-      "内存泄漏"
-    ],
-    "role": "Android 工程师",
-    "category": "Android相关",
-    "level": "",
-    "difficulty": "进阶",
-    "stage": "",
-    "lang": "zh",
-    "source": "doc:video-courses-android",
-    "license": "用户提供的视频转写笔记",
-    "doc": "2026 现代 Android 开发完整课程｜Kotlin + Jetpack Compose p01 01-课程安排介绍_全部.md",
-    "section": "第72集 · 2026 现代 Android 开发完整课程｜Kotlin + Jetpack Compose p72 18-面试梳理-内存泄露"
-  },
-  {
-    "question": "如果用全局或静态容器保存了某个页面对象的引用，那么在页面退出时应该做什么？不做会留下什么后果？",
-    "keywords": [
-      "静态容器",
-      "页面引用",
-      "内存泄漏",
-      "退出清理"
-    ],
-    "role": "Android 工程师",
-    "category": "Android相关",
-    "level": "",
-    "difficulty": "基础",
-    "stage": "",
-    "lang": "zh",
-    "source": "doc:video-courses-android",
-    "license": "用户提供的视频转写笔记",
-    "doc": "2026 现代 Android 开发完整课程｜Kotlin + Jetpack Compose p01 01-课程安排介绍_全部.md",
-    "section": "第72集 · 2026 现代 Android 开发完整课程｜Kotlin + Jetpack Compose p72 18-面试梳理-内存泄露"
-  },
-  {
-    "question": "在 Jetpack Compose 里，如果要在页面进入时自动加载数据，以及用户点击按钮后才发起网络请求，这两种场景分别该用 LaunchedEffect 还是 rememberCoroutineScope？请说明选择依据，并解释 LaunchedEffect 的 key 参数在分类、排序切换导致数据需要重新加载时会起什么作用。",
-    "keywords": [
-      "Jetpack Compose",
-      "副作用",
-      "LaunchedEffect",
+      "UI线程",
+      "耗时操作",
       "协程"
     ],
     "role": "Android 工程师",
+    "category": "Kotlin协程",
+    "level": "",
+    "difficulty": "基础",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-android",
+    "license": "用户提供的视频转写笔记",
+    "doc": "2026 现代 Android 开发完整课程｜Kotlin + Jetpack Compose p01 01-课程安排介绍_全部.md",
+    "section": "第46集 · 2026 现代 Android 开发完整课程｜Kotlin + Jetpack Compose p46 09-kotlin-协程的并发执行"
+  },
+  {
+    "question": "launch 和 async 都用来启动协程，两者在“是否关心返回值”上有什么区别？什么情况下你会选择 async，并用 await 取回结果？",
+    "keywords": [
+      "launch",
+      "async",
+      "await"
+    ],
+    "role": "Android 工程师",
+    "category": "Kotlin协程",
+    "level": "",
+    "difficulty": "基础",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-android",
+    "license": "用户提供的视频转写笔记",
+    "doc": "2026 现代 Android 开发完整课程｜Kotlin + Jetpack Compose p01 01-课程安排介绍_全部.md",
+    "section": "第46集 · 2026 现代 Android 开发完整课程｜Kotlin + Jetpack Compose p46 09-kotlin-协程的并发执行"
+  },
+  {
+    "question": "在协程作用域里调用一个 suspend 函数，代码看起来停在调用处等结果，为什么主线程不会卡死？请说清“挂起”和“阻塞线程”的区别。",
+    "keywords": [
+      "suspend",
+      "挂起",
+      "阻塞"
+    ],
+    "role": "Android 工程师",
+    "category": "Kotlin协程",
+    "level": "",
+    "difficulty": "进阶",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-android",
+    "license": "用户提供的视频转写笔记",
+    "doc": "2026 现代 Android 开发完整课程｜Kotlin + Jetpack Compose p01 01-课程安排介绍_全部.md",
+    "section": "第46集 · 2026 现代 Android 开发完整课程｜Kotlin + Jetpack Compose p46 09-kotlin-协程的并发执行"
+  },
+  {
+    "question": "把多个协程放进 coroutineScope 里，它们是按顺序一个个跑，还是并行推进？coroutineScope 花括号后面的代码在什么条件下才会执行？",
+    "keywords": [
+      "coroutineScope",
+      "并发",
+      "汇合"
+    ],
+    "role": "Android 工程师",
+    "category": "Kotlin协程",
+    "level": "",
+    "difficulty": "进阶",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-android",
+    "license": "用户提供的视频转写笔记",
+    "doc": "2026 现代 Android 开发完整课程｜Kotlin + Jetpack Compose p01 01-课程安排介绍_全部.md",
+    "section": "第46集 · 2026 现代 Android 开发完整课程｜Kotlin + Jetpack Compose p46 09-kotlin-协程的并发执行"
+  },
+  {
+    "question": "页面需要同时请求三个接口，等全部拿到结果后再统一更新界面。用 coroutineScope 组织这段逻辑时，为什么说它的效果类似 Promise.all？",
+    "keywords": [
+      "coroutineScope",
+      "Promise.all",
+      "并发请求"
+    ],
+    "role": "Android 工程师",
+    "category": "Kotlin协程",
+    "level": "",
+    "difficulty": "进阶",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-android",
+    "license": "用户提供的视频转写笔记",
+    "doc": "2026 现代 Android 开发完整课程｜Kotlin + Jetpack Compose p01 01-课程安排介绍_全部.md",
+    "section": "第46集 · 2026 现代 Android 开发完整课程｜Kotlin + Jetpack Compose p46 09-kotlin-协程的并发执行"
+  },
+  {
+    "question": "同一个 suspend 函数里，前两个任务不需要返回值、第三个任务需要返回结果，你会分别用什么方式启动它们？为什么这样选？",
+    "keywords": [
+      "launch",
+      "async",
+      "返回值"
+    ],
+    "role": "Android 工程师",
+    "category": "Kotlin协程",
+    "level": "",
+    "difficulty": "进阶",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-android",
+    "license": "用户提供的视频转写笔记",
+    "doc": "2026 现代 Android 开发完整课程｜Kotlin + Jetpack Compose p01 01-课程安排介绍_全部.md",
+    "section": "第46集 · 2026 现代 Android 开发完整课程｜Kotlin + Jetpack Compose p46 09-kotlin-协程的并发执行"
+  },
+  {
+    "question": "有同学在 Activity 里直接用 lifecycleScope 写业务请求，实际开发中为什么更倾向把这类逻辑放到 ViewModel 的 viewModelScope 里？",
+    "keywords": [
+      "lifecycleScope",
+      "viewModelScope",
+      "作用域"
+    ],
+    "role": "Android 工程师",
     "category": "Android相关",
     "level": "",
     "difficulty": "进阶",
@@ -371,6 +431,297 @@
     "source": "doc:video-courses-android",
     "license": "用户提供的视频转写笔记",
     "doc": "2026 现代 Android 开发完整课程｜Kotlin + Jetpack Compose p01 01-课程安排介绍_全部.md",
-    "section": "第92集 · 2026 现代 Android 开发完整课程｜Kotlin + Jetpack Compose p92 01-昨日内容复习6"
+    "section": "第46集 · 2026 现代 Android 开发完整课程｜Kotlin + Jetpack Compose p46 09-kotlin-协程的并发执行"
+  },
+  {
+    "question": "三个并发任务内部的耗时各不相同，打印结果的先后顺序由什么决定？能否根据这个顺序判断它们是顺序执行还是并发执行？",
+    "keywords": [
+      "并发",
+      "执行顺序",
+      "耗时任务"
+    ],
+    "role": "Android 工程师",
+    "category": "Kotlin协程",
+    "level": "",
+    "difficulty": "进阶",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-android",
+    "license": "用户提供的视频转写笔记",
+    "doc": "2026 现代 Android 开发完整课程｜Kotlin + Jetpack Compose p01 01-课程安排介绍_全部.md",
+    "section": "第46集 · 2026 现代 Android 开发完整课程｜Kotlin + Jetpack Compose p46 09-kotlin-协程的并发执行"
+  },
+  {
+    "question": "商城首页需要同时拉取多块数据，为什么用挂起函数发起请求时页面渲染不受影响，而“数据返回后再更新 UI”是安全的时机？",
+    "keywords": [
+      "挂起函数",
+      "UI渲染",
+      "数据更新"
+    ],
+    "role": "Android 工程师",
+    "category": "Android相关",
+    "level": "",
+    "difficulty": "进阶",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-android",
+    "license": "用户提供的视频转写笔记",
+    "doc": "2026 现代 Android 开发完整课程｜Kotlin + Jetpack Compose p01 01-课程安排介绍_全部.md",
+    "section": "第46集 · 2026 现代 Android 开发完整课程｜Kotlin + Jetpack Compose p46 09-kotlin-协程的并发执行"
+  },
+  {
+    "question": "同样是请求三个接口，写成依次 await 的形式，和用 coroutineScope 包住多个并发任务相比，总耗时会有什么差别？原因是什么？",
+    "keywords": [
+      "串行",
+      "并发",
+      "耗时对比"
+    ],
+    "role": "Android 工程师",
+    "category": "Kotlin协程",
+    "level": "",
+    "difficulty": "进阶",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-android",
+    "license": "用户提供的视频转写笔记",
+    "doc": "2026 现代 Android 开发完整课程｜Kotlin + Jetpack Compose p01 01-课程安排介绍_全部.md",
+    "section": "第46集 · 2026 现代 Android 开发完整课程｜Kotlin + Jetpack Compose p46 09-kotlin-协程的并发执行"
+  },
+  {
+    "question": "在 Jetpack Compose 中，什么是状态提升？为什么说把状态从子组件移到父组件后，父子组件可以共享同一份状态？",
+    "keywords": [
+      "状态提升",
+      "Compose",
+      "父子组件"
+    ],
+    "role": "Android 工程师",
+    "category": "Jetpack Compose",
+    "level": "",
+    "difficulty": "基础",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-android",
+    "license": "用户提供的视频转写笔记",
+    "doc": "2026 现代 Android 开发完整课程｜Kotlin + Jetpack Compose p01 01-课程安排介绍_全部.md",
+    "section": "第70集 · 2026 现代 Android 开发完整课程｜Kotlin + Jetpack Compose p70 16-父子组件状态提升"
+  },
+  {
+    "question": "什么情况下需要做状态提升？请结合父组件和子组件共用状态、以及某个状态会被父组件和多个子组件使用这两类场景说明。",
+    "keywords": [
+      "状态提升",
+      "使用场景",
+      "共享状态"
+    ],
+    "role": "Android 工程师",
+    "category": "Jetpack Compose",
+    "level": "",
+    "difficulty": "基础",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-android",
+    "license": "用户提供的视频转写笔记",
+    "doc": "2026 现代 Android 开发完整课程｜Kotlin + Jetpack Compose p01 01-课程安排介绍_全部.md",
+    "section": "第70集 · 2026 现代 Android 开发完整课程｜Kotlin + Jetpack Compose p70 16-父子组件状态提升"
+  },
+  {
+    "question": "如果父组件要保存一个会驱动界面更新的共享状态，并让子组件也能读到它，在 Compose 中应该怎样声明和使用这个状态？为什么不能用普通变量？",
+    "keywords": [
+      "remember",
+      "mutableStateOf",
+      "状态变量"
+    ],
+    "role": "Android 工程师",
+    "category": "Jetpack Compose",
+    "level": "",
+    "difficulty": "基础",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-android",
+    "license": "用户提供的视频转写笔记",
+    "doc": "2026 现代 Android 开发完整课程｜Kotlin + Jetpack Compose p01 01-课程安排介绍_全部.md",
+    "section": "第70集 · 2026 现代 Android 开发完整课程｜Kotlin + Jetpack Compose p70 16-父子组件状态提升"
+  },
+  {
+    "question": "TextField 的 value 和 onValueChange 分别承担什么职责？在状态提升的父子组件示例里，子组件应当如何使用这两个参数？",
+    "keywords": [
+      "TextField",
+      "value",
+      "onValueChange"
+    ],
+    "role": "Android 工程师",
+    "category": "Jetpack Compose",
+    "level": "",
+    "difficulty": "基础",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-android",
+    "license": "用户提供的视频转写笔记",
+    "doc": "2026 现代 Android 开发完整课程｜Kotlin + Jetpack Compose p01 01-课程安排介绍_全部.md",
+    "section": "第70集 · 2026 现代 Android 开发完整课程｜Kotlin + Jetpack Compose p70 16-父子组件状态提升"
+  },
+  {
+    "question": "子组件需要修改父组件持有的状态时，为什么不让子组件直接改，而要提供一个事件回调？这个回调由谁实现、由谁触发，父组件又该如何拿到新值并更新状态？",
+    "keywords": [
+      "事件回调",
+      "状态修改",
+      "职责划分"
+    ],
+    "role": "Android 工程师",
+    "category": "Jetpack Compose",
+    "level": "",
+    "difficulty": "进阶",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-android",
+    "license": "用户提供的视频转写笔记",
+    "doc": "2026 现代 Android 开发完整课程｜Kotlin + Jetpack Compose p01 01-课程安排介绍_全部.md",
+    "section": "第70集 · 2026 现代 Android 开发完整课程｜Kotlin + Jetpack Compose p70 16-父子组件状态提升"
+  },
+  {
+    "question": "状态提升后，如果子组件只需要展示父组件传来的值，和它还需要请求修改该值时，子组件的参数设计有什么不同？请分别说明两种情况下的参数形式。",
+    "keywords": [
+      "子组件参数",
+      "只读状态",
+      "回调参数"
+    ],
+    "role": "Android 工程师",
+    "category": "Jetpack Compose",
+    "level": "",
+    "difficulty": "进阶",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-android",
+    "license": "用户提供的视频转写笔记",
+    "doc": "2026 现代 Android 开发完整课程｜Kotlin + Jetpack Compose p01 01-课程安排介绍_全部.md",
+    "section": "第70集 · 2026 现代 Android 开发完整课程｜Kotlin + Jetpack Compose p70 16-父子组件状态提升"
+  },
+  {
+    "question": "状态提升和单向数据流是什么关系？你如何理解“数据在哪里，修改数据的方法就在哪里”这句话？它对状态的可预测性有什么帮助？",
+    "keywords": [
+      "单向数据流",
+      "可预测性",
+      "状态管理"
+    ],
+    "role": "Android 工程师",
+    "category": "Jetpack Compose",
+    "level": "",
+    "difficulty": "进阶",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-android",
+    "license": "用户提供的视频转写笔记",
+    "doc": "2026 现代 Android 开发完整课程｜Kotlin + Jetpack Compose p01 01-课程安排介绍_全部.md",
+    "section": "第70集 · 2026 现代 Android 开发完整课程｜Kotlin + Jetpack Compose p70 16-父子组件状态提升"
+  },
+  {
+    "question": "在登录页面中，用户名和密码输入框如何借助状态提升来组织状态？登录页拿到这些输入值后可以继续做什么？",
+    "keywords": [
+      "登录页",
+      "状态提升",
+      "表单输入"
+    ],
+    "role": "Android 工程师",
+    "category": "Jetpack Compose",
+    "level": "",
+    "difficulty": "进阶",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-android",
+    "license": "用户提供的视频转写笔记",
+    "doc": "2026 现代 Android 开发完整课程｜Kotlin + Jetpack Compose p01 01-课程安排介绍_全部.md",
+    "section": "第70集 · 2026 现代 Android 开发完整课程｜Kotlin + Jetpack Compose p70 16-父子组件状态提升"
+  },
+  {
+    "question": "如果把父子组件共享的状态定义在子组件内部，父组件想要同步显示输入内容时会出现什么设计问题？为什么这类共享状态更适合提升到共同的父组件？",
+    "keywords": [
+      "状态归属",
+      "共享状态",
+      "组件设计"
+    ],
+    "role": "Android 工程师",
+    "category": "Jetpack Compose",
+    "level": "",
+    "difficulty": "深入",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-android",
+    "license": "用户提供的视频转写笔记",
+    "doc": "2026 现代 Android 开发完整课程｜Kotlin + Jetpack Compose p01 01-课程安排介绍_全部.md",
+    "section": "第70集 · 2026 现代 Android 开发完整课程｜Kotlin + Jetpack Compose p70 16-父子组件状态提升"
+  },
+  {
+    "question": "你写了一个父子组件示例：子组件里有输入框，父组件里有 Text 展示输入内容，但输入时父组件的文本不更新。你会从哪些环节排查？",
+    "keywords": [
+      "问题排查",
+      "状态同步",
+      "回调"
+    ],
+    "role": "Android 工程师",
+    "category": "Jetpack Compose",
+    "level": "",
+    "difficulty": "进阶",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-android",
+    "license": "用户提供的视频转写笔记",
+    "doc": "2026 现代 Android 开发完整课程｜Kotlin + Jetpack Compose p01 01-课程安排介绍_全部.md",
+    "section": "第70集 · 2026 现代 Android 开发完整课程｜Kotlin + Jetpack Compose p70 16-父子组件状态提升"
+  },
+  {
+    "question": "在一个二级页面里，需要实现“点击 Tab 切换、同时内容区域可左右滑动切换”的效果。你会如何快速实现？这类现成组件在什么情况下会不够用，需要你额外处理什么？",
+    "keywords": [
+      "Compose",
+      "Tab切换",
+      "SecondaryScrollableTabRow",
+      "自定义"
+    ],
+    "role": "Android 工程师",
+    "category": "Android相关",
+    "level": "",
+    "difficulty": "基础",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-android",
+    "license": "用户提供的视频转写笔记",
+    "doc": "2026 现代 Android 开发完整课程｜Kotlin + Jetpack Compose p01 01-课程安排介绍_全部.md",
+    "section": "第93集 · 2026 现代 Android 开发完整课程｜Kotlin + Jetpack Compose p93 02-二级Tab-基本使用"
+  },
+  {
+    "question": "使用 Compose 的滚动式二级 Tab 组件时，控制当前选中项和每个 Tab 左右边距的两个参数分别是什么，各自起什么作用？如果 Tab 项来自一份数据列表，你会如何把它们渲染成 Tab？",
+    "keywords": [
+      "Compose",
+      "selectedTabIndex",
+      "edgePadding",
+      "数据驱动UI"
+    ],
+    "role": "Android 工程师",
+    "category": "Android相关",
+    "level": "",
+    "difficulty": "基础",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-android",
+    "license": "用户提供的视频转写笔记",
+    "doc": "2026 现代 Android 开发完整课程｜Kotlin + Jetpack Compose p01 01-课程安排介绍_全部.md",
+    "section": "第93集 · 2026 现代 Android 开发完整课程｜Kotlin + Jetpack Compose p93 02-二级Tab-基本使用"
+  },
+  {
+    "question": "二级 Tab 页的数据项会动态增删（比如分类变多或变少），你通过遍历数据生成 Tab 并绑定当前选中索引。请说说这种情况下可能出现什么问题，你会怎么保证选中态正确、边界不出错？",
+    "keywords": [
+      "Compose",
+      "动态数据",
+      "选中索引",
+      "状态一致性"
+    ],
+    "role": "Android 工程师",
+    "category": "Android相关",
+    "level": "",
+    "difficulty": "进阶",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-android",
+    "license": "用户提供的视频转写笔记",
+    "doc": "2026 现代 Android 开发完整课程｜Kotlin + Jetpack Compose p01 01-课程安排介绍_全部.md",
+    "section": "第93集 · 2026 现代 Android 开发完整课程｜Kotlin + Jetpack Compose p93 02-二级Tab-基本使用"
   }
 ]

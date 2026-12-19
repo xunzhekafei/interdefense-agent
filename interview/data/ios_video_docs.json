@@ -1,14 +1,47 @@
 [
   {
-    "question": "在一个基于 UITableView 的调试菜单里，Cell 的更新统一走一个协议的 update 方法，而 Cell 内部又要把 ViewModel 向下转型后再更新 UI。请解释这种写法的类型安全靠什么保证，如果转型失败你希望怎么处理，为什么。",
+    "question": "团队开发时常见这几种痛点：给测试或产品单独出包、多个团队并行开发各打各的包、想加一些只有内部能用的功能又不希望 App Store 用户看到。你会怎样设计一个统一的内部隐藏菜单，来减少反复打特殊包？",
     "keywords": [
-      "面向协议",
-      "类型转换",
-      "UITableViewCell",
-      "扩展性"
+      "隐藏菜单",
+      "测试效率",
+      "内部功能"
+    ],
+    "role": "iOS 工程师",
+    "category": "General",
+    "level": "",
+    "difficulty": "基础",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-ios",
+    "license": "用户提供的视频转写笔记",
+    "doc": "1/第10集_拉勾-最新iOS开发高级课程 p10 10  支撑组件：如何实现隐藏菜单，快速测试与验证？.md"
+  },
+  {
+    "question": "隐藏菜单里 View 层分成控制器、Table View Section、Cell 几层，ViewModel 层也按同样层级拆分并逐层引用。为什么要让两边一一对应，而不是把所有数据都放进一个控制器里？",
+    "keywords": [
+      "ViewModel",
+      "分层",
+      "数据绑定"
     ],
     "role": "iOS 工程师",
     "category": "架构设计",
+    "level": "",
+    "difficulty": "基础",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-ios",
+    "license": "用户提供的视频转写笔记",
+    "doc": "1/第10集_拉勾-最新iOS开发高级课程 p10 10  支撑组件：如何实现隐藏菜单，快速测试与验证？.md"
+  },
+  {
+    "question": "用一个把 UITableViewDataSource 和 Delegate 都封装起来的绑定框架，把 Table View 和 ViewModel 绑定在一起，相比自己手写 dataSource 和 delegate，在可重用性和日常开发效率上有什么好处？",
+    "keywords": [
+      "XDataSources",
+      "UITableView",
+      "数据绑定"
+    ],
+    "role": "iOS 工程师",
+    "category": "UIKit",
     "level": "",
     "difficulty": "进阶",
     "stage": "",
@@ -18,11 +51,44 @@
     "doc": "1/第10集_拉勾-最新iOS开发高级课程 p10 10  支撑组件：如何实现隐藏菜单，快速测试与验证？.md"
   },
   {
-    "question": "ItemViewModel 协议对 select 方法提供了协议扩展的默认实现，让不需要响应点击的 Cell 不必自己实现。如果换成把协议方法声明为可选实现，两种方案在行为、使用方和扩展上有什么差别，你会怎么选？",
+    "question": "隐藏菜单定义了三种 Cell，它们都遵循同一个协议，并统一通过 update 方法刷新自己的界面。这种写法相比在 cellForRow 里按类型做分支判断，扩展性和维护成本上有什么区别？",
+    "keywords": [
+      "协议",
+      "Cell 复用",
+      "扩展性"
+    ],
+    "role": "iOS 工程师",
+    "category": "UIKit",
+    "level": "",
+    "difficulty": "进阶",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-ios",
+    "license": "用户提供的视频转写笔记",
+    "doc": "1/第10集_拉勾-最新iOS开发高级课程 p10 10  支撑组件：如何实现隐藏菜单，快速测试与验证？.md"
+  },
+  {
+    "question": "某个 Cell 的 update 方法会拿到统一的 Cell ViewModel，再用 guard 向下转型成自己的具体 ViewModel，成功才刷新 UI。为什么要在这里做类型转换，而不是让调用方保证传进来的类型一定正确？",
+    "keywords": [
+      "向下转型",
+      "guard",
+      "协议"
+    ],
+    "role": "iOS 工程师",
+    "category": "Language",
+    "level": "",
+    "difficulty": "基础",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-ios",
+    "license": "用户提供的视频转写笔记",
+    "doc": "1/第10集_拉勾-最新iOS开发高级课程 p10 10  支撑组件：如何实现隐藏菜单，快速测试与验证？.md"
+  },
+  {
+    "question": "如果给一个协议提供默认实现，遵循它的类型在没写某个方法时就会自动执行默认实现。这种机制在隐藏菜单里解决了什么麻烦？又可能带来哪些不容易发现的问题？",
     "keywords": [
       "协议扩展",
       "默认实现",
-      "可选方法",
       "Swift"
     ],
     "role": "iOS 工程师",
@@ -36,30 +102,11 @@
     "doc": "1/第10集_拉勾-最新iOS开发高级课程 p10 10  支撑组件：如何实现隐藏菜单，快速测试与验证？.md"
   },
   {
-    "question": "Swift 不支持抽象类，有一种做法是定义一个普通基类，让 title 属性和 select 方法直接触发 fatalError，以此强迫子类重写。请评价这种模拟抽象类的方式有什么好处和隐患，如果由你来设计还有什么更合适的替代方案。",
-    "keywords": [
-      "抽象类",
-      "fatalError",
-      "继承",
-      "API 设计"
-    ],
-    "role": "iOS 工程师",
-    "category": "Language",
-    "level": "",
-    "difficulty": "进阶",
-    "stage": "",
-    "lang": "zh",
-    "source": "doc:video-courses-ios",
-    "license": "用户提供的视频转写笔记",
-    "doc": "1/第10集_拉勾-最新iOS开发高级课程 p10 10  支撑组件：如何实现隐藏菜单，快速测试与验证？.md"
-  },
-  {
-    "question": "调试菜单里 Cell 类型由枚举统一管理，枚举的原始值被当作 reuseIdentifier 用来注册和复用。为什么这样设计比用字符串字面量更可取？当以后不断加入新的调试条目类型时，这套枚举加注册的机制如何处理，有什么需要注意的地方？",
+    "question": "隐藏菜单把 Cell 类型定义成一个枚举，并把它的字符串原始值当作 reuseIdentifier 去注册 Cell。这样做的好处是什么？如果以后要新增一种 Cell，需要改动哪些地方？",
     "keywords": [
       "reuseIdentifier",
       "枚举",
-      "UITableView",
-      "可维护性"
+      "注册 Cell"
     ],
     "role": "iOS 工程师",
     "category": "UIKit",
@@ -72,290 +119,64 @@
     "doc": "1/第10集_拉勾-最新iOS开发高级课程 p10 10  支撑组件：如何实现隐藏菜单，快速测试与验证？.md"
   },
   {
-    "question": "设计网络层时，为什么让上层模块依赖协议，而不是直接依赖具体的请求实现结构体？如果后台接口协议从 GraphQL 换成 gRPC，这种设计会带来什么好处，又需要你付出哪些额外成本？",
+    "question": "有些 Cell 的 ViewModel 本身只是抽象基类，标题和点击处理方法直接抛 fatalError，目的是防止直接实例化并逼子类重写。Swift 不支持抽象类时用这种办法模拟，能达到什么效果？代价和风险是什么？",
     "keywords": [
-      "面向协议编程",
-      "依赖抽象",
-      "可替换性"
+      "抽象类",
+      "fatalError",
+      "Swift"
     ],
     "role": "iOS 工程师",
-    "category": "网络层架构",
-    "level": "",
-    "difficulty": "进阶",
-    "stage": "",
-    "lang": "zh",
-    "source": "doc:video-courses-ios",
-    "license": "用户提供的视频转写笔记",
-    "doc": "1/第18集_拉勾-最新iOS开发高级课程 p18 18  网络层架构：如何设计网络访问与 JSON 数据解析？.md"
-  },
-  {
-    "question": "在 APISession 这类协议里用 associatedtype 声明响应类型，而不用 Any 或让方法直接返回泛型，是为了解决什么问题？遵循该协议的具体类型怎样指定自己的响应类型？",
-    "keywords": [
-      "associatedtype",
-      "typealias",
-      "协议设计"
-    ],
-    "role": "iOS 工程师",
-    "category": "Swift",
-    "level": "",
-    "difficulty": "进阶",
-    "stage": "",
-    "lang": "zh",
-    "source": "doc:video-courses-ios",
-    "license": "用户提供的视频转写笔记",
-    "doc": "1/第18集_拉勾-最新iOS开发高级课程 p18 18  网络层架构：如何设计网络访问与 JSON 数据解析？.md"
-  },
-  {
-    "question": "给协议提供扩展，在扩展里给 post 方法写默认实现，再把真正的请求逻辑抽成一个私有的 request 方法，并让它接收 HTTPMethod，这样的分层带来了什么好处？如果之后要新增一个 GET 请求，需要改动哪些地方？",
-    "keywords": [
-      "协议扩展",
-      "默认实现",
-      "代码复用"
-    ],
-    "role": "iOS 工程师",
-    "category": "Swift",
-    "level": "",
-    "difficulty": "基础",
-    "stage": "",
-    "lang": "zh",
-    "source": "doc:video-courses-ios",
-    "license": "用户提供的视频转写笔记",
-    "doc": "1/第18集_拉勾-最新iOS开发高级课程 p18 18  网络层架构：如何设计网络访问与 JSON 数据解析？.md"
-  },
-  {
-    "question": "把一次网络请求封装成 Observable 时，成功时先发出数据事件再发出完成事件，失败时发出错误事件，这三类事件对订阅者分别意味着什么？为什么发送结果之后还需要完成事件？",
-    "keywords": [
-      "Observable",
-      "onNext/onCompleted/onError",
-      "RxSwift"
-    ],
-    "role": "iOS 工程师",
-    "category": "网络层架构",
-    "level": "",
-    "difficulty": "进阶",
-    "stage": "",
-    "lang": "zh",
-    "source": "doc:video-courses-ios",
-    "license": "用户提供的视频转写笔记",
-    "doc": "1/第18集_拉勾-最新iOS开发高级课程 p18 18  网络层架构：如何设计网络访问与 JSON 数据解析？.md"
-  },
-  {
-    "question": "编写单元测试时通常遵循 AAA 步骤，请解释这三步分别对应什么工作，并用一个具体的业务方法举例说明你会如何组织这三步的代码。",
-    "keywords": [
-      "单元测试",
-      "AAA",
-      "测试结构"
-    ],
-    "role": "iOS 工程师",
-    "category": "单元测试",
-    "level": "",
-    "difficulty": "基础",
-    "stage": "",
-    "lang": "zh",
-    "source": "doc:video-courses-ios",
-    "license": "用户提供的视频转写笔记",
-    "doc": "1/第23集_拉勾-最新iOS开发高级课程 p23 23  TDD 与单元测试：如何保证功能模块的高质量？.md"
-  },
-  {
-    "question": "使用 Quick 这类 BDD 风格的测试框架时，describe、context 和 it 各自适合承担什么角色？在测试文件越来越大的情况下，你会怎样组织这三层结构，让批量执行失败时能快速定位到出问题的用例？",
-    "keywords": [
-      "Quick",
-      "describe/context/it",
-      "测试组织"
-    ],
-    "role": "iOS 工程师",
-    "category": "单元测试",
-    "level": "",
-    "difficulty": "基础",
-    "stage": "",
-    "lang": "zh",
-    "source": "doc:video-courses-ios",
-    "license": "用户提供的视频转写笔记",
-    "doc": "1/第23集_拉勾-最新iOS开发高级课程 p23 23  TDD 与单元测试：如何保证功能模块的高质量？.md"
-  },
-  {
-    "question": "给依赖网络请求的接口层写单元测试时，为什么一般不直接发真实请求，而是借助 RxTest 提供的 TestScheduler、TestableObserver 和模拟事件？请说明这几个角色分别解决了什么问题，以及成功响应和错误响应分别怎么覆盖。",
-    "keywords": [
-      "RxTest",
-      "网络层测试",
-      "测试调度器",
-      "事件模拟"
-    ],
-    "role": "iOS 工程师",
-    "category": "单元测试",
-    "level": "",
-    "difficulty": "进阶",
-    "stage": "",
-    "lang": "zh",
-    "source": "doc:video-courses-ios",
-    "license": "用户提供的视频转写笔记",
-    "doc": "1/第23集_拉勾-最新iOS开发高级课程 p23 23  TDD 与单元测试：如何保证功能模块的高质量？.md"
-  },
-  {
-    "question": "写 ViewModel 的单元测试时，为什么要在每个用例执行前重新创建被测对象，保证用例之间无状态？如果多个用例共用同一个被测对象，可能会带来哪些测试结果上的隐患？",
-    "keywords": [
-      "beforeEach",
-      "用例隔离",
-      "无状态",
-      "测试缺陷"
-    ],
-    "role": "iOS 工程师",
-    "category": "单元测试",
-    "level": "",
-    "difficulty": "进阶",
-    "stage": "",
-    "lang": "zh",
-    "source": "doc:video-courses-ios",
-    "license": "用户提供的视频转写笔记",
-    "doc": "1/第23集_拉勾-最新iOS开发高级课程 p23 23  TDD 与单元测试：如何保证功能模块的高质量？.md"
-  },
-  {
-    "question": "如果一个 App 既支持编译时写死的开关和用户在测试时手动切换的本地开关，又想做远程开关，那么远程开关多解决了什么问题？它适合哪些场景，为什么本地开关无法替代？",
-    "keywords": [
-      "远程开关",
-      "功能发布",
-      "A/B 测试"
-    ],
-    "role": "iOS 工程师",
-    "category": "架构设计",
-    "level": "",
-    "difficulty": "基础",
-    "stage": "",
-    "lang": "zh",
-    "source": "doc:video-courses-ios",
-    "license": "用户提供的视频转写笔记",
-    "doc": "1/第29集_拉勾-最新iOS开发高级课程 p29 29  远程开关：如何远程遥控上线 App 的产品行为？.md"
-  },
-  {
-    "question": "实现远程配置模块时，为什么要把各配置项的默认值提前写进本地 plist，并在启动阶段加载？如果省略这一步，App 在断网或首次启动时会出现什么问题？",
-    "keywords": [
-      "默认值",
-      "兜底",
-      "离线可用"
-    ],
-    "role": "iOS 工程师",
-    "category": "架构设计",
-    "level": "",
-    "difficulty": "基础",
-    "stage": "",
-    "lang": "zh",
-    "source": "doc:video-courses-ios",
-    "license": "用户提供的视频转写笔记",
-    "doc": "1/第29集_拉勾-最新iOS开发高级课程 p29 29  远程开关：如何远程遥控上线 App 的产品行为？.md"
-  },
-  {
-    "question": "远程配置模块把读取配置的能力抽象成协议，并由具体服务商对应的结构体实现；这样的设计在后续要接入另一家配置服务时能带来什么好处？如果直接在业务代码里调用某家 SDK，会有什么代价？",
-    "keywords": [
-      "协议抽象",
-      "可扩展性",
-      "解耦"
-    ],
-    "role": "iOS 工程师",
-    "category": "架构设计",
-    "level": "",
-    "difficulty": "进阶",
-    "stage": "",
-    "lang": "zh",
-    "source": "doc:video-courses-ios",
-    "license": "用户提供的视频转写笔记",
-    "doc": "1/第29集_拉勾-最新iOS开发高级课程 p29 29  远程开关：如何远程遥控上线 App 的产品行为？.md"
-  },
-  {
-    "question": "远程开关的数据存储实现在初始化时需要接收输入参数，把远程配置提供者实例传进来，而不是在内部自己创建 Firebase 实例。这样做对模块的测试和替换有什么好处？",
-    "keywords": [
-      "依赖注入",
-      "可测试性",
-      "解耦"
-    ],
-    "role": "iOS 工程师",
-    "category": "架构设计",
-    "level": "",
-    "difficulty": "进阶",
-    "stage": "",
-    "lang": "zh",
-    "source": "doc:video-courses-ios",
-    "license": "用户提供的视频转写笔记",
-    "doc": "1/第29集_拉勾-最新iOS开发高级课程 p29 29  远程开关：如何远程遥控上线 App 的产品行为？.md"
-  },
-  {
-    "question": "团队里发生过这样的情况：一位工程师周末把一段未经过架构设计的新功能代码直接推到了主分支，结果应用的崩溃率明显上升，而这段代码后来又花了很长时间才清理干净。从工程化角度看，你会怎样规划代码管理流程和提交评审机制，尽量避免类似问题？",
-    "keywords": [
-      "代码管理",
-      "分支规范",
-      "代码评审",
-      "工程化"
-    ],
-    "role": "iOS 工程师",
-    "category": "工程化",
-    "level": "",
-    "difficulty": "进阶",
-    "stage": "",
-    "lang": "zh",
-    "source": "doc:video-courses-ios",
-    "license": "用户提供的视频转写笔记",
-    "doc": "1/第34集_拉勾-最新iOS开发高级课程 p34 开篇词  iOS 架构与开发工程化，让你成为 10x 程序员.md"
-  },
-  {
-    "question": "如果接手一个业务逻辑几乎都堆在 ViewController 里、单元测试覆盖率极低、线上崩溃频发且难以定位的项目，你会如何循序渐进地引入分层架构和 MVVM，并配合测试驱动开发降低崩溃率？",
-    "keywords": [
-      "MVVM",
-      "单元测试",
-      "TDD",
-      "分层架构"
-    ],
-    "role": "iOS 工程师",
-    "category": "架构",
-    "level": "",
-    "difficulty": "进阶",
-    "stage": "",
-    "lang": "zh",
-    "source": "doc:video-courses-ios",
-    "license": "用户提供的视频转写笔记",
-    "doc": "1/第34集_拉勾-最新iOS开发高级课程 p34 开篇词  iOS 架构与开发工程化，让你成为 10x 程序员.md"
-  },
-  {
-    "question": "团队成员的代码风格不统一，第三方依赖的管理方式各不相同，新人接手项目时沟通和上手成本都很高。你会从哪些方面建立统一的配置与规范，并说明每一项分别解决了什么问题？",
-    "keywords": [
-      "编码规范",
-      "SwiftLint",
-      "依赖管理",
-      "开发规范"
-    ],
-    "role": "iOS 工程师",
-    "category": "工程化",
-    "level": "",
-    "difficulty": "基础",
-    "stage": "",
-    "lang": "zh",
-    "source": "doc:video-courses-ios",
-    "license": "用户提供的视频转写笔记",
-    "doc": "1/第34集_拉勾-最新iOS开发高级课程 p34 开篇词  iOS 架构与开发工程化，让你成为 10x 程序员.md"
-  },
-  {
-    "question": "一个早期没有做过系统设计的 app，后期才想到要支持深色模式和动态字体，或者希望把 UI 层从 UIKit 换成 SwiftUI，为什么改动代价会特别大？在架构设计上应该怎样提前预留这种可扩展性？",
-    "keywords": [
-      "可扩展性",
-      "解耦",
-      "SwiftUI",
-      "系统设计"
-    ],
-    "role": "iOS 工程师",
-    "category": "架构",
+    "category": "Language",
     "level": "",
     "difficulty": "深入",
     "stage": "",
     "lang": "zh",
     "source": "doc:video-courses-ios",
     "license": "用户提供的视频转写笔记",
-    "doc": "1/第34集_拉勾-最新iOS开发高级课程 p34 开篇词  iOS 架构与开发工程化，让你成为 10x 程序员.md"
+    "doc": "1/第10集_拉勾-最新iOS开发高级课程 p10 10  支撑组件：如何实现隐藏菜单，快速测试与验证？.md"
   },
   {
-    "question": "团队要开发一个耗时数周的大功能，如果一直放在一个长命分支里，合并回主分支时容易产生大量冲突甚至隐藏 Bug。你会怎样拆分开发节奏，并配合功能开关保证主分支始终可以随时发布？",
+    "question": "隐藏菜单里有些 Cell 只用来展示信息、根本不需要响应点击，但所有 Cell 的 ViewModel 又必须遵循同一个带 select 方法的协议。你会怎么处理这种情况，让不关心点击的 Cell 也能少写代码？",
     "keywords": [
-      "功能开关",
-      "长命分支",
-      "持续集成",
-      "主干开发"
+      "协议",
+      "默认实现",
+      "点击事件"
+    ],
+    "role": "iOS 工程师",
+    "category": "Language",
+    "level": "",
+    "difficulty": "进阶",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-ios",
+    "license": "用户提供的视频转写笔记",
+    "doc": "1/第10集_拉勾-最新iOS开发高级课程 p10 10  支撑组件：如何实现隐藏菜单，快速测试与验证？.md"
+  },
+  {
+    "question": "团队要统一 iOS 开发与构建环境时，Xcode、rbenv、RubyGems 和 Bundler 各自负责什么？为什么只统一 Xcode 版本还不够？",
+    "keywords": [
+      "rbenv",
+      "RubyGems",
+      "Bundler",
+      "环境统一"
+    ],
+    "role": "iOS 工程师",
+    "category": "工程化",
+    "level": "",
+    "difficulty": "基础",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-ios",
+    "license": "用户提供的视频转写笔记",
+    "doc": "1/第1集_拉勾-最新iOS开发高级课程 p01 01  开发环境：如何使用 Ruby 工具链统一开发环境？.md"
+  },
+  {
+    "question": "为什么项目要把 .ruby-version、Gemfile 和 Gemfile.lock 都纳入 Git 管理并共享给团队？如果只靠口头约定而不提交这些文件，会带来什么问题？",
+    "keywords": [
+      ".ruby-version",
+      "Gemfile.lock",
+      "版本锁定",
+      "团队协作"
     ],
     "role": "iOS 工程师",
     "category": "工程化",
@@ -365,72 +186,399 @@
     "lang": "zh",
     "source": "doc:video-courses-ios",
     "license": "用户提供的视频转写笔记",
-    "doc": "1/第9集_拉勾-最新iOS开发高级课程 p09 09  开关组件：如何使用功能开关，支持产品快速迭代.md"
+    "doc": "1/第1集_拉勾-最新iOS开发高级课程 p01 01  开发环境：如何使用 Ruby 工具链统一开发环境？.md"
   },
   {
-    "question": "编译式开关、本地开关和远程开关分别是在什么时机、由谁来决定一个功能是否开启的？各自更适合什么场景？",
+    "question": "如果项目没有使用 rbenv，那么在机器上敲 ruby 或 pod 命令时，实际用到的是从哪里来的 Ruby 和工具？这对项目环境一致性意味着什么？",
     "keywords": [
-      "编译式开关",
-      "本地开关",
-      "远程开关",
-      "使用场景"
+      "rbenv",
+      "系统 Ruby",
+      "工具来源",
+      "环境一致性"
     ],
     "role": "iOS 工程师",
-    "category": "功能开关",
+    "category": "环境管理",
     "level": "",
     "difficulty": "基础",
     "stage": "",
     "lang": "zh",
     "source": "doc:video-courses-ios",
     "license": "用户提供的视频转写笔记",
-    "doc": "1/第9集_拉勾-最新iOS开发高级课程 p09 09  开关组件：如何使用功能开关，支持产品快速迭代.md"
+    "doc": "1/第1集_拉勾-最新iOS开发高级课程 p01 01  开发环境：如何使用 Ruby 工具链统一开发环境？.md"
   },
   {
-    "question": "编译式开关的数据存储实现里，为什么 update 方法通常是空实现？isToggleOn 又是如何判断某个开关是否开启的？",
+    "question": "在同一台电脑上，不同项目能否使用不同版本的 CocoaPods？要做到这一点，依赖管理层面需要具备什么条件？",
     "keywords": [
-      "编译条件",
-      "Build Configuration",
-      "ToggleDataStoreType",
-      "只读开关"
+      "CocoaPods",
+      "多版本",
+      "Bundler",
+      "隔离"
     ],
     "role": "iOS 工程师",
-    "category": "功能开关",
+    "category": "依赖管理",
+    "level": "",
+    "difficulty": "基础",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-ios",
+    "license": "用户提供的视频转写笔记",
+    "doc": "1/第1集_拉勾-最新iOS开发高级课程 p01 01  开发环境：如何使用 Ruby 工具链统一开发环境？.md"
+  },
+  {
+    "question": "项目级 gem 工具和系统级 gem 工具有什么区别？为什么已经把某个版本的 pod 写进项目依赖后，直接执行 pod 命令仍可能用到版本不一致的工具？",
+    "keywords": [
+      "项目级",
+      "系统级",
+      "版本错配",
+      "gem"
+    ],
+    "role": "iOS 工程师",
+    "category": "工程化",
     "level": "",
     "difficulty": "进阶",
     "stage": "",
     "lang": "zh",
     "source": "doc:video-courses-ios",
     "license": "用户提供的视频转写笔记",
-    "doc": "1/第9集_拉勾-最新iOS开发高级课程 p09 09  开关组件：如何使用功能开关，支持产品快速迭代.md"
+    "doc": "1/第1集_拉勾-最新iOS开发高级课程 p01 01  开发环境：如何使用 Ruby 工具链统一开发环境？.md"
   },
   {
-    "question": "本地开关用 UserDefaults 保存用户的选择结果，为什么还要在初始化时通过 register 为每个开关登记默认值？把默认值设为 false 一般是出于什么考虑？",
+    "question": "执行 bundle exec pod install 和直接执行 pod install 有什么本质区别？bundle exec 在命令运行过程中起了什么作用？",
     "keywords": [
-      "UserDefaults",
-      "register",
-      "默认值",
-      "本地开关"
+      "bundle exec",
+      "依赖上下文",
+      "CocoaPods",
+      "版本"
     ],
     "role": "iOS 工程师",
-    "category": "功能开关",
+    "category": "依赖管理",
+    "level": "",
+    "difficulty": "基础",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-ios",
+    "license": "用户提供的视频转写笔记",
+    "doc": "1/第1集_拉勾-最新iOS开发高级课程 p01 01  开发环境：如何使用 Ruby 工具链统一开发环境？.md"
+  },
+  {
+    "question": "当开发环境已经交给 Bundler 管理后，为什么规定今后使用 CocoaPods 等 gem 工具时也要通过 Bundler 调用？绕过它会埋下什么隐患？",
+    "keywords": [
+      "Bundler",
+      "CocoaPods",
+      "规范",
+      "隐患"
+    ],
+    "role": "iOS 工程师",
+    "category": "工程化",
     "level": "",
     "difficulty": "进阶",
     "stage": "",
     "lang": "zh",
     "source": "doc:video-courses-ios",
     "license": "用户提供的视频转写笔记",
-    "doc": "1/第9集_拉勾-最新iOS开发高级课程 p09 09  开关组件：如何使用功能开关，支持产品快速迭代.md"
+    "doc": "1/第1集_拉勾-最新iOS开发高级课程 p01 01  开发环境：如何使用 Ruby 工具链统一开发环境？.md"
   },
   {
-    "question": "Masonry 把散落在各个链式调用上的约束收集统一收敛到 constrain 里处理，RAC 则先把订阅时传入的 block 存进数组，等到发送信号时才取出来调用。这两种做法体现了怎样的共同设计思路？把分散的操作先收集或保存、再统一处理，对后续扩展和排查问题有什么实际好处？",
+    "question": "新同事拉下项目后直接运行系统里全局安装的 pod，结果构建行为和团队其他人不一致。你会如何排查问题出在 Ruby 还是 gem 工具版本上，并怎样帮他规范环境？",
     "keywords": [
-      "集中收集",
-      "延迟执行",
-      "核心代码重用",
-      "可维护性"
+      "排查",
+      "环境复现",
+      "rbenv",
+      "bundle exec"
     ],
     "role": "iOS 工程师",
-    "category": "General",
+    "category": "工程化",
+    "level": "",
+    "difficulty": "深入",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-ios",
+    "license": "用户提供的视频转写笔记",
+    "doc": "1/第1集_拉勾-最新iOS开发高级课程 p01 01  开发环境：如何使用 Ruby 工具链统一开发环境？.md"
+  },
+  {
+    "question": "在一个团队里，为什么手动安装依赖或手动切换 Ruby 版本很难保证环境一致？借助版本管理工具和项目依赖清单，可以把哪些环节固定下来？",
+    "keywords": [
+      "环境一致",
+      "版本管理",
+      "依赖清单",
+      "可复现"
+    ],
+    "role": "iOS 工程师",
+    "category": "环境管理",
+    "level": "",
+    "difficulty": "进阶",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-ios",
+    "license": "用户提供的视频转写笔记",
+    "doc": "1/第1集_拉勾-最新iOS开发高级课程 p01 01  开发环境：如何使用 Ruby 工具链统一开发环境？.md"
+  },
+  {
+    "question": "线上闪退往往在开发者的本地环境里很难重现，这通常和哪些因素有关？崩溃报告机制能为解决这类问题提供什么帮助？",
+    "keywords": [
+      "线上闪退",
+      "问题复现",
+      "崩溃报告"
+    ],
+    "role": "iOS 工程师",
+    "category": "崩溃监控",
+    "level": "",
+    "difficulty": "基础",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-ios",
+    "license": "用户提供的视频转写笔记",
+    "doc": "1/第28集_拉勾-最新iOS开发高级课程 p28 28  崩溃报告：如何借助崩溃报告解决线上的 Bug？.md"
+  },
+  {
+    "question": "如果要给项目挑选一个崩溃报告服务，你会从哪些方面评估？如果一个团队同时有 iOS 和 Android 端，并且已经搭建了自己的持续集成，选择时会侧重什么？",
+    "keywords": [
+      "崩溃服务选型",
+      "跨平台",
+      "持续集成"
+    ],
+    "role": "iOS 工程师",
+    "category": "崩溃监控",
+    "level": "",
+    "difficulty": "进阶",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-ios",
+    "license": "用户提供的视频转写笔记",
+    "doc": "1/第28集_拉勾-最新iOS开发高级课程 p28 28  崩溃报告：如何借助崩溃报告解决线上的 Bug？.md"
+  },
+  {
+    "question": "dSYM 文件里存的是什么？它是怎么把崩溃堆栈里那些机器码地址还原成源码文件名和行号的？",
+    "keywords": [
+      "dSYM",
+      "符号化",
+      "堆栈回溯"
+    ],
+    "role": "iOS 工程师",
+    "category": "崩溃监控",
+    "level": "",
+    "difficulty": "进阶",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-ios",
+    "license": "用户提供的视频转写笔记",
+    "doc": "1/第28集_拉勾-最新iOS开发高级课程 p28 28  崩溃报告：如何借助崩溃报告解决线上的 Bug？.md"
+  },
+  {
+    "question": "Debug 构建和 Release 构建在调试符号的存放方式上有什么区别？为什么 Release 版本要额外产出一份 dSYM？",
+    "keywords": [
+      "dSYM",
+      "Debug/Release",
+      "包体积"
+    ],
+    "role": "iOS 工程师",
+    "category": "崩溃监控",
+    "level": "",
+    "difficulty": "基础",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-ios",
+    "license": "用户提供的视频转写笔记",
+    "doc": "1/第28集_拉勾-最新iOS开发高级课程 p28 28  崩溃报告：如何借助崩溃报告解决线上的 Bug？.md"
+  },
+  {
+    "question": "每个可执行文件、framework 和 extension 都需要对应的 dSYM，它们之间靠什么建立配对关系？如果崩溃报告页面提示缺少必需的 dSYM，通常说明哪个环节出了问题？",
+    "keywords": [
+      "UUID 配对",
+      "dSYM 缺失",
+      "排错"
+    ],
+    "role": "iOS 工程师",
+    "category": "崩溃监控",
+    "level": "",
+    "difficulty": "进阶",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-ios",
+    "license": "用户提供的视频转写笔记",
+    "doc": "1/第28集_拉勾-最新iOS开发高级课程 p28 28  崩溃报告：如何借助崩溃报告解决线上的 Bug？.md"
+  },
+  {
+    "question": "用 Fastlane 自动上传 dSYM 时，需要提供哪几类关键参数？内部测试包和 App Store 正式包的配置有什么不同？",
+    "keywords": [
+      "Fastlane",
+      "dSYM 上传",
+      "参数配置"
+    ],
+    "role": "iOS 工程师",
+    "category": "CI/CD",
+    "level": "",
+    "difficulty": "进阶",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-ios",
+    "license": "用户提供的视频转写笔记",
+    "doc": "1/第28集_拉勾-最新iOS开发高级课程 p28 28  崩溃报告：如何借助崩溃报告解决线上的 Bug？.md"
+  },
+  {
+    "question": "把 dSYM 上传放进 CI 流程自动完成，相比每次发版手动上传，能解决哪些实际问题？",
+    "keywords": [
+      "CI 自动化",
+      "dSYM 上传",
+      "发版流程"
+    ],
+    "role": "iOS 工程师",
+    "category": "CI/CD",
+    "level": "",
+    "difficulty": "进阶",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-ios",
+    "license": "用户提供的视频转写笔记",
+    "doc": "1/第28集_拉勾-最新iOS开发高级课程 p28 28  崩溃报告：如何借助崩溃报告解决线上的 Bug？.md"
+  },
+  {
+    "question": "一份典型的崩溃报告里通常包含哪些信息？为什么堆栈回溯被认为是最关键的，设备信息和崩溃前的用户行为事件又各自有什么用处？",
+    "keywords": [
+      "崩溃报告",
+      "堆栈回溯",
+      "用户行为"
+    ],
+    "role": "iOS 工程师",
+    "category": "崩溃监控",
+    "level": "",
+    "difficulty": "基础",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-ios",
+    "license": "用户提供的视频转写笔记",
+    "doc": "1/第28集_拉勾-最新iOS开发高级课程 p28 28  崩溃报告：如何借助崩溃报告解决线上的 Bug？.md"
+  },
+  {
+    "question": "崩溃率的告警阈值应该怎么设置？为什么建议随着质量提升不断下调阈值，并且配合分阶段发布一起使用？",
+    "keywords": [
+      "告警阈值",
+      "分阶段发布",
+      "崩溃率"
+    ],
+    "role": "iOS 工程师",
+    "category": "线上稳定性",
+    "level": "",
+    "difficulty": "进阶",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-ios",
+    "license": "用户提供的视频转写笔记",
+    "doc": "1/第28集_拉勾-最新iOS开发高级课程 p28 28  崩溃报告：如何借助崩溃报告解决线上的 Bug？.md"
+  },
+  {
+    "question": "接入性能监控后通常能拿到哪些指标？这些指标以及设备类型、系统版本之类的脱敏信息，怎样帮助定位性能瓶颈？",
+    "keywords": [
+      "性能监控",
+      "指标阈值",
+      "定位瓶颈"
+    ],
+    "role": "iOS 工程师",
+    "category": "性能监控",
+    "level": "",
+    "difficulty": "基础",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-ios",
+    "license": "用户提供的视频转写笔记",
+    "doc": "1/第28集_拉勾-最新iOS开发高级课程 p28 28  崩溃报告：如何借助崩溃报告解决线上的 Bug？.md"
+  },
+  {
+    "question": "团队第一次引入 SwiftLint 时，有人提议把能开的规则全部打开、一步到位。你会怎么建议？请从规则取舍对团队成员理解和遵循成本的影响来说明理由。",
+    "keywords": [
+      "SwiftLint",
+      "规则选择",
+      "团队遵循"
+    ],
+    "role": "iOS 工程师",
+    "category": "编码规范",
+    "level": "",
+    "difficulty": "基础",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-ios",
+    "license": "用户提供的视频转写笔记",
+    "doc": "1/第4集_拉勾-最新iOS开发高级课程 p04 04  编码规范：如何使用 SwiftLint 统一编码规范？.md"
+  },
+  {
+    "question": "为什么说一套编码规范不应该“定完就搁置”？定期回顾讨论通常能解决哪些单靠工具自动检查发现不了的问题？",
+    "keywords": [
+      "规范迭代",
+      "定期回顾",
+      "工具边界"
+    ],
+    "role": "iOS 工程师",
+    "category": "编码规范",
+    "level": "",
+    "difficulty": "进阶",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-ios",
+    "license": "用户提供的视频转写笔记",
+    "doc": "1/第4集_拉勾-最新iOS开发高级课程 p04 04  编码规范：如何使用 SwiftLint 统一编码规范？.md"
+  },
+  {
+    "question": "有成员觉得编码规范是少数人拍板定下来的、和自己关系不大，因此执行意愿不高。从规范制定的过程来看，你会怎样提升大家的认同感和遵循度？",
+    "keywords": [
+      "认同感",
+      "参与制定",
+      "团队协作"
+    ],
+    "role": "iOS 工程师",
+    "category": "编码规范",
+    "level": "",
+    "difficulty": "进阶",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-ios",
+    "license": "用户提供的视频转写笔记",
+    "doc": "1/第4集_拉勾-最新iOS开发高级课程 p04 04  编码规范：如何使用 SwiftLint 统一编码规范？.md"
+  },
+  {
+    "question": "公司内有多条业务线并行开发，各团队对同一份编码规范的理解和执行程度不一致。作为规范的推动者，你会怎样设计规范的维护与更新机制，让它既能覆盖多个团队又容易被接受？",
+    "keywords": [
+      "多团队",
+      "并行开发",
+      "规范治理"
+    ],
+    "role": "iOS 工程师",
+    "category": "编码规范",
+    "level": "",
+    "difficulty": "深入",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-ios",
+    "license": "用户提供的视频转写笔记",
+    "doc": "1/第4集_拉勾-最新iOS开发高级课程 p04 04  编码规范：如何使用 SwiftLint 统一编码规范？.md"
+  },
+  {
+    "question": "除了 SwiftLint 这类静态检查工具，团队还可以通过哪些手段保证编码风格统一？请举两三种，并说明各自能覆盖什么、局限在哪里。",
+    "keywords": [
+      "代码评审",
+      "团队约定",
+      "规范落地"
+    ],
+    "role": "iOS 工程师",
+    "category": "编码规范",
+    "level": "",
+    "difficulty": "基础",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-ios",
+    "license": "用户提供的视频转写笔记",
+    "doc": "1/第4集_拉勾-最新iOS开发高级课程 p04 04  编码规范：如何使用 SwiftLint 统一编码规范？.md"
+  },
+  {
+    "question": "捕获到未处理异常后，一般会先把异常日志写到本地，再上传，最后才弹窗并进入保护循环。如果把这三步的顺序调换，比如先弹窗再保存，或者没等上传就进入循环，分别可能带来什么问题？",
+    "keywords": [
+      "异常捕获",
+      "日志持久化",
+      "时序",
+      "兜底"
+    ],
+    "role": "iOS 工程师",
+    "category": "Crash",
     "level": "",
     "difficulty": "进阶",
     "stage": "",
@@ -438,6 +586,301 @@
     "source": "doc:video-courses-ios",
     "license": "用户提供的视频转写笔记",
     "doc": "2/2022-iOS开发面试教程（底层面试必看系列）：iOS面试题+iOS底层技术+iOS高级技能+iOS面试技巧 全方位教 (1).md",
-    "section": "第4集 · 2022-iOS开发面试教程（底层面试必看系列）：iOS面试题+iOS底层技术+iOS高级技能+iOS面试技巧 全方位教程解析 p04 第四讲：编程思想面试题解析"
+    "section": "第3集 · 2022-iOS开发面试教程（底层面试必看系列）：iOS面试题+iOS底层技术+iOS高级技能+iOS面试技巧 全方位教程解析 p03 第三讲：Crash相关面试题分析"
+  },
+  {
+    "question": "有人说 Swift 不是动态语言，所以那套“拦截崩溃后阻止 App 退出”的做法在 Swift 里用不了。你会怎么回应？请从这套方案真正依赖的底层能力来解释。",
+    "keywords": [
+      "Runtime",
+      "RunLoop",
+      "动态性",
+      "底层机制"
+    ],
+    "role": "iOS 工程师",
+    "category": "Swift/OC 混编",
+    "level": "",
+    "difficulty": "深入",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-ios",
+    "license": "用户提供的视频转写笔记",
+    "doc": "2/2022-iOS开发面试教程（底层面试必看系列）：iOS面试题+iOS底层技术+iOS高级技能+iOS面试技巧 全方位教 (1).md",
+    "section": "第3集 · 2022-iOS开发面试教程（底层面试必看系列）：iOS面试题+iOS底层技术+iOS高级技能+iOS面试技巧 全方位教程解析 p03 第三讲：Crash相关面试题分析"
+  },
+  {
+    "question": "如果想在跨平台框架（例如 Flutter）里照搬“捕获异常后进保护循环不退出”的方案，可行吗？为什么这类机制只对原生或基于同一套底层机制的语言成立？",
+    "keywords": [
+      "RunLoop",
+      "Runtime",
+      "跨平台",
+      "适用边界"
+    ],
+    "role": "iOS 工程师",
+    "category": "Crash",
+    "level": "",
+    "difficulty": "进阶",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-ios",
+    "license": "用户提供的视频转写笔记",
+    "doc": "2/2022-iOS开发面试教程（底层面试必看系列）：iOS面试题+iOS底层技术+iOS高级技能+iOS面试技巧 全方位教 (1).md",
+    "section": "第3集 · 2022-iOS开发面试教程（底层面试必看系列）：iOS面试题+iOS底层技术+iOS高级技能+iOS面试技巧 全方位教程解析 p03 第三讲：Crash相关面试题分析"
+  },
+  {
+    "question": "异常被拦下来之后要让线程继续跑起来，需要通过 RunLoop 维持运行。主线程和子线程在这一步上分别应该使用哪个 mode？为什么不能随手用另一个 mode 来跑这个循环？",
+    "keywords": [
+      "Mode",
+      "主线程",
+      "RunLoop 运行",
+      "子线程"
+    ],
+    "role": "iOS 工程师",
+    "category": "RunLoop",
+    "level": "",
+    "difficulty": "进阶",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-ios",
+    "license": "用户提供的视频转写笔记",
+    "doc": "2/2022-iOS开发面试教程（底层面试必看系列）：iOS面试题+iOS底层技术+iOS高级技能+iOS面试技巧 全方位教 (1).md",
+    "section": "第3集 · 2022-iOS开发面试教程（底层面试必看系列）：iOS面试题+iOS底层技术+iOS高级技能+iOS面试技巧 全方位教程解析 p03 第三讲：Crash相关面试题分析"
+  },
+  {
+    "question": "有观点认为，语言的表层实现会不断变化，而决定程序行为的底层机制相对稳定。你怎么理解这句话？在实际排查崩溃或卡顿问题时，这种理解会怎样影响你的排查思路？",
+    "keywords": [
+      "底层原理",
+      "Runtime",
+      "RunLoop",
+      "学习方法"
+    ],
+    "role": "iOS 工程师",
+    "category": "General",
+    "level": "",
+    "difficulty": "基础",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-ios",
+    "license": "用户提供的视频转写笔记",
+    "doc": "2/2022-iOS开发面试教程（底层面试必看系列）：iOS面试题+iOS底层技术+iOS高级技能+iOS面试技巧 全方位教 (1).md",
+    "section": "第3集 · 2022-iOS开发面试教程（底层面试必看系列）：iOS面试题+iOS底层技术+iOS高级技能+iOS面试技巧 全方位教程解析 p03 第三讲：Crash相关面试题分析"
+  },
+  {
+    "question": "在用数组表示字符串时，有人把长度放在第 0 位当“哨兵”，字符从第 1 位开始存。这种做法相比单独用变量保存长度，有什么好处和隐患？",
+    "keywords": [
+      "哨兵",
+      "字符串表示",
+      "边界"
+    ],
+    "role": "iOS 工程师",
+    "category": "算法",
+    "level": "",
+    "difficulty": "进阶",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-ios",
+    "license": "用户提供的视频转写笔记",
+    "doc": "2/2022-iOS开发面试教程（底层面试必看系列）：iOS面试题+iOS底层技术+iOS高级技能+iOS面试技巧 全方位教 (1).md",
+    "section": "第8集 · 2022-iOS开发面试教程（底层面试必看系列）：iOS面试题+iOS底层技术+iOS高级技能+iOS面试技巧 全方位教程解析 p08 第八讲：算法面试题解析"
+  },
+  {
+    "question": "朴素模式匹配失配时，主串下标为什么要回退到 i - j + 2 而不是 i - j + 1？请结合哨兵布局和第 0 位存长度来解释。",
+    "keywords": [
+      "失配回退",
+      "索引计算",
+      "哨兵"
+    ],
+    "role": "iOS 工程师",
+    "category": "算法",
+    "level": "",
+    "difficulty": "进阶",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-ios",
+    "license": "用户提供的视频转写笔记",
+    "doc": "2/2022-iOS开发面试教程（底层面试必看系列）：iOS面试题+iOS底层技术+iOS高级技能+iOS面试技巧 全方位教 (1).md",
+    "section": "第8集 · 2022-iOS开发面试教程（底层面试必看系列）：iOS面试题+iOS底层技术+iOS高级技能+iOS面试技巧 全方位教程解析 p08 第八讲：算法面试题解析"
+  },
+  {
+    "question": "匹配完成后模式串已经全部走完，为什么不能直接返回当前的主串下标 i，而要返回 i 与模式串长度的差值？",
+    "keywords": [
+      "返回值",
+      "匹配起点",
+      "索引"
+    ],
+    "role": "iOS 工程师",
+    "category": "算法",
+    "level": "",
+    "difficulty": "基础",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-ios",
+    "license": "用户提供的视频转写笔记",
+    "doc": "2/2022-iOS开发面试教程（底层面试必看系列）：iOS面试题+iOS底层技术+iOS高级技能+iOS面试技巧 全方位教 (1).md",
+    "section": "第8集 · 2022-iOS开发面试教程（底层面试必看系列）：iOS面试题+iOS底层技术+iOS高级技能+iOS面试技巧 全方位教程解析 p08 第八讲：算法面试题解析"
+  },
+  {
+    "question": "请构造一种主串和模式串，使朴素匹配算法达到最坏情况，并解释最坏情况下比较次数为什么会接近 n 乘以 m。",
+    "keywords": [
+      "最坏情况",
+      "时间复杂度",
+      "BF"
+    ],
+    "role": "iOS 工程师",
+    "category": "算法",
+    "level": "",
+    "difficulty": "进阶",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-ios",
+    "license": "用户提供的视频转写笔记",
+    "doc": "2/2022-iOS开发面试教程（底层面试必看系列）：iOS面试题+iOS底层技术+iOS高级技能+iOS面试技巧 全方位教 (1).md",
+    "section": "第8集 · 2022-iOS开发面试教程（底层面试必看系列）：iOS面试题+iOS底层技术+iOS高级技能+iOS面试技巧 全方位教程解析 p08 第八讲：算法面试题解析"
+  },
+  {
+    "question": "既然朴素匹配的最坏情况效率不高，为什么在实际开发里仍然建议直接用它，而不用更“高级”的匹配算法？请从工程和维护成本两方面说。",
+    "keywords": [
+      "工程取舍",
+      "可维护性",
+      "BF"
+    ],
+    "role": "iOS 工程师",
+    "category": "算法",
+    "level": "",
+    "difficulty": "进阶",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-ios",
+    "license": "用户提供的视频转写笔记",
+    "doc": "2/2022-iOS开发面试教程（底层面试必看系列）：iOS面试题+iOS底层技术+iOS高级技能+iOS面试技巧 全方位教 (1).md",
+    "section": "第8集 · 2022-iOS开发面试教程（底层面试必看系列）：iOS面试题+iOS底层技术+iOS高级技能+iOS面试技巧 全方位教程解析 p08 第八讲：算法面试题解析"
+  },
+  {
+    "question": "给匹配函数加一个起始位置参数 pos，而不是强制从第一个字符开始比较，这带来了什么灵活性？为什么写算法时要有这种接口意识？",
+    "keywords": [
+      "接口设计",
+      "灵活性",
+      "pos"
+    ],
+    "role": "iOS 工程师",
+    "category": "算法",
+    "level": "",
+    "difficulty": "基础",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-ios",
+    "license": "用户提供的视频转写笔记",
+    "doc": "2/2022-iOS开发面试教程（底层面试必看系列）：iOS面试题+iOS底层技术+iOS高级技能+iOS面试技巧 全方位教 (1).md",
+    "section": "第8集 · 2022-iOS开发面试教程（底层面试必看系列）：iOS面试题+iOS底层技术+iOS高级技能+iOS面试技巧 全方位教程解析 p08 第八讲：算法面试题解析"
+  },
+  {
+    "question": "朴素匹配里循环条件要求主串和模式串下标都没越界，这个双重判断如果漏掉一个会出什么问题？请举具体场景说明。",
+    "keywords": [
+      "边界条件",
+      "循环条件",
+      "越界"
+    ],
+    "role": "iOS 工程师",
+    "category": "算法",
+    "level": "",
+    "difficulty": "基础",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-ios",
+    "license": "用户提供的视频转写笔记",
+    "doc": "2/2022-iOS开发面试教程（底层面试必看系列）：iOS面试题+iOS底层技术+iOS高级技能+iOS面试技巧 全方位教 (1).md",
+    "section": "第8集 · 2022-iOS开发面试教程（底层面试必看系列）：iOS面试题+iOS底层技术+iOS高级技能+iOS面试技巧 全方位教程解析 p08 第八讲：算法面试题解析"
+  },
+  {
+    "question": "有人用两个指针分别遍历主串和模式串，也有人只用两个整型下标并配合数组访问。这两种写法在实现与调试上各有什么取舍？",
+    "keywords": [
+      "指针",
+      "下标",
+      "实现风格"
+    ],
+    "role": "iOS 工程师",
+    "category": "算法",
+    "level": "",
+    "difficulty": "基础",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-ios",
+    "license": "用户提供的视频转写笔记",
+    "doc": "2/2022-iOS开发面试教程（底层面试必看系列）：iOS面试题+iOS底层技术+iOS高级技能+iOS面试技巧 全方位教 (1).md",
+    "section": "第8集 · 2022-iOS开发面试教程（底层面试必看系列）：iOS面试题+iOS底层技术+iOS高级技能+iOS面试技巧 全方位教程解析 p08 第八讲：算法面试题解析"
+  },
+  {
+    "question": "很多人说“看懂思路就能写出来”，但真动手写模式匹配时仍出现各种 bug。通常问题出在哪些细节上？你会怎样验证自己的实现？",
+    "keywords": [
+      "细节处理",
+      "调试",
+      "测试用例"
+    ],
+    "role": "iOS 工程师",
+    "category": "编程实践",
+    "level": "",
+    "difficulty": "进阶",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-ios",
+    "license": "用户提供的视频转写笔记",
+    "doc": "2/2022-iOS开发面试教程（底层面试必看系列）：iOS面试题+iOS底层技术+iOS高级技能+iOS面试技巧 全方位教 (1).md",
+    "section": "第8集 · 2022-iOS开发面试教程（底层面试必看系列）：iOS面试题+iOS底层技术+iOS高级技能+iOS面试技巧 全方位教程解析 p08 第八讲：算法面试题解析"
+  },
+  {
+    "question": "在 Swift 中给一个用 let 声明的变量再次赋值，即使赋的是完全相同的值，编译器也会报错。请解释 let 和 var 的区别，以及你在实际写代码时如何决定用哪一个。",
+    "keywords": [
+      "let",
+      "var",
+      "常量",
+      "赋值"
+    ],
+    "role": "iOS 工程师",
+    "category": "Language",
+    "level": "",
+    "difficulty": "基础",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-ios",
+    "license": "用户提供的视频转写笔记",
+    "doc": "BBCo - iOS开发零基础教程 Swift Hello World (2021最新，长期更新) p01 Hello World_全部.md",
+    "section": "第2集 · BBCo - iOS开发零基础教程 Swift Hello World (2021最新，长期更新) p02 Number Demo 1"
+  },
+  {
+    "question": "有人写 let x = 99.0，控制台打印出来却带着小数点。请解释 Swift 在没有显式写类型时，如何根据右侧字面量判断 Int 还是 Double；以及为什么先声明成 Double 之后，再赋一个不带小数点的整数也能通过。",
+    "keywords": [
+      "类型推断",
+      "Int",
+      "Double",
+      "显式类型"
+    ],
+    "role": "iOS 工程师",
+    "category": "Language",
+    "level": "",
+    "difficulty": "基础",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-ios",
+    "license": "用户提供的视频转写笔记",
+    "doc": "BBCo - iOS开发零基础教程 Swift Hello World (2021最新，长期更新) p01 Hello World_全部.md",
+    "section": "第2集 · BBCo - iOS开发零基础教程 Swift Hello World (2021最新，长期更新) p02 Number Demo 1"
+  },
+  {
+    "question": "在记录学生考试分数的场景里，有些学生免试入学、根本没有分数，用 0 分或满分都不合适。请说明 Swift 的可选类型如何表达这种情况，如何判断它当前有没有值，以及直接用感叹号取出里面的值可能带来什么风险。",
+    "keywords": [
+      "Optional",
+      "nil",
+      "判空",
+      "解包"
+    ],
+    "role": "iOS 工程师",
+    "category": "Language",
+    "level": "",
+    "difficulty": "基础",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-ios",
+    "license": "用户提供的视频转写笔记",
+    "doc": "BBCo - iOS开发零基础教程 Swift Hello World (2021最新，长期更新) p01 Hello World_全部.md",
+    "section": "第2集 · BBCo - iOS开发零基础教程 Swift Hello World (2021最新，长期更新) p02 Number Demo 1"
   }
 ]

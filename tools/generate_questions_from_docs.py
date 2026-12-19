@@ -540,6 +540,8 @@ def main() -> int:
     parser.add_argument("--max-chunks", type=int, default=0,
                         help="每个岗位最多调用模型多少次；0=按目标题量自动估算")
     parser.add_argument("--dry-run", action="store_true", help="只统计文件/分集/知识块，不调用模型")
+    parser.add_argument("--ignore-source-prefix", action="append", default=[],
+                        help="去重时忽略 source 以这些前缀开头的已有题（可重复/逗号分隔，用于重跑某批题）")
     args = parser.parse_args()
 
     files = collect_files(args.input)
@@ -560,7 +562,16 @@ def main() -> int:
     if not args.output:
         raise SystemExit("生成题目需要 --output 指定输出 JSON 路径")
 
+    ignore_prefixes = []
+    for raw_prefix in args.ignore_source_prefix:
+        for prefix in str(raw_prefix or "").split(","):
+            if prefix.strip():
+                ignore_prefixes.append(prefix.strip())
     existing = load_existing()
+    if ignore_prefixes:
+        existing = [item for item in existing
+                    if not any(str(item.get("source", "")).startswith(prefix)
+                               for prefix in ignore_prefixes)]
     contexts = {role: build_role_context(role, existing)
                 for role in {chunk["role"] for chunk in chunks}}
     role_indexes = {role: list(context["index"]) for role, context in contexts.items()}

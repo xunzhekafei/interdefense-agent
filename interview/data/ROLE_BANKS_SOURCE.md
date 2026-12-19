@@ -124,3 +124,22 @@
 
 - 合并后题库总数 **11558**；产品经理 177 题，数据工程师 712 题；
 - `视频转写内容/index.json` 与 `转换状态.md` 已把本轮 9 个文件标为已转换。
+
+# 2026-12-20 视频课程题库全量重跑（per-chunk 10 + 关键词去重门）
+
+- 范围：`视频转写内容` 中全部 52 个已转换文件（产品经理 5、数据工程师 5、算法工程师 3、iOS 37、AI Agent 1、Android 1）；
+- 用新流水线参数 `--per-chunk 10`、`--ignore-source-prefix doc:video-courses` 重新生成，
+  替换原 7 个视频课程题库文件（旧文件已备份到 `.web-data/old_video_docs_backup_20261220/`）；
+- 新题分布：
+
+| 岗位 | 文件 | 新题数 | 旧题数 |
+| --- | --- | ---: | ---: |
+| 产品经理 | `product_video_docs.json` | 100 | 90（原 30+60 两个文件） |
+| 数据工程师 | `data_engineer_video_docs.json` | 100 | 60 |
+| 算法工程师 | `algorithm_video_docs.json` | 75 | 45 |
+| iOS 工程师 | `ios_video_docs.json` | 50 | 25 |
+| AI Agent 开发 | `agent_video_docs.json` | 50 | 30 |
+| Android 工程师 | `android_video_docs.json` | 40 | 20 |
+
+- 合计 **415** 道（旧 270 道）；与新题库（不含旧视频课程题）规范化去重无重复；
+- 关键词去重门、同批去重与质量过滤均已生效；生成时每块最多 10 题，实际每块约产出 8–10 题。
