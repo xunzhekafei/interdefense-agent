@@ -39,7 +39,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
-PROMPT_VERSION = "fixed-pipeline-v1"
+PROMPT_VERSION = "fixed-pipeline-v2"
 CACHE_DIR = ROOT / ".web-data" / "question-gen-cache"
 
 # 课程目录默认映射；值为空字符串表示「不猜测岗位、默认跳过」，用 --role-map 指定
@@ -299,16 +299,53 @@ def load_existing() -> list[dict]:
         return []
 
 
+def text_terms(text: str) -> set[str]:
+    """用于关键词/内容相似度判断的中文二元组 + 英文单词集合。"""
+    raw = str(text or "").lower()
+    terms = set(re.findall(r"[a-z0-9_]{2,}", raw))
+    for run in re.findall(r"[一-鿿]+", raw):
+        if len(run) == 1:
+            terms.add(run)
+        else:
+            terms.update(run[index:index + 2] for index in range(len(run) - 1))
+    return terms
+
+
+def keyword_tokens(keywords) -> set[str]:
+    tokens = set()
+    for word in keywords or []:
+        norm = normalize(word)
+        if norm:
+            tokens.add(norm)
+    return tokens
+
+
 def build_role_context(role: str, existing: list[dict]) -> dict:
     role_records = [item for item in existing
                     if str(item.get("role", "")).strip() == role]
     categories = Counter(
         str(item.get("category", "")).strip()
         for item in role_records if str(item.get("category", "")).strip())
+    questions = []
+    index = []
+    for item in role_records:
+        question = str(item.get("question", "")).strip()
+        if not question:
+            continue
+        questions.append(question)
+        norm = normalize(question)
+        if not norm:
+            continue
+        index.append({
+            "raw": question,
+            "norm": norm,
+            "terms": text_terms(question),
+            "keywords": keyword_tokens(item.get("keywords")),
+        })
     return {
-        "questions": [str(item.get("question", "")).strip() for item in role_records
-                      if str(item.get("question", "")).strip()],
+        "questions": questions,
         "categories": [name for name, _count in categories.most_common(12)],
+        "index": index,
     }
 
 
@@ -327,6 +364,7 @@ def build_prompt(role: str, want: int, chunk: dict, context: dict) -> str:
         "- 不要出选择题、填空题、判断题；不要照抄资料原句，也不要只把标题改成问句；\n"
         "- 题目必须能脱离资料独立理解，禁止出现「本视频 / 本讲 / 老师 / 课件 / "
         "根据资料 / 上述内容」等指代；\n"
+        "- 资料充足时尽量给出接近上限的不同题目，覆盖资料中不同知识点或角度，不要只围绕一两个点重复出题；\n"
         "- 同一道题只问一个核心点；题干控制在 12–200 字；\n"
         "- category 用简短主题分类"
         + (f"，优先参考已有分类：{category_hint}；也可自拟更贴切的分类" if category_hint else
@@ -376,17 +414,43 @@ def clean_item(item: dict, role: str, chunk: dict, source_name: str,
     return record
 
 
-def is_near_duplicate(question: str, seen_norm: set[str],
-                      role_norms: list[str]) -> bool:
+def duplicate_reason(question: str, keywords, seen_norm: set[str],
+                    role_index: list[dict]) -> str:
+    """内容去重门：返回 exact / near / keyword；允许同主题但不同表述的相似题。
+
+    - exact：规范化题干完全一致；
+    - near：题干规范化后 SequenceMatcher ≥ 0.88（几乎只是换标点/语气）；
+    - keyword：关键词高度重合（Jaccard ≥ 0.8）且题干词/文本也高度相似（术语 Jaccard ≥ 0.72
+      或文本相似度 ≥ 0.8），用于拦住换一种说法但仍是同一道题的重复；
+      仅关键词相同但问法/角度不同则放行。
+    """
     key = normalize(question)
     if not key or key in seen_norm:
-        return True
-    for other in role_norms:
-        if abs(len(other) - len(key)) > max(18, int(len(key) * 0.35)):
+        return "exact"
+    q_terms = text_terms(question)
+    cand_keywords = keyword_tokens(keywords)
+    for entry in role_index:
+        other = entry["norm"]
+        other_terms = entry["terms"]
+        ratio = None
+        if abs(len(other) - len(key)) <= max(20, int(len(key) * 0.5)):
+            ratio = difflib.SequenceMatcher(None, key, other).ratio()
+            if ratio >= 0.88:
+                return "near"
+        other_keywords = entry["keywords"]
+        if not cand_keywords or not other_keywords:
             continue
-        if difflib.SequenceMatcher(None, key, other).ratio() >= 0.9:
-            return True
-    return False
+        union = cand_keywords | other_keywords
+        keyword_overlap = len(cand_keywords & other_keywords) / len(union) if union else 0
+        if keyword_overlap < 0.8:
+            continue
+        term_union = q_terms | other_terms
+        term_overlap = len(q_terms & other_terms) / len(term_union) if term_union else 0
+        if ratio is None:
+            ratio = difflib.SequenceMatcher(None, key, other).ratio()
+        if term_overlap >= 0.72 or ratio >= 0.8:
+            return "keyword"
+    return ""
 
 
 def cache_key(prompt: str) -> str:
@@ -469,7 +533,8 @@ def main() -> int:
     parser.add_argument("--license", default="用户提供的视频转写笔记")
     parser.add_argument("--output", default="")
     parser.add_argument("--count", type=int, default=30)
-    parser.add_argument("--per-chunk", type=int, default=4)
+    parser.add_argument("--per-chunk", type=int, default=10,
+                        help="每个知识块最多出多少题（默认 10）")
     parser.add_argument("--max-chars", type=int, default=3500)
     parser.add_argument("--min-chars", type=int, default=160)
     parser.add_argument("--max-chunks", type=int, default=0,
@@ -498,11 +563,9 @@ def main() -> int:
     existing = load_existing()
     contexts = {role: build_role_context(role, existing)
                 for role in {chunk["role"] for chunk in chunks}}
-    existing_questions = {
-        role: [normalize(q) for q in context["questions"]]
-        for role, context in contexts.items()
-    }
+    role_indexes = {role: list(context["index"]) for role, context in contexts.items()}
     seen: set[str] = {normalize(item.get("question", "")) for item in existing}
+    filter_stats: Counter = Counter()
     records: list[dict] = []
     generated_by_role: Counter = Counter()
 
@@ -539,11 +602,20 @@ def main() -> int:
                     break
                 record = clean_item(item, role, chunk, args.source_name, args.license)
                 if not record:
+                    filter_stats["quality"] += 1
                     continue
-                if is_near_duplicate(record["question"], seen, existing_questions[role]):
+                reason = duplicate_reason(record["question"], record["keywords"],
+                                          seen, role_indexes[role])
+                if reason:
+                    filter_stats[reason] += 1
                     continue
                 key = normalize(record["question"])
                 seen.add(key)
+                role_indexes[role].append({
+                    "raw": record["question"], "norm": key,
+                    "terms": text_terms(record["question"]),
+                    "keywords": keyword_tokens(record["keywords"]),
+                })
                 records.append(record)
                 generated_by_role[role] += 1
             print(
@@ -563,6 +635,8 @@ def main() -> int:
     by_out_role = Counter(item["role"] for item in records)
     for role, number in by_out_role.most_common():
         print(f"  - {role}: {number} 道")
+    if filter_stats:
+        print("过滤统计：" + "、".join(f"{key} {value}" for key, value in filter_stats.items()))
     return 0
 
 

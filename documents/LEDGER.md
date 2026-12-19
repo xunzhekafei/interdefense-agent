@@ -2239,3 +2239,20 @@ tid=1488407457）。通过页面 RPC 拿到完整课程结构：8 单元 / 58 �
 
 **验证**：新增 `process_course` lesson_indices 过滤测试、retry-failed API 测试（验证第二次任务只收到
 失败小节 [2]）；课程测试 7 passed，后端全量测试退出码 0；前端 tsc / eslint / vitest 12 passed / build 通过。
+
+## 2026-12-20 出题流水线：每块上限提高至 10 题 + 关键词内容去重门
+
+**调整**
+- `tools/generate_questions_from_docs.py`：
+  - `--per-chunk` 默认值 4 → **10**；提示词提醒模型资料充足时尽量覆盖更多知识点/角度，
+    避免只围绕一两个点凑题（PROMPT_VERSION → v2，旧缓存不混用）；
+  - 去重门升级为 `duplicate_reason()` 三层判定：
+    1. `exact`：规范化题干完全一致；
+    2. `near`：规范化题干 SequenceMatcher ≥ 0.88；
+    3. `keyword`：关键词 Jaccard ≥ 0.8 且题干词 Jaccard ≥ 0.72 或题干相似度 ≥ 0.8；
+       仅关键词相同但问法/角度不同则放行，保证「类似题目不同表述」可以进入题库；
+  - 同批新接受的题也加入本岗位索引，避免批次内互相重复；生成结束输出过滤统计
+    （exact / near / keyword / quality）。
+- 新增测试覆盖：改述近似重复拦截、不同表述允许、同关键词不同角度允许、keyword 门生效。
+
+**验证**：`tests/test_question_docs_pipeline.py` 9 passed；后端全量测试退出码 0。

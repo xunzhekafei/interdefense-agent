@@ -88,3 +88,36 @@ def test_clean_item_rejects_meta_and_choice_questions():
                           "iOS 工程师", chunk, "video-notes", "") is None
     assert gen.clean_item({**base, "question": "以下哪项是串行队列的特点？A. 并发执行 B. 顺序执行"},
                           "iOS 工程师", chunk, "video-notes", "") is None
+
+
+def _role_index(question, keywords):
+    return [{
+        "raw": question,
+        "norm": gen.normalize(question),
+        "terms": gen.text_terms(question),
+        "keywords": gen.keyword_tokens(keywords),
+    }]
+
+
+def test_duplicate_gate_blocks_reworded_duplicate_and_allows_rephrase():
+    base = "向当前串行队列同步派发任务为什么会导致死锁？"
+    keywords = ["GCD", "串行队列", "死锁", "dispatch_sync"]
+    index = _role_index(base, keywords)
+    # 几乎只是加了语气词：near 拦截
+    assert gen.duplicate_reason("向当前串行队列同步派发任务为什么一定会导致死锁呢？",
+                                keywords, set(), index) == "near"
+    # 换了问法、表达更不同：允许类似题目进入
+    assert gen.duplicate_reason("为什么在正在执行的串行队列里同步提交任务会引发死锁？",
+                                keywords, set(), index) == ""
+    # 关键词有重叠但考察角度不同：放行
+    assert gen.duplicate_reason("GCD 中串行队列和并发队列在任务执行方式上有什么区别？",
+                                ["GCD", "串行队列", "并发队列"], set(), index) == ""
+
+
+def test_keyword_gate_rejects_high_overlap_question():
+    base = "GCD 的同步函数和异步函数有什么区别？"
+    keywords = ["GCD", "同步函数", "异步函数"]
+    index = _role_index(base, keywords)
+    reason = gen.duplicate_reason("GCD 的同步函数和异步函数的区别是什么？",
+                                  keywords, set(), index)
+    assert reason == "keyword"
