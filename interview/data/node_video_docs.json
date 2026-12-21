@@ -1,0 +1,1813 @@
+[
+  {
+    "question": "常听人说「Node.js 就是 JavaScript」，你如何理解 JavaScript 这门语言和 Node.js 这个运行环境之间的区别？能否结合语言本身与运行环境的定位说清楚？",
+    "keywords": [
+      "运行时环境",
+      "JavaScript",
+      "语言与平台"
+    ],
+    "role": "Node.js 工程师",
+    "category": "Node Js",
+    "level": "",
+    "difficulty": "基础",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-node",
+    "license": "用户提供的视频转写笔记",
+    "doc": "Node.js应用开发_课程笔记.md"
+  },
+  {
+    "question": "Node.js 内部以 V8 引擎作为 JavaScript 解释器，同时又通过 libuv 库调用操作系统资源。请说说这两者各自承担什么职责，为什么两者缺一不可？",
+    "keywords": [
+      "V8",
+      "libuv",
+      "操作系统资源"
+    ],
+    "role": "Node.js 工程师",
+    "category": "Node Js",
+    "level": "",
+    "difficulty": "基础",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-node",
+    "license": "用户提供的视频转写笔记",
+    "doc": "Node.js应用开发_课程笔记.md"
+  },
+  {
+    "question": "V8 原本是浏览器中的 JavaScript 引擎，Node.js 为了让它在服务器端更好地工作，在封装、特殊用例优化和提供替代 API 方面做了哪些事情？为什么这些工作有必要？",
+    "keywords": [
+      "V8",
+      "封装",
+      "非浏览器环境"
+    ],
+    "role": "Node.js 工程师",
+    "category": "Node Js",
+    "level": "",
+    "difficulty": "深入",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-node",
+    "license": "用户提供的视频转写笔记",
+    "doc": "Node.js应用开发_课程笔记.md"
+  },
+  {
+    "question": "传统平台往往依靠多线程来实现高并发，而 Node.js 走的是单线程、异步 I/O、事件驱动的路线。请对比这两种设计思路，并说明 Node.js 为什么能在单线程下应对大量并发请求。",
+    "keywords": [
+      "单线程",
+      "异步 I/O",
+      "事件驱动",
+      "高并发"
+    ],
+    "role": "Node.js 工程师",
+    "category": "Node Js",
+    "level": "",
+    "difficulty": "进阶",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-node",
+    "license": "用户提供的视频转写笔记",
+    "doc": "Node.js应用开发_课程笔记.md"
+  },
+  {
+    "question": "Node.js 的标准类库主要由二进制类库和核心模块两部分组成，核心模块多用 JavaScript 编写。请说明这种划分的意义，以及核心模块用 JavaScript 编写对使用者有什么好处？",
+    "keywords": [
+      "标准类库",
+      "核心模块",
+      "二进制类库"
+    ],
+    "role": "Node.js 工程师",
+    "category": "Node Js",
+    "level": "",
+    "difficulty": "进阶",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-node",
+    "license": "用户提供的视频转写笔记",
+    "doc": "Node.js应用开发_课程笔记.md"
+  },
+  {
+    "question": "Node.js 既提供 HTTP 类库用于快速构建 HTTP 客户端和服务器，本身又可直接作为服务器对外提供服务。请谈谈它内置 HTTP 服务器这件事，相比在 Apache、Nginx 后面部署应用的经典架构有什么不同？",
+    "keywords": [
+      "HTTP 服务器",
+      "反向代理",
+      "架构差异"
+    ],
+    "role": "Node.js 工程师",
+    "category": "Node Js",
+    "level": "",
+    "difficulty": "进阶",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-node",
+    "license": "用户提供的视频转写笔记",
+    "doc": "Node.js应用开发_课程笔记.md"
+  },
+  {
+    "question": "Node.js 从诞生之初的设计就面向实时 Web 应用，强调响应速度快、易于扩展，并考虑了超大规模数据下的可扩展性。你认为它的哪些设计取向支撑了这些目标？",
+    "keywords": [
+      "实时 Web",
+      "可扩展性",
+      "响应速度"
+    ],
+    "role": "Node.js 工程师",
+    "category": "Node Js",
+    "level": "",
+    "difficulty": "进阶",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-node",
+    "license": "用户提供的视频转写笔记",
+    "doc": "Node.js应用开发_课程笔记.md"
+  },
+  {
+    "question": "Node.js 拥有 NPM 这样的包管理器，第三方模块涵盖 Web 框架、数据库接口、模板、加密、调试等多种类型。请谈谈包管理器在整个 Node.js 生态与日常开发中扮演什么角色？",
+    "keywords": [
+      "NPM",
+      "第三方模块",
+      "生态"
+    ],
+    "role": "Node.js 工程师",
+    "category": "Node Js",
+    "level": "",
+    "difficulty": "基础",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-node",
+    "license": "用户提供的视频转写笔记",
+    "doc": "Node.js应用开发_课程笔记.md"
+  },
+  {
+    "question": "从整体层次看，Node.js 处在应用程序和操作系统之间，内部包含 V8、libuv、内置模块和 NPM 等部分。请描述这个层次结构，并解释为什么说 Node.js 既是运行时环境又是一个库？",
+    "keywords": [
+      "层次结构",
+      "运行时环境",
+      "类库"
+    ],
+    "role": "Node.js 工程师",
+    "category": "Node Js",
+    "level": "",
+    "difficulty": "基础",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-node",
+    "license": "用户提供的视频转写笔记",
+    "doc": "Node.js应用开发_课程笔记.md"
+  },
+  {
+    "question": "在服务器端运行 Node.js 程序时没有浏览器界面可用，控制台就成了观察程序行为的重要手段。使用 console 对象进行输出与调试时，你会关注哪些方面来让问题定位更高效？",
+    "keywords": [
+      "console",
+      "控制台调试",
+      "问题定位"
+    ],
+    "role": "Node.js 工程师",
+    "category": "Node Js",
+    "level": "",
+    "difficulty": "基础",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-node",
+    "license": "用户提供的视频转写笔记",
+    "doc": "Node.js应用开发_课程笔记.md"
+  },
+  {
+    "question": "为什么说 Node.js 是前端工程化的重要基础？可以结合脚手架、打包工具这类日常工具谈谈你的理解。",
+    "keywords": [
+      "Node.js",
+      "前端工程化",
+      "工具链"
+    ],
+    "role": "Node.js 工程师",
+    "category": "前端工程化",
+    "level": "",
+    "difficulty": "基础",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-node",
+    "license": "用户提供的视频转写笔记",
+    "doc": "【2026最新版】NodeJs全栈开发，Node.js快速入门到精通（全101集） p01 1-课程介绍_全部.md",
+    "section": "第1集 · 【2026最新版】NodeJs全栈开发，Node.js快速入门到精通（全101集） p01 1-课程介绍"
+  },
+  {
+    "question": "只会使用脚手架和打包工具、不了解它们内部运行机制，会在哪些实际开发场景中让人受限？",
+    "keywords": [
+      "脚手架",
+      "打包工具",
+      "运行机制"
+    ],
+    "role": "Node.js 工程师",
+    "category": "前端工程化",
+    "level": "",
+    "difficulty": "基础",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-node",
+    "license": "用户提供的视频转写笔记",
+    "doc": "【2026最新版】NodeJs全栈开发，Node.js快速入门到精通（全101集） p01 1-课程介绍_全部.md",
+    "section": "第1集 · 【2026最新版】NodeJs全栈开发，Node.js快速入门到精通（全101集） p01 1-课程介绍"
+  },
+  {
+    "question": "前端工程师如果不熟悉后端服务端开发的基本规则，在前后端联调和需求推进中通常会在哪些环节变得被动？",
+    "keywords": [
+      "前后端协作",
+      "接口开发",
+      "联调"
+    ],
+    "role": "Node.js 工程师",
+    "category": "Node Js",
+    "level": "",
+    "difficulty": "基础",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-node",
+    "license": "用户提供的视频转写笔记",
+    "doc": "【2026最新版】NodeJs全栈开发，Node.js快速入门到精通（全101集） p01 1-课程介绍_全部.md",
+    "section": "第1集 · 【2026最新版】NodeJs全栈开发，Node.js快速入门到精通（全101集） p01 1-课程介绍"
+  },
+  {
+    "question": "从学习路径看，为什么在进入 Express 这类 Web 框架之前，先掌握模块化、NPM、package.json 和第三方包的使用是必要的？",
+    "keywords": [
+      "模块化",
+      "NPM",
+      "依赖管理"
+    ],
+    "role": "Node.js 工程师",
+    "category": "Node Js",
+    "level": "",
+    "difficulty": "进阶",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-node",
+    "license": "用户提供的视频转写笔记",
+    "doc": "【2026最新版】NodeJs全栈开发，Node.js快速入门到精通（全101集） p01 1-课程介绍_全部.md",
+    "section": "第1集 · 【2026最新版】NodeJs全栈开发，Node.js快速入门到精通（全101集） p01 1-课程介绍"
+  },
+  {
+    "question": "如果让你从零实现一个能在公司内部推广的前端脚手架，你会围绕哪些环节设计它，才能让它既通用又便于按业务逻辑定制？",
+    "keywords": [
+      "脚手架",
+      "可定制",
+      "NPM"
+    ],
+    "role": "Node.js 工程师",
+    "category": "前端工程化",
+    "level": "",
+    "difficulty": "进阶",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-node",
+    "license": "用户提供的视频转写笔记",
+    "doc": "【2026最新版】NodeJs全栈开发，Node.js快速入门到精通（全101集） p01 1-课程介绍_全部.md",
+    "section": "第1集 · 【2026最新版】NodeJs全栈开发，Node.js快速入门到精通（全101集） p01 1-课程介绍"
+  },
+  {
+    "question": "在服务端开发入门阶段，为什么值得先用 Node 原生方式处理一遍 GET 和 POST 请求，而不是一开始就使用框架？",
+    "keywords": [
+      "原生服务器",
+      "GET/POST",
+      "HTTP"
+    ],
+    "role": "Node.js 工程师",
+    "category": "Node Js",
+    "level": "",
+    "difficulty": "基础",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-node",
+    "license": "用户提供的视频转写笔记",
+    "doc": "【2026最新版】NodeJs全栈开发，Node.js快速入门到精通（全101集） p01 1-课程介绍_全部.md",
+    "section": "第1集 · 【2026最新版】NodeJs全栈开发，Node.js快速入门到精通（全101集） p01 1-课程介绍"
+  },
+  {
+    "question": "既然可以用 Node 原生写服务器，为什么实际项目还会引入 Express、Koa、Egg 这类 Web 框架？请从开发效率和项目维护角度说明。",
+    "keywords": [
+      "Web框架",
+      "开发效率",
+      "维护"
+    ],
+    "role": "Node.js 工程师",
+    "category": "Express Js",
+    "level": "",
+    "difficulty": "基础",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-node",
+    "license": "用户提供的视频转写笔记",
+    "doc": "【2026最新版】NodeJs全栈开发，Node.js快速入门到精通（全101集） p01 1-课程介绍_全部.md",
+    "section": "第1集 · 【2026最新版】NodeJs全栈开发，Node.js快速入门到精通（全101集） p01 1-课程介绍"
+  },
+  {
+    "question": "Express 项目中同时存在通用处理逻辑和针对不同路由的处理逻辑时，你会如何借助中间件来组织代码？",
+    "keywords": [
+      "中间件",
+      "路由",
+      "代码组织"
+    ],
+    "role": "Node.js 工程师",
+    "category": "Express Js",
+    "level": "",
+    "difficulty": "进阶",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-node",
+    "license": "用户提供的视频转写笔记",
+    "doc": "【2026最新版】NodeJs全栈开发，Node.js快速入门到精通（全101集） p01 1-课程介绍_全部.md",
+    "section": "第1集 · 【2026最新版】NodeJs全栈开发，Node.js快速入门到精通（全101集） p01 1-课程介绍"
+  },
+  {
+    "question": "在服务端项目开始阶段，为什么需要先确定用户数据怎么存储？如果等业务代码写得差不多了再考虑存储方案，会带来什么风险？",
+    "keywords": [
+      "数据持久化",
+      "用户数据",
+      "项目设计"
+    ],
+    "role": "Node.js 工程师",
+    "category": "Node Js",
+    "level": "",
+    "difficulty": "进阶",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-node",
+    "license": "用户提供的视频转写笔记",
+    "doc": "【2026最新版】NodeJs全栈开发，Node.js快速入门到精通（全101集） p01 1-课程介绍_全部.md",
+    "section": "第1集 · 【2026最新版】NodeJs全栈开发，Node.js快速入门到精通（全101集） p01 1-课程介绍"
+  },
+  {
+    "question": "一个 Node.js 工程师除了写接口代码，为什么还需要了解缓存、数据库和负载均衡这些服务端运维知识？",
+    "keywords": [
+      "缓存",
+      "数据库",
+      "负载均衡",
+      "运维"
+    ],
+    "role": "Node.js 工程师",
+    "category": "Node Js",
+    "level": "",
+    "difficulty": "进阶",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-node",
+    "license": "用户提供的视频转写笔记",
+    "doc": "【2026最新版】NodeJs全栈开发，Node.js快速入门到精通（全101集） p01 1-课程介绍_全部.md",
+    "section": "第1集 · 【2026最新版】NodeJs全栈开发，Node.js快速入门到精通（全101集） p01 1-课程介绍"
+  },
+  {
+    "question": "很多前端同学每天都在用脚手架和打包工具，但只停留在“会用”层面。从工程化角度看，你认为前端为什么有必要掌握 Node.js 开发能力？",
+    "keywords": [
+      "前端工程化",
+      "Node.js",
+      "脚手架",
+      "打包工具"
+    ],
+    "role": "Node.js 工程师",
+    "category": "Node Js",
+    "level": "",
+    "difficulty": "基础",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-node",
+    "license": "用户提供的视频转写笔记",
+    "doc": "【全140集】Node.js零基础入门到精通教程，从浅入深讲解（适合小白学习） p01 1-课程介绍_全部.md",
+    "section": "第1集 · 【全140集】Node.js零基础入门到精通教程，从浅入深讲解（适合小白学习） p01 1-课程介绍"
+  },
+  {
+    "question": "用脚手架创建项目时，大致经过了怎样的运行过程？如果要自己实现一个类似的命令行工具，需要具备哪些基础能力？",
+    "keywords": [
+      "脚手架",
+      "运行原理",
+      "自定义工具"
+    ],
+    "role": "Node.js 工程师",
+    "category": "Node Js",
+    "level": "",
+    "difficulty": "进阶",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-node",
+    "license": "用户提供的视频转写笔记",
+    "doc": "【全140集】Node.js零基础入门到精通教程，从浅入深讲解（适合小白学习） p01 1-课程介绍_全部.md",
+    "section": "第1集 · 【全140集】Node.js零基础入门到精通教程，从浅入深讲解（适合小白学习） p01 1-课程介绍"
+  },
+  {
+    "question": "前端日常和后端做数据交互时，如果不熟悉服务端开发规则，容易出现哪些被动局面？你会如何借助 Node.js 改变这种情况？",
+    "keywords": [
+      "前后端交互",
+      "服务端规则",
+      "Node.js"
+    ],
+    "role": "Node.js 工程师",
+    "category": "Node Js",
+    "level": "",
+    "difficulty": "进阶",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-node",
+    "license": "用户提供的视频转写笔记",
+    "doc": "【全140集】Node.js零基础入门到精通教程，从浅入深讲解（适合小白学习） p01 1-课程介绍_全部.md",
+    "section": "第1集 · 【全140集】Node.js零基础入门到精通教程，从浅入深讲解（适合小白学习） p01 1-课程介绍"
+  },
+  {
+    "question": "如果要带一个 Node.js 零基础的人入门，你会把哪些内容放在基础阶段？为什么先学这些内容，并给出学习顺序的理由？",
+    "keywords": [
+      "学习路线",
+      "基础阶段",
+      "文件操作",
+      "模块化"
+    ],
+    "role": "Node.js 工程师",
+    "category": "Node Js",
+    "level": "",
+    "difficulty": "基础",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-node",
+    "license": "用户提供的视频转写笔记",
+    "doc": "【全140集】Node.js零基础入门到精通教程，从浅入深讲解（适合小白学习） p01 1-课程介绍_全部.md",
+    "section": "第1集 · 【全140集】Node.js零基础入门到精通教程，从浅入深讲解（适合小白学习） p01 1-课程介绍"
+  },
+  {
+    "question": "既然已经有很多成熟的 Web 框架，为什么还值得先用 Node.js 原生模块手写一个能接收并处理 GET、POST 请求的服务器？",
+    "keywords": [
+      "原生 HTTP",
+      "GET/POST",
+      "Web 框架",
+      "取舍"
+    ],
+    "role": "Node.js 工程师",
+    "category": "Node Js",
+    "level": "",
+    "difficulty": "进阶",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-node",
+    "license": "用户提供的视频转写笔记",
+    "doc": "【全140集】Node.js零基础入门到精通教程，从浅入深讲解（适合小白学习） p01 1-课程介绍_全部.md",
+    "section": "第1集 · 【全140集】Node.js零基础入门到精通教程，从浅入深讲解（适合小白学习） p01 1-课程介绍"
+  },
+  {
+    "question": "把自行开发的脚手架发布到 NPM，相比只在本地或公司仓库里保存，实际价值体现在哪里？团队使用时能带来什么好处？",
+    "keywords": [
+      "NPM 发布",
+      "脚手架",
+      "团队复用"
+    ],
+    "role": "Node.js 工程师",
+    "category": "Node Js",
+    "level": "",
+    "difficulty": "基础",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-node",
+    "license": "用户提供的视频转写笔记",
+    "doc": "【全140集】Node.js零基础入门到精通教程，从浅入深讲解（适合小白学习） p01 1-课程介绍_全部.md",
+    "section": "第1集 · 【全140集】Node.js零基础入门到精通教程，从浅入深讲解（适合小白学习） p01 1-课程介绍"
+  },
+  {
+    "question": "从“用别人的第三方包”到“自己写一个包并对外提供”，中间需要掌握哪些模块化相关的概念和能力？",
+    "keywords": [
+      "模块化",
+      "自定义模块",
+      "第三方包",
+      "NPM"
+    ],
+    "role": "Node.js 工程师",
+    "category": "Node Js",
+    "level": "",
+    "difficulty": "进阶",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-node",
+    "license": "用户提供的视频转写笔记",
+    "doc": "【全140集】Node.js零基础入门到精通教程，从浅入深讲解（适合小白学习） p01 1-课程介绍_全部.md",
+    "section": "第1集 · 【全140集】Node.js零基础入门到精通教程，从浅入深讲解（适合小白学习） p01 1-课程介绍"
+  },
+  {
+    "question": "为什么一个实际项目往往需要引入数据库来做数据持久化？以 MongoDB 为例，让 Node.js 项目用上它需要了解哪些基本内容？",
+    "keywords": [
+      "数据持久化",
+      "MongoDB",
+      "连接数据库"
+    ],
+    "role": "Node.js 工程师",
+    "category": "Node Js",
+    "level": "",
+    "difficulty": "基础",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-node",
+    "license": "用户提供的视频转写笔记",
+    "doc": "【全140集】Node.js零基础入门到精通教程，从浅入深讲解（适合小白学习） p01 1-课程介绍_全部.md",
+    "section": "第1集 · 【全140集】Node.js零基础入门到精通教程，从浅入深讲解（适合小白学习） p01 1-课程介绍"
+  },
+  {
+    "question": "很多人学完了知识点，一到真实项目里仍然不得心应手。你会怎样安排学习和练习，让每个知识点都能落到项目应用上？",
+    "keywords": [
+      "学习方法",
+      "实战",
+      "知识点应用"
+    ],
+    "role": "Node.js 工程师",
+    "category": "Node Js",
+    "level": "",
+    "difficulty": "基础",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-node",
+    "license": "用户提供的视频转写笔记",
+    "doc": "【全140集】Node.js零基础入门到精通教程，从浅入深讲解（适合小白学习） p01 1-课程介绍_全部.md",
+    "section": "第1集 · 【全140集】Node.js零基础入门到精通教程，从浅入深讲解（适合小白学习） p01 1-课程介绍"
+  },
+  {
+    "question": "在实现一个 Web 服务器之前，为什么需要先理解前后端数据通信的基本逻辑以及相关 HTTP 协议？这对你写服务端代码有什么帮助？",
+    "keywords": [
+      "HTTP 协议",
+      "数据通信",
+      "Web 服务器"
+    ],
+    "role": "Node.js 工程师",
+    "category": "Node Js",
+    "level": "",
+    "difficulty": "进阶",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-node",
+    "license": "用户提供的视频转写笔记",
+    "doc": "【全140集】Node.js零基础入门到精通教程，从浅入深讲解（适合小白学习） p01 1-课程介绍_全部.md",
+    "section": "第1集 · 【全140集】Node.js零基础入门到精通教程，从浅入深讲解（适合小白学习） p01 1-课程介绍"
+  },
+  {
+    "question": "如果一个开发者只会照着示例用 Net 模块在两个端点之间搬运数据，却说不清 TCP 和 IPC 是什么，你觉得他会遇到哪些具体卡点？为什么光记住 API 用法不够？",
+    "keywords": [
+      "Net 模块",
+      "TCP",
+      "IPC",
+      "底层基础"
+    ],
+    "role": "Node.js 工程师",
+    "category": "Node Js",
+    "level": "",
+    "difficulty": "进阶",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-node",
+    "license": "用户提供的视频转写笔记",
+    "doc": "欢迎来到互联网上最全面的Node.js课程，深入探究Node.js核心概念 p01 1. Course Overview【01. 课程简介】_全部.md",
+    "section": "第1集 · 欢迎来到互联网上最全面的Node.js课程，深入探究Node.js核心概念 p01 1. Course Overview【01. 课程简介】"
+  },
+  {
+    "question": "有人告诉你 HTTP 协议是建立在 Net 模块之上的。理解这层关系之后，你在自己实现一个 HTTP 服务或排查问题时，能做到哪些只学框架用法时做不到的事？",
+    "keywords": [
+      "Net 模块",
+      "HTTP 协议",
+      "协议栈",
+      "自研框架"
+    ],
+    "role": "Node.js 工程师",
+    "category": "Node Js",
+    "level": "",
+    "difficulty": "深入",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-node",
+    "license": "用户提供的视频转写笔记",
+    "doc": "欢迎来到互联网上最全面的Node.js课程，深入探究Node.js核心概念 p01 1. Course Overview【01. 课程简介】_全部.md",
+    "section": "第1集 · 欢迎来到互联网上最全面的Node.js课程，深入探究Node.js核心概念 p01 1. Course Overview【01. 课程简介】"
+  },
+  {
+    "question": "为什么在学 Node 的过程中，不应该把 MySQL 这类数据库当作主线内容？如果要在一个 Node 项目里接入 MySQL，你认为真正需要重点掌握的是哪部分能力？",
+    "keywords": [
+      "MySQL",
+      "职责边界",
+      "集成",
+      "学习重点"
+    ],
+    "role": "Node.js 工程师",
+    "category": "Node Js",
+    "level": "",
+    "difficulty": "基础",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-node",
+    "license": "用户提供的视频转写笔记",
+    "doc": "欢迎来到互联网上最全面的Node.js课程，深入探究Node.js核心概念 p01 1. Course Overview【01. 课程简介】_全部.md",
+    "section": "第1集 · 欢迎来到互联网上最全面的Node.js课程，深入探究Node.js核心概念 p01 1. Course Overview【01. 课程简介】"
+  },
+  {
+    "question": "比起把现成的 npm 包一个个学会怎么用，为什么更值得花时间去弄明白如何自己构建一个类似 Express 的框架？这对你日后挑选和使用第三方包有什么影响？",
+    "keywords": [
+      "npm 包",
+      "Express",
+      "自建框架",
+      "能力迁移"
+    ],
+    "role": "Node.js 工程师",
+    "category": "Node Js",
+    "level": "",
+    "difficulty": "进阶",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-node",
+    "license": "用户提供的视频转写笔记",
+    "doc": "欢迎来到互联网上最全面的Node.js课程，深入探究Node.js核心概念 p01 1. Course Overview【01. 课程简介】_全部.md",
+    "section": "第1集 · 欢迎来到互联网上最全面的Node.js课程，深入探究Node.js核心概念 p01 1. Course Overview【01. 课程简介】"
+  },
+  {
+    "question": "当 AI 代码生成工具能轻松写出常见实现套路时，只把各种模式背熟的开发者风险在哪里？而真正理解系统与基础知识的人，优势体现在哪些方面？",
+    "keywords": [
+      "AI 时代",
+      "模式化学习",
+      "系统理解",
+      "迁移能力"
+    ],
+    "role": "Node.js 工程师",
+    "category": "学习方法",
+    "level": "",
+    "difficulty": "深入",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-node",
+    "license": "用户提供的视频转写笔记",
+    "doc": "欢迎来到互联网上最全面的Node.js课程，深入探究Node.js核心概念 p01 1. Course Overview【01. 课程简介】_全部.md",
+    "section": "第1集 · 欢迎来到互联网上最全面的Node.js课程，深入探究Node.js核心概念 p01 1. Course Overview【01. 课程简介】"
+  },
+  {
+    "question": "在你看来，一个 Node 学习者应该怎样主动发现自己的薄弱环节？为什么说如果不去修复这些弱点，它们可能会伴随多年甚至拖累职业发展？",
+    "keywords": [
+      "自我评估",
+      "薄弱环节",
+      "持续练习",
+      "职业发展"
+    ],
+    "role": "Node.js 工程师",
+    "category": "学习方法",
+    "level": "",
+    "difficulty": "基础",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-node",
+    "license": "用户提供的视频转写笔记",
+    "doc": "欢迎来到互联网上最全面的Node.js课程，深入探究Node.js核心概念 p01 1. Course Overview【01. 课程简介】_全部.md",
+    "section": "第1集 · 欢迎来到互联网上最全面的Node.js课程，深入探究Node.js核心概念 p01 1. Course Overview【01. 课程简介】"
+  },
+  {
+    "question": "解决问题能力和一般编程能力往往需要数年才能真正掌握，不是靠学完一门课程就能获得的。这对你规划自己的学习节奏和练习方式有什么启示？",
+    "keywords": [
+      "长期练习",
+      "刻意练习",
+      "舒适区",
+      "能力养成"
+    ],
+    "role": "Node.js 工程师",
+    "category": "学习方法",
+    "level": "",
+    "difficulty": "基础",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-node",
+    "license": "用户提供的视频转写笔记",
+    "doc": "欢迎来到互联网上最全面的Node.js课程，深入探究Node.js核心概念 p01 1. Course Overview【01. 课程简介】_全部.md",
+    "section": "第1集 · 欢迎来到互联网上最全面的Node.js课程，深入探究Node.js核心概念 p01 1. Course Overview【01. 课程简介】"
+  },
+  {
+    "question": "为什么建议在使用一个 Node 内置模块之前，先花不少时间理解它背后的计算机科学概念？请结合 Net 模块这类能力说明这样做的收益和代价。",
+    "keywords": [
+      "内置模块",
+      "计算机科学基础",
+      "学习顺序",
+      "取舍"
+    ],
+    "role": "Node.js 工程师",
+    "category": "Node Js",
+    "level": "",
+    "difficulty": "进阶",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-node",
+    "license": "用户提供的视频转写笔记",
+    "doc": "欢迎来到互联网上最全面的Node.js课程，深入探究Node.js核心概念 p01 1. Course Overview【01. 课程简介】_全部.md",
+    "section": "第1集 · 欢迎来到互联网上最全面的Node.js课程，深入探究Node.js核心概念 p01 1. Course Overview【01. 课程简介】"
+  },
+  {
+    "question": "同样是用 Buffer 处理字符串，为什么说不理解字符编码的人很难真正用好它？你能举一个编码理解不到位就出问题的典型场景吗？",
+    "keywords": [
+      "Buffer",
+      "字符编码",
+      "字节与字符串",
+      "排错"
+    ],
+    "role": "Node.js 工程师",
+    "category": "Node Js",
+    "level": "",
+    "difficulty": "深入",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-node",
+    "license": "用户提供的视频转写笔记",
+    "doc": "欢迎来到互联网上最全面的Node.js课程，深入探究Node.js核心概念 p01 1. Course Overview【01. 课程简介】_全部.md",
+    "section": "第1集 · 欢迎来到互联网上最全面的Node.js课程，深入探究Node.js核心概念 p01 1. Course Overview【01. 课程简介】"
+  },
+  {
+    "question": "Node.js 里说的「内置模块」是什么意思？为什么像 fs、path、HTTP 这样的模块不需要先安装就能直接使用？",
+    "keywords": [
+      "内置模块",
+      "fs",
+      "path",
+      "HTTP"
+    ],
+    "role": "Node.js 工程师",
+    "category": "Node Js",
+    "level": "",
+    "difficulty": "基础",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-node",
+    "license": "用户提供的视频转写笔记",
+    "doc": "黑马程序员Node.js全套入门教程，nodejs新教程含es6模块化+npm+express+webpack+promise等_Nodejs实战案例详解 p0.md",
+    "section": "第1集 · 黑马程序员Node.js全套入门教程，nodejs新教程含es6模块化+npm+express+webpack+promise等_Nodejs实战案例详解 p01 00.学习目标"
+  },
+  {
+    "question": "在 Node.js 环境里运行一段 JavaScript，除了语言本身之外还包含哪些部分？和你在浏览器里写 JavaScript 相比，主要区别在哪里？",
+    "keywords": [
+      "JavaScript 组成部分",
+      "运行时",
+      "浏览器环境"
+    ],
+    "role": "Node.js 工程师",
+    "category": "Node Js",
+    "level": "",
+    "difficulty": "基础",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-node",
+    "license": "用户提供的视频转写笔记",
+    "doc": "黑马程序员Node.js全套入门教程，nodejs新教程含es6模块化+npm+express+webpack+promise等_Nodejs实战案例详解 p0.md",
+    "section": "第1集 · 黑马程序员Node.js全套入门教程，nodejs新教程含es6模块化+npm+express+webpack+promise等_Nodejs实战案例详解 p01 00.学习目标"
+  },
+  {
+    "question": "fs 和 path 这两个内置模块分别解决什么问题？为什么实际处理文件时经常需要把它们搭配起来用，而不是只靠其中一个？",
+    "keywords": [
+      "fs",
+      "path",
+      "职责划分"
+    ],
+    "role": "Node.js 工程师",
+    "category": "Node/Go",
+    "level": "",
+    "difficulty": "进阶",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-node",
+    "license": "用户提供的视频转写笔记",
+    "doc": "黑马程序员Node.js全套入门教程，nodejs新教程含es6模块化+npm+express+webpack+promise等_Nodejs实战案例详解 p0.md",
+    "section": "第1集 · 黑马程序员Node.js全套入门教程，nodejs新教程含es6模块化+npm+express+webpack+promise等_Nodejs实战案例详解 p01 00.学习目标"
+  },
+  {
+    "question": "处理路径时，为什么推荐使用 path 模块，而不是自己用字符串拼接出文件路径？这样做能避免哪类问题？",
+    "keywords": [
+      "path",
+      "路径拼接",
+      "跨平台"
+    ],
+    "role": "Node.js 工程师",
+    "category": "Node Js",
+    "level": "",
+    "difficulty": "进阶",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-node",
+    "license": "用户提供的视频转写笔记",
+    "doc": "黑马程序员Node.js全套入门教程，nodejs新教程含es6模块化+npm+express+webpack+promise等_Nodejs实战案例详解 p0.md",
+    "section": "第1集 · 黑马程序员Node.js全套入门教程，nodejs新教程含es6模块化+npm+express+webpack+promise等_Nodejs实战案例详解 p01 00.学习目标"
+  },
+  {
+    "question": "仅使用 Node.js 自带的 HTTP 模块就能编写一个基本的 Web 服务器，这个过程里 HTTP 模块负责的是哪一层的事情？和引入框架相比有什么区别？",
+    "keywords": [
+      "HTTP 模块",
+      "Web 服务器",
+      "框架对比"
+    ],
+    "role": "Node.js 工程师",
+    "category": "Node Js",
+    "level": "",
+    "difficulty": "基础",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-node",
+    "license": "用户提供的视频转写笔记",
+    "doc": "黑马程序员Node.js全套入门教程，nodejs新教程含es6模块化+npm+express+webpack+promise等_Nodejs实战案例详解 p0.md",
+    "section": "第1集 · 黑马程序员Node.js全套入门教程，nodejs新教程含es6模块化+npm+express+webpack+promise等_Nodejs实战案例详解 p01 00.学习目标"
+  },
+  {
+    "question": "用户请求下载服务器上的一个文件时，如果不借助框架，只用 Node.js 原生能力来实现，你会用到哪几个内置模块？它们各自承担什么职责？",
+    "keywords": [
+      "fs",
+      "path",
+      "HTTP",
+      "场景应用"
+    ],
+    "role": "Node.js 工程师",
+    "category": "Node Js",
+    "level": "",
+    "difficulty": "进阶",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-node",
+    "license": "用户提供的视频转写笔记",
+    "doc": "黑马程序员Node.js全套入门教程，nodejs新教程含es6模块化+npm+express+webpack+promise等_Nodejs实战案例详解 p0.md",
+    "section": "第1集 · 黑马程序员Node.js全套入门教程，nodejs新教程含es6模块化+npm+express+webpack+promise等_Nodejs实战案例详解 p01 00.学习目标"
+  },
+  {
+    "question": "如果一个完全零基础的人跟着你学 Node.js，你会把 Node.js 的概念类内容和 fs、path、HTTP 这些内置模块安排成什么样的顺序？为什么这样安排更合理？",
+    "keywords": [
+      "学习路径",
+      "概念",
+      "内置模块"
+    ],
+    "role": "Node.js 工程师",
+    "category": "Node Js",
+    "level": "",
+    "difficulty": "基础",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-node",
+    "license": "用户提供的视频转写笔记",
+    "doc": "黑马程序员Node.js全套入门教程，nodejs新教程含es6模块化+npm+express+webpack+promise等_Nodejs实战案例详解 p0.md",
+    "section": "第1集 · 黑马程序员Node.js全套入门教程，nodejs新教程含es6模块化+npm+express+webpack+promise等_Nodejs实战案例详解 p01 00.学习目标"
+  },
+  {
+    "question": "一个跨域请求使用的是 GET 方法，请求头里只有浏览器默认字段、没有自定义头部，它会触发预检请求吗？为什么？",
+    "keywords": [
+      "简单请求",
+      "CORS",
+      "请求方式",
+      "请求头"
+    ],
+    "role": "Node.js 工程师",
+    "category": "CORS 跨域",
+    "level": "",
+    "difficulty": "基础",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-node",
+    "license": "用户提供的视频转写笔记",
+    "doc": "黑马程序员Node.js全套入门教程，nodejs新教程含es6模块化+npm+express+webpack+promise等_Nodejs实战案例详解 p5.md",
+    "section": "第55集 · 黑马程序员Node.js全套入门教程，nodejs新教程含es6模块化+npm+express+webpack+promise等_Nodejs实战案例详解 p55 14.跨域-cors的简单请求与预检请求"
+  },
+  {
+    "question": "前端用 POST 向跨域接口提交 application/json 格式的数据，方法本身在允许范围内，为什么仍然会触发预检请求？",
+    "keywords": [
+      "预检请求",
+      "application/json",
+      "数据格式"
+    ],
+    "role": "Node.js 工程师",
+    "category": "CORS 跨域",
+    "level": "",
+    "difficulty": "进阶",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-node",
+    "license": "用户提供的视频转写笔记",
+    "doc": "黑马程序员Node.js全套入门教程，nodejs新教程含es6模块化+npm+express+webpack+promise等_Nodejs实战案例详解 p5.md",
+    "section": "第55集 · 黑马程序员Node.js全套入门教程，nodejs新教程含es6模块化+npm+express+webpack+promise等_Nodejs实战案例详解 p55 14.跨域-cors的简单请求与预检请求"
+  },
+  {
+    "question": "如果一个跨域请求使用了 DELETE 方法，浏览器在发出正式请求之前会先做什么？这个额外请求的目的是什么？",
+    "keywords": [
+      "OPTIONS",
+      "DELETE",
+      "预检请求"
+    ],
+    "role": "Node.js 工程师",
+    "category": "CORS 跨域",
+    "level": "",
+    "difficulty": "基础",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-node",
+    "license": "用户提供的视频转写笔记",
+    "doc": "黑马程序员Node.js全套入门教程，nodejs新教程含es6模块化+npm+express+webpack+promise等_Nodejs实战案例详解 p5.md",
+    "section": "第55集 · 黑马程序员Node.js全套入门教程，nodejs新教程含es6模块化+npm+express+webpack+promise等_Nodejs实战案例详解 p55 14.跨域-cors的简单请求与预检请求"
+  },
+  {
+    "question": "简单请求和预检请求在客户端与服务器之间的请求次数上有什么区别？请分别说明整个过程。",
+    "keywords": [
+      "请求次数",
+      "简单请求",
+      "预检请求"
+    ],
+    "role": "Node.js 工程师",
+    "category": "CORS 跨域",
+    "level": "",
+    "difficulty": "基础",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-node",
+    "license": "用户提供的视频转写笔记",
+    "doc": "黑马程序员Node.js全套入门教程，nodejs新教程含es6模块化+npm+express+webpack+promise等_Nodejs实战案例详解 p5.md",
+    "section": "第55集 · 黑马程序员Node.js全套入门教程，nodejs新教程含es6模块化+npm+express+webpack+promise等_Nodejs实战案例详解 p55 14.跨域-cors的简单请求与预检请求"
+  },
+  {
+    "question": "预检请求本身会携带实质性的业务数据吗？它的请求内容大小是多少？真正的业务数据在什么时候发送？",
+    "keywords": [
+      "OPTIONS",
+      "预检请求",
+      "请求体"
+    ],
+    "role": "Node.js 工程师",
+    "category": "CORS 跨域",
+    "level": "",
+    "difficulty": "进阶",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-node",
+    "license": "用户提供的视频转写笔记",
+    "doc": "黑马程序员Node.js全套入门教程，nodejs新教程含es6模块化+npm+express+webpack+promise等_Nodejs实战案例详解 p5.md",
+    "section": "第55集 · 黑马程序员Node.js全套入门教程，nodejs新教程含es6模块化+npm+express+webpack+promise等_Nodejs实战案例详解 p55 14.跨域-cors的简单请求与预检请求"
+  },
+  {
+    "question": "前端发起一个 DELETE 跨域请求，在 Network 面板中先看到一个 OPTIONS 请求，之后才看到真正的 DELETE 请求，这个现象正常吗？请说明浏览器的处理流程。",
+    "keywords": [
+      "OPTIONS",
+      "预检流程",
+      "Network 面板"
+    ],
+    "role": "Node.js 工程师",
+    "category": "CORS 跨域",
+    "level": "",
+    "difficulty": "进阶",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-node",
+    "license": "用户提供的视频转写笔记",
+    "doc": "黑马程序员Node.js全套入门教程，nodejs新教程含es6模块化+npm+express+webpack+promise等_Nodejs实战案例详解 p5.md",
+    "section": "第55集 · 黑马程序员Node.js全套入门教程，nodejs新教程含es6模块化+npm+express+webpack+promise等_Nodejs实战案例详解 p55 14.跨域-cors的简单请求与预检请求"
+  },
+  {
+    "question": "后端只写了业务路由的处理逻辑，没有专门处理 OPTIONS 请求，前端跨域调用 DELETE 接口时一直失败，可能是什么原因？请结合预检机制解释。",
+    "keywords": [
+      "OPTIONS",
+      "预检失败",
+      "跨域排错"
+    ],
+    "role": "Node.js 工程师",
+    "category": "CORS 跨域",
+    "level": "",
+    "difficulty": "深入",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-node",
+    "license": "用户提供的视频转写笔记",
+    "doc": "黑马程序员Node.js全套入门教程，nodejs新教程含es6模块化+npm+express+webpack+promise等_Nodejs实战案例详解 p5.md",
+    "section": "第55集 · 黑马程序员Node.js全套入门教程，nodejs新教程含es6模块化+npm+express+webpack+promise等_Nodejs实战案例详解 p55 14.跨域-cors的简单请求与预检请求"
+  },
+  {
+    "question": "判断一个跨域请求是不是简单请求，需要同时看哪两个方面的条件？请分别说明请求方式、请求头各自要满足什么要求。",
+    "keywords": [
+      "简单请求",
+      "请求方式",
+      "请求头范围"
+    ],
+    "role": "Node.js 工程师",
+    "category": "CORS 跨域",
+    "level": "",
+    "difficulty": "基础",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-node",
+    "license": "用户提供的视频转写笔记",
+    "doc": "黑马程序员Node.js全套入门教程，nodejs新教程含es6模块化+npm+express+webpack+promise等_Nodejs实战案例详解 p5.md",
+    "section": "第55集 · 黑马程序员Node.js全套入门教程，nodejs新教程含es6模块化+npm+express+webpack+promise等_Nodejs实战案例详解 p55 14.跨域-cors的简单请求与预检请求"
+  },
+  {
+    "question": "一个原本正常的 GET 跨域请求，改成 POST 并携带 application/json 数据、同时加了一个自定义请求头后，请求前多出一次通信，请解释原因。",
+    "keywords": [
+      "预检请求",
+      "自定义请求头",
+      "application/json"
+    ],
+    "role": "Node.js 工程师",
+    "category": "CORS 跨域",
+    "level": "",
+    "difficulty": "进阶",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-node",
+    "license": "用户提供的视频转写笔记",
+    "doc": "黑马程序员Node.js全套入门教程，nodejs新教程含es6模块化+npm+express+webpack+promise等_Nodejs实战案例详解 p5.md",
+    "section": "第55集 · 黑马程序员Node.js全套入门教程，nodejs新教程含es6模块化+npm+express+webpack+promise等_Nodejs实战案例详解 p55 14.跨域-cors的简单请求与预检请求"
+  },
+  {
+    "question": "调试跨域请求时，有时在开发者工具里只看到一次请求、看不到 OPTIONS 预检请求，可能有哪些原因？你会怎么排查？",
+    "keywords": [
+      "预检请求",
+      "调试",
+      "简单请求",
+      "浏览器差异"
+    ],
+    "role": "Node.js 工程师",
+    "category": "CORS 跨域",
+    "level": "",
+    "difficulty": "深入",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-node",
+    "license": "用户提供的视频转写笔记",
+    "doc": "黑马程序员Node.js全套入门教程，nodejs新教程含es6模块化+npm+express+webpack+promise等_Nodejs实战案例详解 p5.md",
+    "section": "第55集 · 黑马程序员Node.js全套入门教程，nodejs新教程含es6模块化+npm+express+webpack+promise等_Nodejs实战案例详解 p55 14.跨域-cors的简单请求与预检请求"
+  },
+  {
+    "question": "在 Express 里编写中间件函数时，它比普通的路由处理函数多接收一个 next 参数。这个参数本身是什么？它在请求处理流程中承担什么职责？",
+    "keywords": [
+      "中间件",
+      "next",
+      "执行控制"
+    ],
+    "role": "Node.js 工程师",
+    "category": "Express Js",
+    "level": "",
+    "difficulty": "基础",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-node",
+    "license": "用户提供的视频转写笔记",
+    "doc": "Node.js应用开发_课程笔记.md"
+  },
+  {
+    "question": "如果某个中间件里既没有调用 next()，也没有向客户端返回任何响应，这次请求会处于什么状态？为什么会这样？",
+    "keywords": [
+      "中间件",
+      "请求挂起",
+      "请求-响应周期"
+    ],
+    "role": "Node.js 工程师",
+    "category": "Express Js",
+    "level": "",
+    "difficulty": "进阶",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-node",
+    "license": "用户提供的视频转写笔记",
+    "doc": "Node.js应用开发_课程笔记.md"
+  },
+  {
+    "question": "注册中间件时写 app.use(getTimestamp) 和写 app.use(getTimestamp()) 有什么本质区别？如果误写成后者，会带来什么问题？",
+    "keywords": [
+      "app.use",
+      "函数引用",
+      "中间件注册"
+    ],
+    "role": "Node.js 工程师",
+    "category": "Express Js",
+    "level": "",
+    "difficulty": "进阶",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-node",
+    "license": "用户提供的视频转写笔记",
+    "doc": "Node.js应用开发_课程笔记.md"
+  },
+  {
+    "question": "你在项目入口用 app.use 注册了一个打印时间戳的中间件，用户访问首页时，中间件的代码和首页路由处理函数的代码谁先执行？为什么？",
+    "keywords": [
+      "中间件顺序",
+      "路由匹配",
+      "自定义中间件"
+    ],
+    "role": "Node.js 工程师",
+    "category": "Express Js",
+    "level": "",
+    "difficulty": "基础",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-node",
+    "license": "用户提供的视频转写笔记",
+    "doc": "Node.js应用开发_课程笔记.md"
+  },
+  {
+    "question": "有人说 Express 应用的本质就是调用一连串中间件。结合服务器接收请求、处理请求、发出响应这个循环过程，谈谈你对这句话的理解。",
+    "keywords": [
+      "请求-响应循环",
+      "中间件模型",
+      "Express 本质"
+    ],
+    "role": "Node.js 工程师",
+    "category": "Express Js",
+    "level": "",
+    "difficulty": "深入",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-node",
+    "license": "用户提供的视频转写笔记",
+    "doc": "Node.js应用开发_课程笔记.md"
+  },
+  {
+    "question": "把一个请求的处理逻辑拆成多个中间件子单元依次执行，和全部写在一个路由处理函数里相比，各自有什么优缺点？",
+    "keywords": [
+      "中间件拆分",
+      "职责划分",
+      "代码组织"
+    ],
+    "role": "Node.js 工程师",
+    "category": "Express Js",
+    "level": "",
+    "difficulty": "进阶",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-node",
+    "license": "用户提供的视频转写笔记",
+    "doc": "Node.js应用开发_课程笔记.md"
+  },
+  {
+    "question": "中间件除了能执行任意代码、调用下一个中间件，还可以修改请求对象和响应对象。请举一个需要修改 req 或 res 的实际场景，并说明这样做的好处。",
+    "keywords": [
+      "req/res 修改",
+      "中间件功能",
+      "场景应用"
+    ],
+    "role": "Node.js 工程师",
+    "category": "Express Js",
+    "level": "",
+    "difficulty": "进阶",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-node",
+    "license": "用户提供的视频转写笔记",
+    "doc": "Node.js应用开发_课程笔记.md"
+  },
+  {
+    "question": "中间件既可以调用 next() 把控制权交给下一个中间件，也可以直接结束这次请求-响应周期。你在什么情况下会选择让中间件直接结束响应？",
+    "keywords": [
+      "结束响应",
+      "next",
+      "控制流"
+    ],
+    "role": "Node.js 工程师",
+    "category": "Express Js",
+    "level": "",
+    "difficulty": "进阶",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-node",
+    "license": "用户提供的视频转写笔记",
+    "doc": "Node.js应用开发_课程笔记.md"
+  },
+  {
+    "question": "把第三方中间件加载到应用级路由和加载到路由级路由，生效范围有什么不同？实际项目中你会怎么选择？",
+    "keywords": [
+      "第三方中间件",
+      "app 级路由",
+      "router 级路由"
+    ],
+    "role": "Node.js 工程师",
+    "category": "Express Js",
+    "level": "",
+    "difficulty": "进阶",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-node",
+    "license": "用户提供的视频转写笔记",
+    "doc": "Node.js应用开发_课程笔记.md"
+  },
+  {
+    "question": "Express 本身很轻量，像文件上传这类功能往往靠第三方中间件补足。面对这类需求，你会权衡自己写中间件还是安装现成模块？结合 multiparty 说说你的考虑。",
+    "keywords": [
+      "第三方中间件",
+      "multiparty",
+      "选型权衡"
+    ],
+    "role": "Node.js 工程师",
+    "category": "Express Js",
+    "level": "",
+    "difficulty": "深入",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-node",
+    "license": "用户提供的视频转写笔记",
+    "doc": "Node.js应用开发_课程笔记.md"
+  },
+  {
+    "question": "在一个用 Express 管理用户信息的项目里，数据一直存放在 db.json 文件中，通过 GET、POST、PUT 来读写。你会从哪些角度判断这种方案已经不够用了，应该换成数据库？",
+    "keywords": [
+      "文件存储",
+      "MongoDB",
+      "数据管理",
+      "技术选型"
+    ],
+    "role": "Node.js 工程师",
+    "category": "Express Js",
+    "level": "",
+    "difficulty": "基础",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-node",
+    "license": "用户提供的视频转写笔记",
+    "doc": "【2026最新版】NodeJs全栈开发，Node.js快速入门到精通（全101集） p01 1-课程介绍_全部.md",
+    "section": "第39集 · 【2026最新版】NodeJs全栈开发，Node.js快速入门到精通（全101集） p39 39-总结与回顾-使用脚手架工具创建项目基础架构"
+  },
+  {
+    "question": "手动创建 Express 项目时，如果把所有业务逻辑都堆在 app.js 里，随着功能增加会遇到什么问题？出现哪些迹象时你会考虑拆分代码结构？",
+    "keywords": [
+      "项目结构",
+      "app.js",
+      "业务逻辑",
+      "可维护性"
+    ],
+    "role": "Node.js 工程师",
+    "category": "Express Js",
+    "level": "",
+    "difficulty": "进阶",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-node",
+    "license": "用户提供的视频转写笔记",
+    "doc": "【2026最新版】NodeJs全栈开发，Node.js快速入门到精通（全101集） p01 1-课程介绍_全部.md",
+    "section": "第39集 · 【2026最新版】NodeJs全栈开发，Node.js快速入门到精通（全101集） p39 39-总结与回顾-使用脚手架工具创建项目基础架构"
+  },
+  {
+    "question": "用 Express 官方生成器创建项目后，app.js 里大多是 app.use、app.set 这类代码，而很少出现具体业务处理逻辑。这样安排的原因是什么？",
+    "keywords": [
+      "生成器",
+      "app.js",
+      "职责划分",
+      "框架约定"
+    ],
+    "role": "Node.js 工程师",
+    "category": "Express Js",
+    "level": "",
+    "difficulty": "进阶",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-node",
+    "license": "用户提供的视频转写笔记",
+    "doc": "【2026最新版】NodeJs全栈开发，Node.js快速入门到精通（全101集） p01 1-课程介绍_全部.md",
+    "section": "第39集 · 【2026最新版】NodeJs全栈开发，Node.js快速入门到精通（全101集） p39 39-总结与回顾-使用脚手架工具创建项目基础架构"
+  },
+  {
+    "question": "在一个分层的 Express 项目模板里，router/index.js 和 controller/index.js 各自负责什么？如果有一段代码既要判断请求参数又要查数据库，你会把它放在哪一层，为什么？",
+    "keywords": [
+      "路由",
+      "控制器",
+      "分层",
+      "职责分离"
+    ],
+    "role": "Node.js 工程师",
+    "category": "Express Js",
+    "level": "",
+    "difficulty": "基础",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-node",
+    "license": "用户提供的视频转写笔记",
+    "doc": "【2026最新版】NodeJs全栈开发，Node.js快速入门到精通（全101集） p01 1-课程介绍_全部.md",
+    "section": "第39集 · 【2026最新版】NodeJs全栈开发，Node.js快速入门到精通（全101集） p39 39-总结与回顾-使用脚手架工具创建项目基础架构"
+  },
+  {
+    "question": "为什么要把整个项目的配置单独放到 config 目录，而不是直接写在 app.js 或业务代码里？这样做对后续维护有什么好处？",
+    "keywords": [
+      "配置管理",
+      "config",
+      "可维护性",
+      "项目结构"
+    ],
+    "role": "Node.js 工程师",
+    "category": "Express Js",
+    "level": "",
+    "difficulty": "基础",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-node",
+    "license": "用户提供的视频转写笔记",
+    "doc": "【2026最新版】NodeJs全栈开发，Node.js快速入门到精通（全101集） p01 1-课程介绍_全部.md",
+    "section": "第39集 · 【2026最新版】NodeJs全栈开发，Node.js快速入门到精通（全101集） p39 39-总结与回顾-使用脚手架工具创建项目基础架构"
+  },
+  {
+    "question": "请按启动顺序说明一个 Express 项目模板中的 app.js 通常承担哪些职责，以及为什么这些工作适合集中在 app.js 中完成。",
+    "keywords": [
+      "app.js",
+      "启动流程",
+      "端口监听",
+      "职责边界"
+    ],
+    "role": "Node.js 工程师",
+    "category": "Express Js",
+    "level": "",
+    "difficulty": "基础",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-node",
+    "license": "用户提供的视频转写笔记",
+    "doc": "【2026最新版】NodeJs全栈开发，Node.js快速入门到精通（全101集） p01 1-课程介绍_全部.md",
+    "section": "第39集 · 【2026最新版】NodeJs全栈开发，Node.js快速入门到精通（全101集） p39 39-总结与回顾-使用脚手架工具创建项目基础架构"
+  },
+  {
+    "question": "像自动重启服务器这类开发辅助工具，是全局安装好还是装到当前项目里好？如果团队中有人没有全局安装它，两种做法分别会带来什么结果？",
+    "keywords": [
+      "本地依赖",
+      "全局安装",
+      "开发工具",
+      "团队协作"
+    ],
+    "role": "Node.js 工程师",
+    "category": "Node Js",
+    "level": "",
+    "difficulty": "进阶",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-node",
+    "license": "用户提供的视频转写笔记",
+    "doc": "【2026最新版】NodeJs全栈开发，Node.js快速入门到精通（全101集） p01 1-课程介绍_全部.md",
+    "section": "第39集 · 【2026最新版】NodeJs全栈开发，Node.js快速入门到精通（全101集） p39 39-总结与回顾-使用脚手架工具创建项目基础架构"
+  },
+  {
+    "question": "在 package.json 的 scripts 中配置一个 dev 命令来启动项目，和使用者自己记住并输入底层启动命令相比，有什么好处？这对多人协作的项目意味着什么？",
+    "keywords": [
+      "scripts",
+      "npm run",
+      "启动命令",
+      "团队协作"
+    ],
+    "role": "Node.js 工程师",
+    "category": "Node Js",
+    "level": "",
+    "difficulty": "基础",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-node",
+    "license": "用户提供的视频转写笔记",
+    "doc": "【2026最新版】NodeJs全栈开发，Node.js快速入门到精通（全101集） p01 1-课程介绍_全部.md",
+    "section": "第39集 · 【2026最新版】NodeJs全栈开发，Node.js快速入门到精通（全101集） p39 39-总结与回顾-使用脚手架工具创建项目基础架构"
+  },
+  {
+    "question": "在手动搭建 Express 项目、使用官方生成器、使用团队自定义脚手架这三种方式之间，你会根据哪些因素做选择？各自适合什么阶段或场景？",
+    "keywords": [
+      "脚手架",
+      "项目初始化",
+      "技术选型",
+      "开发阶段"
+    ],
+    "role": "Node.js 工程师",
+    "category": "Express Js",
+    "level": "",
+    "difficulty": "进阶",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-node",
+    "license": "用户提供的视频转写笔记",
+    "doc": "【2026最新版】NodeJs全栈开发，Node.js快速入门到精通（全101集） p01 1-课程介绍_全部.md",
+    "section": "第39集 · 【2026最新版】NodeJs全栈开发，Node.js快速入门到精通（全101集） p39 39-总结与回顾-使用脚手架工具创建项目基础架构"
+  },
+  {
+    "question": "如果一个人对 Express 框架还不够熟悉，也没有用它做过完整项目，此时直接自己定义脚手架模板会有什么风险？应该等到什么条件下再自己做？",
+    "keywords": [
+      "自定义脚手架",
+      "模板设计",
+      "学习阶段",
+      "工程经验"
+    ],
+    "role": "Node.js 工程师",
+    "category": "Express Js",
+    "level": "",
+    "difficulty": "深入",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-node",
+    "license": "用户提供的视频转写笔记",
+    "doc": "【2026最新版】NodeJs全栈开发，Node.js快速入门到精通（全101集） p01 1-课程介绍_全部.md",
+    "section": "第39集 · 【2026最新版】NodeJs全栈开发，Node.js快速入门到精通（全101集） p39 39-总结与回顾-使用脚手架工具创建项目基础架构"
+  },
+  {
+    "question": "前面的项目用 Express 接收请求后把数据保存到 JSON 文件里，后来改为引入 MongoDB 做持久化。你认为从直接写 JSON 文件转向专业数据库管理数据，主要解决了什么层面的问题？",
+    "keywords": [
+      "数据持久化",
+      "JSON 文件",
+      "MongoDB"
+    ],
+    "role": "Node.js 工程师",
+    "category": "MongoDB",
+    "level": "",
+    "difficulty": "基础",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-node",
+    "license": "用户提供的视频转写笔记",
+    "doc": "【全140集】Node.js零基础入门到精通教程，从浅入深讲解（适合小白学习） p01 1-课程介绍_全部.md",
+    "section": "第32集 · 【全140集】Node.js零基础入门到精通教程，从浅入深讲解（适合小白学习） p32 32-项目数据持久化存储MongoDB"
+  },
+  {
+    "question": "MongoDB 是文档型 NoSQL 数据库。请用你自己的话解释“基于文档存储”是什么意思，并说明 NoSQL 与关系型 SQL 数据库最直观的区别。",
+    "keywords": [
+      "文档存储",
+      "NoSQL",
+      "关系型数据库"
+    ],
+    "role": "Node.js 工程师",
+    "category": "MongoDB",
+    "level": "",
+    "difficulty": "基础",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-node",
+    "license": "用户提供的视频转写笔记",
+    "doc": "【全140集】Node.js零基础入门到精通教程，从浅入深讲解（适合小白学习） p01 1-课程介绍_全部.md",
+    "section": "第32集 · 【全140集】Node.js零基础入门到精通教程，从浅入深讲解（适合小白学习） p32 32-项目数据持久化存储MongoDB"
+  },
+  {
+    "question": "关系型数据库按行和列组织数据，每个位置含义固定；MongoDB 用键值对文档存数据。请对比这两种方式在字段约束和数据灵活性上的差异。",
+    "keywords": [
+      "关系型数据库",
+      "键值对",
+      "数据建模"
+    ],
+    "role": "Node.js 工程师",
+    "category": "MongoDB",
+    "level": "",
+    "difficulty": "进阶",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-node",
+    "license": "用户提供的视频转写笔记",
+    "doc": "【全140集】Node.js零基础入门到精通教程，从浅入深讲解（适合小白学习） p01 1-课程介绍_全部.md",
+    "section": "第32集 · 【全140集】Node.js零基础入门到精通教程，从浅入深讲解（适合小白学习） p32 32-项目数据持久化存储MongoDB"
+  },
+  {
+    "question": "有人说 MongoDB 是“介于关系型数据库和非关系型数据库之间、最像关系型数据库”的产品。你如何理解这个定位？对有 SQL 经验的开发者意味着什么？",
+    "keywords": [
+      "数据库定位",
+      "SQL",
+      "学习成本"
+    ],
+    "role": "Node.js 工程师",
+    "category": "MongoDB",
+    "level": "",
+    "difficulty": "进阶",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-node",
+    "license": "用户提供的视频转写笔记",
+    "doc": "【全140集】Node.js零基础入门到精通教程，从浅入深讲解（适合小白学习） p01 1-课程介绍_全部.md",
+    "section": "第32集 · 【全140集】Node.js零基础入门到精通教程，从浅入深讲解（适合小白学习） p32 32-项目数据持久化存储MongoDB"
+  },
+  {
+    "question": "MongoDB 支持范围查询、排序、聚合、文本检索和地理位置查询，查询语法风格接近 JavaScript。请结合这些能力说明它在查询方面适合处理什么样的需求。",
+    "keywords": [
+      "查询能力",
+      "聚合",
+      "JavaScript 风格"
+    ],
+    "role": "Node.js 工程师",
+    "category": "MongoDB",
+    "level": "",
+    "difficulty": "进阶",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-node",
+    "license": "用户提供的视频转写笔记",
+    "doc": "【全140集】Node.js零基础入门到精通教程，从浅入深讲解（适合小白学习） p01 1-课程介绍_全部.md",
+    "section": "第32集 · 【全140集】Node.js零基础入门到精通教程，从浅入深讲解（适合小白学习） p32 32-项目数据持久化存储MongoDB"
+  },
+  {
+    "question": "MongoDB 的底层存储引擎由 C++ 编写，资料认为它对文件管理的存储性能较好，同时 MongoDB 支持多种存储引擎。你如何理解存储引擎对数据库性能的意义？",
+    "keywords": [
+      "存储引擎",
+      "C++",
+      "性能"
+    ],
+    "role": "Node.js 工程师",
+    "category": "MongoDB",
+    "level": "",
+    "difficulty": "进阶",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-node",
+    "license": "用户提供的视频转写笔记",
+    "doc": "【全140集】Node.js零基础入门到精通教程，从浅入深讲解（适合小白学习） p01 1-课程介绍_全部.md",
+    "section": "第32集 · 【全140集】Node.js零基础入门到精通教程，从浅入深讲解（适合小白学习） p32 32-项目数据持久化存储MongoDB"
+  },
+  {
+    "question": "有业务对数据性能要求较高、但对事务性要求不高，比如微博数据处理。为什么这类场景更适合 MongoDB，而不是强调强事务的关系型数据库？",
+    "keywords": [
+      "适用场景",
+      "事务性",
+      "高性能"
+    ],
+    "role": "Node.js 工程师",
+    "category": "MongoDB",
+    "level": "",
+    "difficulty": "进阶",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-node",
+    "license": "用户提供的视频转写笔记",
+    "doc": "【全140集】Node.js零基础入门到精通教程，从浅入深讲解（适合小白学习） p01 1-课程介绍_全部.md",
+    "section": "第32集 · 【全140集】Node.js零基础入门到精通教程，从浅入深讲解（适合小白学习） p32 32-项目数据持久化存储MongoDB"
+  },
+  {
+    "question": "把 MongoDB 当作持久化缓存层使用，可以避免底层存储资源过载。请解释这种用法中 MongoDB 处于什么位置、起到什么作用。",
+    "keywords": [
+      "缓存层",
+      "持久化",
+      "存储资源"
+    ],
+    "role": "Node.js 工程师",
+    "category": "MongoDB",
+    "level": "",
+    "difficulty": "进阶",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-node",
+    "license": "用户提供的视频转写笔记",
+    "doc": "【全140集】Node.js零基础入门到精通教程，从浅入深讲解（适合小白学习） p01 1-课程介绍_全部.md",
+    "section": "第32集 · 【全140集】Node.js零基础入门到精通教程，从浅入深讲解（适合小白学习） p32 32-项目数据持久化存储MongoDB"
+  },
+  {
+    "question": "关系型数据库在表的数据量达到一定数量级后性能会急剧下降；MongoDB 可以用多台机器搭建集群实现水平扩展，并且不影响查询性能。请说明 MongoDB 为什么适合需要高度伸缩性的场景。",
+    "keywords": [
+      "水平扩展",
+      "集群",
+      "高伸缩性"
+    ],
+    "role": "Node.js 工程师",
+    "category": "MongoDB",
+    "level": "",
+    "difficulty": "深入",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-node",
+    "license": "用户提供的视频转写笔记",
+    "doc": "【全140集】Node.js零基础入门到精通教程，从浅入深讲解（适合小白学习） p01 1-课程介绍_全部.md",
+    "section": "第32集 · 【全140集】Node.js零基础入门到精通教程，从浅入深讲解（适合小白学习） p32 32-项目数据持久化存储MongoDB"
+  },
+  {
+    "question": "MongoDB 除了普通查询，还支持数据嵌入、子文档查询、文本检索和地理位置查询。这些特性说明它在处理复杂数据结构与多样化检索需求时有什么优势？",
+    "keywords": [
+      "数据嵌入",
+      "子文档查询",
+      "文本检索",
+      "地理位置查询"
+    ],
+    "role": "Node.js 工程师",
+    "category": "MongoDB",
+    "level": "",
+    "difficulty": "进阶",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-node",
+    "license": "用户提供的视频转写笔记",
+    "doc": "【全140集】Node.js零基础入门到精通教程，从浅入深讲解（适合小白学习） p01 1-课程介绍_全部.md",
+    "section": "第32集 · 【全140集】Node.js零基础入门到精通教程，从浅入深讲解（适合小白学习） p32 32-项目数据持久化存储MongoDB"
+  },
+  {
+    "question": "你用 FS 模块写了一个读写文件的小应用，怎么判断它是否已经可以上线投入生产？请从错误处理、异常输入、已知缺陷等角度说明你的判断标准。",
+    "keywords": [
+      "FS 模块",
+      "生产可用性",
+      "错误处理"
+    ],
+    "role": "Node.js 工程师",
+    "category": "Node Js",
+    "level": "",
+    "difficulty": "基础",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-node",
+    "license": "用户提供的视频转写笔记",
+    "doc": "欢迎来到互联网上最全面的Node.js课程，深入探究Node.js核心概念 p01 1. Course Overview【01. 课程简介】_全部.md",
+    "section": "第30集 · 欢迎来到互联网上最全面的Node.js课程，深入探究Node.js核心概念 p30 15. Outro"
+  },
+  {
+    "question": "一个基于 FS 模块、需要根据文件内容维护索引的应用，当有人往文件里写入特殊字符后，索引就乱了。你会从哪些环节排查这个问题？又会怎么修复？",
+    "keywords": [
+      "FS 模块",
+      "特殊字符",
+      "排错",
+      "索引"
+    ],
+    "role": "Node.js 工程师",
+    "category": "Node Js",
+    "level": "",
+    "difficulty": "进阶",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-node",
+    "license": "用户提供的视频转写笔记",
+    "doc": "欢迎来到互联网上最全面的Node.js课程，深入探究Node.js核心概念 p01 1. Course Overview【01. 课程简介】_全部.md",
+    "section": "第30集 · 欢迎来到互联网上最全面的Node.js课程，深入探究Node.js核心概念 p30 15. Outro"
+  },
+  {
+    "question": "在用 FS 模块做文件读写时，你会怎样设计错误处理，让程序在遇到异常时不会直接崩溃，同时还能给出足够有用的错误信息？",
+    "keywords": [
+      "FS 模块",
+      "错误处理",
+      "健壮性"
+    ],
+    "role": "Node.js 工程师",
+    "category": "Node Js",
+    "level": "",
+    "difficulty": "基础",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-node",
+    "license": "用户提供的视频转写笔记",
+    "doc": "欢迎来到互联网上最全面的Node.js课程，深入探究Node.js核心概念 p01 1. Course Overview【01. 课程简介】_全部.md",
+    "section": "第30集 · 欢迎来到互联网上最全面的Node.js课程，深入探究Node.js核心概念 p30 15. Outro"
+  },
+  {
+    "question": "一个文件系统应用已经“能跑通”，但还远没到完成的程度。除了让功能跑起来，你认为还需要补哪些工作，例如增加功能、修复边界情况下的 bug、完善错误处理？这些投入分别解决什么问题？",
+    "keywords": [
+      "FS 模块",
+      "边界情况",
+      "应用完善"
+    ],
+    "role": "Node.js 工程师",
+    "category": "Node Js",
+    "level": "",
+    "difficulty": "进阶",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-node",
+    "license": "用户提供的视频转写笔记",
+    "doc": "欢迎来到互联网上最全面的Node.js课程，深入探究Node.js核心概念 p01 1. Course Overview【01. 课程简介】_全部.md",
+    "section": "第30集 · 欢迎来到互联网上最全面的Node.js课程，深入探究Node.js核心概念 p30 15. Outro"
+  },
+  {
+    "question": "在文件系统应用中，为什么把文件内容的边界情况（比如特殊字符）提前考虑进去很重要？如果忽略了，会给后续功能带来什么样的连锁影响？",
+    "keywords": [
+      "文件内容",
+      "边界输入",
+      "风险意识"
+    ],
+    "role": "Node.js 工程师",
+    "category": "Node Js",
+    "level": "",
+    "difficulty": "基础",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-node",
+    "license": "用户提供的视频转写笔记",
+    "doc": "欢迎来到互联网上最全面的Node.js课程，深入探究Node.js核心概念 p01 1. Course Overview【01. 课程简介】_全部.md",
+    "section": "第30集 · 欢迎来到互联网上最全面的Node.js课程，深入探究Node.js核心概念 p30 15. Outro"
+  },
+  {
+    "question": "你做完一个只包含基本文件读写功能的 demo 后，打算继续加固它。请描述你会列出的改进清单，以及你会用什么方式验证这些改动确实把问题修好了。",
+    "keywords": [
+      "FS 模块",
+      "改进清单",
+      "验证"
+    ],
+    "role": "Node.js 工程师",
+    "category": "Node Js",
+    "level": "",
+    "difficulty": "进阶",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-node",
+    "license": "用户提供的视频转写笔记",
+    "doc": "欢迎来到互联网上最全面的Node.js课程，深入探究Node.js核心概念 p01 1. Course Overview【01. 课程简介】_全部.md",
+    "section": "第30集 · 欢迎来到互联网上最全面的Node.js课程，深入探究Node.js核心概念 p30 15. Outro"
+  },
+  {
+    "question": "同一个自定义模块在同一个文件里被 require 多次，模块内部的初始化日志却只打印了一次。请解释背后的加载机制，以及这样设计带来的好处。",
+    "keywords": [
+      "require缓存",
+      "模块加载",
+      "加载效率"
+    ],
+    "role": "Node.js 工程师",
+    "category": "Node Js",
+    "level": "",
+    "difficulty": "基础",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-node",
+    "license": "用户提供的视频转写笔记",
+    "doc": "黑马程序员Node.js全套入门教程，nodejs新教程含es6模块化+npm+express+webpack+promise等_Nodejs实战案例详解 p0.md",
+    "section": "第37集 · 黑马程序员Node.js全套入门教程，nodejs新教程含es6模块化+npm+express+webpack+promise等_Nodejs实战案例详解 p37 09.模块的加载机制"
+  },
+  {
+    "question": "假设项目的 node_modules 中安装了一个名为 fs 的第三方包，此时执行 require('fs') 会得到哪一个模块？为什么？",
+    "keywords": [
+      "内置模块",
+      "加载优先级",
+      "模块冲突"
+    ],
+    "role": "Node.js 工程师",
+    "category": "Node Js",
+    "level": "",
+    "difficulty": "基础",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-node",
+    "license": "用户提供的视频转写笔记",
+    "doc": "黑马程序员Node.js全套入门教程，nodejs新教程含es6模块化+npm+express+webpack+promise等_Nodejs实战案例详解 p0.md",
+    "section": "第37集 · 黑马程序员Node.js全套入门教程，nodejs新教程含es6模块化+npm+express+webpack+promise等_Nodejs实战案例详解 p37 09.模块的加载机制"
+  },
+  {
+    "question": "加载自己写的模块时，require('./utils') 和 require('utils') 的行为有什么不同？如果漏写路径前缀，Node 会怎样处理？",
+    "keywords": [
+      "路径标识符",
+      "自定义模块",
+      "模块解析"
+    ],
+    "role": "Node.js 工程师",
+    "category": "Node Js",
+    "level": "",
+    "difficulty": "基础",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-node",
+    "license": "用户提供的视频转写笔记",
+    "doc": "黑马程序员Node.js全套入门教程，nodejs新教程含es6模块化+npm+express+webpack+promise等_Nodejs实战案例详解 p0.md",
+    "section": "第37集 · 黑马程序员Node.js全套入门教程，nodejs新教程含es6模块化+npm+express+webpack+promise等_Nodejs实战案例详解 p37 09.模块的加载机制"
+  },
+  {
+    "question": "用 require 加载自定义模块并省略文件扩展名时，Node 会按什么顺序尝试匹配文件？如果同一目录下同时存在无扩展名的 test 文件和 test.js，会优先加载哪个？",
+    "keywords": [
+      "扩展名补全",
+      "加载顺序",
+      "模块解析"
+    ],
+    "role": "Node.js 工程师",
+    "category": "Node Js",
+    "level": "",
+    "difficulty": "进阶",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-node",
+    "license": "用户提供的视频转写笔记",
+    "doc": "黑马程序员Node.js全套入门教程，nodejs新教程含es6模块化+npm+express+webpack+promise等_Nodejs实战案例详解 p0.md",
+    "section": "第37集 · 黑马程序员Node.js全套入门教程，nodejs新教程含es6模块化+npm+express+webpack+promise等_Nodejs实战案例详解 p37 09.模块的加载机制"
+  },
+  {
+    "question": "目录里有 test、test.js、test.json、test.node 四个文件，代码中写 require('./test')。依次删除哪些文件后，加载目标会怎样变化？请说明判断依据。",
+    "keywords": [
+      "加载顺序",
+      "文件匹配",
+      "模块解析"
+    ],
+    "role": "Node.js 工程师",
+    "category": "Node Js",
+    "level": "",
+    "difficulty": "进阶",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-node",
+    "license": "用户提供的视频转写笔记",
+    "doc": "黑马程序员Node.js全套入门教程，nodejs新教程含es6模块化+npm+express+webpack+promise等_Nodejs实战案例详解 p0.md",
+    "section": "第37集 · 黑马程序员Node.js全套入门教程，nodejs新教程含es6模块化+npm+express+webpack+promise等_Nodejs实战案例详解 p37 09.模块的加载机制"
+  },
+  {
+    "question": "以 .node 结尾的模块文件有什么特殊之处？为什么不能像普通 JS 文件那样在里面写业务代码？",
+    "keywords": [
+      ".node文件",
+      "二进制模块",
+      "模块加载"
+    ],
+    "role": "Node.js 工程师",
+    "category": "Node Js",
+    "level": "",
+    "difficulty": "基础",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-node",
+    "license": "用户提供的视频转写笔记",
+    "doc": "黑马程序员Node.js全套入门教程，nodejs新教程含es6模块化+npm+express+webpack+promise等_Nodejs实战案例详解 p0.md",
+    "section": "第37集 · 黑马程序员Node.js全套入门教程，nodejs新教程含es6模块化+npm+express+webpack+promise等_Nodejs实战案例详解 p37 09.模块的加载机制"
+  },
+  {
+    "question": "同事在项目里写了 require('utils') 来加载自己写的 utils 模块，结果启动时报找不到模块。你会如何向他解释原因并指导修改？",
+    "keywords": [
+      "路径前缀",
+      "排错",
+      "自定义模块"
+    ],
+    "role": "Node.js 工程师",
+    "category": "Node Js",
+    "level": "",
+    "difficulty": "进阶",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-node",
+    "license": "用户提供的视频转写笔记",
+    "doc": "黑马程序员Node.js全套入门教程，nodejs新教程含es6模块化+npm+express+webpack+promise等_Nodejs实战案例详解 p0.md",
+    "section": "第37集 · 黑马程序员Node.js全套入门教程，nodejs新教程含es6模块化+npm+express+webpack+promise等_Nodejs实战案例详解 p37 09.模块的加载机制"
+  },
+  {
+    "question": "请对比内置模块、第三方模块和自定义模块在 require 时的加载规则与优先级差异，并说明日常开发中容易踩的坑。",
+    "keywords": [
+      "模块优先级",
+      "加载规则",
+      "对比"
+    ],
+    "role": "Node.js 工程师",
+    "category": "Node Js",
+    "level": "",
+    "difficulty": "进阶",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-node",
+    "license": "用户提供的视频转写笔记",
+    "doc": "黑马程序员Node.js全套入门教程，nodejs新教程含es6模块化+npm+express+webpack+promise等_Nodejs实战案例详解 p0.md",
+    "section": "第37集 · 黑马程序员Node.js全套入门教程，nodejs新教程含es6模块化+npm+express+webpack+promise等_Nodejs实战案例详解 p37 09.模块的加载机制"
+  }
+]

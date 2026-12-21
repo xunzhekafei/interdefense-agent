@@ -41,6 +41,8 @@ def test_chunk_unit_skips_failed_placeholder_and_tiny_text():
     long_text = "这是一个足够长的知识点段落。" * 30
     chunks = gen.chunk_unit(long_text, max_chars=200, min_chars=50)
     assert chunks and all(len(chunk) >= 50 for chunk in chunks)
+    default_chunks = gen.chunk_unit("这是一个知识点段落。" * 400)
+    assert default_chunks and all(len(chunk) <= 2000 for chunk in default_chunks)
 
 
 def test_role_resolution_and_role_map(tmp_path):
@@ -50,6 +52,8 @@ def test_role_resolution_and_role_map(tmp_path):
     assert gen.resolve_role(path, root, "产品经理", dict(gen.ROLE_BY_DIR)) == "产品经理"
     unknown = root / "未确认岗位" / "机器学习.md"
     assert gen.resolve_role(unknown, root, "auto", dict(gen.ROLE_BY_DIR)) == ""
+    node = root / "node.js" / "Node课程.md"
+    assert gen.resolve_role(node, root, "auto", dict(gen.ROLE_BY_DIR)) == "Node.js 工程师"
     mapping = dict(gen.ROLE_BY_DIR)
     mapping["机器学习.md"] = "算法工程师"
     assert gen.resolve_role(unknown, root, "auto", mapping) == "算法工程师"

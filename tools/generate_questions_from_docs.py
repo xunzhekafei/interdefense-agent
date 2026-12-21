@@ -55,6 +55,8 @@ ROLE_BY_DIR = {
     "PHP": "PHP 工程师",
     "devops": "DevOps 工程师",
     "DevOps": "DevOps 工程师",
+    "node.js": "Node.js 工程师",
+    "Node.js": "Node.js 工程师",
     "未确认岗位": "",
 }
 
@@ -199,7 +201,7 @@ def split_units(text: str, path: Path) -> list[dict]:
     return units
 
 
-def raw_chunks(text: str, max_chars: int = 3500) -> list[str]:
+def raw_chunks(text: str, max_chars: int = 2000) -> list[str]:
     """按空行/标题切成不超过 max_chars 的小段。"""
     paragraphs = [p.strip() for p in re.split(r"\n\s*\n", text) if p.strip()]
     chunks: list[str] = []
@@ -228,7 +230,7 @@ def raw_chunks(text: str, max_chars: int = 3500) -> list[str]:
     return chunks
 
 
-def chunk_unit(text: str, max_chars: int = 3500, min_chars: int = 160) -> list[str]:
+def chunk_unit(text: str, max_chars: int = 2000, min_chars: int = 160) -> list[str]:
     # 分集失败占位（没有正文）不送模型
     if "处理失败" in text and len(text) < 300:
         return []
@@ -591,7 +593,8 @@ def main() -> int:
     parser.add_argument("--count", type=int, default=30)
     parser.add_argument("--per-chunk", type=int, default=10,
                         help="每个知识块最多出多少题（默认 10）")
-    parser.add_argument("--max-chars", type=int, default=3500)
+    parser.add_argument("--max-chars", type=int, default=2000,
+                        help="每个知识块的最大字数（默认 2000）")
     parser.add_argument("--min-chars", type=int, default=160)
     parser.add_argument("--max-chunks", type=int, default=0,
                         help="每个岗位最多调用模型多少次；0=按目标题量自动估算")

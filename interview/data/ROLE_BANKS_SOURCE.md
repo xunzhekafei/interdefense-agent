@@ -162,3 +162,15 @@
   DevOps 工程师 159 → **259** 题（159 基础 + 100 视频）；
 - 与其余题库及本批内部规范化去重无重复；`视频转写内容/index.json`、`转换状态.md` 已同步；
 - 另发现 `视频转写内容/node.js/` 6 个文件尚未转题，已在 index 中记为未转换（岗位 `Node.js 工程师`）。
+
+# 2026-12-21 视频课程笔记第四轮：Node.js（100 题）+ 切块默认改为 2000 字
+
+- `tools/generate_questions_from_docs.py`：默认切块 `--max-chars` 3500 → **2000**，
+  `--per-chunk` 仍为 10；新增目录映射 `node.js / Node.js → Node.js 工程师`；
+- 来源：`视频转写内容/node.js` 6 个文件（Node.js 应用开发课程笔记、2026 Node.js 全栈、
+  全 140 集零基础、核心概念课、黑马 Node.js 上下两段）；
+- 输出：`interview/data/node_video_docs.json`，**100** 题，`source=doc:video-courses-node`，
+  `license=用户提供的视频转写笔记`，6 个文件全覆盖（20/20/20/15/15/10 题）；
+- 与已有题库及批内无重复（quality 过滤 1 题）；
+- 合并后题库总数 11903 → **12003**，Node.js 工程师 119 → **219** 题；
+- `视频转写内容/index.json` 与 `转换状态.md` 同步：75 个文件中 71 个已转换，仅剩 4 个未确认岗位文件。
