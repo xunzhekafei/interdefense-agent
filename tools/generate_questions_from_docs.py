@@ -33,6 +33,7 @@ import json
 import math
 import re
 import sys
+import time
 from collections import Counter, defaultdict
 from pathlib import Path
 
@@ -662,10 +663,24 @@ def main() -> int:
             context = contexts[role]
             prompt = build_prompt(role, want, chunk, context)
             call_index += 1
-            try:
-                raw_questions = cached_call(prompt, role, want, chunk, call_index)
-            except Exception as error:
-                print(f"[跳过] {role} 第 {picked}/{len(indices)} 块生成失败：{error}")
+            raw_questions = None
+            last_error = None
+            for attempt in range(1, 4):
+                try:
+                    raw_questions = cached_call(prompt, role, want, chunk, call_index)
+                    last_error = None
+                except Exception as error:
+                    raw_questions = None
+                    last_error = error
+                if raw_questions is not None:
+                    break
+                if attempt < 3:
+                    print(f"[重试] {role} 第 {picked}/{len(indices)} 块第 {attempt} 次失败"
+                          f"{'：' + str(last_error) if last_error else '（空响应）'}，稍后重试")
+                    time.sleep(2 * attempt)
+            if raw_questions is None:
+                print(f"[跳过] {role} 第 {picked}/{len(indices)} 块生成失败"
+                      f"{'：' + str(last_error) if last_error else '（空响应）'}")
                 continue
             for item in raw_questions or []:
                 if generated_by_role[role] >= target:
