@@ -143,3 +143,22 @@
 
 - 合计 **415** 道（旧 270 道）；与新题库（不含旧视频课程题）规范化去重无重复；
 - 关键词去重门、同批去重与质量过滤均已生效；生成时每块最多 10 题，实际每块约产出 8–10 题。
+
+# 2026-12-21 视频课程笔记第三轮（PHP + DevOps，共 200 题）
+
+来源：用户新增的 `视频转写内容/PHP`（6 个文件）与 `视频转写内容/devops`（7 个文件）课程转写笔记。
+生成工具：`tools/generate_questions_from_docs.py` 固定流水线（本轮改进为跨文件按篇幅比例分配名额 +
+文件内等间距 + 按文件轮转抽样，保证每个文件都被覆盖；每块最多 10 题；规范化/近似/关键词去重门）。
+
+| 岗位（role） | 文件 | 新增题数 | 来源课程 | 备注 |
+| --- | --- | ---: | --- | --- |
+| PHP 工程师 | `php_video_docs.json` | 100 | PHP 从入门到精通（上）、猫叔 PHP8、网络安全 PHP 入门、动态网站开发、PHP 速成、黑马 PHP | `doc:video-courses-php`，6 个文件全覆盖 |
+| DevOps 工程师 | `devops_video_docs.json` | 100 | DevOps 训练营（上/下）、DevOps 工具链实践训练营、字节 96 小时 DevOps、云原生 Java 第一课、2026 两套 DevOps 入门/实战课 | `doc:video-courses-devops`，7 个文件全覆盖 |
+
+- 流水线岗位映射新增：`PHP → PHP 工程师`、`devops / DevOps → DevOps 工程师`；
+- 每题字段同前（`question / keywords / role / category / level / difficulty / stage / lang / source / license / doc / section`），
+  `license` 为 `用户提供的视频转写笔记`，未附答案与原文片段；
+- 合并后题库总数 **11903** 道；PHP 工程师 205 → **305** 题（145 基础 + 60 文档 + 100 视频），
+  DevOps 工程师 159 → **259** 题（159 基础 + 100 视频）；
+- 与其余题库及本批内部规范化去重无重复；`视频转写内容/index.json`、`转换状态.md` 已同步；
+- 另发现 `视频转写内容/node.js/` 6 个文件尚未转题，已在 index 中记为未转换（岗位 `Node.js 工程师`）。

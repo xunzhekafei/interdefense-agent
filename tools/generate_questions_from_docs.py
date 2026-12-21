@@ -52,6 +52,9 @@ ROLE_BY_DIR = {
     "agent开发": "AI Agent 开发",
     "Agent开发": "AI Agent 开发",
     "数据分析": "数据工程师",
+    "PHP": "PHP 工程师",
+    "devops": "DevOps 工程师",
+    "DevOps": "DevOps 工程师",
     "未确认岗位": "",
 }
 
@@ -289,6 +292,59 @@ def even_indices(total: int, limit: int) -> list[int]:
         return [0]
     picked = {round(i * (total - 1) / (limit - 1)) for i in range(limit)}
     return sorted(picked)
+
+
+def sample_chunk_indices(chunks: list[dict], limit: int) -> list[int]:
+    """跨文件按知识块数量比例分配抽样名额，再在文件内等间距抽取。
+
+    只在全部知识块上做等间距抽样时，靠前的超长文件会占满名额，后面的文件
+    即使有很大篇幅也抽不到。这里先给每个文件至少 1 个名额，其余名额按
+    知识块数量比例分配（最大余数法），保证多文件批次都能覆盖到。
+    """
+    total = len(chunks)
+    if total <= 0 or limit <= 0:
+        return []
+    if limit >= total:
+        return list(range(total))
+    doc_indices: dict[str, list[int]] = {}
+    for index, chunk in enumerate(chunks):
+        key = chunk.get("doc") or chunk.get("rel") or ""
+        doc_indices.setdefault(key, []).append(index)
+    groups = list(doc_indices.values())
+    if len(groups) == 1:
+        return even_indices(total, limit)
+    if limit < len(groups):
+        # 名额比文件还少：优先覆盖知识块最多的文件，各抽 1 块。
+        ordered = sorted(groups, key=len, reverse=True)[:limit]
+        return sorted(group[len(group) // 2] for group in ordered)
+    quotas = [max(1, int(limit * len(group) / total)) for group in groups]
+    remainders = [limit * len(group) / total - quota for group, quota in zip(groups, quotas)]
+    while sum(quotas) < limit:
+        candidates = [i for i, group in enumerate(groups) if quotas[i] < len(group)]
+        if not candidates:
+            break
+        pick = max(candidates, key=lambda i: (remainders[i], len(groups[i])))
+        quotas[pick] += 1
+        remainders[pick] = -1.0
+    while sum(quotas) > limit:
+        candidates = [i for i in range(len(groups)) if quotas[i] > 1]
+        if not candidates:
+            break
+        pick = min(candidates, key=lambda i: (remainders[i], len(groups[i])))
+        quotas[pick] -= 1
+        remainders[pick] = -1.0
+    per_doc: list[list[int]] = []
+    for group, quota in zip(groups, quotas):
+        per_doc.append([group[i] for i in even_indices(len(group), quota)])
+    # 按文件轮转输出顺序：生成到目标题量会提前停止，轮转能保证前几轮就覆盖所有文件。
+    ordered: list[int] = []
+    round_index = 0
+    while any(round_index < len(picks) for picks in per_doc):
+        for picks in per_doc:
+            if round_index < len(picks):
+                ordered.append(picks[round_index])
+        round_index += 1
+    return ordered
 
 
 def load_existing() -> list[dict]:
@@ -593,7 +649,7 @@ def main() -> int:
             target = max(1, round(args.count * len(role_chunks) / total_chunks))
         auto_limit = max(1, math.ceil(target / max(1, args.per_chunk)) * 2)
         limit = min(len(role_chunks), args.max_chunks or auto_limit)
-        indices = even_indices(len(role_chunks), limit)
+        indices = sample_chunk_indices(role_chunks, limit)
         print(f"[岗位] {role}：目标 {target} 题，均匀抽选 {len(indices)}/{len(role_chunks)} 个知识块")
         for picked, chunk_index in enumerate(indices, 1):
             if generated_by_role[role] >= target:

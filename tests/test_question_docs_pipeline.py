@@ -78,6 +78,27 @@ def test_even_indices_spreads_over_long_course():
     assert picks == sorted(set(picks))
 
 
+def test_sample_chunk_indices_covers_every_document():
+    chunks = (
+        [{"doc": "a.md"}] * 255
+        + [{"doc": "b.md"}] * 147
+        + [{"doc": "c.md"}] * 100
+        + [{"doc": "d.md"}] * 60
+        + [{"doc": "e.md"}] * 18
+    )
+    picks = gen.sample_chunk_indices(chunks, 20)
+    assert len(picks) == 20 and len(set(picks)) == 20
+    assert {chunks[i]["doc"] for i in picks} == {"a.md", "b.md", "c.md", "d.md", "e.md"}
+    # 提前停止时（前 11 个块）也必须已经覆盖所有文件
+    assert {chunks[i]["doc"] for i in picks[:11]} == {"a.md", "b.md", "c.md", "d.md", "e.md"}
+    # 名额与篇幅大致成比例：a 最多，e 分到 1 个
+    counts = {doc: sum(1 for i in picks if chunks[i]["doc"] == doc)
+              for doc in ("a.md", "b.md", "c.md", "d.md", "e.md")}
+    assert counts["a.md"] > counts["b.md"] > counts["e.md"] == 1
+    assert gen.sample_chunk_indices([{"doc": "a.md"}] * 10, 5) == gen.even_indices(10, 5)
+    assert len(gen.sample_chunk_indices(chunks, 4)) == 4
+
+
 def test_clean_item_rejects_meta_and_choice_questions():
     chunk = {"doc": "iOS/课程.md", "unit_label": "第1集", "unit_title": "GCD"}
     base = {"category": "并发", "difficulty": "进阶", "keywords": ["GCD", "死锁"]}

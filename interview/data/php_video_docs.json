@@ -1,0 +1,1806 @@
+[
+  {
+    "question": "PHP是解释型语言，按从上到下的顺序执行，不需要编译。请结合部署和日常调试，说明这种执行方式与先编译再运行的语言有什么不同，开发时需要注意哪些问题。",
+    "keywords": [
+      "解释型语言",
+      "执行顺序",
+      "部署调试"
+    ],
+    "role": "PHP 工程师",
+    "category": "php",
+    "level": "",
+    "difficulty": "基础",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-php",
+    "license": "用户提供的视频转写笔记",
+    "doc": "[完结]猫叔2024php8零基础从入门到精通快速入门教程，看这个你赚到了，php7 php8课程基础知识+面向对象+mysql数据库+实战项目练习 p01 1.md",
+    "section": "第1集 · [完结]猫叔2024php8零基础从入门到精通快速入门教程，看这个你赚到了，php7 php8课程基础知识+面向对象+mysql数据库+实战项目练习 p01 1.课程介绍和php介绍"
+  },
+  {
+    "question": "有人认为，PHP文件里可以混写HTML、CSS、JavaScript和PHP代码，而服务器执行后返回给浏览器的只是纯文本，所以安全性天然有保障。你是否认同？请说明服务端执行与最终返回内容之间的关系。",
+    "keywords": [
+      "服务端执行",
+      "输出内容",
+      "安全边界"
+    ],
+    "role": "PHP 工程师",
+    "category": "security",
+    "level": "",
+    "difficulty": "进阶",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-php",
+    "license": "用户提供的视频转写笔记",
+    "doc": "[完结]猫叔2024php8零基础从入门到精通快速入门教程，看这个你赚到了，php7 php8课程基础知识+面向对象+mysql数据库+实战项目练习 p01 1.md",
+    "section": "第1集 · [完结]猫叔2024php8零基础从入门到精通快速入门教程，看这个你赚到了，php7 php8课程基础知识+面向对象+mysql数据库+实战项目练习 p01 1.课程介绍和php介绍"
+  },
+  {
+    "question": "PHP既能动态生成HTML页面，也能作为小程序、App、浏览器插件的后端接口。这两种使用场景在输出内容、错误处理和前后端职责划分上有什么不同？",
+    "keywords": [
+      "页面渲染",
+      "后端接口",
+      "职责划分"
+    ],
+    "role": "PHP 工程师",
+    "category": "web",
+    "level": "",
+    "difficulty": "进阶",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-php",
+    "license": "用户提供的视频转写笔记",
+    "doc": "[完结]猫叔2024php8零基础从入门到精通快速入门教程，看这个你赚到了，php7 php8课程基础知识+面向对象+mysql数据库+实战项目练习 p01 1.md",
+    "section": "第1集 · [完结]猫叔2024php8零基础从入门到精通快速入门教程，看这个你赚到了，php7 php8课程基础知识+面向对象+mysql数据库+实战项目练习 p01 1.课程介绍和php介绍"
+  },
+  {
+    "question": "PHP除了输出HTML，还可以输出JSON、XML、图片、视频、PDF等。为什么后端不能只返回HTML？在接口开发中，输出格式的选择会怎样影响前端或其他调用方的处理方式？",
+    "keywords": [
+      "输出格式",
+      "接口开发",
+      "调用方"
+    ],
+    "role": "PHP 工程师",
+    "category": "web",
+    "level": "",
+    "difficulty": "基础",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-php",
+    "license": "用户提供的视频转写笔记",
+    "doc": "[完结]猫叔2024php8零基础从入门到精通快速入门教程，看这个你赚到了，php7 php8课程基础知识+面向对象+mysql数据库+实战项目练习 p01 1.md",
+    "section": "第1集 · [完结]猫叔2024php8零基础从入门到精通快速入门教程，看这个你赚到了，php7 php8课程基础知识+面向对象+mysql数据库+实战项目练习 p01 1.课程介绍和php介绍"
+  },
+  {
+    "question": "PHP跨平台、兼容多种Web服务器、支持多种数据库，同时开源免费、易学高效。如果在真实项目中评估是否采用PHP，你会怎样综合权衡这些特点，而不是只被其中一两条吸引？",
+    "keywords": [
+      "技术选型",
+      "跨平台",
+      "权衡"
+    ],
+    "role": "PHP 工程师",
+    "category": "architecture",
+    "level": "",
+    "difficulty": "进阶",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-php",
+    "license": "用户提供的视频转写笔记",
+    "doc": "[完结]猫叔2024php8零基础从入门到精通快速入门教程，看这个你赚到了，php7 php8课程基础知识+面向对象+mysql数据库+实战项目练习 p01 1.md",
+    "section": "第1集 · [完结]猫叔2024php8零基础从入门到精通快速入门教程，看这个你赚到了，php7 php8课程基础知识+面向对象+mysql数据库+实战项目练习 p01 1.课程介绍和php介绍"
+  },
+  {
+    "question": "PHP常用来发送和获取Cookie，以记录登录状态、用户名、token等信息。请说明Cookie在这类场景里起什么作用，以及把这类信息放在客户端时需要注意什么。",
+    "keywords": [
+      "Cookie",
+      "登录状态",
+      "客户端安全"
+    ],
+    "role": "PHP 工程师",
+    "category": "security",
+    "level": "",
+    "difficulty": "进阶",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-php",
+    "license": "用户提供的视频转写笔记",
+    "doc": "[完结]猫叔2024php8零基础从入门到精通快速入门教程，看这个你赚到了，php7 php8课程基础知识+面向对象+mysql数据库+实战项目练习 p01 1.md",
+    "section": "第1集 · [完结]猫叔2024php8零基础从入门到精通快速入门教程，看这个你赚到了，php7 php8课程基础知识+面向对象+mysql数据库+实战项目练习 p01 1.课程介绍和php介绍"
+  },
+  {
+    "question": "学习PHP之前建议先具备HTML和CSS基础，而JavaScript可以稍后再补。结合PHP生成页面、接收表单等典型用途，谈谈你理解的前后端职责边界，以及为什么HTML/CSS对PHP开发者更重要。",
+    "keywords": [
+      "前后端边界",
+      "HTML/CSS",
+      "表单"
+    ],
+    "role": "PHP 工程师",
+    "category": "web",
+    "level": "",
+    "difficulty": "基础",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-php",
+    "license": "用户提供的视频转写笔记",
+    "doc": "[完结]猫叔2024php8零基础从入门到精通快速入门教程，看这个你赚到了，php7 php8课程基础知识+面向对象+mysql数据库+实战项目练习 p01 1.md",
+    "section": "第1集 · [完结]猫叔2024php8零基础从入门到精通快速入门教程，看这个你赚到了，php7 php8课程基础知识+面向对象+mysql数据库+实战项目练习 p01 1.课程介绍和php介绍"
+  },
+  {
+    "question": "PHP可以限制用户访问网站中的某些页面，实现总管理员、二级管理员、普通用户等权限管理。为什么这类访问控制必须在服务端做，而不能只靠隐藏页面入口或前端按钮来实现？",
+    "keywords": [
+      "权限管理",
+      "服务端控制",
+      "访问控制"
+    ],
+    "role": "PHP 工程师",
+    "category": "security",
+    "level": "",
+    "difficulty": "进阶",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-php",
+    "license": "用户提供的视频转写笔记",
+    "doc": "[完结]猫叔2024php8零基础从入门到精通快速入门教程，看这个你赚到了，php7 php8课程基础知识+面向对象+mysql数据库+实战项目练习 p01 1.md",
+    "section": "第1集 · [完结]猫叔2024php8零基础从入门到精通快速入门教程，看这个你赚到了，php7 php8课程基础知识+面向对象+mysql数据库+实战项目练习 p01 1.课程介绍和php介绍"
+  },
+  {
+    "question": "PHP可以对数据进行加密和压缩。请举一个业务场景分别说明加密和压缩要解决的问题，并解释为什么这两件事不能互相替代。",
+    "keywords": [
+      "加密",
+      "压缩",
+      "数据安全"
+    ],
+    "role": "PHP 工程师",
+    "category": "security",
+    "level": "",
+    "difficulty": "进阶",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-php",
+    "license": "用户提供的视频转写笔记",
+    "doc": "[完结]猫叔2024php8零基础从入门到精通快速入门教程，看这个你赚到了，php7 php8课程基础知识+面向对象+mysql数据库+实战项目练习 p01 1.md",
+    "section": "第1集 · [完结]猫叔2024php8零基础从入门到精通快速入门教程，看这个你赚到了，php7 php8课程基础知识+面向对象+mysql数据库+实战项目练习 p01 1.课程介绍和php介绍"
+  },
+  {
+    "question": "PHP脚本既能在本地搭建的服务器上运行，也能部署到线上服务器执行。开发环境和生产环境之间的差异可能带来哪些问题？你会采取什么办法减少这种差异对上线的影响？",
+    "keywords": [
+      "开发环境",
+      "生产环境",
+      "部署差异"
+    ],
+    "role": "PHP 工程师",
+    "category": "server",
+    "level": "",
+    "difficulty": "进阶",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-php",
+    "license": "用户提供的视频转写笔记",
+    "doc": "[完结]猫叔2024php8零基础从入门到精通快速入门教程，看这个你赚到了，php7 php8课程基础知识+面向对象+mysql数据库+实战项目练习 p01 1.md",
+    "section": "第1集 · [完结]猫叔2024php8零基础从入门到精通快速入门教程，看这个你赚到了，php7 php8课程基础知识+面向对象+mysql数据库+实战项目练习 p01 1.课程介绍和php介绍"
+  },
+  {
+    "question": "有人说“页面上有轮播图、动画，所以它是动态页面”，你怎么看？请说明动态页面和静态页面的真正区别，并解释为什么单靠 HTML 和 CSS 做不出动态页面。",
+    "keywords": [
+      "动态页面",
+      "静态页面",
+      "HTML/CSS",
+      "内容更新"
+    ],
+    "role": "PHP 工程师",
+    "category": "web",
+    "level": "",
+    "difficulty": "基础",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-php",
+    "license": "用户提供的视频转写笔记",
+    "doc": "PHP从入门到精通——含基础入门、MySQL、项目实战（上） p01 01.第一章 学前准备[1]-web工作原理_全部.md",
+    "section": "第1集 · PHP从入门到精通——含基础入门、MySQL、项目实战（上） p01 01.第一章 学前准备[1]-web工作原理"
+  },
+  {
+    "question": "PHP 是脚本语言，不需要事先编译就能放到服务器上运行，而 C 语言要先编译再执行。这两种方式在开发—运行流程上有什么不同？对日常开发和排错的节奏又有什么影响？",
+    "keywords": [
+      "脚本语言",
+      "编译",
+      "服务器端运行"
+    ],
+    "role": "PHP 工程师",
+    "category": "php",
+    "level": "",
+    "difficulty": "基础",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-php",
+    "license": "用户提供的视频转写笔记",
+    "doc": "PHP从入门到精通——含基础入门、MySQL、项目实战（上） p01 01.第一章 学前准备[1]-web工作原理_全部.md",
+    "section": "第1集 · PHP从入门到精通——含基础入门、MySQL、项目实战（上） p01 01.第一章 学前准备[1]-web工作原理"
+  },
+  {
+    "question": "PHP 可以跨 Windows、Linux 等操作系统运行。这对团队的本地开发和线上部署有什么实际好处？如果要把一套 PHP 项目从一种系统迁到另一种系统，你认为还需要额外留意哪些方面？",
+    "keywords": [
+      "跨平台",
+      "部署",
+      "环境差异"
+    ],
+    "role": "PHP 工程师",
+    "category": "php",
+    "level": "",
+    "difficulty": "进阶",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-php",
+    "license": "用户提供的视频转写笔记",
+    "doc": "PHP从入门到精通——含基础入门、MySQL、项目实战（上） p01 01.第一章 学前准备[1]-web工作原理_全部.md",
+    "section": "第1集 · PHP从入门到精通——含基础入门、MySQL、项目实战（上） p01 01.第一章 学前准备[1]-web工作原理"
+  },
+  {
+    "question": "PHP 的语法借鉴了 C、Java 等主流语言，有这些语言基础的人上手会更快。但“看起来像”并不等于“行为一样”，你会怎么提醒自己避免把其他语言的习惯直接套到 PHP 代码里？",
+    "keywords": [
+      "语法借鉴",
+      "语言差异",
+      "迁移习惯"
+    ],
+    "role": "PHP 工程师",
+    "category": "php",
+    "level": "",
+    "difficulty": "进阶",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-php",
+    "license": "用户提供的视频转写笔记",
+    "doc": "PHP从入门到精通——含基础入门、MySQL、项目实战（上） p01 01.第一章 学前准备[1]-web工作原理_全部.md",
+    "section": "第1集 · PHP从入门到精通——含基础入门、MySQL、项目实战（上） p01 01.第一章 学前准备[1]-web工作原理"
+  },
+  {
+    "question": "PHP 的主要目标是让开发者快速编写动态页面，常用于论坛、CMS、商城这类网站。如果现在有一个明显不属于网站开发的项目，你会用什么标准判断 PHP 是否合适？",
+    "keywords": [
+      "语言定位",
+      "网站开发",
+      "技术选型"
+    ],
+    "role": "PHP 工程师",
+    "category": "php",
+    "level": "",
+    "difficulty": "基础",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-php",
+    "license": "用户提供的视频转写笔记",
+    "doc": "PHP从入门到精通——含基础入门、MySQL、项目实战（上） p01 01.第一章 学前准备[1]-web工作原理_全部.md",
+    "section": "第1集 · PHP从入门到精通——含基础入门、MySQL、项目实战（上） p01 01.第一章 学前准备[1]-web工作原理"
+  },
+  {
+    "question": "一个网站通常要处理用户提交的表单、读写数据库、记录会话状态，有时还要处理上传文件和生成图片。请结合“PHP 运行在服务器端”这一点，说明为什么这些能力天然落在这门语言身上。",
+    "keywords": [
+      "服务器端",
+      "表单数据",
+      "数据库交互",
+      "会话跟踪"
+    ],
+    "role": "PHP 工程师",
+    "category": "server",
+    "level": "",
+    "difficulty": "进阶",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-php",
+    "license": "用户提供的视频转写笔记",
+    "doc": "PHP从入门到精通——含基础入门、MySQL、项目实战（上） p01 01.第一章 学前准备[1]-web工作原理_全部.md",
+    "section": "第1集 · PHP从入门到精通——含基础入门、MySQL、项目实战（上） p01 01.第一章 学前准备[1]-web工作原理"
+  },
+  {
+    "question": "在浏览器地址栏输入一个网址并回车后，页面上的文字和图片就出现了。这个看似理所当然的过程里其实发生了很多事，你会从哪些环节去追问“这些内容到底从哪里来、怎样到达浏览器”？",
+    "keywords": [
+      "浏览器",
+      "URL",
+      "请求过程",
+      "页面内容"
+    ],
+    "role": "PHP 工程师",
+    "category": "web",
+    "level": "",
+    "difficulty": "基础",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-php",
+    "license": "用户提供的视频转写笔记",
+    "doc": "PHP从入门到精通——含基础入门、MySQL、项目实战（上） p01 01.第一章 学前准备[1]-web工作原理_全部.md",
+    "section": "第1集 · PHP从入门到精通——含基础入门、MySQL、项目实战（上） p01 01.第一章 学前准备[1]-web工作原理"
+  },
+  {
+    "question": "PHP 可以嵌入到 HTML 中使用。从一个以 .php 结尾、包含 HTML 结构的页面文件出发，说说它在结构和运行方式上与一个纯静态 HTML 文件有什么不同。",
+    "keywords": [
+      "嵌入HTML",
+      "PHP文件",
+      "脚本执行"
+    ],
+    "role": "PHP 工程师",
+    "category": "php",
+    "level": "",
+    "difficulty": "基础",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-php",
+    "license": "用户提供的视频转写笔记",
+    "doc": "PHP从入门到精通——含基础入门、MySQL、项目实战（上） p01 01.第一章 学前准备[1]-web工作原理_全部.md",
+    "section": "第1集 · PHP从入门到精通——含基础入门、MySQL、项目实战（上） p01 01.第一章 学前准备[1]-web工作原理"
+  },
+  {
+    "question": "PHP 这门语言会不断发布新版本、增加新特性。在一个要长期维护的项目里，你会怎样判断是否要升级语言版本，升级前又会重点确认哪些方面的信息？",
+    "keywords": [
+      "版本演进",
+      "升级评估",
+      "长期维护"
+    ],
+    "role": "PHP 工程师",
+    "category": "php",
+    "level": "",
+    "difficulty": "进阶",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-php",
+    "license": "用户提供的视频转写笔记",
+    "doc": "PHP从入门到精通——含基础入门、MySQL、项目实战（上） p01 01.第一章 学前准备[1]-web工作原理_全部.md",
+    "section": "第1集 · PHP从入门到精通——含基础入门、MySQL、项目实战（上） p01 01.第一章 学前准备[1]-web工作原理"
+  },
+  {
+    "question": "遇到 PHP 的行为与你预期不符、或者不确定某个特性在不同版本间的差异时，直接去官方网站和版本资料查证有什么价值？你会怎样把这个习惯固化到自己的查问题和学习流程里？",
+    "keywords": [
+      "官方文档",
+      "版本信息",
+      "查证习惯"
+    ],
+    "role": "PHP 工程师",
+    "category": "php",
+    "level": "",
+    "difficulty": "基础",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-php",
+    "license": "用户提供的视频转写笔记",
+    "doc": "PHP从入门到精通——含基础入门、MySQL、项目实战（上） p01 01.第一章 学前准备[1]-web工作原理_全部.md",
+    "section": "第1集 · PHP从入门到精通——含基础入门、MySQL、项目实战（上） p01 01.第一章 学前准备[1]-web工作原理"
+  },
+  {
+    "question": "有初学者想学网络安全，一上来就背各种攻击手段和防护策略。为什么更合理的做法是先动手搭起一套属于自己的实验环境，再进入概念学习？",
+    "keywords": [
+      "实验环境",
+      "学习路径",
+      "动手实践"
+    ],
+    "role": "PHP 工程师",
+    "category": "security",
+    "level": "",
+    "difficulty": "基础",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-php",
+    "license": "用户提供的视频转写笔记",
+    "doc": "【网络安全教程】 PHP从零基础入门到进阶教程视频，适合新手小白！ p01 【课前篇】网络安全从0-1学习指南_全部.md",
+    "section": "第1集 · 【网络安全教程】 PHP从零基础入门到进阶教程视频，适合新手小白！ p01 【课前篇】网络安全从0-1学习指南"
+  },
+  {
+    "question": "一套系统的安全学习路线通常会把网络协议分析、系统漏洞挖掘、密码学这类内容放在基础概念之后、真实攻防演练之前。这个先后顺序背后的逻辑是什么？如果跳过中间阶段直接做攻防演练，会卡在哪里？",
+    "keywords": [
+      "学习阶段",
+      "协议分析",
+      "漏洞挖掘",
+      "密码学"
+    ],
+    "role": "PHP 工程师",
+    "category": "security",
+    "level": "",
+    "difficulty": "进阶",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-php",
+    "license": "用户提供的视频转写笔记",
+    "doc": "【网络安全教程】 PHP从零基础入门到进阶教程视频，适合新手小白！ p01 【课前篇】网络安全从0-1学习指南_全部.md",
+    "section": "第1集 · 【网络安全教程】 PHP从零基础入门到进阶教程视频，适合新手小白！ p01 【课前篇】网络安全从0-1学习指南"
+  },
+  {
+    "question": "讲安全时如果只介绍各种攻击手法，而不讲对应的防护策略，学习者容易出现什么偏差？在讲解时把攻击和防护成对呈现，能帮助理解什么？",
+    "keywords": [
+      "攻击手段",
+      "防护策略",
+      "安全意识"
+    ],
+    "role": "PHP 工程师",
+    "category": "security",
+    "level": "",
+    "difficulty": "基础",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-php",
+    "license": "用户提供的视频转写笔记",
+    "doc": "【网络安全教程】 PHP从零基础入门到进阶教程视频，适合新手小白！ p01 【课前篇】网络安全从0-1学习指南_全部.md",
+    "section": "第1集 · 【网络安全教程】 PHP从零基础入门到进阶教程视频，适合新手小白！ p01 【课前篇】网络安全从0-1学习指南"
+  },
+  {
+    "question": "有人说“看懂视频里的操作就等于学会了”，但实际演练往往要求自己动手把环境、步骤、参数都跑一遍。只看演示和自己动手之间，掌握程度差在哪里？",
+    "keywords": [
+      "操作演示",
+      "实操演练",
+      "学习效果"
+    ],
+    "role": "PHP 工程师",
+    "category": "security",
+    "level": "",
+    "difficulty": "基础",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-php",
+    "license": "用户提供的视频转写笔记",
+    "doc": "【网络安全教程】 PHP从零基础入门到进阶教程视频，适合新手小白！ p01 【课前篇】网络安全从0-1学习指南_全部.md",
+    "section": "第1集 · 【网络安全教程】 PHP从零基础入门到进阶教程视频，适合新手小白！ p01 【课前篇】网络安全从0-1学习指南"
+  },
+  {
+    "question": "一个零基础的人学完基础概念后，直接被要求做攻防演练、安全检测和数据加解密，可能会遇到哪些典型的困难？在进入实战之前，需要补齐哪些方面的准备？",
+    "keywords": [
+      "实战应用",
+      "能力衔接",
+      "攻防演练"
+    ],
+    "role": "PHP 工程师",
+    "category": "security",
+    "level": "",
+    "difficulty": "进阶",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-php",
+    "license": "用户提供的视频转写笔记",
+    "doc": "【网络安全教程】 PHP从零基础入门到进阶教程视频，适合新手小白！ p01 【课前篇】网络安全从0-1学习指南_全部.md",
+    "section": "第1集 · 【网络安全教程】 PHP从零基础入门到进阶教程视频，适合新手小白！ p01 【课前篇】网络安全从0-1学习指南"
+  },
+  {
+    "question": "学习过程中用思维导图和分阶段计划表来组织内容，相比单纯跟着视频一集集看，对长期坚持和知识体系搭建有什么实际帮助？你会怎么用这两样东西？",
+    "keywords": [
+      "思维导图",
+      "学习计划",
+      "知识体系"
+    ],
+    "role": "PHP 工程师",
+    "category": "security",
+    "level": "",
+    "difficulty": "基础",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-php",
+    "license": "用户提供的视频转写笔记",
+    "doc": "【网络安全教程】 PHP从零基础入门到进阶教程视频，适合新手小白！ p01 【课前篇】网络安全从0-1学习指南_全部.md",
+    "section": "第1集 · 【网络安全教程】 PHP从零基础入门到进阶教程视频，适合新手小白！ p01 【课前篇】网络安全从0-1学习指南"
+  },
+  {
+    "question": "作为带新人的工程师，如果你要为团队制定一条从零开始的网络安全学习路线，你会如何安排基础概念、进阶原理和动手实战三部分的比例与衔接方式？如何判断一个阶段是否真的可以进入下一阶段？",
+    "keywords": [
+      "学习路线",
+      "阶段评估",
+      "团队培养"
+    ],
+    "role": "PHP 工程师",
+    "category": "security",
+    "level": "",
+    "difficulty": "深入",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-php",
+    "license": "用户提供的视频转写笔记",
+    "doc": "【网络安全教程】 PHP从零基础入门到进阶教程视频，适合新手小白！ p01 【课前篇】网络安全从0-1学习指南_全部.md",
+    "section": "第1集 · 【网络安全教程】 PHP从零基础入门到进阶教程视频，适合新手小白！ p01 【课前篇】网络安全从0-1学习指南"
+  },
+  {
+    "question": "有人在学安全时打算直接在自己公司的生产服务器上练手攻击手法。为什么这种做法不可取？实验环境在安全学习中扮演的边界角色是什么？",
+    "keywords": [
+      "实验环境",
+      "生产安全",
+      "风险控制"
+    ],
+    "role": "PHP 工程师",
+    "category": "security",
+    "level": "",
+    "difficulty": "基础",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-php",
+    "license": "用户提供的视频转写笔记",
+    "doc": "【网络安全教程】 PHP从零基础入门到进阶教程视频，适合新手小白！ p01 【课前篇】网络安全从0-1学习指南_全部.md",
+    "section": "第1集 · 【网络安全教程】 PHP从零基础入门到进阶教程视频，适合新手小白！ p01 【课前篇】网络安全从0-1学习指南"
+  },
+  {
+    "question": "把一个 .php 文件直接双击打开，和把它放进网站目录后通过浏览器访问，看到的结果往往不同。请解释 PHP 为什么必须由服务器解析才能执行，以及这对本地搭建运行环境意味着什么。",
+    "keywords": [
+      "PHP执行",
+      "服务器解析",
+      "运行环境"
+    ],
+    "role": "PHP 工程师",
+    "category": "server",
+    "level": "",
+    "difficulty": "基础",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-php",
+    "license": "用户提供的视频转写笔记",
+    "doc": "动态网站开发_课程笔记.md"
+  },
+  {
+    "question": "一个典型的 PHP 开发环境包括 PHP 解释器、Web 服务器、数据库服务器和编辑器。请说说这几部分在开发和运行过程中分别负责什么，如果缺少其中某一项可能会怎样。",
+    "keywords": [
+      "PHP解释器",
+      "Web服务器",
+      "数据库服务器",
+      "开发环境"
+    ],
+    "role": "PHP 工程师",
+    "category": "server",
+    "level": "",
+    "difficulty": "基础",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-php",
+    "license": "用户提供的视频转写笔记",
+    "doc": "动态网站开发_课程笔记.md"
+  },
+  {
+    "question": "PHP 同时支持面向对象和面向过程的开发方式，语法也吸收了多种语言的特点。对团队开发来说，这种灵活性有什么好处，又可能带来哪些代码风格上的风险？",
+    "keywords": [
+      "面向对象",
+      "面向过程",
+      "代码风格"
+    ],
+    "role": "PHP 工程师",
+    "category": "php",
+    "level": "",
+    "difficulty": "进阶",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-php",
+    "license": "用户提供的视频转写笔记",
+    "doc": "动态网站开发_课程笔记.md"
+  },
+  {
+    "question": "手动分别安装 PHP、Apache、MySQL，和使用集成环境相比，配置过程有什么明显差别？为什么很多人搭本地 PHP 环境时会优先选择集成环境？",
+    "keywords": [
+      "集成环境",
+      "Apache",
+      "MySQL",
+      "配置效率"
+    ],
+    "role": "PHP 工程师",
+    "category": "server",
+    "level": "",
+    "difficulty": "基础",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-php",
+    "license": "用户提供的视频转写笔记",
+    "doc": "动态网站开发_课程笔记.md"
+  },
+  {
+    "question": "Apache 和 Nginx 都能提供 Web 服务，默认端口也都是 80。为什么同一台机器上通常只需要启动其中一个？如果两个都启动，可能会遇到什么问题？",
+    "keywords": [
+      "Apache",
+      "Nginx",
+      "80端口",
+      "端口冲突"
+    ],
+    "role": "PHP 工程师",
+    "category": "server",
+    "level": "",
+    "difficulty": "基础",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-php",
+    "license": "用户提供的视频转写笔记",
+    "doc": "动态网站开发_课程笔记.md"
+  },
+  {
+    "question": "启动 Apache 或 MySQL 失败时，怎样判断是不是端口被占用？修改端口和释放被占用端口这两种解决思路，分别会对后续的访问地址或系统环境产生什么影响？",
+    "keywords": [
+      "端口占用",
+      "端口检测",
+      "Apache",
+      "MySQL"
+    ],
+    "role": "PHP 工程师",
+    "category": "server",
+    "level": "",
+    "difficulty": "进阶",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-php",
+    "license": "用户提供的视频转写笔记",
+    "doc": "动态网站开发_课程笔记.md"
+  },
+  {
+    "question": "Web 服务端口从默认的 80 改成 8080 后，为什么访问地址要写成 http://localhost:8080？如果仍然访问 http://localhost/，请求实际上会发到哪个端口？",
+    "keywords": [
+      "端口",
+      "HTTP访问",
+      "localhost"
+    ],
+    "role": "PHP 工程师",
+    "category": "network",
+    "level": "",
+    "difficulty": "基础",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-php",
+    "license": "用户提供的视频转写笔记",
+    "doc": "动态网站开发_课程笔记.md"
+  },
+  {
+    "question": "访问 http://localhost/ 时，默认网站的文件是从哪个目录读取的？如果在面板中新建一个网站并指定了另一个根目录和域名，访问这个新域名时文件又从哪里加载？",
+    "keywords": [
+      "localhost",
+      "网站根目录",
+      "域名配置"
+    ],
+    "role": "PHP 工程师",
+    "category": "web",
+    "level": "",
+    "difficulty": "基础",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-php",
+    "license": "用户提供的视频转写笔记",
+    "doc": "动态网站开发_课程笔记.md"
+  },
+  {
+    "question": "在集成环境中，不同网站可以选择不同的 PHP 版本。切换版本前需要先完成什么操作？如果团队成员的本地 PHP 版本不一致，可能带来什么问题，你会怎样约定？",
+    "keywords": [
+      "PHP版本",
+      "环境切换",
+      "团队协作"
+    ],
+    "role": "PHP 工程师",
+    "category": "php",
+    "level": "",
+    "difficulty": "进阶",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-php",
+    "license": "用户提供的视频转写笔记",
+    "doc": "动态网站开发_课程笔记.md"
+  },
+  {
+    "question": "启动 Apache 和 MySQL 后，直接访问 http://localhost/ 就能看到默认首页；但要让一个自己指定的域名指向项目文件夹，还需要创建网站配置。请说明这两步各自解决了什么问题，为什么不能混为一谈。",
+    "keywords": [
+      "服务启动",
+      "网站配置",
+      "默认站点",
+      "域名"
+    ],
+    "role": "PHP 工程师",
+    "category": "server",
+    "level": "",
+    "difficulty": "进阶",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-php",
+    "license": "用户提供的视频转写笔记",
+    "doc": "动态网站开发_课程笔记.md"
+  },
+  {
+    "question": "PHP 既被称为“超文本预处理器”，又被描述为通用开源脚本语言，同时主要面向 Web 开发。请解释这几个说法分别强调它的什么定位，以及它为什么适合动态生成页面。",
+    "keywords": [
+      "PHP定位",
+      "Web开发",
+      "动态页面"
+    ],
+    "role": "PHP 工程师",
+    "category": "php",
+    "level": "",
+    "difficulty": "基础",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-php",
+    "license": "用户提供的视频转写笔记",
+    "doc": "绝了！3小时速成编程：【PHP教程】精华版，零基础也能轻松上手，保姆级教学，挑战不可能！ p01 1、php介绍及环境安装_全部.md",
+    "section": "第1集 · 绝了！3小时速成编程：【PHP教程】精华版，零基础也能轻松上手，保姆级教学，挑战不可能！ p01 1、php介绍及环境安装"
+  },
+  {
+    "question": "一个网站需要在服务器上创建、读取和关闭文件，并根据请求动态生成页面。请说明浏览器端和服务器端各自负责什么，PHP 在这两者之间扮演什么角色。",
+    "keywords": [
+      "服务器端",
+      "浏览器",
+      "请求处理"
+    ],
+    "role": "PHP 工程师",
+    "category": "web",
+    "level": "",
+    "difficulty": "基础",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-php",
+    "license": "用户提供的视频转写笔记",
+    "doc": "绝了！3小时速成编程：【PHP教程】精华版，零基础也能轻松上手，保姆级教学，挑战不可能！ p01 1、php介绍及环境安装_全部.md",
+    "section": "第1集 · 绝了！3小时速成编程：【PHP教程】精华版，零基础也能轻松上手，保姆级教学，挑战不可能！ p01 1、php介绍及环境安装"
+  },
+  {
+    "question": "PHP 的优势中提到“可移植性高”。如果一个项目要在开发机、测试机和多台生产服务器上部署，可移植性意味着什么？代码依赖特定环境会带来哪些实际问题？",
+    "keywords": [
+      "可移植性",
+      "部署",
+      "环境依赖"
+    ],
+    "role": "PHP 工程师",
+    "category": "server",
+    "level": "",
+    "difficulty": "进阶",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-php",
+    "license": "用户提供的视频转写笔记",
+    "doc": "绝了！3小时速成编程：【PHP教程】精华版，零基础也能轻松上手，保姆级教学，挑战不可能！ p01 1、php介绍及环境安装_全部.md",
+    "section": "第1集 · 绝了！3小时速成编程：【PHP教程】精华版，零基础也能轻松上手，保姆级教学，挑战不可能！ p01 1、php介绍及环境安装"
+  },
+  {
+    "question": "环境准备时常先安装 IDE，但 PHP 代码是在服务器端执行并生成页面的。请说明 IDE 和实际运行 PHP 的环境各自解决什么问题，为什么不能把“IDE 装好了”等同于“开发环境配好了”。",
+    "keywords": [
+      "IDE",
+      "运行环境",
+      "开发环境"
+    ],
+    "role": "PHP 工程师",
+    "category": "server",
+    "level": "",
+    "difficulty": "进阶",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-php",
+    "license": "用户提供的视频转写笔记",
+    "doc": "绝了！3小时速成编程：【PHP教程】精华版，零基础也能轻松上手，保姆级教学，挑战不可能！ p01 1、php介绍及环境安装_全部.md",
+    "section": "第1集 · 绝了！3小时速成编程：【PHP教程】精华版，零基础也能轻松上手，保姆级教学，挑战不可能！ p01 1、php介绍及环境安装"
+  },
+  {
+    "question": "有人为省去 IDE 授权费用，使用带有破解文件和激活码的工具包。从软件来源、运行稳定性和团队协作角度看，这样做可能带来哪些问题？你会如何评估这类做法？",
+    "keywords": [
+      "软件授权",
+      "安全风险",
+      "团队规范"
+    ],
+    "role": "PHP 工程师",
+    "category": "security",
+    "level": "",
+    "difficulty": "进阶",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-php",
+    "license": "用户提供的视频转写笔记",
+    "doc": "绝了！3小时速成编程：【PHP教程】精华版，零基础也能轻松上手，保姆级教学，挑战不可能！ p01 1、php介绍及环境安装_全部.md",
+    "section": "第1集 · 绝了！3小时速成编程：【PHP教程】精华版，零基础也能轻松上手，保姆级教学，挑战不可能！ p01 1、php介绍及环境安装"
+  },
+  {
+    "question": "如果团队里每个人都按同一套手工流程卸载、安装、粘贴激活码来配置 IDE，这种做法的可重复性和可维护性如何？你会怎样改进开发工具的安装与配置流程？",
+    "keywords": [
+      "环境配置",
+      "可重复性",
+      "团队协作"
+    ],
+    "role": "PHP 工程师",
+    "category": "server",
+    "level": "",
+    "difficulty": "进阶",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-php",
+    "license": "用户提供的视频转写笔记",
+    "doc": "绝了！3小时速成编程：【PHP教程】精华版，零基础也能轻松上手，保姆级教学，挑战不可能！ p01 1、php介绍及环境安装_全部.md",
+    "section": "第1集 · 绝了！3小时速成编程：【PHP教程】精华版，零基础也能轻松上手，保姆级教学，挑战不可能！ p01 1、php介绍及环境安装"
+  },
+  {
+    "question": "PHP 社区广阔，查找帮助和文档比较容易。作为初学者，遇到一个具体报错时，你会如何利用社区资源定位问题？又怎样判断网上的答案是否适用于自己的情况？",
+    "keywords": [
+      "社区资源",
+      "问题定位",
+      "信息判断"
+    ],
+    "role": "PHP 工程师",
+    "category": "php",
+    "level": "",
+    "difficulty": "基础",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-php",
+    "license": "用户提供的视频转写笔记",
+    "doc": "绝了！3小时速成编程：【PHP教程】精华版，零基础也能轻松上手，保姆级教学，挑战不可能！ p01 1、php介绍及环境安装_全部.md",
+    "section": "第1集 · 绝了！3小时速成编程：【PHP教程】精华版，零基础也能轻松上手，保姆级教学，挑战不可能！ p01 1、php介绍及环境安装"
+  },
+  {
+    "question": "PHP 是开源脚本语言，并且使用广泛。对一个采用它的团队来说，“开源”和“使用广泛”分别意味着什么？除了容易找人之外，还可能带来哪些便利？",
+    "keywords": [
+      "开源",
+      "生态",
+      "技术选型"
+    ],
+    "role": "PHP 工程师",
+    "category": "php",
+    "level": "",
+    "difficulty": "基础",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-php",
+    "license": "用户提供的视频转写笔记",
+    "doc": "绝了！3小时速成编程：【PHP教程】精华版，零基础也能轻松上手，保姆级教学，挑战不可能！ p01 1、php介绍及环境安装_全部.md",
+    "section": "第1集 · 绝了！3小时速成编程：【PHP教程】精华版，零基础也能轻松上手，保姆级教学，挑战不可能！ p01 1、php介绍及环境安装"
+  },
+  {
+    "question": "PHP 被描述为运行在服务器端的脚本语言。请结合实际请求流程说明：用户浏览器拿到的一份网页里，PHP 代码和它生成的 HTML 分别扮演什么角色？为什么不能把这段 PHP 源码直接交给浏览器执行？",
+    "keywords": [
+      "服务器端",
+      "脚本语言",
+      "HTML",
+      "动态网页"
+    ],
+    "role": "PHP 工程师",
+    "category": "php",
+    "level": "",
+    "difficulty": "基础",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-php",
+    "license": "用户提供的视频转写笔记",
+    "doc": "黑马程序员PHP零基础入门到精通教程（P1基础6天） p01 01搭建环境——PHP简介_全部.md",
+    "section": "第1集 · 黑马程序员PHP零基础入门到精通教程（P1基础6天） p01 01搭建环境——PHP简介"
+  },
+  {
+    "question": "PHP 的全称里包含“预处理器”这一含义，也就是在服务器端先把数据处理一遍，再交给用户。请举一个具体例子说明这个“提前处理”发生在哪一步，以及如果没有这层预处理，页面会发生什么变化。",
+    "keywords": [
+      "预处理",
+      "服务器端",
+      "动态生成"
+    ],
+    "role": "PHP 工程师",
+    "category": "web",
+    "level": "",
+    "difficulty": "进阶",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-php",
+    "license": "用户提供的视频转写笔记",
+    "doc": "黑马程序员PHP零基础入门到精通教程（P1基础6天） p01 01搭建环境——PHP简介_全部.md",
+    "section": "第1集 · 黑马程序员PHP零基础入门到精通教程（P1基础6天） p01 01搭建环境——PHP简介"
+  },
+  {
+    "question": "PHP 被归类为解释型语言，而不是先整体编译成独立程序再运行。结合这一点，谈谈它对“改完代码后立即验证效果”和“部署上线到服务器”这两件事分别意味着什么，又可能带来什么性能上的顾虑？",
+    "keywords": [
+      "解释型",
+      "部署",
+      "性能"
+    ],
+    "role": "PHP 工程师",
+    "category": "php",
+    "level": "",
+    "difficulty": "进阶",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-php",
+    "license": "用户提供的视频转写笔记",
+    "doc": "黑马程序员PHP零基础入门到精通教程（P1基础6天） p01 01搭建环境——PHP简介_全部.md",
+    "section": "第1集 · 黑马程序员PHP零基础入门到精通教程（P1基础6天） p01 01搭建环境——PHP简介"
+  },
+  {
+    "question": "一个网站如果以静态网页的形式发布，内容数量越来越多之后，在制作和维护上会暴露出什么问题？请从“每个页面都要单独文件、数据也要单独保存”这一点解释工作量为什么很难控制住。",
+    "keywords": [
+      "静态网站",
+      "维护成本",
+      "文件"
+    ],
+    "role": "PHP 工程师",
+    "category": "web",
+    "level": "",
+    "difficulty": "基础",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-php",
+    "license": "用户提供的视频转写笔记",
+    "doc": "黑马程序员PHP零基础入门到精通教程（P1基础6天） p01 01搭建环境——PHP简介_全部.md",
+    "section": "第1集 · 黑马程序员PHP零基础入门到精通教程（P1基础6天） p01 01搭建环境——PHP简介"
+  },
+  {
+    "question": "静态网页的内容固定写在文件里，用户只能读到作者预先写好的东西。请解释这种特点为什么会导致交互性差，并说明动态网站是怎样借助数据库让用户的操作真正影响返回内容的。",
+    "keywords": [
+      "静态网站",
+      "交互性",
+      "数据库",
+      "动态网站"
+    ],
+    "role": "PHP 工程师",
+    "category": "web",
+    "level": "",
+    "difficulty": "基础",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-php",
+    "license": "用户提供的视频转写笔记",
+    "doc": "黑马程序员PHP零基础入门到精通教程（P1基础6天） p01 01搭建环境——PHP简介_全部.md",
+    "section": "第1集 · 黑马程序员PHP零基础入门到精通教程（P1基础6天） p01 01搭建环境——PHP简介"
+  },
+  {
+    "question": "看 URL 的后缀（比如 .html）可以大致判断一个页面是不是静态的，但这种判断并不绝对，因为动态网站也能做伪静态。请说明伪静态为什么会让这种判断失效，以及在你自己的工作里还会通过什么方式去确认一个页面的真实生成方式？",
+    "keywords": [
+      "URL后缀",
+      "伪静态",
+      "判断依据"
+    ],
+    "role": "PHP 工程师",
+    "category": "web",
+    "level": "",
+    "difficulty": "进阶",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-php",
+    "license": "用户提供的视频转写笔记",
+    "doc": "黑马程序员PHP零基础入门到精通教程（P1基础6天） p01 01搭建环境——PHP简介_全部.md",
+    "section": "第1集 · 黑马程序员PHP零基础入门到精通教程（P1基础6天） p01 01搭建环境——PHP简介"
+  },
+  {
+    "question": "动态网站的地址里经常出现问号，问号后面还跟着一段内容。请解释这段内容代表什么、它怎样影响服务器返回的页面，以及在用户点击筛选或翻页时它为什么会变化。",
+    "keywords": [
+      "URL参数",
+      "问号",
+      "动态响应"
+    ],
+    "role": "PHP 工程师",
+    "category": "web",
+    "level": "",
+    "difficulty": "基础",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-php",
+    "license": "用户提供的视频转写笔记",
+    "doc": "黑马程序员PHP零基础入门到精通教程（P1基础6天） p01 01搭建环境——PHP简介_全部.md",
+    "section": "第1集 · 黑马程序员PHP零基础入门到精通教程（P1基础6天） p01 01搭建环境——PHP简介"
+  },
+  {
+    "question": "动态网站被总结为“自动更新”和“因时因人而变”，这两点之间是什么关系？请说明为什么缺少数据库驱动的自动更新时，所谓“因人而变”就难以成立。",
+    "keywords": [
+      "自动更新",
+      "因人而变",
+      "数据库"
+    ],
+    "role": "PHP 工程师",
+    "category": "web",
+    "level": "",
+    "difficulty": "进阶",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-php",
+    "license": "用户提供的视频转写笔记",
+    "doc": "黑马程序员PHP零基础入门到精通教程（P1基础6天） p01 01搭建环境——PHP简介_全部.md",
+    "section": "第1集 · 黑马程序员PHP零基础入门到精通教程（P1基础6天） p01 01搭建环境——PHP简介"
+  },
+  {
+    "question": "同样是上网展示信息，一本内容已经固定的电子书和淘宝上按条件筛选商品，分别更适合静态还是动态实现？请从内容是否会变化、是否需要用户提供条件这两个角度说明你的判断依据。",
+    "keywords": [
+      "场景选型",
+      "静态网站",
+      "动态网站",
+      "筛选"
+    ],
+    "role": "PHP 工程师",
+    "category": "web",
+    "level": "",
+    "difficulty": "基础",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-php",
+    "license": "用户提供的视频转写笔记",
+    "doc": "黑马程序员PHP零基础入门到精通教程（P1基础6天） p01 01搭建环境——PHP简介_全部.md",
+    "section": "第1集 · 黑马程序员PHP零基础入门到精通教程（P1基础6天） p01 01搭建环境——PHP简介"
+  },
+  {
+    "question": "PHP 的发展过程中曾经多次更换底层的解析引擎，每次换引擎都强调更高效地解析 PHP 代码和应对网站规模变大、用户增多。请谈谈语言实现层面的引擎升级，为什么对实际项目的吞吐和成本会有影响，而不只是“版本号变大”？",
+    "keywords": [
+      "解析引擎",
+      "版本演进",
+      "性能"
+    ],
+    "role": "PHP 工程师",
+    "category": "php",
+    "level": "",
+    "difficulty": "深入",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-php",
+    "license": "用户提供的视频转写笔记",
+    "doc": "黑马程序员PHP零基础入门到精通教程（P1基础6天） p01 01搭建环境——PHP简介_全部.md",
+    "section": "第1集 · 黑马程序员PHP零基础入门到精通教程（P1基础6天） p01 01搭建环境——PHP简介"
+  },
+  {
+    "question": "在 PHP 中，如果 $a 的值是字符串 \"name\"，并且已经存在 $name = \"Tom\"，那么 echo $$a 会输出什么？请解释 $$a 的求值过程。",
+    "keywords": [
+      "可变变量",
+      "求值顺序",
+      "变量名"
+    ],
+    "role": "PHP 工程师",
+    "category": "php",
+    "level": "",
+    "difficulty": "基础",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-php",
+    "license": "用户提供的视频转写笔记",
+    "doc": "[完结]猫叔2024php8零基础从入门到精通快速入门教程，看这个你赚到了，php7 php8课程基础知识+面向对象+mysql数据库+实战项目练习 p01 1.md",
+    "section": "第35集 · [完结]猫叔2024php8零基础从入门到精通快速入门教程，看这个你赚到了，php7 php8课程基础知识+面向对象+mysql数据库+实战项目练习 p35 34.php常量和特殊的变量声明方法"
+  },
+  {
+    "question": "有时会用 for 循环配合可变变量批量生成 $prefix0、$prefix1 这样的变量。与用数组保存同一批数据相比，这种写法在可读性、调试和后续访问上有什么代价？你会在什么情况下避免使用它？",
+    "keywords": [
+      "可变变量",
+      "数组",
+      "可维护性"
+    ],
+    "role": "PHP 工程师",
+    "category": "php",
+    "level": "",
+    "difficulty": "进阶",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-php",
+    "license": "用户提供的视频转写笔记",
+    "doc": "[完结]猫叔2024php8零基础从入门到精通快速入门教程，看这个你赚到了，php7 php8课程基础知识+面向对象+mysql数据库+实战项目练习 p01 1.md",
+    "section": "第35集 · [完结]猫叔2024php8零基础从入门到精通快速入门教程，看这个你赚到了，php7 php8课程基础知识+面向对象+mysql数据库+实战项目练习 p35 34.php常量和特殊的变量声明方法"
+  },
+  {
+    "question": "常量一旦定义，就不能被重新定义或取消定义。这个不可变特性在保存业务标识或固定配置时带来什么好处？如果某个值在运行期间确实需要变化，应该如何处理？",
+    "keywords": [
+      "常量",
+      "不可变性",
+      "配置"
+    ],
+    "role": "PHP 工程师",
+    "category": "php",
+    "level": "",
+    "difficulty": "基础",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-php",
+    "license": "用户提供的视频转写笔记",
+    "doc": "[完结]猫叔2024php8零基础从入门到精通快速入门教程，看这个你赚到了，php7 php8课程基础知识+面向对象+mysql数据库+实战项目练习 p01 1.md",
+    "section": "第35集 · [完结]猫叔2024php8零基础从入门到精通快速入门教程，看这个你赚到了，php7 php8课程基础知识+面向对象+mysql数据库+实战项目练习 p35 34.php常量和特殊的变量声明方法"
+  },
+  {
+    "question": "define() 和 const 都能定义常量，但 define() 可以写在 if 分支里，const 不行。这个差异在实际代码中意味着什么？如果需要根据运行条件决定是否定义某个常量，你会怎么写？",
+    "keywords": [
+      "define",
+      "const",
+      "条件语句"
+    ],
+    "role": "PHP 工程师",
+    "category": "php",
+    "level": "",
+    "difficulty": "进阶",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-php",
+    "license": "用户提供的视频转写笔记",
+    "doc": "[完结]猫叔2024php8零基础从入门到精通快速入门教程，看这个你赚到了，php7 php8课程基础知识+面向对象+mysql数据库+实战项目练习 p01 1.md",
+    "section": "第35集 · [完结]猫叔2024php8零基础从入门到精通快速入门教程，看这个你赚到了，php7 php8课程基础知识+面向对象+mysql数据库+实战项目练习 p35 34.php常量和特殊的变量声明方法"
+  },
+  {
+    "question": "在类里用 const 定义的常量和在类方法里用 define() 定义的常量，访问方式和作用范围有什么不同？请说明为什么类外部直接写类常量名会报错，而方法内 define 的常量却能在外面使用。",
+    "keywords": [
+      "类常量",
+      "define",
+      "作用域"
+    ],
+    "role": "PHP 工程师",
+    "category": "php",
+    "level": "",
+    "difficulty": "进阶",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-php",
+    "license": "用户提供的视频转写笔记",
+    "doc": "[完结]猫叔2024php8零基础从入门到精通快速入门教程，看这个你赚到了，php7 php8课程基础知识+面向对象+mysql数据库+实战项目练习 p01 1.md",
+    "section": "第35集 · [完结]猫叔2024php8零基础从入门到精通快速入门教程，看这个你赚到了，php7 php8课程基础知识+面向对象+mysql数据库+实战项目练习 p35 34.php常量和特殊的变量声明方法"
+  },
+  {
+    "question": "常量名可以由字符串和变量拼接出来，例如 $n = 2; define('APP_' . $n, 'x')。之后为什么不能通过拼接字符串直接写出常量值？正确获取动态常量值应该用什么方式？",
+    "keywords": [
+      "动态常量",
+      "constant",
+      "字符串拼接"
+    ],
+    "role": "PHP 工程师",
+    "category": "php",
+    "level": "",
+    "difficulty": "进阶",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-php",
+    "license": "用户提供的视频转写笔记",
+    "doc": "[完结]猫叔2024php8零基础从入门到精通快速入门教程，看这个你赚到了，php7 php8课程基础知识+面向对象+mysql数据库+实战项目练习 p01 1.md",
+    "section": "第35集 · [完结]猫叔2024php8零基础从入门到精通快速入门教程，看这个你赚到了，php7 php8课程基础知识+面向对象+mysql数据库+实战项目练习 p35 34.php常量和特殊的变量声明方法"
+  },
+  {
+    "question": "常量与变量在名字前的符号、作用域、能否被重新定义这三方面分别有什么不同？这些差异会怎样影响你在代码里选择用常量还是变量保存数据？",
+    "keywords": [
+      "常量",
+      "变量",
+      "作用域"
+    ],
+    "role": "PHP 工程师",
+    "category": "php",
+    "level": "",
+    "difficulty": "基础",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-php",
+    "license": "用户提供的视频转写笔记",
+    "doc": "[完结]猫叔2024php8零基础从入门到精通快速入门教程，看这个你赚到了，php7 php8课程基础知识+面向对象+mysql数据库+实战项目练习 p01 1.md",
+    "section": "第35集 · [完结]猫叔2024php8零基础从入门到精通快速入门教程，看这个你赚到了，php7 php8课程基础知识+面向对象+mysql数据库+实战项目练习 p35 34.php常量和特殊的变量声明方法"
+  },
+  {
+    "question": "常量允许保存哪些类型的值？如果要把一组相关配置或映射关系组织成一个常量，可以用什么结构？这种限制对设计常量数据有什么影响？",
+    "keywords": [
+      "常量类型",
+      "标量",
+      "数组"
+    ],
+    "role": "PHP 工程师",
+    "category": "php",
+    "level": "",
+    "difficulty": "基础",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-php",
+    "license": "用户提供的视频转写笔记",
+    "doc": "[完结]猫叔2024php8零基础从入门到精通快速入门教程，看这个你赚到了，php7 php8课程基础知识+面向对象+mysql数据库+实战项目练习 p01 1.md",
+    "section": "第35集 · [完结]猫叔2024php8零基础从入门到精通快速入门教程，看这个你赚到了，php7 php8课程基础知识+面向对象+mysql数据库+实战项目练习 p35 34.php常量和特殊的变量声明方法"
+  },
+  {
+    "question": "用循环动态定义多个常量时，define 的第一个参数传入的是拼出来的字符串，例如 'PREFIX' . $i。请解释这行代码实际定义出的常量名是什么，以及为什么不能把带 $ 的变量名直接当成常量名传入。",
+    "keywords": [
+      "define",
+      "动态常量名",
+      "循环"
+    ],
+    "role": "PHP 工程师",
+    "category": "php",
+    "level": "",
+    "difficulty": "进阶",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-php",
+    "license": "用户提供的视频转写笔记",
+    "doc": "[完结]猫叔2024php8零基础从入门到精通快速入门教程，看这个你赚到了，php7 php8课程基础知识+面向对象+mysql数据库+实战项目练习 p01 1.md",
+    "section": "第35集 · [完结]猫叔2024php8零基础从入门到精通快速入门教程，看这个你赚到了，php7 php8课程基础知识+面向对象+mysql数据库+实战项目练习 p35 34.php常量和特殊的变量声明方法"
+  },
+  {
+    "question": "在函数内部定义的普通变量，与在函数内部用 define 定义的常量，离开函数后访问时分别会怎样？为什么两者的作用域表现不同？",
+    "keywords": [
+      "作用域",
+      "全局常量",
+      "函数"
+    ],
+    "role": "PHP 工程师",
+    "category": "php",
+    "level": "",
+    "difficulty": "基础",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-php",
+    "license": "用户提供的视频转写笔记",
+    "doc": "[完结]猫叔2024php8零基础从入门到精通快速入门教程，看这个你赚到了，php7 php8课程基础知识+面向对象+mysql数据库+实战项目练习 p01 1.md",
+    "section": "第35集 · [完结]猫叔2024php8零基础从入门到精通快速入门教程，看这个你赚到了，php7 php8课程基础知识+面向对象+mysql数据库+实战项目练习 p35 34.php常量和特殊的变量声明方法"
+  },
+  {
+    "question": "当一个数组某个键对应的值本身又是一个数组时，直接把这个值交给 echo 输出，页面上会出现什么结果？要取出其中某个具体元素，应当怎样访问？",
+    "keywords": [
+      "多维数组",
+      "数组访问",
+      "echo"
+    ],
+    "role": "PHP 工程师",
+    "category": "php",
+    "level": "",
+    "difficulty": "基础",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-php",
+    "license": "用户提供的视频转写笔记",
+    "doc": "PHP从入门到精通——含基础入门、MySQL、项目实战（上） p01 01.第一章 学前准备[1]-web工作原理_全部.md",
+    "section": "第23集 · PHP从入门到精通——含基础入门、MySQL、项目实战（上） p23 23.第五章 数组[2]-遍历数组"
+  },
+  {
+    "question": "用 echo 输出布尔值 true 和 false 时，页面上的表现分别是什么？为什么 false 看起来像什么都没输出？如果希望在页面上明确显示真假，你会怎么处理？",
+    "keywords": [
+      "布尔值",
+      "echo",
+      "输出转换"
+    ],
+    "role": "PHP 工程师",
+    "category": "php",
+    "level": "",
+    "difficulty": "基础",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-php",
+    "license": "用户提供的视频转写笔记",
+    "doc": "PHP从入门到精通——含基础入门、MySQL、项目实战（上） p01 01.第一章 学前准备[1]-web工作原理_全部.md",
+    "section": "第23集 · PHP从入门到精通——含基础入门、MySQL、项目实战（上） p23 23.第五章 数组[2]-遍历数组"
+  },
+  {
+    "question": "判断某个数组元素是否真的是布尔值 true，用两个等号和用三个等号有什么差别？为什么这种场景下强调类型和值都要相等？宽松比较可能带来哪些误判？",
+    "keywords": [
+      "比较运算符",
+      "严格相等",
+      "类型"
+    ],
+    "role": "PHP 工程师",
+    "category": "php",
+    "level": "",
+    "difficulty": "进阶",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-php",
+    "license": "用户提供的视频转写笔记",
+    "doc": "PHP从入门到精通——含基础入门、MySQL、项目实战（上） p01 01.第一章 学前准备[1]-web工作原理_全部.md",
+    "section": "第23集 · PHP从入门到精通——含基础入门、MySQL、项目实战（上） p23 23.第五章 数组[2]-遍历数组"
+  },
+  {
+    "question": "如果已经确认某个数组是固定格式、恰好有四个元素，下标 0 到 3 可以逐个写死来输出。这种做法在什么前提下是可行的？一旦数据结构变化，会带来哪些维护上的麻烦？",
+    "keywords": [
+      "硬编码",
+      "下标",
+      "可维护性"
+    ],
+    "role": "PHP 工程师",
+    "category": "php",
+    "level": "",
+    "difficulty": "进阶",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-php",
+    "license": "用户提供的视频转写笔记",
+    "doc": "PHP从入门到精通——含基础入门、MySQL、项目实战（上） p01 01.第一章 学前准备[1]-web工作原理_全部.md",
+    "section": "第23集 · PHP从入门到精通——含基础入门、MySQL、项目实战（上） p23 23.第五章 数组[2]-遍历数组"
+  },
+  {
+    "question": "遍历数组时 for 和 foreach 都能用，但日常开发中更常用 foreach。请说说 foreach 相比 for 省去了哪些事情，为什么它在键名不是连续数字的数组上更合适？",
+    "keywords": [
+      "foreach",
+      "for",
+      "遍历"
+    ],
+    "role": "PHP 工程师",
+    "category": "php",
+    "level": "",
+    "difficulty": "基础",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-php",
+    "license": "用户提供的视频转写笔记",
+    "doc": "PHP从入门到精通——含基础入门、MySQL、项目实战（上） p01 01.第一章 学前准备[1]-web工作原理_全部.md",
+    "section": "第23集 · PHP从入门到精通——含基础入门、MySQL、项目实战（上） p23 23.第五章 数组[2]-遍历数组"
+  },
+  {
+    "question": "面对层数不确定、每层元素个数也不固定的多维数组，用固定层数的循环很难处理。如果改用递归遍历，你会怎样设计递归函数的进入条件和终止条件？",
+    "keywords": [
+      "递归",
+      "多维数组",
+      "终止条件"
+    ],
+    "role": "PHP 工程师",
+    "category": "php",
+    "level": "",
+    "difficulty": "深入",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-php",
+    "license": "用户提供的视频转写笔记",
+    "doc": "PHP从入门到精通——含基础入门、MySQL、项目实战（上） p01 01.第一章 学前准备[1]-web工作原理_全部.md",
+    "section": "第23集 · PHP从入门到精通——含基础入门、MySQL、项目实战（上） p23 23.第五章 数组[2]-遍历数组"
+  },
+  {
+    "question": "当数组是规则的多层结构时，可以在循环里再嵌套一层循环。设计这种嵌套循环时，内外层循环分别承担什么职责？如果内外层不小心用了同一个循环变量，会出现什么问题？",
+    "keywords": [
+      "嵌套循环",
+      "循环变量",
+      "多维结构"
+    ],
+    "role": "PHP 工程师",
+    "category": "php",
+    "level": "",
+    "difficulty": "进阶",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-php",
+    "license": "用户提供的视频转写笔记",
+    "doc": "PHP从入门到精通——含基础入门、MySQL、项目实战（上） p01 01.第一章 学前准备[1]-web工作原理_全部.md",
+    "section": "第23集 · PHP从入门到精通——含基础入门、MySQL、项目实战（上） p23 23.第五章 数组[2]-遍历数组"
+  },
+  {
+    "question": "数组里存的是布尔值，但页面上要显示成“男”“女”这样的可读文本。这个转换放在输出之前统一处理数组好，还是在 echo 的地方临时判断好？请从代码维护角度谈谈两种做法的差别。",
+    "keywords": [
+      "数据转换",
+      "输出前处理",
+      "代码组织"
+    ],
+    "role": "PHP 工程师",
+    "category": "php",
+    "level": "",
+    "difficulty": "进阶",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-php",
+    "license": "用户提供的视频转写笔记",
+    "doc": "PHP从入门到精通——含基础入门、MySQL、项目实战（上） p01 01.第一章 学前准备[1]-web工作原理_全部.md",
+    "section": "第23集 · PHP从入门到精通——含基础入门、MySQL、项目实战（上） p23 23.第五章 数组[2]-遍历数组"
+  },
+  {
+    "question": "用 phpMyAdmin 把一个完整数据库导出后，换到另一台机器恢复时，为什么导入前要先确认自己停在 localhost 顶层而不是已经进入了某个数据库？如果层级选错，导入结果会怎样？",
+    "keywords": [
+      "phpMyAdmin",
+      "导入导出",
+      "数据库层级"
+    ],
+    "role": "PHP 工程师",
+    "category": "storage",
+    "level": "",
+    "difficulty": "基础",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-php",
+    "license": "用户提供的视频转写笔记",
+    "doc": "动态网站开发_课程笔记.md"
+  },
+  {
+    "question": "设计车辆投票首页时，要求手机一行显示 1 张卡片、平板 2 张、桌面 3 张、大屏 4 张。为什么响应式布局提倡先按小屏写起，再借助 768、992、1200 这几档断点逐级增加列数？",
+    "keywords": [
+      "响应式布局",
+      "移动优先",
+      "断点"
+    ],
+    "role": "PHP 工程师",
+    "category": "web",
+    "level": "",
+    "difficulty": "进阶",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-php",
+    "license": "用户提供的视频转写笔记",
+    "doc": "动态网站开发_课程笔记.md"
+  },
+  {
+    "question": "页面里只引入了 bootstrap.min.js，却没有先引入 jQuery，结果 Bootstrap 的 JS 插件报错。Bootstrap 与 jQuery 是什么依赖关系？script 标签的顺序应该怎样安排？",
+    "keywords": [
+      "Bootstrap",
+      "jQuery",
+      "引入顺序"
+    ],
+    "role": "PHP 工程师",
+    "category": "web",
+    "level": "",
+    "difficulty": "基础",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-php",
+    "license": "用户提供的视频转写笔记",
+    "doc": "动态网站开发_课程笔记.md"
+  },
+  {
+    "question": "使用 CDN 引入 Bootstrap 时，为什么建议在 link 或 script 标签上同时写 integrity 与 crossorigin？如果省掉完整性校验，会多出什么风险？",
+    "keywords": [
+      "CDN",
+      "SRI",
+      "完整性校验"
+    ],
+    "role": "PHP 工程师",
+    "category": "web",
+    "level": "",
+    "difficulty": "进阶",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-php",
+    "license": "用户提供的视频转写笔记",
+    "doc": "动态网站开发_课程笔记.md"
+  },
+  {
+    "question": "移动端页面的 viewport 设置里写了 width=device-width，并把初始、最大、最小缩放都设为 1.0、禁止用户缩放。这些设置是为了适配什么？如果缺少 width=device-width，手机浏览器会怎样渲染页面？",
+    "keywords": [
+      "viewport",
+      "移动端适配",
+      "缩放"
+    ],
+    "role": "PHP 工程师",
+    "category": "web",
+    "level": "",
+    "difficulty": "基础",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-php",
+    "license": "用户提供的视频转写笔记",
+    "doc": "动态网站开发_课程笔记.md"
+  },
+  {
+    "question": "车辆列表所有卡片都放在 container 里的 row 中，卡片项本身作为列元素。container 和 row 各自解决什么布局问题？如果直接把卡片列放进 container 而不套 row，可能出什么问题？",
+    "keywords": [
+      "Bootstrap",
+      "栅格",
+      "container",
+      "row"
+    ],
+    "role": "PHP 工程师",
+    "category": "web",
+    "level": "",
+    "difficulty": "基础",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-php",
+    "license": "用户提供的视频转写笔记",
+    "doc": "动态网站开发_课程笔记.md"
+  },
+  {
+    "question": "为存放车辆名称、介绍等中文字段的表设计字符型字段时，为什么要明确指定 utf8_unicode_ci 这类排序规则？如果省略，中文内容在比较、排序或一致性上可能遇到什么问题？",
+    "keywords": [
+      "排序规则",
+      "字符集",
+      "中文",
+      "MySQL"
+    ],
+    "role": "PHP 工程师",
+    "category": "storage",
+    "level": "",
+    "difficulty": "进阶",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-php",
+    "license": "用户提供的视频转写笔记",
+    "doc": "动态网站开发_课程笔记.md"
+  },
+  {
+    "question": "导入别人提供的建表脚本时，若字段类型写成 varchare 之类的拼写错误，可能会出现什么结果？你在执行脚本前会采用什么方式检查这类问题，避免导入到一半失败？",
+    "keywords": [
+      "建表脚本",
+      "字段类型",
+      "导入检查"
+    ],
+    "role": "PHP 工程师",
+    "category": "storage",
+    "level": "",
+    "difficulty": "基础",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-php",
+    "license": "用户提供的视频转写笔记",
+    "doc": "动态网站开发_课程笔记.md"
+  },
+  {
+    "question": "一个项目在不同代码版本里，密码字段一会儿写 pw、一会儿写 aw，而数据库里实际使用的是 pw。这种不一致可能在建表或查询时引发什么故障？你会怎样排查并统一这类字段命名？",
+    "keywords": [
+      "字段命名",
+      "密码字段",
+      "排错"
+    ],
+    "role": "PHP 工程师",
+    "category": "storage",
+    "level": "",
+    "difficulty": "进阶",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-php",
+    "license": "用户提供的视频转写笔记",
+    "doc": "动态网站开发_课程笔记.md"
+  },
+  {
+    "question": "同一页面里，Bootstrap 的 CSS 用 http 引入、JS 用 https 引入。这种协议不一致在线上部署时可能带来什么问题？你会怎样统一资源引用协议？",
+    "keywords": [
+      "协议",
+      "静态资源",
+      "HTTPS"
+    ],
+    "role": "PHP 工程师",
+    "category": "web",
+    "level": "",
+    "difficulty": "进阶",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-php",
+    "license": "用户提供的视频转写笔记",
+    "doc": "动态网站开发_课程笔记.md"
+  },
+  {
+    "question": "for 循环括号里的三个表达式各自承担什么职责？运行时它们的执行顺序是怎样的，其中哪个表达式只执行一次？",
+    "keywords": [
+      "for循环",
+      "执行流程",
+      "初始化",
+      "条件判断"
+    ],
+    "role": "PHP 工程师",
+    "category": "php",
+    "level": "",
+    "difficulty": "基础",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-php",
+    "license": "用户提供的视频转写笔记",
+    "doc": "黑马程序员PHP零基础入门到精通教程（P1基础6天） p01 01搭建环境——PHP简介_全部.md",
+    "section": "第50集 · 黑马程序员PHP零基础入门到精通教程（P1基础6天） p50 09PHP基础——for循环"
+  },
+  {
+    "question": "用 for 循环依次输出 1 到 10，循环结束后再输出循环变量，结果是多少？请解释为什么不是 10。",
+    "keywords": [
+      "for循环",
+      "循环变量",
+      "边界判断",
+      "自增"
+    ],
+    "role": "PHP 工程师",
+    "category": "php",
+    "level": "",
+    "difficulty": "基础",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-php",
+    "license": "用户提供的视频转写笔记",
+    "doc": "黑马程序员PHP零基础入门到精通教程（P1基础6天） p01 01搭建环境——PHP简介_全部.md",
+    "section": "第50集 · 黑马程序员PHP零基础入门到精通教程（P1基础6天） p50 09PHP基础——for循环"
+  },
+  {
+    "question": "写一个输出 1 到 10 的 for 循环时，如果漏掉了让循环变量变化的那个表达式，会发生什么？请说明具体原因。",
+    "keywords": [
+      "for循环",
+      "死循环",
+      "条件变化"
+    ],
+    "role": "PHP 工程师",
+    "category": "php",
+    "level": "",
+    "difficulty": "基础",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-php",
+    "license": "用户提供的视频转写笔记",
+    "doc": "黑马程序员PHP零基础入门到精通教程（P1基础6天） p01 01搭建环境——PHP简介_全部.md",
+    "section": "第50集 · 黑马程序员PHP零基础入门到精通教程（P1基础6天） p50 09PHP基础——for循环"
+  },
+  {
+    "question": "如果循环的结束边界来自外部传入的值，而不是固定写死的数字，你会怎么利用 for 的第一个表达式来提高灵活性？",
+    "keywords": [
+      "for循环",
+      "初始化表达式",
+      "边界变量",
+      "可维护性"
+    ],
+    "role": "PHP 工程师",
+    "category": "php",
+    "level": "",
+    "difficulty": "进阶",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-php",
+    "license": "用户提供的视频转写笔记",
+    "doc": "黑马程序员PHP零基础入门到精通教程（P1基础6天） p01 01搭建环境——PHP简介_全部.md",
+    "section": "第50集 · 黑马程序员PHP零基础入门到精通教程（P1基础6天） p50 09PHP基础——for循环"
+  },
+  {
+    "question": "在 for 的第一个表达式里同时定义多个变量时，多条语句之间应该用什么分隔？如果改用别的分隔方式会怎样？",
+    "keywords": [
+      "for循环",
+      "多变量",
+      "语法细节"
+    ],
+    "role": "PHP 工程师",
+    "category": "php",
+    "level": "",
+    "difficulty": "基础",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-php",
+    "license": "用户提供的视频转写笔记",
+    "doc": "黑马程序员PHP零基础入门到精通教程（P1基础6天） p01 01搭建环境——PHP简介_全部.md",
+    "section": "第50集 · 黑马程序员PHP零基础入门到精通教程（P1基础6天） p50 09PHP基础——for循环"
+  },
+  {
+    "question": "for 括号里的初始化、条件判断和条件变化三个表达式都可以省略，但分号不能少。省略条件判断时循环的行为意味着什么？这样写需要注意什么？",
+    "keywords": [
+      "for循环",
+      "省略条件",
+      "死循环",
+      "语法"
+    ],
+    "role": "PHP 工程师",
+    "category": "php",
+    "level": "",
+    "difficulty": "进阶",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-php",
+    "license": "用户提供的视频转写笔记",
+    "doc": "黑马程序员PHP零基础入门到精通教程（P1基础6天） p01 01搭建环境——PHP简介_全部.md",
+    "section": "第50集 · 黑马程序员PHP零基础入门到精通教程（P1基础6天） p50 09PHP基础——for循环"
+  },
+  {
+    "question": "在页面代码里写一个永远不会结束的 for 循环，运行时会出现什么现象？从服务器资源的角度看，为什么这种代码必须避免？",
+    "keywords": [
+      "死循环",
+      "系统资源",
+      "for循环"
+    ],
+    "role": "PHP 工程师",
+    "category": "php",
+    "level": "",
+    "difficulty": "进阶",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-php",
+    "license": "用户提供的视频转写笔记",
+    "doc": "黑马程序员PHP零基础入门到精通教程（P1基础6天） p01 01搭建环境——PHP简介_全部.md",
+    "section": "第50集 · 黑马程序员PHP零基础入门到精通教程（P1基础6天） p50 09PHP基础——for循环"
+  },
+  {
+    "question": "循环结束后，循环变量仍然保留着最后的值并在后续代码中可用。这在真实项目里可能带来什么隐患？你会怎样处理来降低风险？",
+    "keywords": [
+      "循环变量",
+      "变量作用域",
+      "命名",
+      "隐患"
+    ],
+    "role": "PHP 工程师",
+    "category": "php",
+    "level": "",
+    "difficulty": "进阶",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-php",
+    "license": "用户提供的视频转写笔记",
+    "doc": "黑马程序员PHP零基础入门到精通教程（P1基础6天） p01 01搭建环境——PHP简介_全部.md",
+    "section": "第50集 · 黑马程序员PHP零基础入门到精通教程（P1基础6天） p50 09PHP基础——for循环"
+  },
+  {
+    "question": "for 循环和 while 循环都能重复执行代码，从循环控制的摆放位置和初始化处理上看，两者结构上有什么区别？各自更适合什么场景？",
+    "keywords": [
+      "for循环",
+      "while循环",
+      "结构对比",
+      "适用场景"
+    ],
+    "role": "PHP 工程师",
+    "category": "php",
+    "level": "",
+    "difficulty": "进阶",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-php",
+    "license": "用户提供的视频转写笔记",
+    "doc": "黑马程序员PHP零基础入门到精通教程（P1基础6天） p01 01搭建环境——PHP简介_全部.md",
+    "section": "第50集 · 黑马程序员PHP零基础入门到精通教程（P1基础6天） p50 09PHP基础——for循环"
+  },
+  {
+    "question": "同一个页面里，插入留言时用了 prepare 加占位符，而查询列表时直接用 query 执行固定语句。请说明这两处为什么采用不同做法，并总结什么样的 SQL 该走预处理、什么样的可以省掉。",
+    "keywords": [
+      "预处理",
+      "query",
+      "占位符",
+      "参数化"
+    ],
+    "role": "PHP 工程师",
+    "category": "php",
+    "level": "",
+    "difficulty": "进阶",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-php",
+    "license": "用户提供的视频转写笔记",
+    "doc": "[完结]猫叔2024php8零基础从入门到精通快速入门教程，看这个你赚到了，php7 php8课程基础知识+面向对象+mysql数据库+实战项目练习 p01 1.md",
+    "section": "第72集 · [完结]猫叔2024php8零基础从入门到精通快速入门教程，看这个你赚到了，php7 php8课程基础知识+面向对象+mysql数据库+实战项目练习 p72 71.[初级实战]7 简单的留言功能 mysql插入数据和查询显示"
+  },
+  {
+    "question": "绑定参数时类型串写的是 sss，表示三个字段都按字符串处理。如果以后 message 表新增一个整型字段，类型串该怎么写？如果实际数据是数字却仍按字符串绑定，或在整型字段上误用字符串类型，可能带来什么问题？",
+    "keywords": [
+      "bind_param",
+      "参数类型",
+      "数据类型"
+    ],
+    "role": "PHP 工程师",
+    "category": "php",
+    "level": "",
+    "difficulty": "进阶",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-php",
+    "license": "用户提供的视频转写笔记",
+    "doc": "[完结]猫叔2024php8零基础从入门到精通快速入门教程，看这个你赚到了，php7 php8课程基础知识+面向对象+mysql数据库+实战项目练习 p01 1.md",
+    "section": "第72集 · [完结]猫叔2024php8零基础从入门到精通快速入门教程，看这个你赚到了，php7 php8课程基础知识+面向对象+mysql数据库+实战项目练习 p72 71.[初级实战]7 简单的留言功能 mysql插入数据和查询显示"
+  },
+  {
+    "question": "一个页面既接收表单提交插入留言，又要展示留言列表。为什么代码要把数据库连接提到最前面，然后先判断请求方法再决定走插入还是查询？如果顺序安排不当会怎样？",
+    "keywords": [
+      "请求方法",
+      "执行顺序",
+      "POST",
+      "页面流程"
+    ],
+    "role": "PHP 工程师",
+    "category": "php",
+    "level": "",
+    "difficulty": "进阶",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-php",
+    "license": "用户提供的视频转写笔记",
+    "doc": "[完结]猫叔2024php8零基础从入门到精通快速入门教程，看这个你赚到了，php7 php8课程基础知识+面向对象+mysql数据库+实战项目练习 p01 1.md",
+    "section": "第72集 · [完结]猫叔2024php8零基础从入门到精通快速入门教程，看这个你赚到了，php7 php8课程基础知识+面向对象+mysql数据库+实战项目练习 p72 71.[初级实战]7 简单的留言功能 mysql插入数据和查询显示"
+  },
+  {
+    "question": "查询语句里直接写了 LIMIT 10 限制显示条数。如果改成先把所有留言都查出来，再在 PHP 循环里只输出前 10 条，两者在数据库与 PHP 之间传输的数据量、以及页面响应上有什么区别？",
+    "keywords": [
+      "LIMIT",
+      "查询",
+      "数据传输",
+      "性能"
+    ],
+    "role": "PHP 工程师",
+    "category": "storage",
+    "level": "",
+    "difficulty": "进阶",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-php",
+    "license": "用户提供的视频转写笔记",
+    "doc": "[完结]猫叔2024php8零基础从入门到精通快速入门教程，看这个你赚到了，php7 php8课程基础知识+面向对象+mysql数据库+实战项目练习 p01 1.md",
+    "section": "第72集 · [完结]猫叔2024php8零基础从入门到精通快速入门教程，看这个你赚到了，php7 php8课程基础知识+面向对象+mysql数据库+实战项目练习 p72 71.[初级实战]7 简单的留言功能 mysql插入数据和查询显示"
+  },
+  {
+    "question": "留言列表按 create_time 排序但没有写升序或降序关键字，此时留言会以什么顺序展示？如果你希望最新提交的留言排在最前面，SQL 需要怎么调整？",
+    "keywords": [
+      "ORDER BY",
+      "排序",
+      "SQL"
+    ],
+    "role": "PHP 工程师",
+    "category": "storage",
+    "level": "",
+    "difficulty": "基础",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-php",
+    "license": "用户提供的视频转写笔记",
+    "doc": "[完结]猫叔2024php8零基础从入门到精通快速入门教程，看这个你赚到了，php7 php8课程基础知识+面向对象+mysql数据库+实战项目练习 p01 1.md",
+    "section": "第72集 · [完结]猫叔2024php8零基础从入门到精通快速入门教程，看这个你赚到了，php7 php8课程基础知识+面向对象+mysql数据库+实战项目练习 p72 71.[初级实战]7 简单的留言功能 mysql插入数据和查询显示"
+  },
+  {
+    "question": "拼接输出留言的 HTML 时，代码里刻意使用单引号，并说明是为了避免数据中的双引号造成冲突。这里的冲突具体是怎样产生的？如果留言内容真的含引号，你会怎样处理才更稳妥？",
+    "keywords": [
+      "字符串拼接",
+      "引号",
+      "HTML输出"
+    ],
+    "role": "PHP 工程师",
+    "category": "php",
+    "level": "",
+    "difficulty": "基础",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-php",
+    "license": "用户提供的视频转写笔记",
+    "doc": "[完结]猫叔2024php8零基础从入门到精通快速入门教程，看这个你赚到了，php7 php8课程基础知识+面向对象+mysql数据库+实战项目练习 p01 1.md",
+    "section": "第72集 · [完结]猫叔2024php8零基础从入门到精通快速入门教程，看这个你赚到了，php7 php8课程基础知识+面向对象+mysql数据库+实战项目练习 p72 71.[初级实战]7 简单的留言功能 mysql插入数据和查询显示"
+  },
+  {
+    "question": "留言表单提交到当前页面，代码里只要判断到 POST 就执行插入。用户提交成功后如果直接刷新浏览器，页面可能发生什么？在结构上可以怎样调整来避免这种重复提交？",
+    "keywords": [
+      "重复提交",
+      "POST",
+      "刷新",
+      "重定向"
+    ],
+    "role": "PHP 工程师",
+    "category": "web",
+    "level": "",
+    "difficulty": "深入",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-php",
+    "license": "用户提供的视频转写笔记",
+    "doc": "[完结]猫叔2024php8零基础从入门到精通快速入门教程，看这个你赚到了，php7 php8课程基础知识+面向对象+mysql数据库+实战项目练习 p01 1.md",
+    "section": "第72集 · [完结]猫叔2024php8零基础从入门到精通快速入门教程，看这个你赚到了，php7 php8课程基础知识+面向对象+mysql数据库+实战项目练习 p72 71.[初级实战]7 简单的留言功能 mysql插入数据和查询显示"
+  }
+]

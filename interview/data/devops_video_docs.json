@@ -1,0 +1,1827 @@
+[
+  {
+    "question": "一条完整的 DevOps 流水线通常包含哪些环节？请按顺序说明每个环节分别在解决什么问题。",
+    "keywords": [
+      "DevOps 流水线",
+      "测试",
+      "构建",
+      "部署"
+    ],
+    "role": "DevOps 工程师",
+    "category": "DevOps",
+    "level": "",
+    "difficulty": "基础",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-devops",
+    "license": "用户提供的视频转写笔记",
+    "doc": "DevOps 训练营（上）【DevOps Bootcamp TechWorld with Nana】 p01 0001 1 Bootcamp Overview .md",
+    "section": "第1集 · DevOps 训练营（上）【DevOps Bootcamp TechWorld with Nana】 p01 0001 1 Bootcamp Overview Tools Installation Checklist【1 - I"
+  },
+  {
+    "question": "在部署应用之前，为什么要先自动化配置基础设施（provisioning），再配置和部署已经构建、测试过的新版本？这个顺序如果反过来或手工做，会带来什么问题？",
+    "keywords": [
+      "provisioning",
+      "基础设施自动化",
+      "部署顺序"
+    ],
+    "role": "DevOps 工程师",
+    "category": "DevOps",
+    "level": "",
+    "difficulty": "进阶",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-devops",
+    "license": "用户提供的视频转写笔记",
+    "doc": "DevOps 训练营（上）【DevOps Bootcamp TechWorld with Nana】 p01 0001 1 Bootcamp Overview .md",
+    "section": "第1集 · DevOps 训练营（上）【DevOps Bootcamp TechWorld with Nana】 p01 0001 1 Bootcamp Overview Tools Installation Checklist【1 - I"
+  },
+  {
+    "question": "为团队挑选 DevOps 工具时，你会优先考虑“最主流、用得最广”的工具，还是别的标准？请说明你的判断依据和可能的风险。",
+    "keywords": [
+      "工具选型",
+      "团队适配",
+      "生态"
+    ],
+    "role": "DevOps 工程师",
+    "category": "DevOps",
+    "level": "",
+    "difficulty": "进阶",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-devops",
+    "license": "用户提供的视频转写笔记",
+    "doc": "DevOps 训练营（上）【DevOps Bootcamp TechWorld with Nana】 p01 0001 1 Bootcamp Overview .md",
+    "section": "第1集 · DevOps 训练营（上）【DevOps Bootcamp TechWorld with Nana】 p01 0001 1 Bootcamp Overview Tools Installation Checklist【1 - I"
+  },
+  {
+    "question": "如果你已经熟练掌握某一个构建自动化工具，现在团队要换用另一个同类工具，你会如何快速上手？为什么掌握底层概念后换工具会容易很多？",
+    "keywords": [
+      "底层概念",
+      "工具迁移",
+      "学习能力"
+    ],
+    "role": "DevOps 工程师",
+    "category": "DevOps",
+    "level": "",
+    "difficulty": "进阶",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-devops",
+    "license": "用户提供的视频转写笔记",
+    "doc": "DevOps 训练营（上）【DevOps Bootcamp TechWorld with Nana】 p01 0001 1 Bootcamp Overview .md",
+    "section": "第1集 · DevOps 训练营（上）【DevOps Bootcamp TechWorld with Nana】 p01 0001 1 Bootcamp Overview Tools Installation Checklist【1 - I"
+  },
+  {
+    "question": "学习一项新的 DevOps 工具时，只看文档或演示视频和亲手把它跑起来，分别能带来什么？你会怎样安排练习，让自己真正掌握它？",
+    "keywords": [
+      "主动学习",
+      "动手实践",
+      "学习方法"
+    ],
+    "role": "DevOps 工程师",
+    "category": "General",
+    "level": "",
+    "difficulty": "基础",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-devops",
+    "license": "用户提供的视频转写笔记",
+    "doc": "DevOps 训练营（上）【DevOps Bootcamp TechWorld with Nana】 p01 0001 1 Bootcamp Overview .md",
+    "section": "第1集 · DevOps 训练营（上）【DevOps Bootcamp TechWorld with Nana】 p01 0001 1 Bootcamp Overview Tools Installation Checklist【1 - I"
+  },
+  {
+    "question": "在云平台上做练习或搭建临时实验环境时，你会采取哪些做法来避免为不需要的资源付费？",
+    "keywords": [
+      "云成本",
+      "资源清理",
+      "计费"
+    ],
+    "role": "DevOps 工程师",
+    "category": "Cloud",
+    "level": "",
+    "difficulty": "基础",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-devops",
+    "license": "用户提供的视频转写笔记",
+    "doc": "DevOps 训练营（上）【DevOps Bootcamp TechWorld with Nana】 p01 0001 1 Bootcamp Overview .md",
+    "section": "第1集 · DevOps 训练营（上）【DevOps Bootcamp TechWorld with Nana】 p01 0001 1 Bootcamp Overview Tools Installation Checklist【1 - I"
+  },
+  {
+    "question": "工具或脚本运行失败、需要反复尝试修复时，你通常怎么排查？为什么这类试错经历对真正掌握工具有帮助？",
+    "keywords": [
+      "排错",
+      "试错",
+      "工具掌握"
+    ],
+    "role": "DevOps 工程师",
+    "category": "DevOps",
+    "level": "",
+    "difficulty": "进阶",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-devops",
+    "license": "用户提供的视频转写笔记",
+    "doc": "DevOps 训练营（上）【DevOps Bootcamp TechWorld with Nana】 p01 0001 1 Bootcamp Overview .md",
+    "section": "第1集 · DevOps 训练营（上）【DevOps Bootcamp TechWorld with Nana】 p01 0001 1 Bootcamp Overview Tools Installation Checklist【1 - I"
+  },
+  {
+    "question": "一个人如果只理解概念、缺少动手实践，进入真实的 DevOps 岗位后可能会遇到哪些困难？你如何弥补？",
+    "keywords": [
+      "理论 vs 实践",
+      "岗位胜任力",
+      "经验积累"
+    ],
+    "role": "DevOps 工程师",
+    "category": "Career",
+    "level": "",
+    "difficulty": "基础",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-devops",
+    "license": "用户提供的视频转写笔记",
+    "doc": "DevOps 训练营（上）【DevOps Bootcamp TechWorld with Nana】 p01 0001 1 Bootcamp Overview .md",
+    "section": "第1集 · DevOps 训练营（上）【DevOps Bootcamp TechWorld with Nana】 p01 0001 1 Bootcamp Overview Tools Installation Checklist【1 - I"
+  },
+  {
+    "question": "准备 DevOps 岗位的过程中，你会如何规划学习路线并跟踪自己每个阶段是否真的掌握？请说说你的具体做法。",
+    "keywords": [
+      "学习计划",
+      "进度跟踪",
+      "检查清单"
+    ],
+    "role": "DevOps 工程师",
+    "category": "General",
+    "level": "",
+    "difficulty": "基础",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-devops",
+    "license": "用户提供的视频转写笔记",
+    "doc": "DevOps 训练营（上）【DevOps Bootcamp TechWorld with Nana】 p01 0001 1 Bootcamp Overview .md",
+    "section": "第1集 · DevOps 训练营（上）【DevOps Bootcamp TechWorld with Nana】 p01 0001 1 Bootcamp Overview Tools Installation Checklist【1 - I"
+  },
+  {
+    "question": "很多企业在推行 DevOps 之前，开发和运维是相对独立的两套体系。你认为推动 DevOps 通常是为了解决哪些实际问题？可以结合一次应用上线过程谈谈。",
+    "keywords": [
+      "DevOps",
+      "开发运维协作",
+      "发布流程"
+    ],
+    "role": "DevOps 工程师",
+    "category": "DevOps",
+    "level": "",
+    "difficulty": "基础",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-devops",
+    "license": "用户提供的视频转写笔记",
+    "doc": "DevOps工具链实践训练营 p07 07-传统应用发布模式和工具选型_全部.md",
+    "section": "第1集 · DevOps工具链实践训练营 p01 01-训练营课程内容讲解"
+  },
+  {
+    "question": "Jenkins 和 GitLab CI 都能做持续集成流水线，如果一家公司只打算主用其中一个，你会从哪些方面帮他们做选型取舍？",
+    "keywords": [
+      "Jenkins",
+      "GitLab CI",
+      "工具选型"
+    ],
+    "role": "DevOps 工程师",
+    "category": "DevOps",
+    "level": "",
+    "difficulty": "进阶",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-devops",
+    "license": "用户提供的视频转写笔记",
+    "doc": "DevOps工具链实践训练营 p07 07-传统应用发布模式和工具选型_全部.md",
+    "section": "第1集 · DevOps工具链实践训练营 p01 01-训练营课程内容讲解"
+  },
+  {
+    "question": "请描述一条代码从版本库到制品库的持续集成链路会经过哪些环节，每个环节的输入和产出分别是什么。",
+    "keywords": [
+      "持续集成",
+      "流水线阶段",
+      "制品"
+    ],
+    "role": "DevOps 工程师",
+    "category": "CI/CD",
+    "level": "",
+    "difficulty": "进阶",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-devops",
+    "license": "用户提供的视频转写笔记",
+    "doc": "DevOps工具链实践训练营 p07 07-传统应用发布模式和工具选型_全部.md",
+    "section": "第1集 · DevOps工具链实践训练营 p01 01-训练营课程内容讲解"
+  },
+  {
+    "question": "把 SonarQube 这类代码质量扫描接入 GitLab CI 时，你会把它放在流水线的哪个位置？放在构建之前、之后还是部署阶段，理由是什么？",
+    "keywords": [
+      "SonarQube",
+      "代码质量",
+      "流水线设计"
+    ],
+    "role": "DevOps 工程师",
+    "category": "CI/CD",
+    "level": "",
+    "difficulty": "进阶",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-devops",
+    "license": "用户提供的视频转写笔记",
+    "doc": "DevOps工具链实践训练营 p07 07-传统应用发布模式和工具选型_全部.md",
+    "section": "第1集 · DevOps工具链实践训练营 p01 01-训练营课程内容讲解"
+  },
+  {
+    "question": "企业里的制品通常分为二进制制品和容器镜像两类，为什么要把它们区分开管理？各自适合用什么类型的平台来管理？",
+    "keywords": [
+      "制品库",
+      "Nexus",
+      "Harbor",
+      "Docker 镜像"
+    ],
+    "role": "DevOps 工程师",
+    "category": "制品库",
+    "level": "",
+    "difficulty": "基础",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-devops",
+    "license": "用户提供的视频转写笔记",
+    "doc": "DevOps工具链实践训练营 p07 07-传统应用发布模式和工具选型_全部.md",
+    "section": "第1集 · DevOps工具链实践训练营 p01 01-训练营课程内容讲解"
+  },
+  {
+    "question": "持续集成和持续交付的工作边界在哪里？请结合“拉代码、构建、扫描、上传制品库”和“把制品部署到运行环境”这两段工作来说明。",
+    "keywords": [
+      "持续集成",
+      "持续交付",
+      "职责边界"
+    ],
+    "role": "DevOps 工程师",
+    "category": "CI/CD",
+    "level": "",
+    "difficulty": "进阶",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-devops",
+    "license": "用户提供的视频转写笔记",
+    "doc": "DevOps工具链实践训练营 p07 07-传统应用发布模式和工具选型_全部.md",
+    "section": "第1集 · DevOps工具链实践训练营 p01 01-训练营课程内容讲解"
+  },
+  {
+    "question": "在仍在用虚拟机或云主机的传统环境中做持续部署，Ansible 这类配置管理工具适合承担什么角色？与容器环境下的部署方式相比有什么差别？",
+    "keywords": [
+      "Ansible",
+      "传统部署",
+      "配置管理"
+    ],
+    "role": "DevOps 工程师",
+    "category": "DevOps",
+    "level": "",
+    "difficulty": "进阶",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-devops",
+    "license": "用户提供的视频转写笔记",
+    "doc": "DevOps工具链实践训练营 p07 07-传统应用发布模式和工具选型_全部.md",
+    "section": "第1集 · DevOps工具链实践训练营 p01 01-训练营课程内容讲解"
+  },
+  {
+    "question": "做 K8S 环境下的 CI/CD，为什么需要先理解 Deployment、Service、Ingress、PV 这些对象？它们各自在应用发布中解决什么问题？",
+    "keywords": [
+      "Kubernetes",
+      "Deployment",
+      "Service",
+      "Ingress"
+    ],
+    "role": "DevOps 工程师",
+    "category": "Kubernetes",
+    "level": "",
+    "difficulty": "深入",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-devops",
+    "license": "用户提供的视频转写笔记",
+    "doc": "DevOps工具链实践训练营 p07 07-传统应用发布模式和工具选型_全部.md",
+    "section": "第1集 · DevOps工具链实践训练营 p01 01-训练营课程内容讲解"
+  },
+  {
+    "question": "Maven、Gradle 这类构建工具在 CI 流水线里承担什么作用？一个没有开发背景的运维要接手构建集成，需要重点理解哪些内容？",
+    "keywords": [
+      "Maven",
+      "Gradle",
+      "构建集成"
+    ],
+    "role": "DevOps 工程师",
+    "category": "DevOps",
+    "level": "",
+    "difficulty": "基础",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-devops",
+    "license": "用户提供的视频转写笔记",
+    "doc": "DevOps工具链实践训练营 p07 07-传统应用发布模式和工具选型_全部.md",
+    "section": "第1集 · DevOps工具链实践训练营 p01 01-训练营课程内容讲解"
+  },
+  {
+    "question": "Jira 这类需求管理平台通常处在端到端交付流程的什么位置？为什么不少团队会先把 CI/CD 打通，最后再把它接进整条流水线？",
+    "keywords": [
+      "Jira",
+      "需求管理",
+      "端到端流水线"
+    ],
+    "role": "DevOps 工程师",
+    "category": "DevOps",
+    "level": "",
+    "difficulty": "进阶",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-devops",
+    "license": "用户提供的视频转写笔记",
+    "doc": "DevOps工具链实践训练营 p07 07-传统应用发布模式和工具选型_全部.md",
+    "section": "第1集 · DevOps工具链实践训练营 p01 01-训练营课程内容讲解"
+  },
+  {
+    "question": "在传统模式下，开发和运维各自负责什么？这种分工为什么容易导致交付不畅？",
+    "keywords": [
+      "传统模式",
+      "职责边界",
+      "协作"
+    ],
+    "role": "DevOps 工程师",
+    "category": "DevOps",
+    "level": "",
+    "difficulty": "基础",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-devops",
+    "license": "用户提供的视频转写笔记",
+    "doc": "【2026最新】B站最适合新手学的Devops运维实战教程，Java程序员转行DevOps工程师必看！ p01 70秒带你搞懂什么是devops_全部.md",
+    "section": "第1集 · 【2026最新】B站最适合新手学的Devops运维实战教程，Java程序员转行DevOps工程师必看！ p01 70秒带你搞懂什么是devops"
+  },
+  {
+    "question": "你理解的 DevOps 和「把运维工作自动化」有什么区别？DevOps 最核心的改变是什么？",
+    "keywords": [
+      "DevOps 理念",
+      "协作",
+      "目标一致"
+    ],
+    "role": "DevOps 工程师",
+    "category": "DevOps",
+    "level": "",
+    "difficulty": "基础",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-devops",
+    "license": "用户提供的视频转写笔记",
+    "doc": "【2026最新】B站最适合新手学的Devops运维实战教程，Java程序员转行DevOps工程师必看！ p01 70秒带你搞懂什么是devops_全部.md",
+    "section": "第1集 · 【2026最新】B站最适合新手学的Devops运维实战教程，Java程序员转行DevOps工程师必看！ p01 70秒带你搞懂什么是devops"
+  },
+  {
+    "question": "开发、运维和测试在 DevOps 下要围绕哪些共同目标努力？如果这三个角色的目标互相冲突，一般会怎么处理？",
+    "keywords": [
+      "共同目标",
+      "持续部署",
+      "业务稳定"
+    ],
+    "role": "DevOps 工程师",
+    "category": "DevOps",
+    "level": "",
+    "difficulty": "进阶",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-devops",
+    "license": "用户提供的视频转写笔记",
+    "doc": "【2026最新】B站最适合新手学的Devops运维实战教程，Java程序员转行DevOps工程师必看！ p01 70秒带你搞懂什么是devops_全部.md",
+    "section": "第1集 · 【2026最新】B站最适合新手学的Devops运维实战教程，Java程序员转行DevOps工程师必看！ p01 70秒带你搞懂什么是devops"
+  },
+  {
+    "question": "资料里提到 DevOps 追求产品设计、开发、测试、部署的良性循环，请结合你的经验说说这个循环具体怎么运转、靠什么机制建立起来。",
+    "keywords": [
+      "良性循环",
+      "持续交付",
+      "反馈"
+    ],
+    "role": "DevOps 工程师",
+    "category": "DevOps",
+    "level": "",
+    "difficulty": "进阶",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-devops",
+    "license": "用户提供的视频转写笔记",
+    "doc": "【2026最新】B站最适合新手学的Devops运维实战教程，Java程序员转行DevOps工程师必看！ p01 70秒带你搞懂什么是devops_全部.md",
+    "section": "第1集 · 【2026最新】B站最适合新手学的Devops运维实战教程，Java程序员转行DevOps工程师必看！ p01 70秒带你搞懂什么是devops"
+  },
+  {
+    "question": "有些公司原来开发和运维岗位彼此分开，后来两方面职责逐渐融合，岗位职责会怎么变化？对运维工程师个人的能力要求有什么不同？",
+    "keywords": [
+      "职能融合",
+      "岗位转型",
+      "能力模型"
+    ],
+    "role": "DevOps 工程师",
+    "category": "DevOps",
+    "level": "",
+    "difficulty": "进阶",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-devops",
+    "license": "用户提供的视频转写笔记",
+    "doc": "【2026最新】B站最适合新手学的Devops运维实战教程，Java程序员转行DevOps工程师必看！ p01 70秒带你搞懂什么是devops_全部.md",
+    "section": "第1集 · 【2026最新】B站最适合新手学的Devops运维实战教程，Java程序员转行DevOps工程师必看！ p01 70秒带你搞懂什么是devops"
+  },
+  {
+    "question": "什么是平台化协作？在一个团队里落地平台化协作，通常要提供哪些能力，才能让开发和运维一起高效工作？",
+    "keywords": [
+      "平台化",
+      "协作模式",
+      "工具链"
+    ],
+    "role": "DevOps 工程师",
+    "category": "DevOps",
+    "level": "",
+    "difficulty": "深入",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-devops",
+    "license": "用户提供的视频转写笔记",
+    "doc": "【2026最新】B站最适合新手学的Devops运维实战教程，Java程序员转行DevOps工程师必看！ p01 70秒带你搞懂什么是devops_全部.md",
+    "section": "第1集 · 【2026最新】B站最适合新手学的Devops运维实战教程，Java程序员转行DevOps工程师必看！ p01 70秒带你搞懂什么是devops"
+  },
+  {
+    "question": "如果让你向管理层证明推行 DevOps 是值得的，你会用哪几类指标衡量效果？分别说明这些指标反映了什么。",
+    "keywords": [
+      "度量指标",
+      "部署频率",
+      "恢复速度"
+    ],
+    "role": "DevOps 工程师",
+    "category": "DevOps",
+    "level": "",
+    "difficulty": "进阶",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-devops",
+    "license": "用户提供的视频转写笔记",
+    "doc": "【2026最新】B站最适合新手学的Devops运维实战教程，Java程序员转行DevOps工程师必看！ p01 70秒带你搞懂什么是devops_全部.md",
+    "section": "第1集 · 【2026最新】B站最适合新手学的Devops运维实战教程，Java程序员转行DevOps工程师必看！ p01 70秒带你搞懂什么是devops"
+  },
+  {
+    "question": "敏捷开发和 DevOps 都强调快速迭代，它们在关注点和实践上有哪些不同，又怎样互相配合？",
+    "keywords": [
+      "敏捷开发",
+      "持续集成",
+      "对比"
+    ],
+    "role": "DevOps 工程师",
+    "category": "DevOps",
+    "level": "",
+    "difficulty": "深入",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-devops",
+    "license": "用户提供的视频转写笔记",
+    "doc": "【2026最新】B站最适合新手学的Devops运维实战教程，Java程序员转行DevOps工程师必看！ p01 70秒带你搞懂什么是devops_全部.md",
+    "section": "第1集 · 【2026最新】B站最适合新手学的Devops运维实战教程，Java程序员转行DevOps工程师必看！ p01 70秒带你搞懂什么是devops"
+  },
+  {
+    "question": "一位长期做传统运维、感觉职业发展遇到瓶颈的工程师想转向 DevOps，你会建议他先补哪些能力、从哪些工作入手？",
+    "keywords": [
+      "职业发展",
+      "转型路径",
+      "技能"
+    ],
+    "role": "DevOps 工程师",
+    "category": "DevOps",
+    "level": "",
+    "difficulty": "基础",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-devops",
+    "license": "用户提供的视频转写笔记",
+    "doc": "【2026最新】B站最适合新手学的Devops运维实战教程，Java程序员转行DevOps工程师必看！ p01 70秒带你搞懂什么是devops_全部.md",
+    "section": "第1集 · 【2026最新】B站最适合新手学的Devops运维实战教程，Java程序员转行DevOps工程师必看！ p01 70秒带你搞懂什么是devops"
+  },
+  {
+    "question": "用你自己的话解释什么是 DevOps，它强调的协作方式与传统“开发只写程序、运维只负责环境和部署”的分工有什么本质不同？",
+    "keywords": [
+      "DevOps",
+      "协作模式",
+      "分工"
+    ],
+    "role": "DevOps 工程师",
+    "category": "DevOps",
+    "level": "",
+    "difficulty": "基础",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-devops",
+    "license": "用户提供的视频转写笔记",
+    "doc": "【2026最新】DevOps入门到精通，适合新手小白！ p01 70秒带你搞懂什么是devops_全部.md",
+    "section": "第1集 · 【2026最新】DevOps入门到精通，适合新手小白！ p01 70秒带你搞懂什么是devops"
+  },
+  {
+    "question": "在传统模式下，开发和运维各自按自己的职责行事，为什么这种模式容易造成职责割裂、难以朝同一个目标努力？",
+    "keywords": [
+      "传统模式",
+      "职责割裂",
+      "目标"
+    ],
+    "role": "DevOps 工程师",
+    "category": "DevOps",
+    "level": "",
+    "difficulty": "基础",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-devops",
+    "license": "用户提供的视频转写笔记",
+    "doc": "【2026最新】DevOps入门到精通，适合新手小白！ p01 70秒带你搞懂什么是devops_全部.md",
+    "section": "第1集 · 【2026最新】DevOps入门到精通，适合新手小白！ p01 70秒带你搞懂什么是devops"
+  },
+  {
+    "question": "在 DevOps 模式下，开发、运维和测试围绕的共同目标大致包括哪些方面？为什么这种共同目标更容易形成良性循环？",
+    "keywords": [
+      "共同目标",
+      "持续部署",
+      "业务稳定"
+    ],
+    "role": "DevOps 工程师",
+    "category": "DevOps",
+    "level": "",
+    "difficulty": "进阶",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-devops",
+    "license": "用户提供的视频转写笔记",
+    "doc": "【2026最新】DevOps入门到精通，适合新手小白！ p01 70秒带你搞懂什么是devops_全部.md",
+    "section": "第1集 · 【2026最新】DevOps入门到精通，适合新手小白！ p01 70秒带你搞懂什么是devops"
+  },
+  {
+    "question": "有团队认为“只要把自动化部署工具用起来就是 DevOps 了”，你如何评价这种说法？请从协作方式和目标是否一致的角度谈谈。",
+    "keywords": [
+      "工具",
+      "文化",
+      "协作"
+    ],
+    "role": "DevOps 工程师",
+    "category": "DevOps",
+    "level": "",
+    "difficulty": "进阶",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-devops",
+    "license": "用户提供的视频转写笔记",
+    "doc": "【2026最新】DevOps入门到精通，适合新手小白！ p01 70秒带你搞懂什么是devops_全部.md",
+    "section": "第1集 · 【2026最新】DevOps入门到精通，适合新手小白！ p01 70秒带你搞懂什么是devops"
+  },
+  {
+    "question": "衡量 DevOps 成效时常看部署频率、交付时间、故障情况和恢复速度这几类维度，请解释为什么它们能反映开发与运维协同的效果。",
+    "keywords": [
+      "指标",
+      "交付效率",
+      "恢复速度"
+    ],
+    "role": "DevOps 工程师",
+    "category": "DevOps",
+    "level": "",
+    "difficulty": "进阶",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-devops",
+    "license": "用户提供的视频转写笔记",
+    "doc": "【2026最新】DevOps入门到精通，适合新手小白！ p01 70秒带你搞懂什么是devops_全部.md",
+    "section": "第1集 · 【2026最新】DevOps入门到精通，适合新手小白！ p01 70秒带你搞懂什么是devops"
+  },
+  {
+    "question": "一些企业把原本单一的运维岗和开发岗的职能融合，形成开发运维一体化协同，你认为这种融合在实际落地时可能遇到哪些挑战？",
+    "keywords": [
+      "职能融合",
+      "组织协作",
+      "落地挑战"
+    ],
+    "role": "DevOps 工程师",
+    "category": "DevOps",
+    "level": "",
+    "difficulty": "深入",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-devops",
+    "license": "用户提供的视频转写笔记",
+    "doc": "【2026最新】DevOps入门到精通，适合新手小白！ p01 70秒带你搞懂什么是devops_全部.md",
+    "section": "第1集 · 【2026最新】DevOps入门到精通，适合新手小白！ p01 70秒带你搞懂什么是devops"
+  },
+  {
+    "question": "一名传统运维人员想转向 DevOps 方向，在观念和日常职能上需要做哪些调整？为什么只提升技术能力还不够？",
+    "keywords": [
+      "职业转型",
+      "运维",
+      "协作意识"
+    ],
+    "role": "DevOps 工程师",
+    "category": "DevOps",
+    "level": "",
+    "difficulty": "基础",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-devops",
+    "license": "用户提供的视频转写笔记",
+    "doc": "【2026最新】DevOps入门到精通，适合新手小白！ p01 70秒带你搞懂什么是devops_全部.md",
+    "section": "第1集 · 【2026最新】DevOps入门到精通，适合新手小白！ p01 70秒带你搞懂什么是devops"
+  },
+  {
+    "question": "为什么说 DevOps 追求的是产品设计、开发、测试、部署之间持续运转的良性循环，而不是完成一次交付就结束？",
+    "keywords": [
+      "良性循环",
+      "持续交付",
+      "全流程"
+    ],
+    "role": "DevOps 工程师",
+    "category": "DevOps",
+    "level": "",
+    "difficulty": "进阶",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-devops",
+    "license": "用户提供的视频转写笔记",
+    "doc": "【2026最新】DevOps入门到精通，适合新手小白！ p01 70秒带你搞懂什么是devops_全部.md",
+    "section": "第1集 · 【2026最新】DevOps入门到精通，适合新手小白！ p01 70秒带你搞懂什么是devops"
+  },
+  {
+    "question": "开发团队希望不断上线新功能、持续做出改变，运维团队更在意系统的稳定运行，这两种诉求在日常协作中通常会怎样演变成矛盾？",
+    "keywords": [
+      "DevOps",
+      "开发与运维",
+      "目标冲突",
+      "协作"
+    ],
+    "role": "DevOps 工程师",
+    "category": "DevOps",
+    "level": "",
+    "difficulty": "基础",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-devops",
+    "license": "用户提供的视频转写笔记",
+    "doc": "【2026版】字节跳动96小时讲完的DevOps教程，sre、k8s_智能运维、java程序员转行必看！（docker+k8s+devops教程） p01 15.md",
+    "section": "第1集 · 【2026版】字节跳动96小时讲完的DevOps教程，sre、k8s/智能运维、java程序员转行必看！（docker+k8s+devops教程） p01 150秒带你快速了解什么是DevOps"
+  },
+  {
+    "question": "上线后故障频发，开发和运维互相指责“是对方的责任”，从 DevOps 的角度看，这类现象背后的根本症结是什么？",
+    "keywords": [
+      "DevOps",
+      "沟通壁垒",
+      "责任推诿",
+      "故障"
+    ],
+    "role": "DevOps 工程师",
+    "category": "DevOps",
+    "level": "",
+    "difficulty": "进阶",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-devops",
+    "license": "用户提供的视频转写笔记",
+    "doc": "【2026版】字节跳动96小时讲完的DevOps教程，sre、k8s_智能运维、java程序员转行必看！（docker+k8s+devops教程） p01 15.md",
+    "section": "第1集 · 【2026版】字节跳动96小时讲完的DevOps教程，sre、k8s/智能运维、java程序员转行必看！（docker+k8s+devops教程） p01 150秒带你快速了解什么是DevOps"
+  },
+  {
+    "question": "在农场的比喻里，Ops 先准备好自动化设备并对 Dev 做简单培训，之后由 Dev 自己操作设备照料果树。对应到实际研发中，这体现了怎样的分工方式？",
+    "keywords": [
+      "DevOps",
+      "自动化",
+      "分工",
+      "赋能"
+    ],
+    "role": "DevOps 工程师",
+    "category": "DevOps",
+    "level": "",
+    "difficulty": "进阶",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-devops",
+    "license": "用户提供的视频转写笔记",
+    "doc": "【2026版】字节跳动96小时讲完的DevOps教程，sre、k8s_智能运维、java程序员转行必看！（docker+k8s+devops教程） p01 15.md",
+    "section": "第1集 · 【2026版】字节跳动96小时讲完的DevOps教程，sre、k8s/智能运维、java程序员转行必看！（docker+k8s+devops教程） p01 150秒带你快速了解什么是DevOps"
+  },
+  {
+    "question": "如果团队长期缺乏自动化工具建设，通常会在研发效率和故障处理速度上带来哪些影响？",
+    "keywords": [
+      "自动化",
+      "研发效能",
+      "故障修复"
+    ],
+    "role": "DevOps 工程师",
+    "category": "DevOps",
+    "level": "",
+    "difficulty": "基础",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-devops",
+    "license": "用户提供的视频转写笔记",
+    "doc": "【2026版】字节跳动96小时讲完的DevOps教程，sre、k8s_智能运维、java程序员转行必看！（docker+k8s+devops教程） p01 15.md",
+    "section": "第1集 · 【2026版】字节跳动96小时讲完的DevOps教程，sre、k8s/智能运维、java程序员转行必看！（docker+k8s+devops教程） p01 150秒带你快速了解什么是DevOps"
+  },
+  {
+    "question": "当日常的浇水、驱虫这类操作交给自动化设备和开发人员自己完成之后，运维人员的职责重心应该转向哪方面？",
+    "keywords": [
+      "运维角色",
+      "自动化平台",
+      "基础设施"
+    ],
+    "role": "DevOps 工程师",
+    "category": "DevOps",
+    "level": "",
+    "difficulty": "进阶",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-devops",
+    "license": "用户提供的视频转写笔记",
+    "doc": "【2026版】字节跳动96小时讲完的DevOps教程，sre、k8s_智能运维、java程序员转行必看！（docker+k8s+devops教程） p01 15.md",
+    "section": "第1集 · 【2026版】字节跳动96小时讲完的DevOps教程，sre、k8s/智能运维、java程序员转行必看！（docker+k8s+devops教程） p01 150秒带你快速了解什么是DevOps"
+  },
+  {
+    "question": "监测工具在 DevOps 流程中扮演什么角色？为什么核心理念里特别强调要靠监测及时发现和处理问题？",
+    "keywords": [
+      "监测",
+      "质量管理",
+      "反馈"
+    ],
+    "role": "DevOps 工程师",
+    "category": "DevOps",
+    "level": "",
+    "difficulty": "基础",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-devops",
+    "license": "用户提供的视频转写笔记",
+    "doc": "【2026版】字节跳动96小时讲完的DevOps教程，sre、k8s_智能运维、java程序员转行必看！（docker+k8s+devops教程） p01 15.md",
+    "section": "第1集 · 【2026版】字节跳动96小时讲完的DevOps教程，sre、k8s/智能运维、java程序员转行必看！（docker+k8s+devops教程） p01 150秒带你快速了解什么是DevOps"
+  },
+  {
+    "question": "有人说“买一套 DevOps 平台就等于实践了 DevOps”，结合 DevOps 的核心理念，你怎么评价这种说法？",
+    "keywords": [
+      "工具与理念",
+      "DevOps 平台",
+      "文化"
+    ],
+    "role": "DevOps 工程师",
+    "category": "DevOps",
+    "level": "",
+    "difficulty": "进阶",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-devops",
+    "license": "用户提供的视频转写笔记",
+    "doc": "【2026版】字节跳动96小时讲完的DevOps教程，sre、k8s_智能运维、java程序员转行必看！（docker+k8s+devops教程） p01 15.md",
+    "section": "第1集 · 【2026版】字节跳动96小时讲完的DevOps教程，sre、k8s/智能运维、java程序员转行必看！（docker+k8s+devops教程） p01 150秒带你快速了解什么是DevOps"
+  },
+  {
+    "question": "假设你所在团队人力有限，却想用同样的人力支撑更多的业务线，按照 DevOps 的思路你会优先推动哪件事？为什么？",
+    "keywords": [
+      "场景题",
+      "自动化",
+      "人力效率"
+    ],
+    "role": "DevOps 工程师",
+    "category": "DevOps",
+    "level": "",
+    "difficulty": "进阶",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-devops",
+    "license": "用户提供的视频转写笔记",
+    "doc": "【2026版】字节跳动96小时讲完的DevOps教程，sre、k8s_智能运维、java程序员转行必看！（docker+k8s+devops教程） p01 15.md",
+    "section": "第1集 · 【2026版】字节跳动96小时讲完的DevOps教程，sre、k8s/智能运维、java程序员转行必看！（docker+k8s+devops教程） p01 150秒带你快速了解什么是DevOps"
+  },
+  {
+    "question": "从最终结果看，一个团队实践 DevOps 是否见效，可以从哪些方面来观察和判断？",
+    "keywords": [
+      "DevOps 价值",
+      "交付速度",
+      "质量"
+    ],
+    "role": "DevOps 工程师",
+    "category": "DevOps",
+    "level": "",
+    "difficulty": "基础",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-devops",
+    "license": "用户提供的视频转写笔记",
+    "doc": "【2026版】字节跳动96小时讲完的DevOps教程，sre、k8s_智能运维、java程序员转行必看！（docker+k8s+devops教程） p01 15.md",
+    "section": "第1集 · 【2026版】字节跳动96小时讲完的DevOps教程，sre、k8s/智能运维、java程序员转行必看！（docker+k8s+devops教程） p01 150秒带你快速了解什么是DevOps"
+  },
+  {
+    "question": "市面上既有大量零散的单点工具，也出现了集成式的全链路 DevOps 平台，你认为后者的出现是想解决什么问题？",
+    "keywords": [
+      "全链路平台",
+      "工具链",
+      "集成"
+    ],
+    "role": "DevOps 工程师",
+    "category": "DevOps",
+    "level": "",
+    "difficulty": "深入",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-devops",
+    "license": "用户提供的视频转写笔记",
+    "doc": "【2026版】字节跳动96小时讲完的DevOps教程，sre、k8s_智能运维、java程序员转行必看！（docker+k8s+devops教程） p01 15.md",
+    "section": "第1集 · 【2026版】字节跳动96小时讲完的DevOps教程，sre、k8s/智能运维、java程序员转行必看！（docker+k8s+devops教程） p01 150秒带你快速了解什么是DevOps"
+  },
+  {
+    "question": "有人把云原生拆成“云”和“原生”两部分。你能用自己的话解释什么是云原生吗？它的范围是否只等于“把应用放到云上”这一件事？",
+    "keywords": [
+      "云原生",
+      "原生应用",
+      "上云"
+    ],
+    "role": "DevOps 工程师",
+    "category": "Cloud Native",
+    "level": "",
+    "difficulty": "基础",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-devops",
+    "license": "用户提供的视频转写笔记",
+    "doc": "云原生 Java 架构师的第一课 K8s+Docker+KubeSphere+DevOps p01 01、云原生实战-课程简介_全部.md",
+    "section": "第1集 · 云原生 Java 架构师的第一课 K8s+Docker+KubeSphere+DevOps p01 01、云原生实战-课程简介"
+  },
+  {
+    "question": "云原生并不是运维工程师的专属技能。站在开发工程师的角度，为什么在上云前要先分析应用架构、微服务拆分和访问关系？这能带来什么价值？",
+    "keywords": [
+      "架构思维",
+      "微服务",
+      "应用上云"
+    ],
+    "role": "DevOps 工程师",
+    "category": "DevOps",
+    "level": "",
+    "difficulty": "基础",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-devops",
+    "license": "用户提供的视频转写笔记",
+    "doc": "云原生 Java 架构师的第一课 K8s+Docker+KubeSphere+DevOps p01 01、云原生实战-课程简介_全部.md",
+    "section": "第1集 · 云原生 Java 架构师的第一课 K8s+Docker+KubeSphere+DevOps p01 01、云原生实战-课程简介"
+  },
+  {
+    "question": "一个项目除了业务应用，还包含大量微服务治理设施和数据中间件。为什么把它部署到云上，会比在本地开发环境启动应用复杂得多？",
+    "keywords": [
+      "上云复杂度",
+      "微服务治理",
+      "中间件"
+    ],
+    "role": "DevOps 工程师",
+    "category": "DevOps",
+    "level": "",
+    "difficulty": "进阶",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-devops",
+    "license": "用户提供的视频转写笔记",
+    "doc": "云原生 Java 架构师的第一课 K8s+Docker+KubeSphere+DevOps p01 01、云原生实战-课程简介_全部.md",
+    "section": "第1集 · 云原生 Java 架构师的第一课 K8s+Docker+KubeSphere+DevOps p01 01、云原生实战-课程简介"
+  },
+  {
+    "question": "在 Kubernetes 上自行整合 Jenkins 搭建 DevOps 流水线，通常会遇到哪些困难？相比平台化方案，这种做法在可维护性和使用体验上有什么取舍？",
+    "keywords": [
+      "Jenkins",
+      "Kubernetes",
+      "DevOps 流水线"
+    ],
+    "role": "DevOps 工程师",
+    "category": "DevOps",
+    "level": "",
+    "difficulty": "深入",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-devops",
+    "license": "用户提供的视频转写笔记",
+    "doc": "云原生 Java 架构师的第一课 K8s+Docker+KubeSphere+DevOps p01 01、云原生实战-课程简介_全部.md",
+    "section": "第1集 · 云原生 Java 架构师的第一课 K8s+Docker+KubeSphere+DevOps p01 01、云原生实战-课程简介"
+  },
+  {
+    "question": "一个项目拆成了很多个微服务。如果每个微服务都靠人工发布，会有什么问题？用流水线自动部署每个微服务能解决什么？",
+    "keywords": [
+      "微服务",
+      "流水线",
+      "自动部署"
+    ],
+    "role": "DevOps 工程师",
+    "category": "DevOps",
+    "level": "",
+    "difficulty": "基础",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-devops",
+    "license": "用户提供的视频转写笔记",
+    "doc": "云原生 Java 架构师的第一课 K8s+Docker+KubeSphere+DevOps p01 01、云原生实战-课程简介_全部.md",
+    "section": "第1集 · 云原生 Java 架构师的第一课 K8s+Docker+KubeSphere+DevOps p01 01、云原生实战-课程简介"
+  },
+  {
+    "question": "KubeSphere 这类平台把 DevOps 能力封装成可视化界面，降低了流水线的使用门槛。这对团队落地 DevOps 有什么好处，又可能带来哪些局限？",
+    "keywords": [
+      "平台化",
+      "可视化",
+      "Jenkins"
+    ],
+    "role": "DevOps 工程师",
+    "category": "DevOps",
+    "level": "",
+    "difficulty": "进阶",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-devops",
+    "license": "用户提供的视频转写笔记",
+    "doc": "云原生 Java 架构师的第一课 K8s+Docker+KubeSphere+DevOps p01 01、云原生实战-课程简介_全部.md",
+    "section": "第1集 · 云原生 Java 架构师的第一课 K8s+Docker+KubeSphere+DevOps p01 01、云原生实战-课程简介"
+  },
+  {
+    "question": "服务网格被视为近年来流行的一种微服务架构，与常见的微服务拆分方式有所不同。你会从哪些方面判断一个项目是否需要引入服务网格？",
+    "keywords": [
+      "服务网格",
+      "微服务架构",
+      "技术选型"
+    ],
+    "role": "DevOps 工程师",
+    "category": "Architecture",
+    "level": "",
+    "difficulty": "深入",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-devops",
+    "license": "用户提供的视频转写笔记",
+    "doc": "云原生 Java 架构师的第一课 K8s+Docker+KubeSphere+DevOps p01 01、云原生实战-课程简介_全部.md",
+    "section": "第1集 · 云原生 Java 架构师的第一课 K8s+Docker+KubeSphere+DevOps p01 01、云原生实战-课程简介"
+  },
+  {
+    "question": "可观测性通常要处理告警、日志和监控指标。如果让你为一个运行在 Kubernetes 上的平台建设可观测性，你会围绕这三类信息分别回答哪些问题？",
+    "keywords": [
+      "可观测性",
+      "告警",
+      "日志",
+      "监控指标"
+    ],
+    "role": "DevOps 工程师",
+    "category": "DevOps",
+    "level": "",
+    "difficulty": "进阶",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-devops",
+    "license": "用户提供的视频转写笔记",
+    "doc": "云原生 Java 架构师的第一课 K8s+Docker+KubeSphere+DevOps p01 01、云原生实战-课程简介_全部.md",
+    "section": "第1集 · 云原生 Java 架构师的第一课 K8s+Docker+KubeSphere+DevOps p01 01、云原生实战-课程简介"
+  },
+  {
+    "question": "PaaS 平台往往整合了应用商店、应用仓库、集群操作、服务网格、可观测性和边缘计算等能力。平台化整合相比团队分别选型和拼接工具，优势和风险分别是什么？",
+    "keywords": [
+      "PaaS",
+      "平台整合",
+      "取舍"
+    ],
+    "role": "DevOps 工程师",
+    "category": "DevOps",
+    "level": "",
+    "difficulty": "深入",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-devops",
+    "license": "用户提供的视频转写笔记",
+    "doc": "云原生 Java 架构师的第一课 K8s+Docker+KubeSphere+DevOps p01 01、云原生实战-课程简介_全部.md",
+    "section": "第1集 · 云原生 Java 架构师的第一课 K8s+Docker+KubeSphere+DevOps p01 01、云原生实战-课程简介"
+  },
+  {
+    "question": "面对 Kubernetes 这类概念繁多的技术，有人认为应当先动手跑起来再补原理，也有人主张先系统学原理再实践。你如何看待这两种路径的适用场景？",
+    "keywords": [
+      "学习路径",
+      "Kubernetes",
+      "实战与理论"
+    ],
+    "role": "DevOps 工程师",
+    "category": "General",
+    "level": "",
+    "difficulty": "基础",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-devops",
+    "license": "用户提供的视频转写笔记",
+    "doc": "云原生 Java 架构师的第一课 K8s+Docker+KubeSphere+DevOps p01 01、云原生实战-课程简介_全部.md",
+    "section": "第1集 · 云原生 Java 架构师的第一课 K8s+Docker+KubeSphere+DevOps p01 01、云原生实战-课程简介"
+  },
+  {
+    "question": "在 Python 里列表和字典都能存放多个值。以“把天数换算成小时或分钟”为例，把天数和单位放进字典，相比放进列表有什么优势？",
+    "keywords": [
+      "字典",
+      "列表",
+      "键值对",
+      "可读性"
+    ],
+    "role": "DevOps 工程师",
+    "category": "Python 基础",
+    "level": "",
+    "difficulty": "基础",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-devops",
+    "license": "用户提供的视频转写笔记",
+    "doc": "娜娜的技术世界-DevOps训练营-下（中文字幕） p01 199. 16 - Dictionary Data Type -  470K_全部.md",
+    "section": "第1集 · 娜娜的技术世界-DevOps训练营-下（中文字幕） p01 199. 16 - Dictionary Data Type -  470K"
+  },
+  {
+    "question": "列表和字典都能用方括号取值，但取值依据完全不同。请解释两者的区别，并说明为什么字典靠键取值会让调用代码更容易读懂。",
+    "keywords": [
+      "字典取值",
+      "索引",
+      "key",
+      "代码可读性"
+    ],
+    "role": "DevOps 工程师",
+    "category": "Python 基础",
+    "level": "",
+    "difficulty": "基础",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-devops",
+    "license": "用户提供的视频转写笔记",
+    "doc": "娜娜的技术世界-DevOps训练营-下（中文字幕） p01 199. 16 - Dictionary Data Type -  470K_全部.md",
+    "section": "第1集 · 娜娜的技术世界-DevOps训练营-下（中文字幕） p01 199. 16 - Dictionary Data Type -  470K"
+  },
+  {
+    "question": "如果要求用户在一行里同时输入天数和转换单位，并用冒号分隔，你会怎样拆分这段输入，再把两个值组装成一个字典？请按步骤说明，并指出拆分出来的值是什么类型。",
+    "keywords": [
+      "split",
+      "输入解析",
+      "字典构造",
+      "字符串"
+    ],
+    "role": "DevOps 工程师",
+    "category": "Python 基础",
+    "level": "",
+    "difficulty": "基础",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-devops",
+    "license": "用户提供的视频转写笔记",
+    "doc": "娜娜的技术世界-DevOps训练营-下（中文字幕） p01 199. 16 - Dictionary Data Type -  470K_全部.md",
+    "section": "第1集 · 娜娜的技术世界-DevOps训练营-下（中文字幕） p01 199. 16 - Dictionary Data Type -  470K"
+  },
+  {
+    "question": "用户从命令行输入的天数看起来是数字，为什么不能直接把它拿去乘以 24？你会在哪一步、用什么思路处理这个问题？",
+    "keywords": [
+      "字符串",
+      "整数转换",
+      "输入校验",
+      "类型"
+    ],
+    "role": "DevOps 工程师",
+    "category": "Python 基础",
+    "level": "",
+    "difficulty": "基础",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-devops",
+    "license": "用户提供的视频转写笔记",
+    "doc": "娜娜的技术世界-DevOps训练营-下（中文字幕） p01 199. 16 - Dictionary Data Type -  470K_全部.md",
+    "section": "第1集 · 娜娜的技术世界-DevOps训练营-下（中文字幕） p01 199. 16 - Dictionary Data Type -  470K"
+  },
+  {
+    "question": "你把原来遍历数字列表的循环删掉、改成用字典取天数之后，代码里某些地方开始报错。请分析这类改动的常见排错思路，从变量存在性、类型转换和校验三方面说明。",
+    "keywords": [
+      "重构",
+      "变量作用域",
+      "排错",
+      "类型转换"
+    ],
+    "role": "DevOps 工程师",
+    "category": "Python 排错",
+    "level": "",
+    "difficulty": "进阶",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-devops",
+    "license": "用户提供的视频转写笔记",
+    "doc": "娜娜的技术世界-DevOps训练营-下（中文字幕） p01 199. 16 - Dictionary Data Type -  470K_全部.md",
+    "section": "第1集 · 娜娜的技术世界-DevOps训练营-下（中文字幕） p01 199. 16 - Dictionary Data Type -  470K"
+  },
+  {
+    "question": "原来换算函数里把 24 这个倍率和单位名都写死在代码里，现在要改成由调用方从字典取值传进来，函数定义和内部逻辑需要做哪些调整？这样改的好处是什么？",
+    "keywords": [
+      "函数参数",
+      "硬编码",
+      "字典传值",
+      "可扩展性"
+    ],
+    "role": "DevOps 工程师",
+    "category": "Python 基础",
+    "level": "",
+    "difficulty": "基础",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-devops",
+    "license": "用户提供的视频转写笔记",
+    "doc": "娜娜的技术世界-DevOps训练营-下（中文字幕） p01 199. 16 - Dictionary Data Type -  470K_全部.md",
+    "section": "第1集 · 娜娜的技术世界-DevOps训练营-下（中文字幕） p01 199. 16 - Dictionary Data Type -  470K"
+  },
+  {
+    "question": "如果用户传入的单位既不是小时也不是分钟，程序应如何应对？为什么要把这种“都不匹配”的分支放在函数最后单独处理，而不是让前面的判断依次执行后没有处理？",
+    "keywords": [
+      "条件判断",
+      "兜底分支",
+      "错误提示",
+      "单位校验"
+    ],
+    "role": "DevOps 工程师",
+    "category": "Python 基础",
+    "level": "",
+    "difficulty": "进阶",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-devops",
+    "license": "用户提供的视频转写笔记",
+    "doc": "娜娜的技术世界-DevOps训练营-下（中文字幕） p01 199. 16 - Dictionary Data Type -  470K_全部.md",
+    "section": "第1集 · 娜娜的技术世界-DevOps训练营-下（中文字幕） p01 199. 16 - Dictionary Data Type -  470K"
+  },
+  {
+    "question": "在把用户输入转成整数时已经做过一次有效性校验，为什么拿到字典后还要再校验 days 对应的值？用布尔值保存校验结果又有什么意义？",
+    "keywords": [
+      "二次校验",
+      "布尔值",
+      "输入验证",
+      "防御性编程"
+    ],
+    "role": "DevOps 工程师",
+    "category": "Python 基础",
+    "level": "",
+    "difficulty": "进阶",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-devops",
+    "license": "用户提供的视频转写笔记",
+    "doc": "娜娜的技术世界-DevOps训练营-下（中文字幕） p01 199. 16 - Dictionary Data Type -  470K_全部.md",
+    "section": "第1集 · 娜娜的技术世界-DevOps训练营-下（中文字幕） p01 199. 16 - Dictionary Data Type -  470K"
+  },
+  {
+    "question": "字典和集合在写法上都用花括号。请说明两者在写法与数据组织上的区别，并解释为什么集合不能存放重复值、而列表可以，各自适合什么场景。",
+    "keywords": [
+      "集合",
+      "字典",
+      "去重",
+      "数据结构选择"
+    ],
+    "role": "DevOps 工程师",
+    "category": "Python 基础",
+    "level": "",
+    "difficulty": "基础",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-devops",
+    "license": "用户提供的视频转写笔记",
+    "doc": "娜娜的技术世界-DevOps训练营-下（中文字幕） p01 199. 16 - Dictionary Data Type -  470K_全部.md",
+    "section": "第1集 · 娜娜的技术世界-DevOps训练营-下（中文字幕） p01 199. 16 - Dictionary Data Type -  470K"
+  },
+  {
+    "question": "在设计一个天数换算小工具时，会用到字符串、整数、浮点、布尔、列表、集合和字典。请分别说明各类型在这里最合适的用途；选择类型的依据应来自使用场景，不能靠习惯吗？",
+    "keywords": [
+      "数据类型",
+      "场景选择",
+      "布尔",
+      "数据结构设计"
+    ],
+    "role": "DevOps 工程师",
+    "category": "Python 基础",
+    "level": "",
+    "difficulty": "进阶",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-devops",
+    "license": "用户提供的视频转写笔记",
+    "doc": "娜娜的技术世界-DevOps训练营-下（中文字幕） p01 199. 16 - Dictionary Data Type -  470K_全部.md",
+    "section": "第1集 · 娜娜的技术世界-DevOps训练营-下（中文字幕） p01 199. 16 - Dictionary Data Type -  470K"
+  },
+  {
+    "question": "两名开发者分别修改了同一个文件的同一行代码，随后合并时出现冲突。为什么 Git 无法自动合并这种情况？请从 Git 判断是否需要人工介入的角度解释。",
+    "keywords": [
+      "合并冲突",
+      "同一行修改",
+      "自动合并"
+    ],
+    "role": "DevOps 工程师",
+    "category": "DevOps",
+    "level": "",
+    "difficulty": "基础",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-devops",
+    "license": "用户提供的视频转写笔记",
+    "doc": "DevOps 训练营（上）【DevOps Bootcamp TechWorld with Nana】 p01 0001 1 Bootcamp Overview .md",
+    "section": "第32集 · DevOps 训练营（上）【DevOps Bootcamp TechWorld with Nana】 p32 0031 10 Resolving Merge Conflicts"
+  },
+  {
+    "question": "当合并冲突发生时，为什么说两个版本可能都是合理的修改？在实际工作中，你会依据什么来决定保留哪一方、删除哪一方，或者把两者合并？",
+    "keywords": [
+      "冲突解决",
+      "版本选择",
+      "协作"
+    ],
+    "role": "DevOps 工程师",
+    "category": "DevOps",
+    "level": "",
+    "difficulty": "进阶",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-devops",
+    "license": "用户提供的视频转写笔记",
+    "doc": "DevOps 训练营（上）【DevOps Bootcamp TechWorld with Nana】 p01 0001 1 Bootcamp Overview .md",
+    "section": "第32集 · DevOps 训练营（上）【DevOps Bootcamp TechWorld with Nana】 p32 0031 10 Resolving Merge Conflicts"
+  },
+  {
+    "question": "你在执行 git pull --rebase 后遇到冲突，修复完冲突文件后，为什么通常要运行 git rebase --continue，而不是立刻执行 git push？",
+    "keywords": [
+      "git rebase",
+      "冲突处理",
+      "推送"
+    ],
+    "role": "DevOps 工程师",
+    "category": "DevOps",
+    "level": "",
+    "difficulty": "进阶",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-devops",
+    "license": "用户提供的视频转写笔记",
+    "doc": "DevOps 训练营（上）【DevOps Bootcamp TechWorld with Nana】 p01 0001 1 Bootcamp Overview .md",
+    "section": "第32集 · DevOps 训练营（上）【DevOps Bootcamp TechWorld with Nana】 p32 0031 10 Resolving Merge Conflicts"
+  },
+  {
+    "question": "在解决变基冲突的过程中，git status 能提供哪些关键信息？为什么在开始处理、处理多个文件以及准备继续变基之前都值得查看它？",
+    "keywords": [
+      "git status",
+      "变基冲突",
+      "下一步建议"
+    ],
+    "role": "DevOps 工程师",
+    "category": "DevOps",
+    "level": "",
+    "difficulty": "基础",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-devops",
+    "license": "用户提供的视频转写笔记",
+    "doc": "DevOps 训练营（上）【DevOps Bootcamp TechWorld with Nana】 p01 0001 1 Bootcamp Overview .md",
+    "section": "第32集 · DevOps 训练营（上）【DevOps Bootcamp TechWorld with Nana】 p32 0031 10 Resolving Merge Conflicts"
+  },
+  {
+    "question": "一次变基冲突可能涉及多个文件。你如何确认所有冲突文件都已处理完，并让变基流程继续执行下去？",
+    "keywords": [
+      "多文件冲突",
+      "rebase --continue",
+      "流程确认"
+    ],
+    "role": "DevOps 工程师",
+    "category": "DevOps",
+    "level": "",
+    "difficulty": "进阶",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-devops",
+    "license": "用户提供的视频转写笔记",
+    "doc": "DevOps 训练营（上）【DevOps Bootcamp TechWorld with Nana】 p01 0001 1 Bootcamp Overview .md",
+    "section": "第32集 · DevOps 训练营（上）【DevOps Bootcamp TechWorld with Nana】 p32 0031 10 Resolving Merge Conflicts"
+  },
+  {
+    "question": "解决冲突时，为什么建议先联系做出远程修改的同事，而不是直接用自己的版本覆盖对方修改？沟通之后通常可能形成哪些处理结果？",
+    "keywords": [
+      "协作沟通",
+      "远程修改",
+      "冲突决策"
+    ],
+    "role": "DevOps 工程师",
+    "category": "General",
+    "level": "",
+    "difficulty": "基础",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-devops",
+    "license": "用户提供的视频转写笔记",
+    "doc": "DevOps 训练营（上）【DevOps Bootcamp TechWorld with Nana】 p01 0001 1 Bootcamp Overview .md",
+    "section": "第32集 · DevOps 训练营（上）【DevOps Bootcamp TechWorld with Nana】 p32 0031 10 Resolving Merge Conflicts"
+  },
+  {
+    "question": "使用编辑器的可视化冲突视图解决冲突，与在命令行或编辑器中手动处理冲突文件相比，各有什么优缺点和适用场景？",
+    "keywords": [
+      "可视化工具",
+      "命令行",
+      "冲突解决"
+    ],
+    "role": "DevOps 工程师",
+    "category": "DevOps",
+    "level": "",
+    "difficulty": "进阶",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-devops",
+    "license": "用户提供的视频转写笔记",
+    "doc": "DevOps 训练营（上）【DevOps Bootcamp TechWorld with Nana】 p01 0001 1 Bootcamp Overview .md",
+    "section": "第32集 · DevOps 训练营（上）【DevOps Bootcamp TechWorld with Nana】 p32 0031 10 Resolving Merge Conflicts"
+  },
+  {
+    "question": "解决冲突后整理最终结果时，为什么必须删除冲突标记？一个处理完成的文件应该呈现什么样的状态？",
+    "keywords": [
+      "冲突标记",
+      "最终结果",
+      "文件清理"
+    ],
+    "role": "DevOps 工程师",
+    "category": "DevOps",
+    "level": "",
+    "difficulty": "进阶",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-devops",
+    "license": "用户提供的视频转写笔记",
+    "doc": "DevOps 训练营（上）【DevOps Bootcamp TechWorld with Nana】 p01 0001 1 Bootcamp Overview .md",
+    "section": "第32集 · DevOps 训练营（上）【DevOps Bootcamp TechWorld with Nana】 p32 0031 10 Resolving Merge Conflicts"
+  },
+  {
+    "question": "假设你本地修改并提交了 server.js，同事也在远程修改了同一文件的同一行。请描述从 git push 被拒绝开始，到解决冲突并成功更新远程仓库的完整操作流程。",
+    "keywords": [
+      "push 被拒绝",
+      "pull --rebase",
+      "完整流程"
+    ],
+    "role": "DevOps 工程师",
+    "category": "DevOps",
+    "level": "",
+    "difficulty": "深入",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-devops",
+    "license": "用户提供的视频转写笔记",
+    "doc": "DevOps 训练营（上）【DevOps Bootcamp TechWorld with Nana】 p01 0001 1 Bootcamp Overview .md",
+    "section": "第32集 · DevOps 训练营（上）【DevOps Bootcamp TechWorld with Nana】 p32 0031 10 Resolving Merge Conflicts"
+  },
+  {
+    "question": "GitLab 里 Auto DevOps 的默认行为是什么？它根据什么来决定流水线做什么？为什么在演示时选择先把它关掉？",
+    "keywords": [
+      "Auto DevOps",
+      "GitLab CI",
+      "流水线"
+    ],
+    "role": "DevOps 工程师",
+    "category": "DevOps",
+    "level": "",
+    "difficulty": "基础",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-devops",
+    "license": "用户提供的视频转写笔记",
+    "doc": "DevOps工具链实践训练营 p07 07-传统应用发布模式和工具选型_全部.md",
+    "section": "第50集 · DevOps工具链实践训练营 p50 03-GitLab分支开发模式"
+  },
+  {
+    "question": "在基于版本分支的发布模式里，所有特性合并完成之后，接下来应该以哪个分支为准进行发布？如果项目当时没有流水线，实际发布操作该怎么做？",
+    "keywords": [
+      "版本分支",
+      "发布流程",
+      "流水线"
+    ],
+    "role": "DevOps 工程师",
+    "category": "DevOps",
+    "level": "",
+    "difficulty": "基础",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-devops",
+    "license": "用户提供的视频转写笔记",
+    "doc": "DevOps工具链实践训练营 p07 07-传统应用发布模式和工具选型_全部.md",
+    "section": "第50集 · DevOps工具链实践训练营 p50 03-GitLab分支开发模式"
+  },
+  {
+    "question": "按版本分支发布的流程中，如果发布到某个环境时发现了一个 bug，应该基于哪个分支修改？为什么不应该直接在主干上改？",
+    "keywords": [
+      "release 分支",
+      "缺陷修复",
+      "分支策略"
+    ],
+    "role": "DevOps 工程师",
+    "category": "DevOps",
+    "level": "",
+    "difficulty": "进阶",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-devops",
+    "license": "用户提供的视频转写笔记",
+    "doc": "DevOps工具链实践训练营 p07 07-传统应用发布模式和工具选型_全部.md",
+    "section": "第50集 · DevOps工具链实践训练营 p50 03-GitLab分支开发模式"
+  },
+  {
+    "question": "发布验证通过之后，需要把 release 分支合并回 master，这一步为什么通常要走合并请求而不是直接推？合并完成后 master 分支应该代表什么状态？",
+    "keywords": [
+      "合并请求",
+      "master",
+      "发布验证"
+    ],
+    "role": "DevOps 工程师",
+    "category": "DevOps",
+    "level": "",
+    "difficulty": "进阶",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-devops",
+    "license": "用户提供的视频转写笔记",
+    "doc": "DevOps工具链实践训练营 p07 07-传统应用发布模式和工具选型_全部.md",
+    "section": "第50集 · DevOps工具链实践训练营 p50 03-GitLab分支开发模式"
+  },
+  {
+    "question": "发布流程的最后一步是基于 master 创建一个 tag，比如命名为 release 并附上说明文字。这个 tag 是在什么时候打的？它在整个发布过程中起到什么作用？",
+    "keywords": [
+      "Tag",
+      "版本标记",
+      "发布收尾"
+    ],
+    "role": "DevOps 工程师",
+    "category": "DevOps",
+    "level": "",
+    "difficulty": "基础",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-devops",
+    "license": "用户提供的视频转写笔记",
+    "doc": "DevOps工具链实践训练营 p07 07-传统应用发布模式和工具选型_全部.md",
+    "section": "第50集 · DevOps工具链实践训练营 p50 03-GitLab分支开发模式"
+  },
+  {
+    "question": "把合并 release 回主干和创建 tag 当作两个独立步骤来看，它们的先后顺序和各自的职责是什么？如果团队想调整这个顺序，需要考虑哪些问题？",
+    "keywords": [
+      "Tag",
+      "主干合并",
+      "流程设计"
+    ],
+    "role": "DevOps 工程师",
+    "category": "DevOps",
+    "level": "",
+    "difficulty": "深入",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-devops",
+    "license": "用户提供的视频转写笔记",
+    "doc": "DevOps工具链实践训练营 p07 07-传统应用发布模式和工具选型_全部.md",
+    "section": "第50集 · DevOps工具链实践训练营 p50 03-GitLab分支开发模式"
+  },
+  {
+    "question": "特性分支、开发提交、特性分支合并这几个环节构成了通用的 GitHub 工作流。为什么说这套技术是通用的，而实际落地时配置又往往需要再定制？",
+    "keywords": [
+      "GitHub 工作流",
+      "特性分支",
+      "定制化"
+    ],
+    "role": "DevOps 工程师",
+    "category": "DevOps",
+    "level": "",
+    "difficulty": "进阶",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-devops",
+    "license": "用户提供的视频转写笔记",
+    "doc": "DevOps工具链实践训练营 p07 07-传统应用发布模式和工具选型_全部.md",
+    "section": "第50集 · DevOps工具链实践训练营 p50 03-GitLab分支开发模式"
+  },
+  {
+    "question": "假设团队按版本分支模式同时向多个环境发布，且暂时没有自动化流水线，你会怎样组织发布过程，让每个环境拿到的代码和后续修复都能追溯？",
+    "keywords": [
+      "多环境发布",
+      "版本分支",
+      "可追溯"
+    ],
+    "role": "DevOps 工程师",
+    "category": "DevOps",
+    "level": "",
+    "difficulty": "进阶",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-devops",
+    "license": "用户提供的视频转写笔记",
+    "doc": "DevOps工具链实践训练营 p07 07-传统应用发布模式和工具选型_全部.md",
+    "section": "第50集 · DevOps工具链实践训练营 p50 03-GitLab分支开发模式"
+  },
+  {
+    "question": "Auto DevOps 能自动分析项目类型并跑起流水线，听起来很省事，但它当前的能力边界在哪里？在什么情况下你会接受它作为默认开启，什么情况下会关掉？",
+    "keywords": [
+      "Auto DevOps",
+      "自动化",
+      "取舍"
+    ],
+    "role": "DevOps 工程师",
+    "category": "DevOps",
+    "level": "",
+    "difficulty": "进阶",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-devops",
+    "license": "用户提供的视频转写笔记",
+    "doc": "DevOps工具链实践训练营 p07 07-传统应用发布模式和工具选型_全部.md",
+    "section": "第50集 · DevOps工具链实践训练营 p50 03-GitLab分支开发模式"
+  },
+  {
+    "question": "在 Kubernetes 中，CronJob 和 Job 是什么关系？为什么 CronJob 的 spec 里要先写 jobTemplate，再在它里面定义 Pod 模板，而不是直接定义 Pod？",
+    "keywords": [
+      "CronJob",
+      "Job",
+      "jobTemplate",
+      "Pod模板"
+    ],
+    "role": "DevOps 工程师",
+    "category": "Kubernetes",
+    "level": "",
+    "difficulty": "基础",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-devops",
+    "license": "用户提供的视频转写笔记",
+    "doc": "【2026最新】B站最适合新手学的Devops运维实战教程，Java程序员转行DevOps工程师必看！ p01 70秒带你搞懂什么是devops_全部.md",
+    "section": "第52集 · 【2026最新】B站最适合新手学的Devops运维实战教程，Java程序员转行DevOps工程师必看！ p52 51.CronJob编排详解"
+  },
+  {
+    "question": "CronJob 的 schedule 字段有几位，每一位分别代表什么时间单位？如果想让任务每小时的第 10 分钟执行一次，应该怎么填这个表达式？",
+    "keywords": [
+      "schedule",
+      "cron表达式",
+      "定时任务"
+    ],
+    "role": "DevOps 工程师",
+    "category": "Kubernetes",
+    "level": "",
+    "difficulty": "基础",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-devops",
+    "license": "用户提供的视频转写笔记",
+    "doc": "【2026最新】B站最适合新手学的Devops运维实战教程，Java程序员转行DevOps工程师必看！ p01 70秒带你搞懂什么是devops_全部.md",
+    "section": "第52集 · 【2026最新】B站最适合新手学的Devops运维实战教程，Java程序员转行DevOps工程师必看！ p52 51.CronJob编排详解"
+  },
+  {
+    "question": "CronJob 的 concurrencyPolicy 有哪几种取值，各自的行为是什么？如果不显式配置，默认采用哪一种？",
+    "keywords": [
+      "concurrencyPolicy",
+      "并发策略",
+      "Allow",
+      "Forbid"
+    ],
+    "role": "DevOps 工程师",
+    "category": "Kubernetes",
+    "level": "",
+    "difficulty": "进阶",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-devops",
+    "license": "用户提供的视频转写笔记",
+    "doc": "【2026最新】B站最适合新手学的Devops运维实战教程，Java程序员转行DevOps工程师必看！ p01 70秒带你搞懂什么是devops_全部.md",
+    "section": "第52集 · 【2026最新】B站最适合新手学的Devops运维实战教程，Java程序员转行DevOps工程师必看！ p52 51.CronJob编排详解"
+  },
+  {
+    "question": "某个定时任务单次执行耗时比较长，业务上既不允许两轮同时运行，又要求新一轮到来时必须把旧任务停掉、改跑新任务。concurrencyPolicy 应该选哪种？它会丢弃哪一个任务？",
+    "keywords": [
+      "concurrencyPolicy",
+      "Replace",
+      "并发",
+      "取舍"
+    ],
+    "role": "DevOps 工程师",
+    "category": "Kubernetes",
+    "level": "",
+    "difficulty": "进阶",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-devops",
+    "license": "用户提供的视频转写笔记",
+    "doc": "【2026最新】B站最适合新手学的Devops运维实战教程，Java程序员转行DevOps工程师必看！ p01 70秒带你搞懂什么是devops_全部.md",
+    "section": "第52集 · 【2026最新】B站最适合新手学的Devops运维实战教程，Java程序员转行DevOps工程师必看！ p52 51.CronJob编排详解"
+  },
+  {
+    "question": "CronJob 运行一段时间后，用 kubectl get job 只能看到固定数量的 Job，更早的 Job 不见了。这是由什么参数控制的？如果想多保留一些成功和失败的记录，应该怎么调整？",
+    "keywords": [
+      "successfulJobsHistoryLimit",
+      "failedJobsHistoryLimit",
+      "历史记录"
+    ],
+    "role": "DevOps 工程师",
+    "category": "Kubernetes",
+    "level": "",
+    "difficulty": "进阶",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-devops",
+    "license": "用户提供的视频转写笔记",
+    "doc": "【2026最新】B站最适合新手学的Devops运维实战教程，Java程序员转行DevOps工程师必看！ p01 70秒带你搞懂什么是devops_全部.md",
+    "section": "第52集 · 【2026最新】B站最适合新手学的Devops运维实战教程，Java程序员转行DevOps工程师必看！ p52 51.CronJob编排详解"
+  },
+  {
+    "question": "你写好一个 CronJob 的 YAML 并 apply 之后，想一步步确认它已经按预期生成了 Job 和 Pod，还希望看到某次任务的实际输出。你会依次使用哪些 kubectl 命令，怎么看日志？",
+    "keywords": [
+      "kubectl",
+      "部署验证",
+      "日志",
+      "排错"
+    ],
+    "role": "DevOps 工程师",
+    "category": "Kubernetes",
+    "level": "",
+    "difficulty": "基础",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-devops",
+    "license": "用户提供的视频转写笔记",
+    "doc": "【2026最新】B站最适合新手学的Devops运维实战教程，Java程序员转行DevOps工程师必看！ p01 70秒带你搞懂什么是devops_全部.md",
+    "section": "第52集 · 【2026最新】B站最适合新手学的Devops运维实战教程，Java程序员转行DevOps工程师必看！ p52 51.CronJob编排详解"
+  },
+  {
+    "question": "把 schedule 配成通配符、让任务每分钟执行一次后，刚 apply 完马上就能看到一个 Job 在运行，而不是等满一分钟后才出现。为什么会出现这种现象？",
+    "keywords": [
+      "schedule",
+      "通配符",
+      "CronJob",
+      "触发"
+    ],
+    "role": "DevOps 工程师",
+    "category": "Kubernetes",
+    "level": "",
+    "difficulty": "基础",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-devops",
+    "license": "用户提供的视频转写笔记",
+    "doc": "【2026最新】B站最适合新手学的Devops运维实战教程，Java程序员转行DevOps工程师必看！ p01 70秒带你搞懂什么是devops_全部.md",
+    "section": "第52集 · 【2026最新】B站最适合新手学的Devops运维实战教程，Java程序员转行DevOps工程师必看！ p52 51.CronJob编排详解"
+  },
+  {
+    "question": "Job 本身没有 concurrencyPolicy 这个参数，而 CronJob 需要它。从两者工作方式的差异出发，解释一下为什么只有 CronJob 才有并发策略这个问题。",
+    "keywords": [
+      "CronJob",
+      "Job",
+      "并发策略",
+      "设计原因"
+    ],
+    "role": "DevOps 工程师",
+    "category": "Kubernetes",
+    "level": "",
+    "difficulty": "进阶",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-devops",
+    "license": "用户提供的视频转写笔记",
+    "doc": "【2026最新】B站最适合新手学的Devops运维实战教程，Java程序员转行DevOps工程师必看！ p01 70秒带你搞懂什么是devops_全部.md",
+    "section": "第52集 · 【2026最新】B站最适合新手学的Devops运维实战教程，Java程序员转行DevOps工程师必看！ p52 51.CronJob编排详解"
+  },
+  {
+    "question": "CronJob 每次触发都会创建一个 Job，Job 再去创建 Pod。Pod 的名称和 Job 名称之间是什么对应关系？如果要查某一次运行的日志，你怎样从 CronJob 一路找到对应的 Pod？",
+    "keywords": [
+      "Job",
+      "Pod",
+      "命名",
+      "日志"
+    ],
+    "role": "DevOps 工程师",
+    "category": "Kubernetes",
+    "level": "",
+    "difficulty": "基础",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-devops",
+    "license": "用户提供的视频转写笔记",
+    "doc": "【2026最新】B站最适合新手学的Devops运维实战教程，Java程序员转行DevOps工程师必看！ p01 70秒带你搞懂什么是devops_全部.md",
+    "section": "第52集 · 【2026最新】B站最适合新手学的Devops运维实战教程，Java程序员转行DevOps工程师必看！ p52 51.CronJob编排详解"
+  },
+  {
+    "question": "演示时为了快速看到效果，把 schedule 写成每分钟执行一次的配置。如果把这个配置直接带到生产环境，可能会带来哪些问题？生产环境的定时任务表达式和并发策略应该怎么考虑？",
+    "keywords": [
+      "schedule",
+      "生产实践",
+      "通配符",
+      "并发策略"
+    ],
+    "role": "DevOps 工程师",
+    "category": "Kubernetes",
+    "level": "",
+    "difficulty": "深入",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-devops",
+    "license": "用户提供的视频转写笔记",
+    "doc": "【2026最新】B站最适合新手学的Devops运维实战教程，Java程序员转行DevOps工程师必看！ p01 70秒带你搞懂什么是devops_全部.md",
+    "section": "第52集 · 【2026最新】B站最适合新手学的Devops运维实战教程，Java程序员转行DevOps工程师必看！ p52 51.CronJob编排详解"
+  },
+  {
+    "question": "在 Kubernetes 中，Service 通过什么机制决定把流量转发给哪些后端 Pod？如果 Pod 的标签与 Service 的选择器不匹配，会带来什么影响？",
+    "keywords": [
+      "Service",
+      "标签选择器",
+      "Pod"
+    ],
+    "role": "DevOps 工程师",
+    "category": "Kubernetes",
+    "level": "",
+    "difficulty": "基础",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-devops",
+    "license": "用户提供的视频转写笔记",
+    "doc": "【2026版】字节跳动96小时讲完的DevOps教程，sre、k8s_智能运维、java程序员转行必看！（docker+k8s+devops教程） p01 15.md",
+    "section": "第67集 · 【2026版】字节跳动96小时讲完的DevOps教程，sre、k8s/智能运维、java程序员转行必看！（docker+k8s+devops教程） p67 66.service实践"
+  },
+  {
+    "question": "使用 kubectl expose 为 Deployment 创建 Service 时，--port 指定的是哪一侧的端口？Service 接收流量的端口与它是什么关系？",
+    "keywords": [
+      "kubectl expose",
+      "端口",
+      "Deployment"
+    ],
+    "role": "DevOps 工程师",
+    "category": "Kubernetes",
+    "level": "",
+    "difficulty": "基础",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-devops",
+    "license": "用户提供的视频转写笔记",
+    "doc": "【2026版】字节跳动96小时讲完的DevOps教程，sre、k8s_智能运维、java程序员转行必看！（docker+k8s+devops教程） p01 15.md",
+    "section": "第67集 · 【2026版】字节跳动96小时讲完的DevOps教程，sre、k8s/智能运维、java程序员转行必看！（docker+k8s+devops教程） p67 66.service实践"
+  },
+  {
+    "question": "在 Service 的 YAML 中，port 和 targetPort 分别描述链路上的哪一段？以容器监听 8080 的服务为例，二者应该如何对应？",
+    "keywords": [
+      "port",
+      "targetPort",
+      "Service"
+    ],
+    "role": "DevOps 工程师",
+    "category": "Kubernetes",
+    "level": "",
+    "difficulty": "进阶",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-devops",
+    "license": "用户提供的视频转写笔记",
+    "doc": "【2026版】字节跳动96小时讲完的DevOps教程，sre、k8s_智能运维、java程序员转行必看！（docker+k8s+devops教程） p01 15.md",
+    "section": "第67集 · 【2026版】字节跳动96小时讲完的DevOps教程，sre、k8s/智能运维、java程序员转行必看！（docker+k8s+devops教程） p67 66.service实践"
+  },
+  {
+    "question": "Service 的 Cluster IP 为什么被称作虚拟 IP？它在访问范围上有什么限制，为什么在集群外部无法直接访问？",
+    "keywords": [
+      "Cluster IP",
+      "虚拟 IP",
+      "访问范围"
+    ],
+    "role": "DevOps 工程师",
+    "category": "Kubernetes",
+    "level": "",
+    "difficulty": "进阶",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-devops",
+    "license": "用户提供的视频转写笔记",
+    "doc": "【2026版】字节跳动96小时讲完的DevOps教程，sre、k8s_智能运维、java程序员转行必看！（docker+k8s+devops教程） p01 15.md",
+    "section": "第67集 · 【2026版】字节跳动96小时讲完的DevOps教程，sre、k8s/智能运维、java程序员转行必看！（docker+k8s+devops教程） p67 66.service实践"
+  },
+  {
+    "question": "用 kubectl 生成 Service 的 YAML 初稿时，--dry-run=client -o yaml 起什么作用？它会不会在集群里真正创建资源？",
+    "keywords": [
+      "dry-run",
+      "YAML",
+      "kubectl"
+    ],
+    "role": "DevOps 工程师",
+    "category": "Kubernetes",
+    "level": "",
+    "difficulty": "基础",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-devops",
+    "license": "用户提供的视频转写笔记",
+    "doc": "【2026版】字节跳动96小时讲完的DevOps教程，sre、k8s_智能运维、java程序员转行必看！（docker+k8s+devops教程） p01 15.md",
+    "section": "第67集 · 【2026版】字节跳动96小时讲完的DevOps教程，sre、k8s/智能运维、java程序员转行必看！（docker+k8s+devops教程） p67 66.service实践"
+  },
+  {
+    "question": "Service 创建后，除了查看 Service 列表，你还可以用什么命令查看它的详情，从中确认后端关联和端口信息？",
+    "keywords": [
+      "describe",
+      "Service",
+      "后端关联"
+    ],
+    "role": "DevOps 工程师",
+    "category": "Kubernetes",
+    "level": "",
+    "difficulty": "基础",
+    "stage": "",
+    "lang": "zh",
+    "source": "doc:video-courses-devops",
+    "license": "用户提供的视频转写笔记",
+    "doc": "【2026版】字节跳动96小时讲完的DevOps教程，sre、k8s_智能运维、java程序员转行必看！（docker+k8s+devops教程） p01 15.md",
+    "section": "第67集 · 【2026版】字节跳动96小时讲完的DevOps教程，sre、k8s/智能运维、java程序员转行必看！（docker+k8s+devops教程） p67 66.service实践"
+  }
+]
