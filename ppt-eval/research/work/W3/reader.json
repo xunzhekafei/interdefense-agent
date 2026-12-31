@@ -1,0 +1,22 @@
+[
+  {
+    "source": "S1.pptx",
+    "seconds": 0.039,
+    "nPages": 2,
+    "inputTextObjects": 22,
+    "outputTextObjects": 22,
+    "foundInText": 22,
+    "foundAfterSave": 22,
+    "readerSHA256": "d1dc34064e387af3df3f8383d851d6dc999ce36347ee92e55583f117f512d171"
+  },
+  {
+    "source": "S2.pptx",
+    "seconds": 0.039,
+    "nPages": 2,
+    "inputTextObjects": 22,
+    "outputTextObjects": 22,
+    "foundInText": 22,
+    "foundAfterSave": 22,
+    "readerSHA256": "d1dc34064e387af3df3f8383d851d6dc999ce36347ee92e55583f117f512d171"
+  }
+]

@@ -1,0 +1,78 @@
+[
+  {
+    "sample": "DP-S1",
+    "pages": 2,
+    "textObjects": 22,
+    "heightWarnings": [
+      {
+        "page": 1,
+        "shape": 3,
+        "text": "01   /   图表复测                 ",
+        "excess": 19.38
+      },
+      {
+        "page": 1,
+        "shape": 18,
+        "text": "依据  ·  图表复测表，第 4–5 段    /    本",
+        "excess": 16.36
+      },
+      {
+        "page": 2,
+        "shape": 3,
+        "text": "01   /   图表复测                 ",
+        "excess": 19.38
+      },
+      {
+        "page": 2,
+        "shape": 18,
+        "text": "依据  ·  图表复测表，第 6–8 段    /    只",
+        "excess": 16.36
+      }
+    ],
+    "powerpoint": "16.0"
+  },
+  {
+    "sample": "DP-S2",
+    "pages": 2,
+    "textObjects": 22,
+    "heightWarnings": [
+      {
+        "page": 1,
+        "shape": 3,
+        "text": "02   /   阅读实验                 ",
+        "excess": 19.38
+      },
+      {
+        "page": 1,
+        "shape": 9,
+        "text": "甲组  ·  只看摘要",
+        "excess": 20.39
+      },
+      {
+        "page": 1,
+        "shape": 14,
+        "text": "乙组  ·  摘要与编号",
+        "excess": 20.39
+      },
+      {
+        "page": 1,
+        "shape": 18,
+        "text": "依据  ·  课堂记录表，第 4–5 段    /    虚",
+        "excess": 16.36
+      },
+      {
+        "page": 2,
+        "shape": 3,
+        "text": "02   /   阅读实验                 ",
+        "excess": 19.38
+      },
+      {
+        "page": 2,
+        "shape": 18,
+        "text": "依据  ·  阅读练习讲稿，第 3、6–8 段    /  ",
+        "excess": 16.36
+      }
+    ],
+    "powerpoint": "16.0"
+  }
+]

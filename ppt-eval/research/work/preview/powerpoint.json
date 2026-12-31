@@ -1,0 +1,79 @@
+[
+  {
+    "sample": "S1-A",
+    "pages": 7,
+    "textObjects": 31,
+    "heightWarnings": [],
+    "powerpoint": "16.0"
+  },
+  {
+    "sample": "S1-B",
+    "pages": 7,
+    "textObjects": 31,
+    "heightWarnings": [],
+    "powerpoint": "16.0"
+  },
+  {
+    "sample": "S1-D",
+    "pages": 10,
+    "textObjects": 46,
+    "heightWarnings": [],
+    "powerpoint": "16.0"
+  },
+  {
+    "sample": "S2-A",
+    "pages": 10,
+    "textObjects": 46,
+    "heightWarnings": [],
+    "powerpoint": "16.0"
+  },
+  {
+    "sample": "S2-B",
+    "pages": 8,
+    "textObjects": 36,
+    "heightWarnings": [],
+    "powerpoint": "16.0"
+  },
+  {
+    "sample": "S2-D",
+    "pages": 10,
+    "textObjects": 46,
+    "heightWarnings": [],
+    "powerpoint": "16.0"
+  },
+  {
+    "sample": "S3-A",
+    "pages": 8,
+    "textObjects": 55,
+    "heightWarnings": [],
+    "powerpoint": "16.0"
+  },
+  {
+    "sample": "S3-B",
+    "pages": 6,
+    "textObjects": 26,
+    "heightWarnings": [],
+    "powerpoint": "16.0"
+  },
+  {
+    "sample": "S3-D",
+    "pages": 10,
+    "textObjects": 46,
+    "heightWarnings": [],
+    "powerpoint": "16.0"
+  },
+  {
+    "sample": "DP-S1",
+    "pages": 2,
+    "textObjects": 22,
+    "heightWarnings": [],
+    "powerpoint": "16.0"
+  },
+  {
+    "sample": "DP-S2",
+    "pages": 2,
+    "textObjects": 22,
+    "heightWarnings": [],
+    "powerpoint": "16.0"
+  }
+]

@@ -1,0 +1,51 @@
+[
+  {
+    "name": "S1-full",
+    "returncode": 1,
+    "seconds": 0.053,
+    "diagnostic": "AssertionError: DeepPresenter only supports Linux and macOS"
+  },
+  {
+    "name": "S2-full",
+    "returncode": 1,
+    "seconds": 0.054,
+    "diagnostic": "AssertionError: DeepPresenter only supports Linux and macOS"
+  },
+  {
+    "name": "PPTAgent-import",
+    "returncode": 1,
+    "seconds": 0.087,
+    "diagnostic": "AssertionError: DeepPresenter only supports Linux and macOS"
+  },
+  {
+    "name": "overflow",
+    "returncode": 1,
+    "seconds": 0.862,
+    "diagnostic": "Error: W3\\overflow.html: Text box \"核对报告和讨论局限两步共 175 秒，恰好等于两份图表的差额。\" ends too close to bottom edge (-0.51\" from bottom, minimum 0.5\" required)\n    at html2pptx (HTML_CLI\\html2pptx.js:2984:13)\n    at async run (HTML_CLI\\html2pptx_cli.js:117:5)"
+  },
+  {
+    "name": "wrong-value",
+    "returncode": 0,
+    "seconds": 1.134
+  },
+  {
+    "name": "S1-validate",
+    "returncode": 0,
+    "seconds": 2.227
+  },
+  {
+    "name": "S1-export",
+    "returncode": 0,
+    "seconds": 1.509
+  },
+  {
+    "name": "S2-validate",
+    "returncode": 0,
+    "seconds": 1.57
+  },
+  {
+    "name": "S2-export",
+    "returncode": 0,
+    "seconds": 1.624
+  }
+]

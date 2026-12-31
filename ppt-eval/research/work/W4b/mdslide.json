@@ -1,0 +1,36 @@
+[
+  {
+    "file": "list-3.md",
+    "status": 0,
+    "result": {
+      "file": "list-3.md",
+      "valid": true,
+      "slides": 2,
+      "errors": 0,
+      "warnings": 0,
+      "issues": []
+    },
+    "stderr": ""
+  },
+  {
+    "file": "list-30.md",
+    "status": 1,
+    "result": {
+      "file": "list-30.md",
+      "valid": true,
+      "slides": 2,
+      "errors": 0,
+      "warnings": 1,
+      "issues": [
+        {
+          "type": "warning",
+          "slide": 2,
+          "line": 4,
+          "message": "Slide content is ~565px over the visible slide height (~1215px of a ~650px budget) - may overflow in the browser.",
+          "hint": "Move or trim the last 1 block to a new slide, or add \"<!-- overflow: split -->\" to auto-continue."
+        }
+      ]
+    },
+    "stderr": ""
+  }
+]

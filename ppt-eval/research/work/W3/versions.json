@@ -1,0 +1,16 @@
+{
+  "python": "3.12.16",
+  "os": "Windows",
+  "distributions": {
+    "pptagent": "1.1.39",
+    "pptagent-pptx": "0.0.1",
+    "python-pptx": "1.0.2"
+  },
+  "node": "v24.24.0",
+  "cli_sha256": "986b04ef2ed53bbf33393544e80b21e91dc3d758157eaa734f96b1895a1f2a63",
+  "modules": {
+    "playwright": "1.57.0",
+    "pptxgenjs": "4.0.1",
+    "sharp": "0.34.5"
+  }
+}

@@ -1,0 +1,62 @@
+[
+  {
+    "sample": "S1-A",
+    "seconds": 6.412,
+    "status": "$.title 应为字符串",
+    "usage": {
+      "cache_read_input_tokens": 0,
+      "input_tokens": 1129,
+      "output_tokens": 447
+    }
+  },
+  {
+    "sample": "S1-B",
+    "seconds": 6.884,
+    "status": "$.slides[0] 缺少字段 heading",
+    "usage": {
+      "cache_read_input_tokens": 626,
+      "input_tokens": 727,
+      "output_tokens": 502
+    }
+  },
+  {
+    "sample": "S2-A",
+    "seconds": 8.538,
+    "status": "$ 缺少字段 title",
+    "usage": {
+      "cache_read_input_tokens": 651,
+      "input_tokens": 453,
+      "output_tokens": 628
+    }
+  },
+  {
+    "sample": "S2-B",
+    "seconds": 7.371,
+    "status": "$.slides[0].bullets[0] 应为字符串",
+    "usage": {
+      "cache_read_input_tokens": 875,
+      "input_tokens": 453,
+      "output_tokens": 538
+    }
+  },
+  {
+    "sample": "S3-A",
+    "seconds": 5.812,
+    "status": "$ 缺少字段 title",
+    "usage": {
+      "cache_read_input_tokens": 651,
+      "input_tokens": 425,
+      "output_tokens": 427
+    }
+  },
+  {
+    "sample": "S3-B",
+    "seconds": 7.454,
+    "status": "$ 缺少字段 title",
+    "usage": {
+      "cache_read_input_tokens": 875,
+      "input_tokens": 425,
+      "output_tokens": 543
+    }
+  }
+]

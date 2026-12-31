@@ -1,0 +1,46 @@
+{
+  "method": "simulated section sizes; no layout engine; case 5 models visually overlapping content with unchanged scroll extents",
+  "inputs": [
+    [
+      1280,
+      720
+    ],
+    [
+      1281,
+      720
+    ],
+    [
+      1280,
+      721
+    ],
+    [
+      1281,
+      721
+    ],
+    [
+      1280,
+      720
+    ]
+  ],
+  "client": [
+    1280,
+    720
+  ],
+  "name": "marp-vscode.overflowTracker",
+  "detail": {
+    "overflowElements": [
+      {
+        "startLine": 20,
+        "endLine": 23
+      },
+      {
+        "startLine": 30,
+        "endLine": 33
+      },
+      {
+        "startLine": 40,
+        "endLine": 43
+      }
+    ]
+  }
+}
