@@ -1,0 +1,37 @@
+{
+  "theme": "classic",
+  "title": "答辩复盘的应用图标",
+  "subtitle": "同一枚对话气泡在两种图标中的位置",
+  "slides": [
+    {
+      "heading": "标准版图标",
+      "bullets": [
+        "浅色气泡占据画面中央。",
+        "三个圆点排成一行，中间的圆点为浅绿色。",
+        "气泡尾部靠近左下角。"
+      ],
+      "note": "图片来自项目 frontend/public/icons/icon-512.png，像素尺寸为 512 × 512。对照下一页，观察气泡尾部与底边的距离。",
+      "layout": "bullets",
+      "image": {
+        "path": "frontend/public/icons/icon-512.png",
+        "position": "side",
+        "alt": "标准版图标"
+      }
+    },
+    {
+      "heading": "可裁切版图标",
+      "bullets": [
+        "气泡缩小后，四周留出更多深绿色背景。",
+        "三个圆点仍然位于气泡中央。",
+        "气泡尾部离底边更远。"
+      ],
+      "note": "图片来自项目 frontend/public/icons/maskable-512.png，像素尺寸为 512 × 512。项目的 manifest.webmanifest 将它标为 maskable。",
+      "layout": "bullets",
+      "image": {
+        "path": "frontend/public/icons/maskable-512.png",
+        "position": "side",
+        "alt": "可裁切版图标"
+      }
+    }
+  ]
+}

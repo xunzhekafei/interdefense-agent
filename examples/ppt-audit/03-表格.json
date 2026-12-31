@@ -1,0 +1,32 @@
+{
+  "theme": "classic",
+  "title": "本地环境核对表",
+  "subtitle": "杨哲的 PPT 与视频开发环境",
+  "slides": [
+    {
+      "heading": "两个环境使用相同的 Python 版本",
+      "bullets": [
+        "检查项 | PPT 环境 | 视频环境",
+        "Python 版本 | 3.11.18 | 3.11.18",
+        "专用依赖 | power-pptx 2.16.1 | yt-dlp 2026.12.12",
+        "通过的离线测试 | 39 项 | 13 项",
+        "启动脚本 | 01-PPT.cmd | 02-Video.cmd"
+      ],
+      "note": "来源为本地 setup 目录的 ppt-packages.txt、video-packages.txt、ppt-tests.log 和 video-tests.log。PPT 测试未运行桌面预览用例。",
+      "layout": "table"
+    },
+    {
+      "heading": "每项检查都能找到对应的记录",
+      "bullets": [
+        "检查项 | 本地文件 | 核对内容 | 结果",
+        "前端构建 | frontend-build.log | 检查网页资源是否生成 | 构建成功",
+        "幻灯片 | ppt-tests.log | 核对离线测试与排除项 | 39 项通过，另有 1 项未执行",
+        "视频任务 | video-tests.log | 检查字幕解析与任务处理 | 13 项通过",
+        "网页服务 | health.log | 核对首页与健康接口的返回码 | 两次请求均返回 200",
+        "语音识别 | health.log | 区分依赖可用和模型已加载 | 依赖可用，模型尚未加载"
+      ],
+      "note": "文件均位于项目根目录的 setup 下。网页接口可访问不能证明实际转写已经成功。",
+      "layout": "table"
+    }
+  ]
+}
