@@ -1,6 +1,7 @@
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 
 import {
+  api,
   cancelVideoJob,
   getVideoAllEpisodes,
   getVideoCookieStatus,
@@ -17,6 +18,17 @@ import {
   type VideoHistoryEntry,
   type VideoJob,
 } from "../api";
+
+type PlatformJob = VideoJob & {
+  source_url?: string;
+  platform?: string;
+  parts?: string;
+  language?: string;
+  force_asr?: boolean;
+  duplicate?: boolean;
+};
+
+type RecentJob = Pick<PlatformJob, "id" | "status" | "title" | "parts" | "platform">;
 
 const LIVE_STATUSES = new Set(["uploading", "queued", "running", "paused"]);
 const LAST_JOB_KEY = "interdefense.videoJobId";
@@ -74,11 +86,21 @@ export default function VideoNotesView() {
   const [parts, setParts] = useState("");
   const [cookiesBrowser, setCookiesBrowser] = useState("");
   const [cookiesFile, setCookiesFile] = useState<File | null>(null);
+  const cookieInput = useRef<HTMLInputElement>(null);
+  const clearManualCookies = useCallback(() => {
+    setCookiesBrowser("");
+    setCookiesFile(null);
+    if (cookieInput.current) cookieInput.current.value = "";
+  }, []);
   const [cookieStatus, setCookieStatus] = useState<VideoCookieStatus | null>(null);
   const [cookieStarting, setCookieStarting] = useState(false);
   const [starting, setStarting] = useState(false);
-  const [job, setJob] = useState<VideoJob | null>(null);
+  const [job, setJob] = useState<PlatformJob | null>(null);
+  const [recent, setRecent] = useState<RecentJob[]>([]);
+  const [historyError, setHistoryError] = useState(false);
+  const [repeat, setRepeat] = useState(false);
   const [notes, setNotes] = useState("");
+  const notesArea = useRef<HTMLTextAreaElement>(null);
   const [error, setError] = useState("");
   const [selectedPart, setSelectedPart] = useState<number | null>(null);
   const [episodeNotes, setEpisodeNotes] = useState<Record<number, string>>({});
@@ -102,6 +124,22 @@ export default function VideoNotesView() {
     return Array.from(groups.entries()).map(([message, parts]) => ({ message, parts }));
   })();
 
+  const showJob = useCallback((item: PlatformJob) => {
+    window.localStorage.setItem(LAST_JOB_KEY, item.id);
+    setError("");
+    setRepeat(false);
+    setJob(item);
+    setNotes(item.notes || "");
+    clearManualCookies();
+    if (item.source_url) {
+      setMode("url");
+      setUrl(item.source_url);
+      setParts(item.parts || "");
+      setLanguage(item.language || "auto");
+      setForceAsr(!!item.force_asr);
+    }
+  }, [clearManualCookies]);
+
   // 离开本页再回来时，任务仍在后端运行：优先恢复运行中的任务，否则恢复本机记住的上一次任务。
   useEffect(() => {
     let cancelled = false;
@@ -121,8 +159,7 @@ export default function VideoNotesView() {
       try {
         const restored = await getVideoJob(targetId);
         if (cancelled || submittedRef.current) return;
-        window.localStorage.setItem(LAST_JOB_KEY, restored.id);
-        setJob(restored);
+        showJob(restored);
       } catch {
         if (window.localStorage.getItem(LAST_JOB_KEY) === targetId) {
           window.localStorage.removeItem(LAST_JOB_KEY);
@@ -133,7 +170,7 @@ export default function VideoNotesView() {
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [showJob]);
 
   useEffect(() => {
     setSelectedPart(null);
@@ -178,13 +215,54 @@ export default function VideoNotesView() {
   const jobId = job?.id;
   const jobStatus = job?.status;
   useEffect(() => {
+    let active = true;
+    void api<RecentJob[]>("/video-jobs?scope=platforms").then((items) => {
+      if (!active) return;
+      setRecent(items);
+      setHistoryError(false);
+    }).catch(() => {
+      if (active) setHistoryError(true);
+    });
+    return () => { active = false; };
+  }, [jobId, jobStatus]);
+
+  const restore = async (id: string) => {
+    submittedRef.current = true;
+    try {
+      const item: PlatformJob = await getVideoJob(id);
+      showJob(item);
+    } catch {
+      setError("无法恢复该任务，可能已删除或服务已重启。");
+    }
+  };
+
+  useEffect(() => {
     if (!jobId || !jobStatus || !LIVE_STATUSES.has(jobStatus)) return;
-    const timer = window.setInterval(() => {
-      void getVideoJob(jobId)
-        .then((next) => setJob(next))
-        .catch(() => undefined);
-    }, 2500);
-    return () => window.clearInterval(timer);
+    let active = true;
+    let failures = 0;
+    let timer: number;
+    const poll = async () => {
+      try {
+        const next = await getVideoJob(jobId);
+        if (!active) return;
+        failures = 0;
+        setJob(next);
+        if (!LIVE_STATUSES.has(next.status)) return;
+      } catch {
+        if (!active) return;
+        if (++failures >= 3) {
+          setError("连续三次无法读取进度，已停止查询。任务可能仍在运行，请刷新页面后查看历史记录。");
+          setJob(null);
+          return;
+        }
+      }
+      timer = window.setTimeout(poll, 2500);
+    };
+    timer = window.setTimeout(poll, 2500);
+    return () => {
+      active = false;
+      window.clearTimeout(timer);
+    };
   }, [jobId, jobStatus]);
 
   useEffect(() => {
@@ -203,10 +281,9 @@ export default function VideoNotesView() {
   useEffect(() => {
     if (cookieStatus?.status === "done" && cookieStatus.saved) {
       // 扫码登录成功后，已保存的 Cookie 自动生效；清掉手动浏览器选择，避免它优先生效
-      setCookiesBrowser("");
-      setCookiesFile(null);
+      clearManualCookies();
     }
-  }, [cookieStatus?.status, cookieStatus?.saved]);
+  }, [cookieStatus?.status, cookieStatus?.saved, clearManualCookies]);
 
   const startCookieLogin = async () => {
     if (cookieStarting || cookieRunning) return;
@@ -279,6 +356,7 @@ export default function VideoNotesView() {
       const form = new FormData();
       if (mode === "url") {
         form.append("url", url.trim());
+        if (repeat) form.append("repeat", "true");
         if (parts.trim()) form.append("parts", parts.trim());
         if (cookiesBrowser) form.append("cookies_from_browser", cookiesBrowser);
         if (cookiesFile) form.append("cookies_file", cookiesFile);
@@ -286,8 +364,7 @@ export default function VideoNotesView() {
       form.append("language", language);
       form.append("force_asr", forceAsr ? "true" : "false");
       const created = await startVideoJob(form);
-      window.localStorage.setItem(LAST_JOB_KEY, created.id);
-      setJob(created);
+      showJob(created);
     } catch (reason) {
       submittedRef.current = false;
       setError(reason instanceof Error ? reason.message : "提交失败");
@@ -335,7 +412,8 @@ export default function VideoNotesView() {
     const lines = markdown.split(/\r?\n/);
     while (
       lines.length
-      && (lines[0].startsWith("# ") || lines[0].startsWith(">") || !lines[0].trim())
+      && (lines[0].startsWith("# ") || !lines[0].trim()
+        || (job?.platform !== "youtube" && lines[0].startsWith(">")))
     ) {
       lines.shift();
     }
@@ -343,7 +421,7 @@ export default function VideoNotesView() {
   };
 
   const buildAllEpisodesMarkdown = (
-    targetJob: VideoJob,
+    targetJob: PlatformJob,
     list: VideoJob["episodes"],
     notesMap: Record<number, string>,
   ): string => {
@@ -351,6 +429,7 @@ export default function VideoNotesView() {
     const lines = [
       `# ${targetJob.title || "视频笔记"}（共 ${list.length} 集）`,
       "",
+      ...(targetJob.source_url ? [`> 来源：${targetJob.source_url}`] : []),
       `> 分集笔记汇总：已完成 ${doneCount}/${list.length} 集`,
       "",
     ];
@@ -365,7 +444,7 @@ export default function VideoNotesView() {
     return lines.join("\n").trim() + "\n";
   };
 
-  const downloadAllEpisodes = async () => {
+  const exportAllEpisodes = async (copy = false) => {
     if (!job || !hasEpisodes || downloadingAll) return;
     setDownloadingAll(true);
     setError("");
@@ -383,9 +462,17 @@ export default function VideoNotesView() {
       }
       setEpisodeNotes((prev) => ({ ...fetched, ...prev }));
       const merged = buildAllEpisodesMarkdown(job, episodes, notesMap);
-      triggerDownload(`${job.title || "视频笔记"}_全部`, merged);
+      if (copy) {
+        try {
+          await navigator.clipboard.writeText(merged);
+        } catch {
+          setError("浏览器未允许自动复制，请使用「下载全部」保存笔记。");
+        }
+      } else {
+        triggerDownload(`${job.title || "视频笔记"}_全部`, merged);
+      }
     } catch (reason) {
-      setError(reason instanceof Error ? reason.message : "下载全部笔记失败");
+      setError(reason instanceof Error ? reason.message : "读取全部笔记失败");
     } finally {
       setDownloadingAll(false);
     }
@@ -397,10 +484,7 @@ export default function VideoNotesView() {
     setError("");
     try {
       const retried = await retryFailedVideoJob(job.id);
-      window.localStorage.setItem(LAST_JOB_KEY, retried.id);
-      setSelectedPart(null);
-      setEpisodeNotes({});
-      setJob(retried);
+      showJob(retried);
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : "重试失败分集失败");
     } finally {
@@ -409,12 +493,50 @@ export default function VideoNotesView() {
   };
 
   const reset = () => {
+    submittedRef.current = true;
+    setRepeat(false);
     window.localStorage.removeItem(LAST_JOB_KEY);
     setJob(null);
     setNotes("");
     setError("");
     setSelectedPart(null);
     setEpisodeNotes({});
+  };
+
+  const copyNotes = async () => {
+    try {
+      await navigator.clipboard.writeText(notes || "");
+      setError("");
+    } catch {
+      if (!notesArea.current) return;
+      notesArea.current.focus();
+      notesArea.current.select();
+      setError("浏览器未允许自动复制。已选中全文，请按 Ctrl+C 或 ⌘C 复制。");
+    }
+  };
+
+  const removeJob = async (id: string) => {
+    if (!window.confirm("删除这条任务及其本地笔记？")) return;
+    try {
+      const response = await fetch("/api/video-jobs/" + id, { method: "DELETE" });
+      if (!response.ok) throw new Error();
+      if (historyMatch?.last_job_id === id) setHistoryMatch(null);
+      if (jobId === id) reset();
+      setRecent((items) => items.filter((item) => item.id !== id));
+    } catch {
+      setError("无法删除该记录，请确认任务已经结束。");
+    }
+  };
+
+  const prepareRetry = () => {
+    if (!job?.source_url) return;
+    setMode("url");
+    setUrl(job.source_url);
+    setParts(failedParts.join(",") || job.parts || "");
+    setLanguage(job.language || "auto");
+    setForceAsr(!!job.force_asr);
+    reset();
+    setRepeat(true);
   };
 
   const stopJob = async () => {
@@ -472,7 +594,7 @@ export default function VideoNotesView() {
           <button
             type="button"
             className={mode === "file" ? "active" : ""}
-            onClick={() => setMode("file")}
+            onClick={() => { setMode("file"); clearManualCookies(); setRepeat(false); }}
             disabled={busy}
           >
             上传视频 / 音频
@@ -486,7 +608,12 @@ export default function VideoNotesView() {
                 视频链接
                 <input
                   value={url}
-                  onChange={(e) => setUrl(e.target.value)}
+                  onChange={(e) => {
+                    submittedRef.current = true;
+                    setUrl(e.target.value);
+                    clearManualCookies();
+                    setRepeat(false);
+                  }}
                   placeholder="B 站、YouTube 或 TikTok 视频链接"
                   disabled={busy}
                 />
@@ -509,7 +636,7 @@ export default function VideoNotesView() {
                       : ""}
                   </p>
                   <small>
-                    仍可重新提交；如果只想补跑缺失分集，可以在下方分P范围里填写对应集数。
+                    可填写缺失集数补跑。YouTube 和 TikTok 的相同任务会先打开已有记录，可再选择重新整理。
                   </small>
                 </div>
               )}
@@ -540,6 +667,7 @@ export default function VideoNotesView() {
                   或上传 cookies.txt <span className="optional">选填</span>
                   <input
                     type="file"
+                    ref={cookieInput}
                     accept=".txt"
                     onChange={(e) => setCookiesFile(e.target.files?.[0] ?? null)}
                     disabled={busy}
@@ -625,7 +753,7 @@ export default function VideoNotesView() {
                 ? "已暂停"
                 : busy
                   ? "正在整理…"
-                  : "开始整理笔记"}
+                  : repeat ? "重新整理笔记" : "开始整理笔记"}
           </button>
         </form>
 
@@ -684,6 +812,12 @@ export default function VideoNotesView() {
         )}
 
         {error && <p className="script-note error">{error}</p>}
+        {job?.duplicate && <p role="status">发现相同任务，已打开已有记录。</p>}
+        {!busy && job?.source_url && (job.duplicate || failedParts.length > 0 || job.status === "error") && (
+          <button type="button" className="secondary" onClick={prepareRetry}>
+            {failedParts.length > 0 ? "填入失败集数" : "填入链接重新整理"}
+          </button>
+        )}
 
         {job?.subtitle_plan && job.subtitle_plan.total > 1 && (
           <div className="video-subtitle-plan" role="status">
@@ -744,10 +878,20 @@ export default function VideoNotesView() {
                     下载本集 .md
                   </button>
                 )}
+                {job.platform === "youtube" && (
+                  <button
+                    type="button"
+                    className="secondary"
+                    onClick={() => void exportAllEpisodes(true)}
+                    disabled={downloadingAll || !episodes.some((item) => item.status === "done")}
+                  >
+                    复制全部 Markdown
+                  </button>
+                )}
                 <button
                   type="button"
                   className="secondary"
-                  onClick={() => void downloadAllEpisodes()}
+                  onClick={() => void exportAllEpisodes()}
                   disabled={
                     downloadingAll
                     || !episodes.some((item) => item.status === "done")
@@ -832,6 +976,9 @@ export default function VideoNotesView() {
                 </small>
               </div>
               <div className="video-result-actions">
+                <button type="button" className="secondary" onClick={() => void copyNotes()}>
+                  复制 Markdown
+                </button>
                 <button type="button" className="secondary" onClick={downloadNotes}>
                   下载 .md
                 </button>
@@ -841,6 +988,7 @@ export default function VideoNotesView() {
               </div>
             </div>
             <textarea
+              ref={notesArea}
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
               rows={18}
@@ -850,6 +998,26 @@ export default function VideoNotesView() {
               笔记可以继续手动修改；下载后也可用于后续「从文档生成题目」。
             </p>
           </div>
+        )}
+        {historyError && <p role="status">暂时无法读取任务记录，请稍后刷新。</p>}
+        {recent.length > 0 && (
+          <details>
+            <summary>最近的 YouTube / TikTok 任务（{recent.length}）</summary>
+            {recent.map((item) => (
+              <div key={item.id} className="video-result-actions">
+                <button type="button" disabled={busy} className="secondary"
+                  onClick={() => void restore(item.id)}>
+                  {item.platform === "youtube" ? "YouTube" : "TikTok"} · {item.title}
+                  {item.parts ? " · " + item.parts : ""}
+                  （{historyStatusLabel(item.status)}）
+                </button>
+                {!LIVE_STATUSES.has(item.status) && (
+                  <button type="button" disabled={busy} className="secondary"
+                    onClick={() => void removeJob(item.id)}>删除</button>
+                )}
+              </div>
+            ))}
+          </details>
         )}
       </section>
     </div>

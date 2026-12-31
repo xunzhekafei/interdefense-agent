@@ -26,8 +26,8 @@ python tools/video_to_notes.py "https://www.tiktok.com/t/ZTMJFKMno/" --language 
 | [平台适配](../tools/video_platforms.py) | detect_platform 按主机名识别。validate_url 校验链接与分集模式。resolve_episodes 返回按请求顺序排列的 index、title、url。probe_subtitle 只读取元数据。download_subtitle 返回时间单位为秒的 segments。 |
 | [笔记生成](../tools/video_to_notes.py) | process_video 调用单条或分集处理，按字幕、音频、转写、摘要阶段报告进度，输出 Markdown。可用 --transcript-output 单独保存原文。 |
 | [历史标识](../backend/video_history.py) | canonical_key 统一 YouTube 视频 ID、列表 ID 与有序范围，以及 TikTok 长链的数字 ID。 |
-| [任务管理](../backend/video_jobs.py) | 同一进程内按用户、标识、语言、force_asr 复用排队中、运行中、已完成的任务。查重与登记在同一把锁内执行。解析和推理在线程池运行。 |
-| [HTTP](../backend/app.py) · [网页](../frontend/src/components/VideoNotesView.tsx) | 保留原有提交、轮询、复制与下载，补充平台和分集说明。历史与删除可通过接口测试。前端编辑只影响当前页面的复制和下载，不会覆盖后台文件。 |
+| [任务管理](../backend/video_jobs.py) | YouTube 和 TikTok 按用户、视频或有序选集、语言与 force_asr 复用排队中、运行中、暂停及已完成的任务。查重与登记在同一把锁内执行。解析和推理在线程池运行。 |
+| [HTTP](../backend/app.py) · [网页](../frontend/src/components/VideoNotesView.tsx) | 表单提交、轮询、历史、失败集回填、复制与下载。前端编辑只影响当前页面的复制和下载，不会覆盖后台文件。 |
 
 ### 字幕选择
 
@@ -57,19 +57,25 @@ python tools/video_to_notes.py "https://www.tiktok.com/t/ZTMJFKMno/" --language 
 | --- | --- |
 | POST /api/video-jobs | multipart 表单。url 与 file 二选一，language 为 zh、en 或 auto，另可传 parts、force_asr、repeat。返回任务对象。复用已有任务时 duplicate 为 true。 |
 | GET /api/video-jobs/{id} | status、stage、message、error、notes、source_url、metadata、episodes、failed 等。找不到任务返回 404。 |
-| GET /api/video-jobs | 当前身份最近 30 条 YouTube 或 TikTok 记录，不返回正文。 |
+| GET /api/video-jobs | 默认返回 `{"jobs": [...]}`，最近 20 项，可用 limit 调整。页面优先恢复进行中的任务。 |
+| GET /api/video-jobs?scope=platforms | 返回当前身份最近 30 条 YouTube 或 TikTok 记录的数组，不含正文。 |
+| GET /api/video-history?url=… | 查询链接历史。B 站按 BV 号提示，YouTube 视频和列表分别匹配。 |
+| GET /api/video-jobs/{id}/episodes | 批量读取分集正文。单集可用 `/episodes/{part}`。分集编号 part 与 index 相同。 |
+| POST /api/video-jobs/{id}/retry-failed | 用原链接、语言和转写方式新建任务，仅处理失败集。单次上传的 Cookie 不会被保留，需重新上传时请用页面回填。 |
+| POST /api/video-jobs/{id}/pause、resume、cancel | 在任务 ID 后选择对应操作。暂停或取消后仍可查看已完成分集。 |
 | DELETE /api/video-jobs/{id} | 只删除本身份已结束任务及对应笔记。进行中返回 409，记录不存在或不属于当前用户返回 404。 |
 
 - YouTube 纯列表必须填范围，如 `2-3`、`2,4-5`。watch 链接带 list 而范围留空时只处理当前集。编号从 1 开始，按输入顺序去重，最多 500 集。列表缺项且其余条目缺少索引时拒绝猜测集号。部分失败会保留成功结果与失败集号，重试会产生新笔记。所有分集失败时返回首个错误。
 - TikTok 仅支持单条和分享短链。短链成功后登记视频 ID，后续同设置的作者长链可复用。首次遇到的不同短链在解析前无法保证命中。需要重新生成时显式传 `repeat=true`。
-- 本地服务未开启鉴权时，匿名访问共享同一身份。历史索引保存在进程内，服务重启后丢失。本版网页仅改提示文案。跨刷新恢复、失败集回填、手动凭据重置和轮询改进在可选增强补丁中。
+- 本地服务未开启鉴权时，匿名访问共享同一身份。服务重启会从磁盘恢复保留期内已结束的任务及笔记，不续跑中断的进程。删除任务同时删除对应正文、分集文件、元数据和仍指向本任务的历史条目。
+- 网页每次查询结束后等待 2.5 秒再轮询，连续 3 次失败停止查询并保留任务 ID，后台不会因此取消。刷新页面时先查找活跃任务，再尝试上次在本机打开的任务。
 - 凭据优先级为单次上传的 cookies_file、明确选择的 cookies_from_browser、服务数据目录下 video-cookies 中的同平台文件。单次工作目录会清理，服务默认文件跨任务共享，请勿在多人环境放置个人凭据。新平台历史和笔记来源仅保留重开视频必需的链接信息。
 
 ## 4. 回归与验收
 
 ```powershell
 python -m pip install -r requirements-dev.txt
-python -m pytest tests/test_video_notes.py tests/test_video_jobs.py tests/test_video_platforms.py -ra
+python -m pytest tests/test_video_history.py tests/test_video_notes.py tests/test_video_jobs.py tests/test_video_platforms.py -ra
 python -m ruff check backend tests tools settings.py interview_spec.py cron_utils.py
 Push-Location frontend
 npm ci
