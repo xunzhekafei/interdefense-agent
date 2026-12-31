@@ -24,7 +24,7 @@
 | 固定题目练习 | 求职面试场景可选「固定题目」：从题库按岗位动态读取题量，随机抽 5 / 10 / 15 / 20 题，一题一答、不调用模型出题，答完或随时结束走同一套面试四维评分报告；支持文字或语音作答、系统朗读题目、问答保存与历史恢复 |
 | 摘要卡 | 答辩与面试通用的确认链路：AI 先概括讲稿主张并列出缺少证据的追问点，用户逐条确认、驳回或改写；确认后的内容成为下一场的定向检验点，报告用 `focus_checks` 标明是否被追问到 |
 | 讲稿生成 PPT | 讲稿 → 可编辑大纲（逐页修改标题、要点、备注、版式）→ 原生可编辑 `.pptx`。内置 **7 套主题**（经典深绿 / 科技蓝 / 中国红 / 科技霓虹 / 学术简约 / 黑白极简 / 暖色汇报）与 **19 种内容页版式**（要点、卡片 2/3/4、两/三/四栏、流程、时间线、数据、柱状图、图标、中心辐射、对比表、表格、金句、章节、目录）。支持逐页预览、大纲自动保存与「PPT 记录」继续编辑、AI 配图（火山智能视觉等）或上传配图（侧图 / 整页背景 + 原生标签） |
-| 视频转笔记 | 侧栏「视频转笔记」：粘贴链接或上传本地视频/音频（≤500 MB），后台任务串行/并发管理，优先平台字幕，否则 faster-whisper 转写，再整理为 Markdown 笔记。支持任务列表与刷新恢复、暂停/继续/取消、失败分集重试、每集独立 Markdown（B 站分 P 按 `1-200` 范围）、字幕预检（优先有字幕分集，需语音转写的排最后）、B 站新版字幕接口、扫码登录 / 浏览器 Cookie / cookies.txt 上传、URL 历史重复提示、中文错误提示 |
+| 视频转笔记 | 侧栏「视频转笔记」：粘贴链接或上传本地视频/音频（≤500 MB），后台任务串行/并发管理，优先平台字幕，否则 faster-whisper 转写，再整理为 Markdown 笔记。支持 **B 站（分 P 范围、新版字幕接口与预检）**、**YouTube**（单视频 / 播放列表范围、人工与自动字幕轨道筛选、json3 解析）和 **TikTok**（单视频 / 分享短链、自动字幕与无字幕回退），支持任务列表与刷新恢复、暂停/继续/取消、失败分集重试、每集独立 Markdown、重复提交复用与 URL 历史提示、扫码登录 / 浏览器 Cookie / cookies.txt 上传、代理与 JS 运行时配置、中文错误提示 |
 | 课程转笔记（实验） | 侧栏「课程转笔记」：针对中国大学 MOOC（icourse163）按小节抓取文档/HTML 并整理笔记，支持 Cookie 上传、暂停/继续/取消、失败小节重试；该功能需要登录 Cookie，当前作为实验性功能保留，使用频率低于视频转笔记 |
 | 题库 | 当前共 **15,788 道题、14 个岗位**（含前端、后端、Android、iOS、DevOps、数据、PHP、Node.js、算法、产品、AI Agent 等），支持中英文关键词、类别、岗位与阶段检索；9 个视频课程方向（产品、数据、算法、iOS、AI Agent、Android、PHP、DevOps、Node.js）各有 500 道由课程笔记生成的题目 |
 | 成长画像与弱点追踪 | 跨场次聚合已生成报告：总分趋势、各维度变化、岗位对比、反复出现的短板；把短板聚合成主题并记录首次/最近出现、次数、是否改善，按 1/3/7/14 天给出复习建议（纯聚合，不调用模型） |
@@ -146,7 +146,7 @@ Web 是主要入口；也保留命令行入口 `agent.py`，仅使用 CLI 时安
 3. 任务会在后台运行，可离开页面；返回后自动恢复任务列表；支持暂停、继续、取消、失败分集重试。
 4. 有平台字幕时优先使用字幕（先检测哪些分集有字幕，有字幕的优先处理，需要语音转写的排最后）；无字幕走 Whisper。
 5. 完成后按集查看/下载 Markdown；重复提交历史视频会给出提示。
-6. 当前重点优化 B 站；其它站点走 yt-dlp 通用链路，YouTube / TikTok 等平台适配可按需扩展。
+6. 目前完整适配 B 站、YouTube、TikTok；Vimeo / TED / 抖音 / 通用站点走 yt-dlp 通用链路，平台访问受限时会提示原因，详见 [`documents/VIDEO_PLATFORMS.md`](documents/VIDEO_PLATFORMS.md)。
 
 ### 课程转笔记（实验）
 
@@ -183,7 +183,7 @@ FastAPI 接口（backend/app.py）
 | `interview/bank.py` | 加载 `interview/data/*.json` 题库并检索 / 抽固定题 |
 | `interview/scoring.py` | 证据校验、问答切分、评分报告 workflow |
 | `interview/records.py` | 面试记录存档与历史列表 |
-| `tools/video_to_notes.py` | 视频链接/本地视频 → 字幕或 Whisper → Markdown 笔记 |
+| `tools/video_to_notes.py` / `tools/video_platforms.py` | 视频链接/本地视频 → 字幕或 Whisper → Markdown 笔记；平台适配、播放列表与字幕轨道选择 |
 | `tools/icourse163_to_notes.py` | 中国大学 MOOC 课程文档 → 笔记 |
 | `tools/generate_questions_from_docs.py` | 固定流程：课程笔记 → 切块 → 出题 → 去重过滤 → 题库 JSON |
 | `tools/deck/build_deck.js` / `themes.js` | pptxgenjs 原生 PPT 渲染器与主题定义 |
@@ -229,6 +229,9 @@ FastAPI 接口（backend/app.py）
 | `IMAGE_PROVIDER` / `IMAGE_API_KEY` / `IMAGE_MODEL` | PPT AI 配图服务（支持火山智能视觉 `volc_visual` 等） |
 | `RATE_LIMIT_PER_MINUTE` / `RATE_LIMIT_SESSION_PER_HOUR` | API 限流 |
 | `PROMPT_CACHE` / `THINKING` / `LOCAL_MODEL` | 本地模型兼容开关（关闭缓存/思考、缩短历史） |
+| `VIDEO_PROXY` / `YTDLP_PROXY` | 访问 YouTube / TikTok 等新平台时使用的代理（B 站不走代理） |
+| `YTDLP_JS_RUNTIME` | yt-dlp 使用的 JS 运行时（默认 `node`，也可设 `deno`/`bun`/`quickjs`） |
+| `VIDEO_NOTES_MODE` | 视频笔记摘要模式：`api`（默认，调用模型）/ `extract`（本地摘录）/ `qwen`（本地 llama.cpp 摘要） |
 
 账号与邀请码管理：
 
@@ -314,6 +317,9 @@ python tools/generate_questions_from_docs.py --input "D:/刘宇童/2026软件创
 - [部署说明](documents/DEPLOYMENT.md)：服务器安装、账号、HTTPS（Cloudflare Tunnel / nginx）与上线检查
 - [Web 前端说明](documents/WEB_FRONTEND.md)：文件修改清单、实时协议、语音接口与验证记录
 - [试用与数据收集说明](documents/TRIAL.md)
+- [YouTube / TikTok 视频转笔记开发指南](documents/VIDEO_PLATFORMS.md)
+- [PPT 只读质检原型说明](documents/PPT_AUDIT.md)
+- [杨哲评审说明](documents/YANGZHE_REVIEW.md)
 - [题库来源与版权清单](interview/data/ROLE_BANKS_SOURCE.md)
 - [面试官技能](skills/mock-interviewer/SKILL.md)：面试行为与评分约束
 

@@ -2455,3 +2455,29 @@ DevOps 工程师 159 → **259**。前端岗位下拉与固定题岗位选项已
 - 题库总数 12003 → **15788**；各岗位：产品 587、数据 1152、算法 777、iOS 691、
   AI Agent 815、Android 1312、PHP 705、DevOps 659、Node.js 619；
 - `视频转写内容/index.json`、`转换状态.md`、`ROLE_BANKS_SOURCE.md` 已同步。
+
+## 2026-12-31 合并杨哲评审分支：PPT 只读质检原型 + YouTube / TikTok 视频转笔记
+
+**背景**
+- 杨哲评审分支 `review/yangzhe-ppt-video-20261231` 最初基于旧基线 `b9b0891`，与本地 main 冲突；
+- 先推送本地 main（含 README 更新，提交 `e3cdc9f`），杨哲随后变基到 `e3cdc9f`，无冲突对齐
+  （`5e0588b`，3 个提交：PPT 质检、视频核心功能、网页增强）。
+
+**合并内容**
+- PPT 只读质检原型：`tools/deck/audit_pptx.py`、5 份样例大纲 `examples/ppt-audit/`、
+  `documents/PPT_AUDIT.md`（依赖 `power-pptx`，未改现有 PPT 生成与导出链路）；
+- 视频平台适配：`tools/video_platforms.py`（YouTube 单视频/播放列表、字幕轨道筛选、json3 解析；
+  TikTok 单视频/短链、`Source` 补全、无字幕 ASR 回退；代理 `VIDEO_PROXY`、`YTDLP_JS_RUNTIME`；
+  MIT OCW 可选字幕兜底）、`tools/video_to_notes.py` 整合；
+- 任务接口：保留原任务列表结构与暂停/继续/失败重试/分集能力，新增平台任务去重、`repeat`、
+  任务删除、按平台历史查询、重启恢复；
+- 前端视频页：保留暂停/继续/停止/按集下载与批量导出，新增历史、刷新恢复、失败集回填、断线处理、
+  凭据重置等。
+
+**验证（合并后本地）**
+- 后端全量 `pytest`：通过（退出码 0；含新增 98 项视频测试）；
+- 前端 `vitest` 12 passed、`eslint` 0 问题、`tsc + vite build` 通过；
+- `ruff check backend tests tools settings.py interview_spec.py cron_utils.py` 通过；
+- README 已同步 YouTube/TikTok 支持、相关环境变量与文档入口。
+
+**说明**：本地 main 已合并并推送到 origin/main；服务器未更新。
