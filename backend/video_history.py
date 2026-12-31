@@ -12,7 +12,9 @@ import re
 import threading
 from datetime import datetime
 from pathlib import Path
-from urllib.parse import parse_qsl, parse_qs, urlencode, urlparse
+from urllib.parse import parse_qsl, parse_qs, urlencode, urlparse, urlsplit
+
+from tools.video_platforms import detect_platform, youtube_ids
 
 TRACKING_QUERY_KEYS = {
     "spm_id_from", "vd_source", "share_source", "share_medium", "share_plat",
@@ -24,6 +26,31 @@ TRACKING_QUERY_KEYS = {
 def _now() -> str:
     return datetime.now().isoformat(timespec="seconds")
 
+
+def canonical_key(url, parts="", video_id=""):
+    from tools.video_to_notes import parse_parts
+
+    parsed = urlsplit(url)
+    platform = detect_platform(url)
+    numbers = ",".join(map(str, parse_parts(parts)))
+    if platform == "youtube":
+        video, playlist = youtube_ids(url)
+        if playlist and (numbers or not video):
+            return f"youtube:playlist:{playlist}:{numbers}"
+        if video_id or video:
+            return "youtube:" + (video_id or video)
+    if platform == "bilibili":
+        found = re.search(r"/(BV[a-zA-Z0-9]+)", parsed.path)
+        if found:
+            part = numbers or parse_qs(parsed.query).get("p", ["1"])[0]
+            return f"bilibili:{found[1]}:{part}"
+    if platform in ("tiktok", "douyin", "vimeo"):
+        found = re.search(r"/(?:video/)?(\d+)/?$", parsed.path)
+        if video_id or found:
+            return f"{platform}:{video_id or found[1]}"
+    if platform == "ted" and parsed.path.startswith("/talks/"):
+        return "ted:" + parsed.path.strip("/")
+    return f"{parsed.hostname}{parsed.path.rstrip('/')}:{numbers}"
 
 def canonical_video_key(url: str) -> str:
     """把视频链接归一成稳定 key；无法识别时返回空串。"""
@@ -42,7 +69,8 @@ def canonical_video_key(url: str) -> str:
     path = parsed.path or "/"
 
     # B 站：同一 BV 的不同分P/推荐参数都视为同一个视频
-    if host.endswith("bilibili.com"):
+    platform = detect_platform(raw)
+    if platform == "bilibili" and host != "b23.tv" and not host.endswith(".b23.tv"):
         match = re.search(r"/video/(BV[0-9A-Za-z]+)", path)
         if match:
             return "bilibili:" + match.group(1)
@@ -53,19 +81,15 @@ def canonical_video_key(url: str) -> str:
     if host == "b23.tv" or host.endswith(".b23.tv"):
         return "url:" + host + path.rstrip("/")
 
-    # YouTube
-    if host in ("youtu.be", "www.youtu.be"):
-        video_id = path.strip("/").split("/")[0]
+    # URL 历史按视频或整张列表提示，任务复用另加范围、语言与转写方式。
+    if platform == "youtube":
+        video_id, playlist = youtube_ids(raw)
         if video_id:
             return "youtube:" + video_id
-    if host.endswith("youtube.com"):
-        query = parse_qs(parsed.query)
-        if query.get("v"):
-            return "youtube:" + str(query["v"][0])
-        match = re.search(r"/(shorts|embed)/([0-9A-Za-z_-]+)", path)
-        if match:
-            return "youtube:" + match.group(2)
-
+        if playlist:
+            return "youtube:playlist:" + playlist
+    if platform in ("tiktok", "douyin", "vimeo", "ted"):
+        return canonical_key(raw)
     # 通用 URL：去掉跟踪参数，排序查询参数
     pairs = [
         (key, value) for key, value in parse_qsl(parsed.query, keep_blank_values=True)
@@ -148,6 +172,16 @@ class VideoHistoryStore:
                 entry["title"] = str(previous.get("title") or "")
             self.entries[entry_key] = entry
             self._save()
+
+    def forget_job(self, job_id: str, owner: str) -> None:
+        """删除任务时只清除仍指向它的历史，保留后来提交的同一视频。"""
+        with self.lock:
+            stale = [k for k, item in self.entries.items()
+                     if item.get("owner") == owner and item.get("last_job_id") == job_id]
+            for key in stale:
+                del self.entries[key]
+            if stale:
+                self._save()
 
     def lookup(self, url: str, owner=None) -> dict | None:
         """owner=None 表示管理员/不限账号；否者只看该账号自己的历史。"""

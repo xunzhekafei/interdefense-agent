@@ -487,11 +487,11 @@ export default function VideoNotesView() {
                 <input
                   value={url}
                   onChange={(e) => setUrl(e.target.value)}
-                  placeholder="https://www.bilibili.com/video/BV... 或 YouTube 链接"
+                  placeholder="B 站、YouTube 或 TikTok 视频链接"
                   disabled={busy}
                 />
                 <span className="optional">
-                  B 站 / YouTube 等平台优先读取字幕；分 P 合集可在下方填范围一次跑完。
+                  YouTube 支持单视频和播放列表，TikTok 支持单条视频和分享短链。外语视频可将转写语言改为自动检测。
                 </span>
               </label>
               {historyMatch && (
@@ -514,11 +514,11 @@ export default function VideoNotesView() {
                 </div>
               )}
               <label>
-                分 P 范围 <span className="optional">选填；例如 1-200 或 1,3,5-10，留空只处理当前链接；填写后每集单独生成一份笔记，并会先检测字幕：有字幕的优先处理，需语音转写的排最后</span>
+                分集范围 <span className="optional">B 站分 P 选填，YouTube 纯列表必填。带列表的单视频留空只处理当前集。每集单独生成笔记，B 站优先处理有字幕的分集。</span>
                 <input
                   value={parts}
                   onChange={(e) => setParts(e.target.value)}
-                  placeholder="例如 1-200"
+                  placeholder="例如 1-3 或 1,3,5-7"
                   disabled={busy}
                 />
               </label>

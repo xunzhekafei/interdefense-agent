@@ -17,7 +17,9 @@ from pathlib import Path
 
 from settings import env_int
 
-from .video_history import VideoHistoryStore
+from tools.video_platforms import NEW_PLATFORMS, detect_platform, public_error, public_source
+
+from .video_history import VideoHistoryStore, canonical_key
 
 logger = logging.getLogger(__name__)
 
@@ -52,7 +54,7 @@ class VideoJobManager:
         self.meta_dir = data_dir / "video-jobs-meta"
         self.cookie_dir = data_dir / "video-cookies"
         self.cookie_file = self.cookie_dir / "bilibili.txt"
-        self.history = VideoHistoryStore(data_dir)
+        self._history_store = VideoHistoryStore(data_dir)
         self.root.mkdir(parents=True, exist_ok=True)
         self.notes_dir.mkdir(parents=True, exist_ok=True)
         self.meta_dir.mkdir(parents=True, exist_ok=True)
@@ -122,6 +124,7 @@ class VideoJobManager:
                         ep_notes = ""
                 episodes.append({
                     "part": ep_part,
+                    "metadata": raw_episode.get("metadata") or {},
                     "title": str(raw_episode.get("title") or f"第 {ep_part} 集"),
                     "duration": float(raw_episode.get("duration") or 0),
                     "transcript_kind": str(raw_episode.get("transcript_kind") or ""),
@@ -129,16 +132,30 @@ class VideoJobManager:
                     "error": _display_error(raw_episode.get("error")),
                     "notes": ep_notes,
                 })
-            episodes.sort(key=lambda item: item.get("part", 0))
             source_url = str(data.get("source_url") or "")
             parts_spec = str(data.get("parts_spec") or "")
             if not source_url and notes:
                 source_match = re.search(r"^>\s*来源\s*[:：]\s*(\S+)", notes, re.M)
-                if source_match:
+                if source_match and source_match.group(1).startswith(("https://", "http://")):
                     source_url = source_match.group(1)
                 parts_match = re.search(r"^>\s*分集\s*[:：]\s*(\S+)", notes, re.M)
                 if parts_match and not parts_spec:
                     parts_spec = parts_match.group(1)
+            metadata = data.get("metadata") if isinstance(data.get("metadata"), dict) else {}
+            keys = set()
+            try:
+                platform = detect_platform(source_url) if source_url else "upload"
+                if platform in NEW_PLATFORMS:
+                    source_url = public_source(source_url, parts_spec)
+                    keys.add(canonical_key(source_url, parts_spec))
+                    if metadata.get("video_id"):
+                        keys.add(canonical_key(source_url, parts_spec, str(metadata["video_id"])))
+            except ValueError:
+                # 旧链接或范围无效时仍可阅读笔记，但不复用或重试该链接。
+                platform, source_url = "generic", ""
+                keys.clear()
+            if platform != "youtube":
+                episodes.sort(key=lambda item: item.get("part", 0))
             loaded.append((created_at or updated_at, job_id, {
                 "id": job_id,
                 "owner": str(data.get("owner") or ""),
@@ -155,6 +172,9 @@ class VideoJobManager:
                 "created_at": created_at,
                 "updated_at": updated_at,
                 "workdir": "",
+                "platform": platform,
+                "metadata": metadata,
+                "_keys": keys,
                 "source_url": source_url,
                 "parts_spec": parts_spec,
                 "expected_parts": max(len(episodes), int(data.get("expected_parts") or 0)),
@@ -183,15 +203,17 @@ class VideoJobManager:
                      if key not in ("notes", "output")}
                     for episode in job["episodes"]
                 ]
-        try:
-            (self.meta_dir / f"{job_id}.json").write_text(
-                json.dumps(payload, ensure_ascii=False), encoding="utf-8")
-        except OSError:
-            logger.warning("视频任务元数据写入失败：%s", job_id)
+            try:
+                (self.meta_dir / f"{job_id}.json").write_text(
+                    json.dumps(payload, ensure_ascii=False), encoding="utf-8")
+            except OSError:
+                logger.warning("视频任务元数据写入失败：%s", job_id)
 
     @staticmethod
     def _public_episode(episode: dict) -> dict:
         return {
+            "index": int(episode.get("part") or 0),
+            "metadata": episode.get("metadata") or {},
             "part": int(episode.get("part") or 0),
             "title": str(episode.get("title") or ""),
             "duration": float(episode.get("duration") or 0),
@@ -211,7 +233,14 @@ class VideoJobManager:
             "message": job["message"],
             "title": job["title"],
             "notes": (job["notes"] if include_notes and job["status"] == "done"
-                      and not episodes else ""),
+                      and (not episodes or job.get("platform") == "youtube") else ""),
+            "platform": job.get("platform") or "upload",
+            "parts": job.get("parts_spec", ""),
+            "source_url": job.get("source_url", "") if job.get("platform") in NEW_PLATFORMS else "",
+            "language": job.get("language", "zh"),
+            "force_asr": job.get("force_asr", False),
+            "metadata": job.get("metadata") or {},
+            "failed": sum(item["status"] == "error" for item in episodes),
             "episodes": episodes,
             "subtitle_plan": job.get("subtitle_plan") or None,
             "can_retry_failed": bool(
@@ -272,6 +301,8 @@ class VideoJobManager:
     def discard(self, job_id: str) -> None:
         with self.lock:
             job = self.jobs.pop(job_id, None)
+            self.cancel_events.pop(job_id, None)
+            self.pause_events.pop(job_id, None)
         if job:
             shutil.rmtree(Path(job["workdir"]), ignore_errors=True)
 
@@ -288,16 +319,18 @@ class VideoJobManager:
             self._update(job_id, title=title[:120])
         self._update(job_id, status="queued", stage="排队",
                      message="已收到文件，等待处理…", error=None)
-        self.executor.submit(self._run, job_id, str(path), path.name, language,
+        display_name = Path(job["title"]).name + path.suffix
+        self.executor.submit(self._run, job_id, str(path), display_name, language,
                              force_asr, "", "", "")
         return self.get(job_id)  # type: ignore[return-value]
 
     def submit_url(self, owner, url: str, *, language="zh", force_asr=False,
                    title="", parts: str = "", cookies_from_browser: str = "",
-                   cookies_bytes: bytes | None = None) -> dict:
+                   cookies_bytes: bytes | None = None, repeat=False) -> dict:
         job_id = uuid.uuid4().hex
         workdir = self.root / job_id
-        workdir.mkdir(parents=True, exist_ok=True)
+        platform = detect_platform(url)
+        key = canonical_key(url, parts) if platform in NEW_PLATFORMS else ""
         job = {
             "id": job_id,
             "owner": str(owner or ""),
@@ -312,28 +345,42 @@ class VideoJobManager:
             "created_at": _now(),
             "updated_at": _now(),
             "workdir": str(workdir),
-            "source_url": str(url),
+            "source_url": public_source(url, parts) if platform in NEW_PLATFORMS else str(url),
+            "platform": platform,
+            "_keys": {key},
             "parts_spec": str(parts or ""),
             "expected_parts": self._expected_parts(parts),
             "language": str(language or "zh"),
             "force_asr": bool(force_asr),
             "cookies_from_browser": str(cookies_from_browser or ""),
         }
-        cookies_path = ""
-        if cookies_bytes:
-            path = workdir / "cookies.txt"
-            path.write_bytes(cookies_bytes)
-            cookies_path = str(path)
-        elif (not cookies_from_browser and "bilibili.com" in url.lower()
-              and self.cookie_file.is_file() and self.cookie_file.stat().st_size > 0):
-            # 之前通过「扫码登录 B 站」保存过 Cookie，B 站链接默认自动使用。
-            cookies_path = str(self.cookie_file)
+        # Reserve the task atomically. Platform and model work always runs outside the lock.
         with self.lock:
+            if platform in NEW_PLATFORMS and not repeat:
+                for old in reversed(self.jobs.values()):
+                    if (old["owner"] == str(owner or "") and key in old.get("_keys", ())
+                            and old["status"] in {"done", "queued", "running", "paused"}
+                            and old.get("language") == language and old.get("force_asr") == force_asr):
+                        return {**self._public(old), "duplicate": True}
+            workdir.mkdir(parents=True, exist_ok=False)
             self.jobs[job_id] = job
             self.cancel_events[job_id] = threading.Event()
             self.pause_events[job_id] = threading.Event()
-        self.executor.submit(self._run, job_id, url, url, language, force_asr,
-                             parts, cookies_from_browser, cookies_path)
+        try:
+            cookies_path = ""
+            if cookies_bytes:
+                path = workdir / "cookies.txt"
+                path.write_bytes(cookies_bytes)
+                cookies_path = str(path)
+            elif not cookies_from_browser and platform in ("bilibili", *NEW_PLATFORMS):
+                saved = self.cookie_dir / f"{platform}.txt"
+                if saved.is_file() and saved.stat().st_size > 0:
+                    cookies_path = str(saved)
+            self.executor.submit(self._run, job_id, url, url, language, force_asr,
+                                 parts, cookies_from_browser, cookies_path)
+        except Exception:
+            self.discard(job_id)
+            raise
         self._sync_history(job_id)
         return self._public(job)
 
@@ -372,13 +419,13 @@ class VideoJobManager:
                     cookies_from_browser=cookies_from_browser, cookies_file=cookies_file,
                     parts=parts, workdir=workdir, progress=progress,
                     cancel_event=cancel_event, pause_event=pause_event, on_part=on_part,
-                    on_plan=on_plan)
+                    on_plan=on_plan, display_name=source_name if source_name != source else "")
             except RuntimeError as error:
                 saved_cookie = (self.cookie_file.is_file()
                                 and self.cookie_file.stat().st_size > 0)
                 if ("Cookie 数据库" in str(error) and cookies_from_browser
                         and not cookies_file and saved_cookie
-                        and "bilibili.com" in str(source).lower()
+                        and detect_platform(source) == "bilibili"
                         and not cancel_event.is_set()):
                     # 页面里还选着手动浏览器 Cookie，但已扫码保存过 B 站 Cookie：
                     # 浏览器库读不出来时改用已保存的扫码 Cookie 重试一次。
@@ -399,11 +446,16 @@ class VideoJobManager:
                                    message="任务已取消", notes="", error=None,
                                    updated_at=_now())
                     else:
+                        metadata = result.get("metadata") or {}
+                        job["metadata"] = metadata
+                        if metadata.get("video_id") and job.get("platform") in NEW_PLATFORMS:
+                            job["_keys"].add(canonical_key(source, parts, metadata["video_id"]))
                         episodes = result.get("episodes")
                         if episodes:
                             job["episodes"] = [
                                 {
                                     "part": int(item.get("part") or 0),
+                                    "metadata": item.get("metadata") or {},
                                     "title": str(item.get("title") or ""),
                                     "duration": float(item.get("duration") or 0),
                                     "transcript_kind": str(item.get("transcript_kind") or ""),
@@ -415,7 +467,9 @@ class VideoJobManager:
                             ]
                         job.update(
                             status="done", stage="完成",
-                            message=("分集笔记已生成" if episodes else "笔记已生成"),
+                            message=("部分分集失败，请查看详情" if any(
+                                ep.get("status") == "error" for ep in episodes or [])
+                                else "分集笔记已生成" if episodes else "笔记已生成"),
                             title=str(result.get("title") or job["title"])[:120],
                             notes=result.get("notes") or "",
                             duration=float(result.get("duration") or 0),
@@ -427,8 +481,9 @@ class VideoJobManager:
                 self._update(job_id, status="cancelled", stage="已取消",
                              message="任务已取消", error=None)
             else:
-                logger.exception("视频转笔记失败：%s", job_id)
-                message = _display_error(error) or "处理失败，请检查文件格式或稍后重试"
+                logger.warning("视频转笔记失败：%s (%s)", job_id, type(error).__name__)
+                message = (public_error(error) if detect_platform(source) in NEW_PLATFORMS
+                           else _display_error(error)) or "处理失败，请检查文件格式或稍后重试"
                 self._update(job_id, status="error", stage="失败", message=message,
                              error=message)
             self._persist(job_id)
@@ -562,6 +617,7 @@ class VideoJobManager:
             return
         item = {
             "part": part,
+            "metadata": episode.get("metadata") or {},
             "title": str(episode.get("title") or f"第 {part} 集"),
             "duration": float(episode.get("duration") or 0),
             "transcript_kind": str(episode.get("transcript_kind") or ""),
@@ -576,7 +632,8 @@ class VideoJobManager:
             episodes = [ep for ep in (job.get("episodes") or [])
                         if int(ep.get("part") or 0) != part]
             episodes.append(item)
-            episodes.sort(key=lambda ep: int(ep.get("part") or 0))
+            if job.get("platform") != "youtube":
+                episodes.sort(key=lambda ep: int(ep.get("part") or 0))
             job["episodes"] = episodes
             if item["status"] == "done" and job.get("title") in ("", "视频笔记"):
                 job["title"] = item["title"][:120]
@@ -600,14 +657,14 @@ class VideoJobManager:
         """启动时把旧任务（从笔记头部解析出 URL）补进历史记录，只补空缺。"""
         url = str(job.get("source_url") or "")
         owner = str(job.get("owner") or "")
-        if not url or self.history.lookup(url, owner) is not None:
+        if not url or self._history_store.lookup(url, owner) is not None:
             return
         episodes = job.get("episodes") or []
         done = sum(1 for item in episodes if item.get("status") == "done")
         total = max(int(job.get("expected_parts") or 0), len(episodes))
         if job.get("status") == "done" and not episodes:
             done, total = 1, 1
-        self.history.record(
+        self._history_store.record(
             job_id=str(job.get("id") or ""), owner=owner, url=url,
             parts=str(job.get("parts_spec") or ""), title=str(job.get("title") or ""),
             status=str(job.get("status") or ""), total_parts=total, done_parts=done,
@@ -637,7 +694,7 @@ class VideoJobManager:
                 "status": status, "total_parts": total, "done_parts": done,
                 "updated_at": str(job.get("updated_at") or ""),
             }
-        self.history.record(job_id=job_id, **snapshot)
+            self._history_store.record(job_id=job_id, **snapshot)
 
     @staticmethod
     def _format_parts_spec(parts: list[int]) -> str:
@@ -685,10 +742,27 @@ class VideoJobManager:
             force_asr=params["force_asr"], title=params["title"],
             parts=self._format_parts_spec(failed),
             cookies_from_browser=params["cookies_from_browser"],
-            cookies_bytes=None)
+            cookies_bytes=None, repeat=True)
 
     def lookup_history(self, url: str, owner=None) -> dict | None:
-        return self.history.lookup(url, owner)
+        entry = self._history_store.lookup(url, owner)
+        if entry:
+            return entry
+        try:
+            if detect_platform(url) not in NEW_PLATFORMS:
+                return None
+            key = canonical_key(url)
+        except ValueError:
+            return None
+        with self.lock:
+            for job in reversed(self.jobs.values()):
+                if owner is not None and job["owner"] != str(owner or ""):
+                    continue
+                if key in job.get("_keys", ()):
+                    entry = self._history_store.lookup(job["source_url"], job["owner"])
+                    if entry and entry["last_job_id"] == job["id"]:
+                        return entry
+        return None
 
     def get_all_episodes(self, job_id: str, owner=None) -> list[dict] | None:
         """一次返回某任务全部分集（含正文），供「下载全部」使用，避免 N 个请求触发限流。"""
@@ -735,6 +809,32 @@ class VideoJobManager:
             if owner is not None and job.get("owner") != str(owner or ""):
                 return None
             return self._public(job)
+
+    def history(self, owner):
+        """Only the current owner's platform history. Do not send transcripts in the list."""
+        with self.lock:
+            fields = ("id", "title", "status", "created_at", "platform")
+            return [dict({k: job[k] for k in fields}, parts=job["parts_spec"])
+                    for job in reversed(self.jobs.values())
+                    if job["owner"] == str(owner or "") and job.get("platform") in NEW_PLATFORMS][:30]
+
+    def delete_finished(self, job_id, owner):
+        with self.lock:
+            job = self.jobs.get(job_id)
+            if not job or job["owner"] != str(owner or ""):
+                return False
+            if job["status"] not in {"done", "error", "cancelled"}:
+                raise ValueError("请等待任务结束再删除")
+            if job["status"] == "cancelled" and job_id in self.cancel_events:
+                raise ValueError("请等待任务结束再删除")
+            (self.notes_dir / f"{job_id}.md").unlink(missing_ok=True)
+            for episode in job.get("episodes") or []:
+                part = int(episode["part"])
+                (self.notes_dir / f"{job_id}_p{part}.md").unlink(missing_ok=True)
+            (self.meta_dir / f"{job_id}.json").unlink(missing_ok=True)
+            self._history_store.forget_job(job_id, job["owner"])
+            del self.jobs[job_id]
+            return True
 
     def cookie_status(self) -> dict:
         with self.lock:

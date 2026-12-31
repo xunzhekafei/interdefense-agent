@@ -632,6 +632,7 @@ def create_app(directory=None, adapter=None, recognizer=_AUTO):
             request: Request,
             url: str = Form(default=""),
             force_asr: bool = Form(default=False),
+            repeat: bool = Form(default=False),
             language: str = Form(default="zh"),
             parts: str = Form(default=""),
             cookies_from_browser: str = Form(default=""),
@@ -656,6 +657,11 @@ def create_app(directory=None, adapter=None, recognizer=_AUTO):
             if file is not None:
                 raise HTTPException(400, "链接和文件只能选一个")
             checked = _check_video_url(url)
+            from tools.video_platforms import validate_url
+            try:
+                validate_url(checked, parts.strip())
+            except ValueError as error:
+                raise HTTPException(400, str(error)) from error
             if parts.strip():
                 from tools.video_to_notes import parse_parts
                 try:
@@ -665,7 +671,7 @@ def create_app(directory=None, adapter=None, recognizer=_AUTO):
             job = app.state.video_jobs.submit_url(
                 user or "", checked, language=lang, force_asr=bool(force_asr),
                 parts=parts.strip(), cookies_from_browser=browser,
-                cookies_bytes=cookies_bytes)
+                cookies_bytes=cookies_bytes, repeat=repeat)
             return job
         if file is None:
             raise HTTPException(400, "请提供视频链接或上传文件")
@@ -707,11 +713,24 @@ def create_app(directory=None, adapter=None, recognizer=_AUTO):
         return {"found": bool(entry), "entry": entry}
 
     @app.get("/api/video-jobs")
-    def list_video_jobs(request: Request, limit: int = 20):
+    def list_video_jobs(request: Request, limit: int = 20, scope: str = ""):
         """当前账号最近提交过的视频任务（倒序，不带笔记正文），用于离开页面后恢复状态。"""
         user, admin = _actor(request)
+        if scope == "platforms":
+            return app.state.video_jobs.history(user)
         return {"jobs": app.state.video_jobs.list_jobs(
             None if admin else (user or ""), limit=limit)}
+
+    @app.delete("/api/video-jobs/{job_id}")
+    def delete_video_job(job_id: str, request: Request):
+        user, _ = _actor(request)
+        try:
+            deleted = app.state.video_jobs.delete_finished(job_id, user)
+        except ValueError as error:
+            raise HTTPException(409, str(error)) from error
+        if not deleted:
+            raise HTTPException(404, "找不到这个视频任务")
+        return {"ok": True}
 
     @app.post("/api/video-jobs/{job_id}/retry-failed")
     def retry_failed_video_job(job_id: str, request: Request):
