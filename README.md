@@ -1,709 +1,320 @@
-# interdefense-agent · 答辩与课程汇报复盘
+# InterDefense Studio · 答辩复盘与求职面试练习平台
 
-从 [myagent](https://github.com/xunzhekafei/myagent) 分叉出的场景化版本。保留原有的 Python Agent 运行时与 AI 模拟面试能力，新增**毕业答辩**与**课程汇报**两个学习场景。
-
-三个场景共享同一套运行时，区别在追问对象：
-
-- **求职面试**：按候选人刚说的话追问，题库、评分口径、语音能力与上游一致。
-- **毕业答辩**：讲稿先切成带编号的陈述单元（背景/方法/结果/创新/局限），每个问题锚定到具体单元，报告附带哪些单元没被问到。
-- **课程汇报**：按问题/做法/结果/反思推进，重点核对分工、个人贡献与依据。
-- **摘要卡（三种场景通用）**：先确认 AI 对讲稿的理解——逐条确认、驳回或改写；确认后的内容成为下一场的定向检验点，报告用 `focus_checks` 标明哪些点真的被追问到。这条链路对应赛题要求的"可检查、可修正"。
-
-核心运行时仍按 [learn-claude-code](https://github.com/shareAI-lab/learn-claude-code) s01→s17 逐章实现，包含工具调用、hooks、记忆、上下文压缩、任务系统、团队协作和工作流编排。
-模型通过 Anthropic Python SDK 调用，默认连接 DeepSeek 的 Anthropic 兼容端点（`PROVIDER=kimi` 可切到 Kimi）。
+面向毕业答辩复盘、求职面试练习与学习资料整理的一体化 Web 应用：把讲稿交给评委视角的追问，在复盘里找到下一次要补的证据；同时提供固定题库练习、讲稿生成 PPT、视频转笔记、成长画像与多端支持。
 
 ## 导航
 
 - [主要功能](#主要功能)
 - [快速开始](#快速开始)
-- [跑一场模拟面试](#跑一场模拟面试)
+- [使用说明](#使用说明)
 - [架构与目录](#架构与目录)
-- [数据与会话](#数据与会话)
+- [数据与配置](#数据与配置)
 - [开发与测试](#开发与测试)
-- [配置与常见问题](#配置与常见问题)
-- [语音转文字](#语音转文字可选默认关闭)
+- [题库与来源](#题库与来源)
 - [文档与许可](#文档与许可)
 
 ## 主要功能
 
 | 能力 | 当前实现 |
 | --- | --- |
-| 面试设置 | 姓名、目标岗位、个人背景与练习重点；面试轮数可选 10 / 15 / 20 / 30 / 50 |
-| 面试对话 | 流式回复、Markdown 展示、多行回答；通过技能约束一次一题与追问节奏 |
-| 跨项目对比 | 每轮维护一份结构化笔记（项目、角色声明、已问维度、待问点），两个项目都深挖过后主动对比候选人的角色差异。可用 `INTERVIEW_MEMORY=off` 关闭 |
-| 追问深度阶梯 | 按本轮回答质量决定下一步：深入一层 / 同层换角度 / 换主题。层数上限随压力档位变化（温和 2 / 标准 3 / 压力 4 层） |
-| 压力档位 | 创建面试时选 `温和` / `标准` / `压力`（CLI 用 `/pressure`）。差别只在**追问的进攻性和给不给台阶**，规则见技能 |
-| 轮数计划 | 20 轮以内按比例分配项目深挖 / 技术基础 / 系统设计 / 行为协作；长轮次同比例放大。系统提示每轮带当前进度和剩余配额，到总数后强制进入反问 |
-| 面试评分 | 技术正确性、深度与原理、工程与场景思考、表达与结构；逐题证据与建议。**总分按权重加权**（30% / 30% / 25% / 15%，口径见 `agent_core/interview_spec.py`）。**每条证据必须是候选人逐字原话**——机器校验，改写/概括会触发重试，重试耗尽则标记未通过。报告**逐题流式返回**，不用等两分钟才看到第一题。**误触、重复题目、问候、主动跳过和反问环节不计分**，单独列在报告的「未计分轮次」里 |
-| 答辩 / 汇报评分 | **与求职面试是两套维度**：方法与论证严谨性（35%）、工作量与完整性（25%）、创新与个人贡献（25%）、表达与应答（15%）。每个维度有独立的判断依据与分档标尺；逐题评分对照锚定到的陈述单元，判断有没有偏离讲稿或自相矛盾。维度均分与加权总分由代码从逐题分算出，summary 直接引用同一组数字。**有效回答少于 3 题时不给出维度分**，只保留逐题反馈——一两次回答不足以代表整场答辩 |
-| 陈述单元锚定 | 讲稿按标题 / 空行 / 句号切成 `U1…Un`，保留原文偏移。追问锚定到具体单元，报告里**点 U 编号即可查看讲稿原文**；导出的 Markdown / PDF 也会带上锚定原文，PDF 另外列出陈述单元覆盖率与未追问段落。模型漏写标记时，用问题与单元的最长公共片段补回链（≥6 字且明显领先次优才链，宁漏不错） |
-| 讲稿生成 PPT | 讲稿 → **可编辑大纲**（逐页改标题/要点/备注/版式）→ 原生 `.pptx`。**7 套主题**（经典深绿/科技蓝/中国红/科技霓虹/学术简约/黑白极简/暖色汇报），**19 种内容页版式**（要点、卡片 2/3/4、两/三/四栏长文、流程、时间线、数据、柱状图、图标、中心辐射、对比表、表格、金句、章节、目录），大纲独立成页、顶部结构总览、逐页可改，每页备注带讲稿原句。支持多文件与 PDF 导入。需要服务端 Node + pptxgenjs |
-| 讲稿导入 | 支持上传 **.docx / .pptx / .pdf / .txt / .md**（PPT ≤300 MB，其他格式 ≤100 MB），服务端解析成纯文本后**填进输入框供修改**再开始。Word 标题样式、PPT 幻灯片标题自动转成 `## 标题`，**演讲者备注会一并导入**（答辩口播稿常写在备注里），切分与手写讲稿一致。旧版 `.doc/.ppt` 会提示另存为；PDF 走文字提取。上传是不可信输入：扩展名白名单、zip 解压体积与条目数上限、只读不落盘 |
-| 成长画像 | 跨场次聚合已生成报告的面试：总分趋势、各维度变化、岗位对比、反复出现的短板。纯聚合，不调用模型 |
-| 弱点追踪 | 把各场短板聚合成主题（指标口径、架构与故障等），记录首次/最近出现、次数、是否改善；按 1/3/7/14 天给出复习建议 |
-| 移动端（PWA） | 可安装到手机桌面（`manifest` + Service Worker），独立窗口全屏、竖屏布局、安全区内边距、输入框 16px 防 iOS 自动缩放。静态资源离线可用，`/api` 与 WebSocket **永不缓存**。安装需要 HTTPS（或 localhost） |
-| Android 客户端 | `android/` 原生练习端（Kotlin + Compose）：登录 → 粘贴讲稿 → 摘要卡确认 → 追问对话（录音上传服务端转写）→ 结论层报告；完整复盘仍在电脑端。登录支持 `Authorization: Bearer`，不依赖浏览器 cookie。已编译出 debug APK，详见 `android/README.md` |
-| Web 场次管理 | 独立场次、完整问答保存、历史记录、报告 JSON 下载。**立即结束**：保留记录直接出报告，或删除这一场（无需先答完） |
-| 固定题目练习 | 求职面试场景新增「练习方式：固定题目」：从 `interview/data/` 的 1.1 万道题库按岗位（16 个岗位，显示各岗位题量）随机抽 5/10/15/20 道题，一题一答、不调用模型出题；答完或随时结束走同一套评分报告（面试四维），问答照常保存 |
-| 视频转笔记 | 侧栏「视频转笔记」页面：粘贴视频链接或上传视频/音频（≤500 MB），后台串行任务：优先平台字幕，否则 faster-whisper 转写，再按段整理成 Markdown 笔记；支持 B 站分 P 范围批量（如 `1-200`，按 `?p=` 依次处理并合并）、B 站扫码登录自动保存 Cookie（本地弹窗）、读取本机浏览器 Cookie 或上传 cookies.txt；进度轮询、编辑、复制、下载 .md。URL 需要 yt-dlp，长视频/批量在 2C2G 服务器上较慢 |
-| 多用户与邀请码 | 邀请码输码即进入，无需注册；每个账号/邀请码只能看到自己的场次与成长画像。管理员（`ADMIN_USERS`）可查看全部并导出试用数据。首次进入需勾选数据使用说明，撤销邀请码会让已签发的 token 立即失效 |
-| 运行恢复 | 取消、重试、提交去重、断线后恢复快照、服务重启后保留未完成记录 |
-| 题库检索 | 内置 11073 道 AI、前端、后端、Android、iOS、DevOps、数据工程、PHP、Node、算法与产品岗位题，支持中英文关键词、类别、岗位和阶段筛选 |
-| CLI 运行时 | 32 个主工具、hooks、任务图、记忆、上下文压缩、cron、子代理、团队、MCP 与 workflow |
-| 语音转文字 | **可选**。本地 faster-whisper：CPU 版安装约 200 MB 依赖 + `small` 模型约 460 MB（有 NVIDIA 显卡时可改用更大模型）。录音 → 转写 → 填进输入框确认后提交。手机 PWA 上同样可用；纯语音会话用浏览器 TTS 朗读回复，实时转写尚未接入 |
-| 纯语音会话 | 创建时选「纯语音」：不显示文字输入框，说话后自动转写提交；面试官回复用浏览器 TTS 朗读，读完自动开始下一轮，点麦克风可打断。ASR 沿用本地 faster-whisper，没有新增模型 |
-
-Web 版面向**本地单用户**，使用单后端进程与单工作线程队列；评分 workflow 内部仍可并行处理子任务。
-Web 对话仅开放 `search_questions` 和 `load_skill`，评分与存档由后端管理。CLI 保留完整运行时能力。
+| 答辩复盘 | 上传或粘贴讲稿（支持 `.docx / .pptx / .pdf / .txt / .md`，可多选、可拖拽；PPT 单个 ≤300 MB，其他 ≤100 MB），服务端解析后切成带编号的陈述单元（`U1…Un`，保留原文偏移）。先确认 AI 生成的摘要卡，再进入评委式追问；每个问题锚定到具体陈述单元，报告可点 U 编号查看讲稿原文，并展示陈述单元覆盖率与未追问段落。支持演讲者备注导入、PDF 报告导出 |
+| 答辩评分 | 独立于求职面试的四维口径：方法与论证严谨性（35%）、工作量与完整性（25%）、创新与个人贡献（25%）、表达与应答（15%）。逐题评分对照锚定陈述单元，判断是否偏离讲稿或自相矛盾；维度均分与加权总分由代码计算。有效回答少于 3 题时不给出维度分，只保留逐题反馈 |
+| 求职面试（自由追问） | 姓名、目标岗位、个人背景、压力档位（温和 / 标准 / 压力）与轮数（10 / 15 / 20 / 30 / 50）；流式回复、多行回答、一次一题，按回答质量决定深入一层 / 同层换角度 / 换主题；支持跨项目笔记、追问深度阶梯、轮数计划 |
+| 求职面试评分 | 技术正确性、深度与原理、工程与场景思考、表达与结构四维加权（30% / 30% / 25% / 15%）。每条扣分证据必须是候选人逐字原话，机器校验，改写或概括会触发重试；误触、重复题目、问候、主动跳过和反问环节不计分，单独列在「未计分轮次」。报告逐题流式返回 |
+| 固定题目练习 | 求职面试场景可选「固定题目」：从题库按岗位动态读取题量，随机抽 5 / 10 / 15 / 20 题，一题一答、不调用模型出题，答完或随时结束走同一套面试四维评分报告；支持文字或语音作答、系统朗读题目、问答保存与历史恢复 |
+| 摘要卡 | 答辩与面试通用的确认链路：AI 先概括讲稿主张并列出缺少证据的追问点，用户逐条确认、驳回或改写；确认后的内容成为下一场的定向检验点，报告用 `focus_checks` 标明是否被追问到 |
+| 讲稿生成 PPT | 讲稿 → 可编辑大纲（逐页修改标题、要点、备注、版式）→ 原生可编辑 `.pptx`。内置 **7 套主题**（经典深绿 / 科技蓝 / 中国红 / 科技霓虹 / 学术简约 / 黑白极简 / 暖色汇报）与 **19 种内容页版式**（要点、卡片 2/3/4、两/三/四栏、流程、时间线、数据、柱状图、图标、中心辐射、对比表、表格、金句、章节、目录）。支持逐页预览、大纲自动保存与「PPT 记录」继续编辑、AI 配图（火山智能视觉等）或上传配图（侧图 / 整页背景 + 原生标签） |
+| 视频转笔记 | 侧栏「视频转笔记」：粘贴链接或上传本地视频/音频（≤500 MB），后台任务串行/并发管理，优先平台字幕，否则 faster-whisper 转写，再整理为 Markdown 笔记。支持任务列表与刷新恢复、暂停/继续/取消、失败分集重试、每集独立 Markdown（B 站分 P 按 `1-200` 范围）、字幕预检（优先有字幕分集，需语音转写的排最后）、B 站新版字幕接口、扫码登录 / 浏览器 Cookie / cookies.txt 上传、URL 历史重复提示、中文错误提示 |
+| 课程转笔记（实验） | 侧栏「课程转笔记」：针对中国大学 MOOC（icourse163）按小节抓取文档/HTML 并整理笔记，支持 Cookie 上传、暂停/继续/取消、失败小节重试；该功能需要登录 Cookie，当前作为实验性功能保留，使用频率低于视频转笔记 |
+| 题库 | 当前共 **15,788 道题、14 个岗位**（含前端、后端、Android、iOS、DevOps、数据、PHP、Node.js、算法、产品、AI Agent 等），支持中英文关键词、类别、岗位与阶段检索；9 个视频课程方向（产品、数据、算法、iOS、AI Agent、Android、PHP、DevOps、Node.js）各有 500 道由课程笔记生成的题目 |
+| 成长画像与弱点追踪 | 跨场次聚合已生成报告：总分趋势、各维度变化、岗位对比、反复出现的短板；把短板聚合成主题并记录首次/最近出现、次数、是否改善，按 1/3/7/14 天给出复习建议（纯聚合，不调用模型） |
+| 多端支持 | 桌面 Web、移动端 PWA（可安装、竖屏布局、安全区适配）、Android 原生客户端（Kotlin + Compose，`android/`），登录支持 Cookie 与 `Authorization: Bearer` |
+| 语音能力（可选） | 本地 faster-whisper 录音转写，结果填回输入框确认后提交；支持浏览器 TTS 朗读题目/回复与纯语音会话。语音依赖是可选项，不装不影响主要功能 |
+| 多用户与权限 | 账号密码登录（`.web-data/auth.json`）、邀请码开户（`backend.participants` 批量生成/撤销）、管理员全局视图（`ADMIN_USERS`）、场次按账号隔离、每日报告/PPT 配额与并发闸门 |
+| 运行恢复 | 取消、重试、提交去重、断线后恢复快照、服务重启后保留未完成场次；视频任务元数据与历史记录持久化 |
 
 ## 快速开始
 
-以下命令以 Windows PowerShell 为例，在项目根目录执行。使用虚拟环境中的 Python，无需手动激活环境。
+以下命令以 Windows PowerShell 为例，在项目根目录执行。
 
 ### 1. 环境准备
 
-- Python 3.10+。
-- Web 前端构建使用 Node.js，建议使用 22.12+ 的 22.x 或 24.x；仅运行 CLI 不需要 Node.js。
-- 开始模型对话需要有效的 DeepSeek API Key（或设 `PROVIDER=kimi` 后使用 Kimi Key）。
+- Python 3.10+
+- Node.js 22.12+（推荐 22.x 或 24.x，用于前端构建与 PPT 渲染）
+- 模型密钥：默认 DeepSeek；可设 `PROVIDER=kimi` 切换到 Kimi
 
 ```powershell
 python -m venv .venv
 ```
 
-已有 `.venv` 时可跳过创建。
+已有 `.venv` 时可跳过。
 
 ### 2. 安装并启动 Web 版
 
-安装后端依赖：
-
 ```powershell
-# 评审/生产环境用锁文件；想要最新版时再换 requirements-web.txt
+# 安装后端依赖（生产/评审环境用锁文件；开发可用 requirements-web.txt）
 .\.venv\Scripts\python.exe -m pip install -r requirements-lock.txt
-# 只装 Web 运行依赖（不含 pytest 等开发工具）时用：
+# 只装 Web 运行依赖（不含 pytest 等）：
 # .\.venv\Scripts\python.exe -m pip install -r requirements-web-lock.txt
-```
 
-安装前端依赖并构建页面：
-
-```powershell
+# 安装前端依赖并构建
 cd frontend
 npm ci
 npm run build
 cd ..
 ```
 
-在同一终端启动（推荐）：
+启动：
 
 ```powershell
 .\start.ps1 -ApiKey "你的 DeepSeek 密钥"
 ```
 
-`start.ps1` 会自动选择 Python（优先 `.venv`，否则系统 Python）、检查运行依赖、
-检查前端产物是否过期（过期会自动 build）、设置密钥，然后启动并打开浏览器。
-
-也可以先设环境变量再启动：
+`start.ps1` 会自动选择 Python、检查依赖与前端产物，然后启动并打开浏览器。也可以先设环境变量再启动：
 
 ```powershell
 $env:ANTHROPIC_API_KEY = "你的 DeepSeek 密钥"
 .\start.ps1
 ```
 
-常用参数：`-Port 8001`、`-Reload`（开发热重载）、`-NoBrowser`、`-CheckOnly`（只检查不启动）。
+常用参数：`-Port 8001`、`-Reload`（开发热重载）、`-NoBrowser`、`-CheckOnly`。
 
-打开 [面试练习室](http://127.0.0.1:8000)。停止服务使用 Ctrl+C。
+打开 <http://127.0.0.1:8000>。没有密钥也能启动查看已有记录，但不能开始模型对话。
 
-后续启动只需 `.\start.ps1 -ApiKey ...`。前端源代码修改后脚本会自动重新 build。
-如果 PowerShell 阻止执行启动脚本，可直接运行等效命令（有 `.venv` 时用 `.venv\Scripts\python.exe`）：
+也可以直接运行：
 
 ```powershell
 python -m uvicorn backend.app:app --host 127.0.0.1 --port 8000
 ```
 
-没有密钥也能启动 Web 服务并查看已有记录，但不能开始模型对话。修改密钥后需重启后端。
+### 3. 视频与语音依赖（可选）
 
-### Docker（可选）
+```powershell
+# 视频链接/音频处理（yt-dlp；B 站、本地视频/音频）
+.\.venv\Scripts\python.exe -m pip install -r requirements-video.txt
+
+# 本地语音转写（faster-whisper；按显卡情况选择 CPU/GPU 依赖）
+# 详细说明见「语音转文字」一节
+```
+
+### 4. Docker（可选）
 
 ```bash
 cp .env.example .env
-# 编辑 .env，至少填入 ANTHROPIC_API_KEY；公网部署还要改 WEB_ALLOWED_HOSTS
+# 编辑 .env，至少填入 ANTHROPIC_API_KEY；公网部署修改 WEB_ALLOWED_HOSTS
 docker compose up --build
 ```
 
-打开 `http://127.0.0.1:8000`。`.env.example` 默认 `APP_ENV=prod`，会关闭
-`/docs`、`/redoc` 和 `/openapi.json`；本地想调试 Swagger 时设 `APP_ENV=dev`。
-数据保存在宿主机的 `./.web-data/`，删除容器不会丢。
+`.env.example` 默认 `APP_ENV=prod`，会关闭 `/docs`、`/redoc`、`/openapi.json`；本地调试设 `APP_ENV=dev`。数据保存在宿主机 `./.web-data/`。
 
-### 3. 终端模式
+### 5. 终端模式（可选）
 
-仅使用 CLI 时安装基础依赖即可；已安装 Web 依赖则无需重复安装：
+Web 是主要入口；也保留命令行入口 `agent.py`，仅使用 CLI 时安装 `requirements.txt` 即可：
 
 ```powershell
-.\.venv\Scripts\python.exe -m pip install -r requirements.txt
-$env:ANTHROPIC_API_KEY = "你的 DeepSeek 密钥"
 .\.venv\Scripts\python.exe agent.py
-```
-
-也支持单次提问：
-
-```powershell
 .\.venv\Scripts\python.exe agent.py "请用工具计算 123 + 456"
 ```
 
-| CLI 命令 | 用途 |
-| --- | --- |
-| `/user 名字` | 设置候选人 |
-| `/clear` 或 `/new` | 清空当前对话，保留长期记忆 |
-| `/goal 完成条件` | 设置目标并自动推进 |
-| `/goal` / `/goal clear` | 查看 / 清除目标 |
-| `/pressure 档位` | 设置面试压力档位（`温和` / `标准` / `压力`，不带参数则查看当前） |
-| `exit` / `quit` | 退出并保存会话 |
+## 使用说明
 
-> 想要**说话代替打字**？那是一个默认关闭的可选功能，要额外占 4 GB 左右磁盘、并且转写需要人工过一遍。
-> 装不装、怎么关，见 [语音转文字](#语音转文字可选默认关闭)。
+### 答辩复盘流程
 
-## 跑一场模拟面试
+1. 在首页选择「答辩」，填写称呼，上传或粘贴讲稿（可拖拽 Word / PPT / PDF / 文本）。
+2. 系统生成摘要卡，逐条确认、驳回或改写 AI 对讲稿的理解。
+3. 进入答辩室，回答评委式追问；每个问题锚定到具体陈述单元。
+4. 结束并生成报告，查看四维评分、逐题证据、陈述单元覆盖率；可下载报告。
+5. 从侧栏「历史」恢复历史场次，「成长画像」查看跨场次趋势。
 
-### Web 流程
+### 求职面试流程
 
-1. 填写姓名、目标岗位、**面试压力档位**及背景，进入面试室，点击「开始面试」。
-2. 按问题提交回答。Enter 换行，Ctrl / Command + Enter 发送。
-3. 需要中断时点击「停止本轮」；失败或取消后可以重试，已提交的回答不会重复插入。
-4. 点击「结束并生成报告」，或提交精确文本「结束面试」「不面了」。至少回答一次才能评分。
-5. 查看综合评分、四维得分和逐题复盘；在侧栏恢复历史场次，也可以下载报告 JSON。
+- **自由追问**：填写岗位、背景、压力档位和轮数，进入面试室；可以中断本轮、重试、结束后生成报告。
+- **固定题目**：选择「固定题目 — 从题库按岗位抽题，不追问」，选择题量与岗位；系统立即从题库抽题并逐题记录答案，结束统一评分。
+- 支持文字作答、语音输入（需安装语音依赖并启用）以及纯语音会话。
 
-评分使用**当前场次已经形成的问答**。结束时尚未回答的最后一个问题不送去评分；明确回答「不会 / 跳过」仍属于问答记录。
-中断的面试官回复保留供查看，不进入后续上下文与评分。评分结果由模型生成。
+### 讲稿生成 PPT
 
-长面试（30/50 轮）的报告默认解析**全部**问答：CLI 从存档重建时不再只取最后 80 条消息，
-文本记录按「面试官/候选人」边界切分，不会再只解析最后 8 段，也不会把一个回答拆到两段。
+1. 进入侧栏「生成 PPT」，粘贴讲稿或上传文件（可多文件合并）。
+2. 生成大纲后逐页修改标题、要点、备注、版式；可开启 AI 配图或上传图片。
+3. 逐页预览效果，确认后下载 `.pptx`；大纲会自动保存到「PPT 记录」。
+4. 需要服务端 Node.js 与 `tools/deck/node_modules`（`cd tools/deck && npm install --omit=dev`）；预览在 Windows 上用本机 PowerPoint，Linux 上需 LibreOffice + poppler-utils。
 
-### CLI 流程
+### 视频转笔记
 
-```text
-你 > /clear
-你 > /user 你的名字
-你 > /pressure 压力        ← 可选：温和 / 标准（默认）/ 压力
-你 > 开始面试
-（回答面试官的问题）
-你 > 结束面试
-（生成评分报告并存档）
-```
+1. 进入侧栏「视频转笔记」，粘贴链接或上传本地视频/音频。
+2. 多分 P 链接可填写范围（如 `1-200`）；B 站支持扫码登录保存 Cookie，也可上传 `cookies.txt` 或使用本机浏览器 Cookie。
+3. 任务会在后台运行，可离开页面；返回后自动恢复任务列表；支持暂停、继续、取消、失败分集重试。
+4. 有平台字幕时优先使用字幕（先检测哪些分集有字幕，有字幕的优先处理，需要语音转写的排最后）；无字幕走 Whisper。
+5. 完成后按集查看/下载 Markdown；重复提交历史视频会给出提示。
+6. 当前重点优化 B 站；其它站点走 yt-dlp 通用链路，YouTube / TikTok 等平台适配可按需扩展。
 
-CLI 启动会恢复最近一次对话，开始新场面试前建议先 `/clear`。
-面试规则见 [mock-interviewer 技能](skills/mock-interviewer/SKILL.md)，评分由 `interview-report` workflow 完成。
+### 课程转笔记（实验）
 
-### 压力档位
-
-一场面试的压力强度，创建时选。**差别只在追问的进攻性和给不给台阶，不在礼貌**——
-全程保持专业。完整规则见 [mock-interviewer 技能](skills/mock-interviewer/SKILL.md)。
-
-| 档位 | 行为 |
-| --- | --- |
-| 温和 | 不主动加压。答得含糊就换个问法再问一次；卡住时给方向性提示（不给答案）；追问最多 1 轮 |
-| **标准**（默认） | 对数字、结论、模糊词当场质疑（「这个 95% 是在什么数据上测的？」）；不主动给台阶；追问最多 2 轮 |
-| 压力 | 连珠追问不给喘息、直接点破空话、质疑方案前提、用短暂沉默施压；追问最多 3 轮 |
-
-> **压力加在问题上，不加在人身上。** 不评价人格、不贬低、不涉及与岗位无关的个人特征。
-> 压力面测的是临场反应，不是羞辱；候选人不适时立刻降回「标准」。
-
-不管哪一档，**面试中始终不给正面反馈**——表扬在压力面里反而最伤人。
-
-### 题库
-
-题库共 **11073 道题**，十八个来源（20 个仓库/数据集；都只导入题目、不含答案——对模拟面试反而好，不泄题）：
-
-| 来源 | 文件 | 题数 | 方向 | 许可 |
-| ---- | ---- | ---- | ---- | ---- |
-| [haizlin/fe-interview](https://github.com/haizlin/fe-interview) | `fe_questions.json` | 5469 | 前端（按日期归档，带分类标签） | MIT |
-| [InterviewForge_GenDS](https://huggingface.co/datasets/Davichick/InterviewForge_GenDS) | `ai_questions.json` | 1647 | AI（英文，带难度/阶段标注） | MIT |
-| [guocong-bincai/ai-interview-guide](https://github.com/guocong-bincai/ai-interview-guide) | `zh_questions.json` | 640 | AI（26 个细分考点） | MIT |
-| [lf2021/Front-End-Interview](https://github.com/lf2021/Front-End-Interview) | `fe_questions.json` | 374 | 前端（含手撕代码题） | MIT |
-| [lengyue1024/BAT_interviews](https://github.com/lengyue1024/BAT_interviews) | `zh_questions.json` `fe_questions.json` | 280 | 机器学习 / Python / 前端 | MIT |
-| [FEGuideTeam/FEGuide](https://github.com/FEGuideTeam/FEGuide) | `fe_questions.json` | 245 | 前端 | MIT |
-| [bcefghj/ai-agent-interview-guide](https://github.com/bcefghj/ai-agent-interview-guide) | `zh_questions.json` | 181 | AI Agent 开发 | MIT |
-| [bcefghj/learn-nanobot](https://github.com/bcefghj/learn-nanobot) | `zh_questions.json` | 134 | AI Agent（10 个板块） | MIT |
-| [aceliuchanghong/FAQ_Of_LLM_Interview](https://github.com/aceliuchanghong/FAQ_Of_LLM_Interview) | `zh_questions.json` | 20 | 算法（机器学习/大模型） | MIT |
-| [yongxinz/backend-interview](https://github.com/yongxinz/backend-interview) | `backend_questions.json` | 492 | 后端（Go / MySQL / Redis / 网络 / 系统编程等） | MIT |
-| [JsonChao/Awesome-Android-Interview](https://github.com/JsonChao/Awesome-Android-Interview) · [stormzhang/android-interview-questions-cn](https://github.com/stormzhang/android-interview-questions-cn) · [amitshekhariitbhu/android-interview-questions](https://github.com/amitshekhariitbhu/android-interview-questions) | `android_questions.json` | 812 | Android（含 Java 基础） | Apache-2.0 |
-| [dashvlas/awesome-ios-interview](https://github.com/dashvlas/awesome-ios-interview) | `ios_questions.json` | 100 | iOS | MIT |
-| [chassing/linux-sysadmin-interview-questions](https://github.com/chassing/linux-sysadmin-interview-questions) | `devops_questions.json` | 159 | DevOps / SRE | Unlicense |
-| [landedjobs/ai-pm-interview-prep](https://github.com/landedjobs/ai-pm-interview-prep) | `product_questions.json` | 87 | 产品经理（AI 产品） | MIT |
-| [SepidehHosseinian/MLOPs-Interview-Questions](https://github.com/SepidehHosseinian/MLOPs-Interview-Questions) | `data_engineering_questions.json` | 36 | 数据工程 / MLOps | CC0-1.0 |
-| [colinlet/PHP-Interview-QA](https://github.com/colinlet/PHP-Interview-QA) | `php_questions.json` | 145 | PHP 后端 | Apache-2.0 |
-| [Gauthamjm007/Backend-NodeJS-Golang-Interview_QA](https://github.com/Gauthamjm007/Backend-NodeJS-Golang-Interview_QA) | `node_questions.json` | 119 | Node / Go 后端 | MIT |
-| [YaxeZhang/Just-Code](https://github.com/YaxeZhang/Just-Code) | `algorithm_questions.json` | 133 | 字节跳动（后端 / 客户端 / 前端 / 算法 / 测试） | MIT |
-
-```bash
-# 导入英文题库（huggingface.co 直连不通时用 hf-mirror 镜像）
-curl -L -o /tmp/interview_forge.csv \
-  https://hf-mirror.com/datasets/Davichick/InterviewForge_GenDS/resolve/main/interview_forge_v3_complete.csv
-python interview/import_dataset.py /tmp/interview_forge.csv
-
-# 导入中文与前端题库（浅克隆八个 MIT 仓库并抽取；简历/招聘/个人面经等求职向目录已排除）
-python interview/import_github_bank.py
-```
-
-`search_questions(query, category, level, role, stage, limit)`：支持中英文关键词、
-类别/岗位/阶段过滤。**面试时务必带 `role`**——前端题库有 6000 多道，不传岗位过滤会把 AI 题淹没。
-
-三处容易踩的坑（工具在检索落空时会把该字段的**实际取值**回给模型，便于自纠）：
-
-- `level` **只有英文题库有**（`Level 1/2/3`），中文题库全是空的，传了就一道都搜不到
-- 关键词要跟题库语言一致：中文词匹配不到英文题，反之亦然
-- **`category` 和 `role` 是绑定的**：`Python` 只挂在 `AI 应用开发` 下、`机器学习` / 大模型相关分类
-  现在统一挂在 `算法工程师` 下，跨岗位取会落空
-
-`role` 取值：`AI 应用开发`（AI 岗主力）、`AI/ML Engineer`、`Data Scientist`、
-`AI Agent 开发`、`前端工程师`、`后端开发工程师`、`Android 工程师`、
-`iOS 工程师`、`DevOps 工程师`、`数据工程师`（含原 Data Analyst / 数据分析方向）、`PHP 工程师`、`Node.js 工程师`、`算法工程师`（含原大模型算法方向）、`产品经理`。
-`stage="Stage 3"` 可筛出行为面/团队协作类
-题目（导入时按信号词标注）。英文题检索到后由面试官翻译/改写成中文提问。
-
-> 注：`role`、`category`、`stage` 只作为**过滤器**，不参与相关性打分——否则 query 里
-> 出现「前端」二字会让该岗位下每一道题都命中（实测 5380 条全中，修掉后 280 条）。
+侧栏「课程转笔记」用于中国大学 MOOC（icourse163）课程：输入课程学习页链接，按小节抓取文档并整理为笔记。需要登录 Cookie（支持上传 `cookies.txt` 或扫码登录），存在失败小节重试、暂停/取消等能力；该入口当前作为实验功能保留。
 
 ## 架构与目录
 
 ```text
-React + TypeScript 页面
-    │ HTTP：创建场次、读取历史、获取报告
-    │ WebSocket：提交回答、接收回复与进度、取消与重试
+React + TypeScript 页面（frontend/）
+    │ HTTP：账号、场次、大纲、视频/课程任务、成长画像
+    │ WebSocket：问答流式回复、进度、取消与重试
     ▼
 FastAPI 接口（backend/app.py）
-    ▼
-面试服务（backend/service.py）── SQLite 场次快照与事件日志
-    ▼
-Agent 适配层（backend/agent_adapter.py）
-    ├── agent_loop：流式对话 + 面试工具白名单
-    └── interview-report：解析问答 → 逐题评分 → 汇总报告
-
-CLI：agent.py → chat_loop → ask → agent_loop
-语音转文字：录音 → 本地 faster-whisper → 文字填入输入框 → 确认后走 answer（不经 WebSocket）；
-纯语音会话：录音 → 转写 → 自动提交，面试官回复用浏览器 TTS 朗读（后端 TTS 未做）
+    ├── 答辩/面试服务（backend/service.py）── SQLite 场次快照与事件日志
+    ├── PPT 大纲与渲染（backend/slides.py → tools/deck/build_deck.js）
+    ├── 视频任务（backend/video_jobs.py + video_history.py + tools/video_to_notes.py）
+    ├── 课程任务（backend/course_jobs.py + tools/icourse163_to_notes.py）
+    └── Agent 适配层（backend/agent_adapter.py）：面试对话、摘要卡、PPT 大纲、配图提示词
 ```
-
-`agent.py` 的主循环手动处理模型请求、工具调用和结果回传，使用 SDK 的 `messages.stream()` 接收增量文本。
-Web 通过事件回调接收输出；CLI 继续打印到终端。Web 隔离模式不接入 CLI 的全局 hooks、记忆、cron、团队和会话状态。
 
 | 路径 | 职责 |
 | --- | --- |
-| `agent.py` | Agent 核心、工具、hooks、CLI 与运行时入口；面试领域通过 `interview/` 复用 |
-| `agent_core/` | 共享配置：`settings.py`、`providers.py`、`logging_setup.py`、`cron_utils.py`、`interview_spec.py`；根目录保留同名兼容入口 |
-| `runtime/workflow.py` | Workflow journal、并发原语、注册表与 JSON Schema 校验 |
-| `runtime/mcp.py` | MCP 模拟 server、工具注册、权限策略与工具池组装 |
-| `runtime/skills.py` | 技能扫描、按需加载与 system prompt 组装 |
-| `runtime/compaction.py` | 工具结果预算、归档裁剪、micro compact 与摘要压缩 |
-| `runtime/tasks.py` | 持久化任务图、依赖校验与 task 工具 |
-| `runtime/cron.py` | Cron 任务模型、持久化、队列与工具 |
-| `runtime/memory.py` | 跨会话记忆：索引、召回、提取与整理 |
-| `runtime/session.py` | 会话存档的序列化保存、恢复与清理 |
-| `runtime/team.py` | 团队文件收件箱、MessageBus 与关机/审批协议 |
-| `runtime/teammate.py` | 持久队友运行时：WORK/IDLE 循环与任务认领 |
-| `runtime/workspace.py` | 文件、bash、后台任务、todo 与技能工具 |
-| `runtime/commands.py` | CLI 命令注册表与会话命令 |
-| `runtime/tools.py` | 工具注册表：聚合各模块工具 |
-| `runtime/errors.py` | 运行时通用错误类型 |
-| `interview/bank.py` | 题库加载与检索 |
+| `backend/app.py` | FastAPI 路由、鉴权中间件、限流、静态页面托管 |
+| `backend/service.py` | 场次创建、轮次状态、固定题目流程、取消与重试 |
+| `backend/sessions.py` | SQLite 存储、事件日志、配额与 PPT 使用记录 |
+| `backend/agent_adapter.py` | 连接 Agent 运行时，整理上下文、摘要卡、PPT 大纲与评分 |
+| `backend/slides.py` | PPT 大纲校验、主题、渲染与逐页预览 |
+| `backend/video_jobs.py` / `backend/video_history.py` | 视频转笔记任务管理、分集持久化、URL 历史 |
+| `backend/course_jobs.py` | 课程转笔记任务管理 |
+| `backend/whisper_asr.py` | 本地 faster-whisper 语音识别与术语提示 |
+| `backend/auth.py` / `backend/participants.py` | 账号、邀请码与管理员权限 |
+| `frontend/src/App.tsx` | 首页设置、答辩/面试对话、历史与导航 |
+| `frontend/src/components/` | 报告、摘要卡、PPT 大纲/预览/记录、视频转笔记、课程转笔记、成长画像、登录等页面 |
+| `interview/bank.py` | 加载 `interview/data/*.json` 题库并检索 / 抽固定题 |
 | `interview/scoring.py` | 证据校验、问答切分、评分报告 workflow |
 | `interview/records.py` | 面试记录存档与历史列表 |
-| `interview/errors.py` | 兼容入口：转出 `runtime.errors.WorkflowInputError` |
-| `frontend/src/App.tsx` | 面试设置、历史场次、对话与连接恢复 |
-| `frontend/src/components/ReportView.tsx` | 评分报告展示与下载 |
-| `frontend/src/api.ts` / `types.ts` | HTTP / WebSocket 入口与数据类型 |
-| `frontend/src/style.css` | 响应式页面样式 |
-| `backend/app.py` | FastAPI 路由、校验和静态页面托管 |
-| `backend/service.py` | 执行队列、轮次状态、取消、重试和去重 |
-| `backend/sessions.py` | SQLite 存储与递增事件日志 |
-| `backend/agent_adapter.py` | 连接现有 Agent，整理当前场次的上下文和评分记录 |
-| `backend/speech.py` | ASR / TTS 协议与转写结果类型（零依赖） |
-| `backend/whisper_asr.py` | 本地 faster-whisper 实现（依赖可选，懒加载） |
-| `requirements-speech.txt` | 语音依赖（可选，不装不影响 Web 面试） |
+| `tools/video_to_notes.py` | 视频链接/本地视频 → 字幕或 Whisper → Markdown 笔记 |
+| `tools/icourse163_to_notes.py` | 中国大学 MOOC 课程文档 → 笔记 |
+| `tools/generate_questions_from_docs.py` | 固定流程：课程笔记 → 切块 → 出题 → 去重过滤 → 题库 JSON |
+| `tools/deck/build_deck.js` / `themes.js` | pptxgenjs 原生 PPT 渲染器与主题定义 |
+| `agent.py` / `runtime/` | Agent 运行时、工具、工作流、任务与会话能力（Web 与 CLI 共用配置） |
 | `skills/` | 面试官、代码审查与接口使用技能 |
-| `interview/` | 题库、导入脚本、评分与存档模块 |
-| `runtime/` | Workflow、MCP、技能、压缩、Task/Cron、记忆、会话、团队、工作区工具、CLI 命令与工具注册表 |
-| `tests/` | 离线测试与真实 API 冒烟测试 |
-| `tools/video_to_notes.py` | 视频链接/本地视频 → 字幕或 faster-whisper 转写 → LLM 整理 Markdown 笔记，再交给出题脚本 |
-| `requirements*.txt` | 基础、Web、开发、视频下载（`requirements-video.txt`，含 yt-dlp）依赖 |
-| `start-web.ps1` | 本地 Web 启动脚本 |
-| `documents/` | 运行时详解、Web 协议、进度与实现记录 |
+| `tests/` | 离线测试、真实 API 冒烟测试与 E2E |
+| `documents/` | 开发台账、部署说明、Web 协议与历史进度记录 |
+| `android/` | Android 原生练习端（Kotlin + Compose） |
 
-完整的 hooks、权限三道闸门、压缩管线、任务系统和工作流说明见 [Agent 运行时详解](documents/AGENT_RUNTIME.md)。
-HTTP 路由、WebSocket 事件、提交格式与取消机制见 [Web 前端说明](documents/WEB_FRONTEND.md)。
+## 数据与配置
 
-## 数据与会话
+### 数据位置
 
-| 数据 | Web | CLI |
-| --- | --- | --- |
-| 对话与候选人 | `.web-data/interviews.sqlite3` 中的独立场次 | `.sessions/latest.json` 保存最近对话；`/user` 设置候选人 |
-| 面试报告 | 存入当前 SQLite 场次 | `.interviews/<候选人>/` |
-| 评分中间结果 | `.web-data/<session_id>/report.journal.jsonl` | `.runtime/` |
-| 模型上下文 | 最近约 60000 字符的已完成消息，完整问答另行保存 | 四步上下文压缩，阈值由 `CONTEXT_CHAR_LIMIT` 控制 |
-| 长期记忆 | 当前不启用 CLI 记忆 | `.memory/` |
+| 数据 | 位置 |
+| --- | --- |
+| Web 场次、报告、配额 | `.web-data/interviews.sqlite3` |
+| 账号与登录 | `.web-data/auth.json`、`.web-data/auth_secret` |
+| 邀请码参与者 | `.web-data/participants.sqlite3` |
+| 视频任务元数据 / 笔记 / 历史 | `.web-data/video-jobs-meta/`、`.web-data/video-notes/`、`.web-data/video-history.json` |
+| 课程任务 / 笔记 | `.web-data/course-jobs-meta/`、`.web-data/course-notes/` |
+| PPT 大纲记录与配图资产 | `.web-data/` 下对应数据目录 |
+| CLI 会话 | `.sessions/latest.json`、`.interviews/` |
 
-两种模式的数据独立，目前不自动迁移或合并历史。
-Web 评分会分批解析全部已形成的问答，不读取 CLI 的公共压缩存档。
+运行数据、虚拟环境、前端依赖和构建产物均在 `.gitignore` 中。备份 Web 数据时可停止服务后复制 `.web-data/`；运行中备份使用 SQLite 在线备份。
 
-WebSocket 连接时发送最新场次快照，包括部分生成文本；刷新或重连不会重复拼接旧回复。
-断线不会取消后台工作，服务重启会将未完成轮次标记为中断并允许重试。
+### 常用配置
 
-取消为协作式：页面立即停止接收旧轮次结果，后端在流式增量、工具和评分调用边界检查信号。
-正在等待的网络调用可能仍需退出，新轮次也可能等待执行队列；取消不会撤销已经产生的模型费用。
+| 配置 | 作用 |
+| --- | --- |
+| `APP_ENV` | `prod` 关闭 `/docs`、`/redoc`、`/openapi.json`；默认开发模式保留 Swagger |
+| `PROVIDER` | 模型提供商：`deepseek`（默认）、`kimi`、`custom`（Ollama / 兼容代理） |
+| `ANTHROPIC_API_KEY` / `ANTHROPIC_AUTH_TOKEN` | 模型密钥；后者优先作为 Bearer token |
+| `MODEL` / `AUX_MODEL` | 主模型与辅助模型请求名 |
+| `ANTHROPIC_BASE_URL` | `PROVIDER=custom` 时的接口地址（如 `http://localhost:11434`） |
+| `WEB_ALLOWED_ORIGINS` / `WEB_ALLOWED_HOSTS` | Web 允许来源与 Host；公网部署必须配置 |
+| `AUTH_SECRET` / `AUTH_TTL_DAYS` | 登录 cookie 密钥（默认自动生成 `.web-data/auth_secret`）与有效期（默认 7 天） |
+| `ADMIN_USERS` | 可查看全部场次的账号，逗号分隔 |
+| `DAILY_REPORT_LIMIT` / `DAILY_SLIDES_LIMIT` | 每个账号每日报告 / PPT 生成配额，默认 10 |
+| `TURN_MAX_CONCURRENT` / `REPORT_MAX_CONCURRENT` / `TRANSCRIBE_MAX_CONCURRENT` | 问答 / 报告 / 转写并发闸门 |
+| `WEB_LLM_TIMEOUT` / `WEB_LLM_RETRIES` | Web 模型调用超时与重试（报告生成是分钟级，不建议调小） |
+| `WEB_SPEECH` | 设 `off` 关闭语音转文字（装了依赖但不想用时） |
+| `WHISPER_MODEL` / `WHISPER_DEVICE` / `WHISPER_PROMPT` | 语音模型、设备与领域术语提示 |
+| `IMAGE_PROVIDER` / `IMAGE_API_KEY` / `IMAGE_MODEL` | PPT AI 配图服务（支持火山智能视觉 `volc_visual` 等） |
+| `RATE_LIMIT_PER_MINUTE` / `RATE_LIMIT_SESSION_PER_HOUR` | API 限流 |
+| `PROMPT_CACHE` / `THINKING` / `LOCAL_MODEL` | 本地模型兼容开关（关闭缓存/思考、缩短历史） |
 
-运行数据目录、虚拟环境、前端依赖和构建产物均已加入 `.gitignore`。
-备份 Web 数据时可停止服务后复制整个 `.web-data/`；运行中备份应使用 SQLite 在线备份方式。
+账号与邀请码管理：
+
+```bash
+# 创建账号（交互输入密码）
+.venv/bin/python -m backend.auth add admin
+.venv/bin/python -m backend.auth list
+
+# 批量生成/撤销邀请码
+.venv/bin/python -m backend.participants create --count 20 --channel campus
+.venv/bin/python -m backend.participants list
+.venv/bin/python -m backend.participants revoke <邀请码>
+```
+
+> 没有 `.web-data/auth.json` 时默认不启用登录，适合本地单用户；公网部署请配置账号、`WEB_ALLOWED_HOSTS` 与 HTTPS。
 
 ## 开发与测试
 
 ### 前后端开发
 
-先完成依赖安装，再开启两个终端。
-
-终端 1（项目根目录，设置好密钥）：
-
 ```powershell
+# 终端 1：后端热重载
 .\.venv\Scripts\python.exe -m uvicorn backend.app:app --host 127.0.0.1 --port 8000 --reload
-```
 
-终端 2：
-
-```powershell
+# 终端 2：前端
 cd frontend
 npm run dev
 ```
 
-访问 [开发页面](http://127.0.0.1:5173)。Vite 将 `/api` 和 WebSocket 转发到后端 8000 端口。
-API 文档位于 [FastAPI Docs](http://127.0.0.1:8000/docs)。
+访问 <http://127.0.0.1:5173>，Vite 会代理 `/api` 与 WebSocket 到后端 8000 端口。
 
 ### 验证命令
 
-完整测试集包含 Web 测试，因此需要同时安装 Web 和开发依赖：
-
 ```powershell
+# 完整测试（需安装 Web 与开发依赖；默认离线，不消耗真实密钥）
 .\.venv\Scripts\python.exe -m pip install -r requirements-web.txt -r requirements-dev.txt
 .\.venv\Scripts\python.exe -m pytest
-```
 
-CI 用 `requirements-lock.txt` 安装固定版本，避免上游更新让 CI 突然变红。
-锁文件由 `python tools/lock_requirements.py` 从**验证过测试的环境**生成；
-升级依赖后请重新生成并跑一遍测试。`httpx2/httpcore2` 是 `anthropic==1.8.0`
-的真实依赖，不是 typosquatting，**不要从锁文件删除**。
-
-默认只运行离线测试，不需要真实密钥。真实 API 冒烟测试单独执行，会消耗模型 token：
-
-```powershell
+# 真实 API 冒烟（会消耗模型 token）
 .\.venv\Scripts\python.exe -m pytest -m slow
-```
 
-浏览器冒烟测试单独执行（需要 `pytest-playwright`、Chromium 和已构建的 `frontend/dist`）：
-
-```powershell
-.\.venv\Scripts\python.exe -m playwright install chromium
-.\.venv\Scripts\python.exe -m pytest tests/e2e -m e2e -o addopts=""
-```
-
-CI 除了双平台 pytest、ruff、前端 lint/test/build，还会跑覆盖率（下限 65%）、
-`pip-audit`、生产依赖 `npm audit` 和 5 条 Playwright 冒烟。
-
-前端类型检查与生产构建：
-
-```powershell
+# 前端类型检查、测试与构建
 cd frontend
 npm run build
-# 按需格式化前端源码
-npm run format
+npm test
+npm run lint
 ```
 
-最近一次验证（2026-12-08）：离线测试连续 3 次全绿（331 collected / 329 passed / 2 slow skipped），覆盖率 71.3%；Playwright 冒烟 5/5；前端 eslint 0 警告、vitest 10 通过、TypeScript/build 通过。
+锁文件由 `python tools/lock_requirements.py` 从验证过的环境生成；升级依赖后重新生成并跑测试。浏览器冒烟测试（Playwright）可用 `pytest tests/e2e -m e2e -o addopts=""` 单独执行。
 
-| 测试文件 | 覆盖 |
-| --- | --- |
-| `test_offline_core.py` | cron 校验、记忆、权限、MCP 与技能 |
-| `test_tasks.py` | 任务依赖、认领、owner 互斥与工作目录绑定 |
-| `test_workflow.py` | schema 校验、journal、并行编排与缓存续跑 |
-| `test_runtime.py` | 消息总线、后台任务、上下文压缩、cron 与目标循环 |
-| `test_session.py` | CLI 序列化、存档恢复、半截回合清理与输入合并 |
-| `test_interview.py` | 题库检索、评分流程与面试存档 |
-| `test_web.py` | 场次隔离、流式事件、取消重试、重连去重、重启恢复、完整评分与错误提示 |
-| `test_providers.py` | 提供商默认值、环境变量覆盖、Bearer / x-api-key 切换 |
-| `test_streaming.py` | 增量批量落库、流式快照、摘要/报告轻量读取、旧库迁移、事件裁剪 |
-| `test_security.py` | 登出吊销、登录限流、安全头、候选人资料隔离、auth 文件权限 |
-| `test_readyz.py` | 就绪检查、数据库可写探测 |
-| `test_logging_setup.py` | JSON 日志字段、request_id 透传 |
-| `test_ratelimit.py` | IP 分钟窗口、session 小时窗口、健康检查豁免 |
-| `tests/e2e/test_smoke.py` | Playwright：登录、错密码、建面试、一轮问答、报告 |
-| `test_settings.py` | 环境变量布尔/数字解析 |
-| `test_backup.py` | 备份一致快照、恢复、保留策略 |
-| `test_role_banks.py` | 七类新增岗位题库结构、来源与检索 |
-| `test_backend_bank.py` | 后端题库结构、来源与检索 |
-| `test_algorithm_bank.py` | 字节算法题库结构、来源与检索 |
-| `test_smoke_api.py` | 真实模型工具轮与目标判断器（`slow`） |
+### 出题流水线
 
-测试使用临时目录和模拟模型；CLI 测试通过 `iso` fixture 重置运行时状态，Web 测试注入独立适配器和数据库。
-
-## 配置与常见问题
-
-| 配置 | 作用 |
-| --- | --- |
-| `APP_ENV` | 设 `prod` 时关闭 `/docs`、`/redoc`、`/openapi.json`；默认开发模式保留 Swagger |
-| `PROVIDER` | 模型提供商，默认 `deepseek`；现有评审服务器用 `/etc/myagent.env` 的 `PROVIDER=kimi` 覆盖；可选 `kimi`、`custom`（Ollama / 代理 / 国际站） |
-| `ANTHROPIC_API_KEY` | 模型密钥，Kimi 和 DeepSeek 都填这里 |
-| `ANTHROPIC_AUTH_TOKEN` | 显式 Bearer token（Kimi 官方推荐写法）；设置后优先于 `ANTHROPIC_API_KEY` |
-| `AUX_MODEL` | 辅助模型，默认跟随 `MODEL` |
-| `WEB_ALLOWED_ORIGINS` | Web 允许的来源，逗号分隔；默认允许 localhost / 127.0.0.1 的 8000 和 5173 端口 |
-| `WEB_ALLOWED_HOSTS` | 允许的 Host，逗号分隔；**公网部署必须**加上域名或隧道地址 |
-| `AUTH_SECRET` | 登录 cookie 的签名密钥；不设时自动生成 `.web-data/auth_secret` |
-| `AUTH_TTL_DAYS` | 登录有效期，默认 7 天 |
-| PPT 大纲历史 | 生成大纲时自动保存为一条记录（含版式、配图草稿与提示词）；左侧「PPT 记录」可重新打开继续编辑、删除；编辑内容约 0.8 秒自动保存，按账号隔离，管理员可看全部；大纲引用的配图资产不会被过期清理误删 |
-| PPT 配图 | 大纲页每页可选配图（默认关闭）：位置（右侧插图 / 整页背景）、AI 生成（可先生成并修改提示词、填写图中短标签，`IMAGE_PROVIDER`）或上传自己的图片；资产按账号鉴权、按日配额；`side`/`full` 两种版式接入预览与导出。未配置生图服务时提示未配置，不影响原有 PPT 功能 |
-| 并发与配额 | `TURN_MAX_CONCURRENT=8`（同时问答）、`REPORT_MAX_CONCURRENT=2`（同时报告）、`TRANSCRIBE_MAX_CONCURRENT=1`（同时转写）、`SLIDES_PREVIEW_MAX_CONCURRENT=1`（同时预览）；每个账号/邀请码每天最多 10 份报告、10 份 PPT（`DAILY_REPORT_LIMIT` / `DAILY_SLIDES_LIMIT`） |
-| 评审账号 | `.web-data/auth.json`，用 `python -m backend.auth add <用户名>` 创建。**没有这个文件时默认不启用登录** |
-| `ADMIN_USERS` | 能查看全部场次的账号，逗号分隔；试用者（邀请码）只能看到自己的记录 |
-| 邀请码 | `python -m backend.participants create --count N --channel 渠道` 批量生成；试用者输码即进入，不需要密码 |
-| `WEB_LLM_TIMEOUT` | Web 端模型调用超时（秒），默认 300。**别调小**——报告生成是分钟级的，见下面的常见问题 |
-| `WEB_LLM_RETRIES` | Web 端 SDK 重试次数，默认 1 |
-| `WEB_SPEECH` | 设 `off` 关闭语音转文字（装了依赖但不想用时） |
-| `INTERVIEW_MEMORY` | 设 `off` 关闭面试笔记（跨项目覆盖与对比）。关闭后每轮不再额外调用模型 |
-| `INTERVIEW_DECAY` | 面试笔记的指数衰减系数，默认 `0.5`。越小越只关注最近几轮（取值 0.1–0.95） |
-| `MODEL` | 主模型请求名。DeepSeek 默认 `claude-haiku-4-5`（映射到 `deepseek-v4-flash`，成本低）；Kimi 默认 `kimi-k3.1-pro`。DeepSeek 下评测脚本强制用 flash |
-| `REASONING_EFFORT` | Kimi 推理深度：`low`（默认）/ `medium` / `high` / `xhigh` / `max`；设 `off` 不发送该字段 |
-| `WORKFLOW_MAX_PARALLEL` | 报告 workflow 的并发上限，默认 8。Kimi 未充值到 Tier1 时并发只有 1 路，设 `1` 可避免 429 |
-| `RATE_LIMIT_PER_MINUTE` | 每个 IP 每分钟的 `/api/` 请求上限，默认 60 |
-| `RATE_LIMIT_SESSION_PER_HOUR` | 每个面试场次每小时的请求上限，默认 30 |
-| `ANTHROPIC_BASE_URL` | 接口地址，**只在 `PROVIDER=custom` 时生效**；接 Ollama 时设 `http://localhost:11434` |
-| `LOCAL_MODEL` | 设 `on` 时每轮只带最近 1.2 万字符历史，避免本地模型的 KV cache 爆显存 |
-| `HISTORY_CHAR_LIMIT` | 显式指定每轮历史字符上限，优先于 `LOCAL_MODEL` |
-| `PROMPT_CACHE` | 设 `off` 关闭 prompt caching（Ollama 不支持该字段） |
-| `THINKING` | 设 `off` 关闭自适应思考（Qwen2.5 等模型不支持） |
-
-模型请求名是兼容接口配置，实际路由由服务商决定。对话、背景与评分内容会随模型请求发送给该服务商。
-密钥不会写入前端或浏览器；默认启动命令直接读取进程环境，不会自动加载 `.env`。
-
-**页面提示未配置密钥或鉴权失败（401）**：检查启动后端的同一终端是否设置了有效的模型密钥，然后重启服务。`/api/health` 仅检查密钥是否存在，不验证有效性。
-
-**`/readyz` 与 `/api/health` 的区别**：`/api/health` 只表示进程活着；`/readyz` 还会检查 SQLite 可写、磁盘剩余空间大于 100 MB、模型密钥已配置。任一项失败返回 503，排查线上问题时先看它。
-
-**日志**：应用日志是 JSON 行，带 `request_id`；响应头 `X-Request-ID` 可把一次请求的日志串起来。uvicorn 自身的 access/error log 仍是默认格式。`/api/` 默认每 IP 60 次/分钟、每场次 30 次/小时，超限返回 429 和 `Retry-After`；反代后所有用户可能共享 127.0.0.1 这个 IP，单用户评审场景可接受。
-
-**指标与压测**：`/metrics` 暴露 Prometheus 文本格式的请求计数、延迟和 uptime。轻量压测（只打只读接口，不调用模型）：
-
-```bash
-python tools/load_test.py --url http://127.0.0.1:8000/api/health --concurrency 20 --seconds 15
-```
-
-**提示前端未构建**：在 `frontend/` 运行 `npm ci`、`npm run build`，然后重启后端。
-如果 PowerShell 不允许执行 `npm.ps1`，可将命令中的 `npm` 改为 `npm.cmd`。
-
-**更换端口后 WebSocket 无法连接**：同步设置允许来源，例如：
+将 `视频转写内容` 下的 Markdown 课程笔记批量整理为题库候选 JSON：
 
 ```powershell
-$env:WEB_ALLOWED_ORIGINS = "http://127.0.0.1:8001,http://localhost:8001"
-.\start-web.ps1 -Port 8001
+# 仅统计文件/分集/知识块，不调用模型
+python tools/generate_questions_from_docs.py --input "D:/刘宇童/2026软件创新大赛/视频转写内容" --dry-run
+
+# 按岗位生成题目（默认 2000 字/块、每块最多 10 题，自动去重与质量过滤）
+python tools/generate_questions_from_docs.py --input "D:/刘宇童/2026软件创新大赛/视频转写内容/PHP" \
+  --role auto --count 500 --output interview/data/php_video_docs.json
 ```
 
-前后端开发模式若更改后端端口，还需修改 `frontend/vite.config.ts` 的代理目标。
+支持目录自动映射岗位（iOS / Android / 产品经理 / 算法工程师 / AI Agent / 数据工程师 / PHP / DevOps / Node.js 等）；对已入库文件重跑可用 `--ignore-source-prefix` 忽略旧来源去重。
 
-**停止本轮后下一轮没有立即回复**：旧模型请求可能仍在退出，Web 使用单执行队列；
-网络调用默认 300 秒超时、最多一次 SDK 重试（`WEB_LLM_TIMEOUT` / `WEB_LLM_RETRIES` 可调）。
+## 题库与来源
 
-**报告生成报「暂时无法连接模型服务或请求超时」**：**先别查网络**——多半是我们自己的客户端
-超时，不是网断了。报告生成是分钟级的，光解析一段 6000 字的问答记录就要 70–90 秒，
-整份报告通常 3–5 分钟。
+当前题库 **15,788 道题**，按岗位分布：前端工程师 6160、Android 工程师 1312、数据工程师 1152、AI Agent 开发 815、算法工程师 777、AI 应用开发 748、PHP 工程师 705、iOS 工程师 691、DevOps 工程师 659、Node.js 工程师 619、产品经理 587、AI/ML Engineer 576、Data Scientist 495、后端开发工程师 492。
 
-怎么分清是哪种：看后端日志（自己的终端，或 `.web-data/web.log`）里的**异常类型和耗时**。
+来源分三类，完整清单、每批题数与版权声明见 [`interview/data/ROLE_BANKS_SOURCE.md`](interview/data/ROLE_BANKS_SOURCE.md)：
 
-| 日志里看到 | 说明 | 怎么办 |
-| --- | --- | --- |
-| `APITimeoutError`，且耗时正好卡在 60 / 300 秒这种整数上 | 是我们设的超时，请求本身还在正常跑 | 调大 `WEB_LLM_TIMEOUT`（默认 300 秒）后重启 |
-| `APIConnectionError`（连不上、DNS 解析失败、TLS 握手失败） | 才是真的网络问题 | 检查代理 / 网络后重试 |
+- 公开题库仓库（MIT / Apache-2.0 / Unlicense / CC0-1.0，共 20 个仓库/数据集，只导入题目、不复制答案）；
+- 明确 MIT 许可的知识文档生成题（数据处理、大模型、PHP 笔记）；
+- 用户提供的 B 站课程转写笔记，经固定流水线生成的原创题目（9 个方向，每方向 500 题，共 4500 题；不照抄课程原句）。
 
-这类问题**只在慢的时候暴露**：机器快、回答短的时候永远测不出来。
-所以要判断"是网络还是我们"，看耗时是不是恰好等于某个超时设定值——这是最直接的线索。
+主要公开来源包括：`haizlin/fe-interview`、`InterviewForge_GenDS`、`guocong-bincai/ai-interview-guide`、`lf2021/Front-End-Interview`、`lengyue1024/BAT_interviews`、`FEGuideTeam/FEGuide`、`bcefghj/ai-agent-interview-guide`、`bcefghj/learn-nanobot`、`aceliuchanghong/FAQ_Of_LLM_Interview`、`YaxeZhang/Just-Code`、`yongxinz/backend-interview`、`JsonChao/Awesome-Android-Interview`、`stormzhang/android-interview-questions-cn`、`amitshekhariitbhu/android-interview-questions`、`dashvlas/awesome-ios-interview`、`chassing/linux-sysadmin-interview-questions`、`landedjobs/ai-pm-interview-prep`、`SepidehHosseinian/MLOPs-Interview-Questions`、`colinlet/PHP-Interview-QA`、`Gauthamjm007/Backend-NodeJS-Golang-Interview_QA`。
 
-**部署范围**：当前使用一个 Uvicorn worker，仅面向本地使用。账户鉴权、多用户权限和多进程队列尚未实现。
-
-## 语音转文字（可选，默认关闭）
-
-说话代替打字：录音 → 本地转写 → 文字落进输入框 → 你确认或改 → 走原来的文字提交路径。
-
-**这是一个要额外付出代价的功能，默认不启用。** 用之前先看这张表：
-
-| 代价 | 具体是多少 |
-| --- | --- |
-| 磁盘 | 模型 1.6 GB + 依赖约 2.3 GB。大头是两个 NVIDIA CUDA 库，**光 cuDNN 就 1.2 GB** |
-| 首次等待 | 下模型 1.6 GB。国内要经镜像，实测约 15 分钟 |
-| 显存 | 官方要求约 6 GB（默认模型）。8 GB 显卡够用；更小的卡设 `WHISPER_MODEL=small` |
-| 推理耗时 | 19 秒音频约 1 秒（4060 上约 19 倍实时）。不吃钱，吃显卡 |
-| **准确率** | **这是主要代价。** 中文技术术语经常错：实测「风控反欺诈」→「分控反击诈」、「CatBoost 做建模」→「CADBoost 做节目」、「Flink」→「Flint」。**转写结果必须人工过一遍再提交** |
-| 费用 | **0**。模型是 MIT 许可，本地推理，不联网、不要密钥、音频不出本机 |
-
-准确率可以改善：`WHISPER_PROMPT` 里加上你自己领域的术语，实测能纠正明显的错听
-（默认词表就是这么定下来的——不加时「向量召回」会被听成「向梁照回」）。
-
-### 三种状态，自己选
-
-| 你想要 | 怎么做 |
-| --- | --- |
-| **不用**（默认） | 什么都不做。麦克风按钮不会出现，Web 面试一切照常 |
-| **用** | 装依赖，然后照常启动 |
-| **装了但暂时不想用** | 启动前设 `WEB_SPEECH=off`，不必卸载 |
-
-```powershell
-# 用：装依赖（约 1–2 GB 下载）
-.\.venv\Scripts\python.exe -m pip install -r requirements-speech.txt
-.\start-web.ps1
-
-# 装了但不想用
-$env:WEB_SPEECH = "off"
-.\start-web.ps1
-```
-
-### 行为说明
-
-- **转写不改动会话**：音频只在 `POST /api/sessions/{id}/transcribe` 走一趟，转写完即丢、不落盘。
-  文字填进输入框由你确认后才提交，问答记录里存的仍是你最终提交的文字。
-- **但会记下这条回答是否来自语音**（`input_mode`）。评分时带语音标注的回答，其技术名词
-  拼写错误会被当成识别问题而不计入「技术正确性」——否则「CatBoost 做建模」被听成
-  「CADBoost 做节目」就白白扣了候选人的分。概念、原理上的错误照常扣。
-  这个标记由客户端声明、服务端核实不了，但作为「拼写别太当真」的提示够用了。
-- **模型不在启动时加载**：首次转写才加载，或先调 `POST /api/speech/warmup` 预热。
-  `start-web.ps1` 默认把 `HF_ENDPOINT` 指向 hf-mirror 镜像——不设的话国内直连 Hugging Face
-  通常卡到超时，看起来像服务卡死。
-- **实测数据**（RTX 4060 Laptop 8GB，19 秒中文回答）：模型从缓存加载 5.7 秒、转写 1.0 秒。
-- 环境变量：`WEB_SPEECH`（`off` 关闭语音）、`WHISPER_MODEL`（默认 `large-v3-turbo`；嫌大或嫌慢可设
-  `small`）、`WHISPER_DEVICE`（`auto` / `cuda` / `cpu`）、`WHISPER_LANGUAGE`（默认 `zh`）、
-  `WHISPER_PROMPT`（覆盖默认术语词表；设成空串则不传 prompt）、`WHISPER_CPU_THREADS`（默认 6，
-  免得推理吃满所有核、拖慢正在流式的对话）、`WHISPER_MODEL_DIR`。
-
-**还没做**：面试官回复的朗读（TTS）、边说边出字的实时转写、自动判断说话结束与打断。
-`SpeechRecognizer` 协议本身就带 `final` 标记，真流式将来可以直接接上。
-
-其他待完善方向包括更丰富的岗位题库、评分口径校准，以及跨场次进步对比。
-
-## 本地模型（可选，默认关闭）
-
-默认调用云端 DeepSeek（`PROVIDER=kimi` 可切到 Kimi）。也可以用
-[Ollama](https://ollama.com) 在本机跑模型——Ollama 从 v0.13 起原生支持
-Anthropic 的 `/v1/messages`，所以**不需要额外代理层**。
-
-**硬件参考**：8 GB 显存建议 7B/8B 的 Q4 量化（约 4.5–5.5 GB）；14B 会溢出到内存，32B 跑不动。
-本地模型的主要瓶颈不只是显存，还有上下文——项目每轮会带对话历史，`LOCAL_MODEL=on`
-会把它收到 1.2 万字符。
-
-```powershell
-winget install Ollama.Ollama
-ollama pull qwen2.5:7b
-
-$env:PROVIDER           = "custom"      # 自定义地址必须走 custom
-$env:ANTHROPIC_BASE_URL = "http://localhost:11434"
-$env:ANTHROPIC_API_KEY  = "ollama"      # Ollama 要求非空，值随意
-$env:MODEL              = "qwen2.5:7b"
-$env:AUX_MODEL          = "qwen2.5:7b"
-$env:PROMPT_CACHE       = "off"         # Ollama 不支持 prompt caching
-$env:THINKING           = "off"         # Qwen2.5 不支持自适应思考；Qwen3 可去掉这行
-$env:LOCAL_MODEL        = "on"          # 历史只带最近 1.2 万字符
-.\start-web.ps1
-```
-
-**显存**：Ollama 默认空闲 5 分钟后卸载模型、释放显存。建议设
-`OLLAMA_MAX_LOADED_MODELS=1`。语音识别也占 GPU（large-v3 约 2–3 GB），和 7B
-同时跑会顶满 8 GB——用本地模型时建议 `WEB_SPEECH=off`，或把 `WHISPER_DEVICE` 设成 `cpu`。
-
-**速度**：本地模型每轮还会多一次「面试笔记」提取调用；嫌慢可以设
-`INTERVIEW_MEMORY=off`。报告生成会明显慢于云端，但它是逐题流式返回的，能先看到结果。
-
-**质量预期**：7B 本地模型在追问锋利度和评分一致性上明显弱于云端。可以用评测集直接量：
-
-```powershell
-.\.venv\Scripts\python.exe evals\run_eval.py --group followup
-.\.venv\Scripts\python.exe evals\run_eval.py --group scoring
-```
+题库检索在面试时建议带 `role` 过滤，避免某岗位题目淹没其他岗位；英文题库的 `level` 字段与中文题库不一致，检索时注意按题库语言选择关键词。
 
 ## 文档与许可
 
-- [Agent 运行时详解](documents/AGENT_RUNTIME.md)：保留原 README 的 s01→s17 机制说明。
-- [部署说明](documents/DEPLOYMENT.md)：服务器安装、评审账号、HTTPS（Cloudflare Tunnel / nginx）与上线检查。
-- [Web 前端说明](documents/WEB_FRONTEND.md)：文件修改清单、实时协议、语音接口与验证记录。
-- [项目进度与设计记录](documents/PROGRESS.md)：阶段里程碑和历史问题记录，状态以文件标注日期为准。
-- [面试官技能](skills/mock-interviewer/SKILL.md)：面试行为与评分流程约束。
+- [开发台账](documents/LEDGER.md)：按批次记录每次功能迭代、验证结果与待办
+- [部署说明](documents/DEPLOYMENT.md)：服务器安装、账号、HTTPS（Cloudflare Tunnel / nginx）与上线检查
+- [Web 前端说明](documents/WEB_FRONTEND.md)：文件修改清单、实时协议、语音接口与验证记录
+- [试用与数据收集说明](documents/TRIAL.md)
+- [题库来源与版权清单](interview/data/ROLE_BANKS_SOURCE.md)
+- [面试官技能](skills/mock-interviewer/SKILL.md)：面试行为与评分约束
 
-## 参考与来源
-
-**框架来源**
-
-- [learn-claude-code](https://github.com/shareAI-lab/learn-claude-code) —— 本项目的 agent 运行时按它的
-  s01→s17 教程路径逐章搭建（工具分发、权限、hooks、技能、压缩、记忆、任务图、后台任务、cron、
-  团队协作、MCP、workflow、目标循环），全部集成在同一个循环上。
-
-**题库来源**（20 个仓库/数据集，许可证见下方「许可」，**只导入题目、不复制答案**）
-
-| 方向 | 来源 |
-| --- | --- |
-| AI（英文） | [InterviewForge_GenDS](https://huggingface.co/datasets/Davichick/InterviewForge_GenDS) |
-| AI（中文） | [guocong-bincai/ai-interview-guide](https://github.com/guocong-bincai/ai-interview-guide) · [bcefghj/learn-nanobot](https://github.com/bcefghj/learn-nanobot) · [bcefghj/ai-agent-interview-guide](https://github.com/bcefghj/ai-agent-interview-guide) · [aceliuchanghong/FAQ_Of_LLM_Interview](https://github.com/aceliuchanghong/FAQ_Of_LLM_Interview) · [lengyue1024/BAT_interviews](https://github.com/lengyue1024/BAT_interviews) |
-| 前端 | [haizlin/fe-interview](https://github.com/haizlin/fe-interview) · [lf2021/Front-End-Interview](https://github.com/lf2021/Front-End-Interview) · [FEGuideTeam/FEGuide](https://github.com/FEGuideTeam/FEGuide) · [lengyue1024/BAT_interviews](https://github.com/lengyue1024/BAT_interviews) |
-| 后端 | [yongxinz/backend-interview](https://github.com/yongxinz/backend-interview) |
-| Android | [JsonChao/Awesome-Android-Interview](https://github.com/JsonChao/Awesome-Android-Interview) · [stormzhang/android-interview-questions-cn](https://github.com/stormzhang/android-interview-questions-cn) · [amitshekhariitbhu/android-interview-questions](https://github.com/amitshekhariitbhu/android-interview-questions) |
-| iOS | [dashvlas/awesome-ios-interview](https://github.com/dashvlas/awesome-ios-interview) |
-| DevOps | [chassing/linux-sysadmin-interview-questions](https://github.com/chassing/linux-sysadmin-interview-questions) |
-| 产品 | [landedjobs/ai-pm-interview-prep](https://github.com/landedjobs/ai-pm-interview-prep) |
-| 数据工程 | [SepidehHosseinian/MLOPs-Interview-Questions](https://github.com/SepidehHosseinian/MLOPs-Interview-Questions) |
-| PHP | [colinlet/PHP-Interview-QA](https://github.com/colinlet/PHP-Interview-QA) |
-| Node / Go | [Gauthamjm007/Backend-NodeJS-Golang-Interview_QA](https://github.com/Gauthamjm007/Backend-NodeJS-Golang-Interview_QA) |
-| 算法 / 字节 | [YaxeZhang/Just-Code](https://github.com/YaxeZhang/Just-Code) |
-
-各自的题数与版权声明见上面「面试题库」和下面「许可」两节。
-
-**方法论参考**
-
-- [Hisn00w/ASu-skills](https://github.com/Hisn00w/ASu-skills) —— 面试官技能的追问纪律借鉴自它的
-  `interview` 技能。只借鉴方法论，未安装它的技能文件（它的 `references/` 子目录和技能间交叉引用
-  与本项目的技能加载方式不兼容）。
-
-**设计思路参考（2026-10 调研，未复制任何代码或文档）**
-
-在做评分校验、追问深度和长期画像时，调研过以下同类项目：
-
-| 项目 | 许可 | 借鉴的思路 |
-| --- | --- | --- |
-| [Hazehacker/backend-interview-simulator](https://github.com/Hazehacker/backend-interview-simulator) | MIT | 追问深度链（结论 → 原理 → 边界 → 取舍 → 验证）、证据 ID 去重、按身份给维度加权（**尚未实现**） |
-| [cjxxx222/echo-interview](https://github.com/cjxxx222/echo-interview) | MIT | 扣分证据必须是逐字原话、机器校验与重试、维度/权重单一来源、真人盲评校准方法 |
-| [XUZIAa/Multi-Agent-Mock-Interview](https://github.com/XUZIAa/Multi-Agent-Mock-Interview) | GPL-3.0 | 双环架构（实时语音只负责说话，状态机/导演决定下一步）、确定性深度阶梯 |
-| [AnnaSuSu/TechSpar](https://github.com/AnnaSuSu/TechSpar) | AGPL-3.0 | 长期画像、弱点生命周期、简化 SM-2 复习调度 |
-
-**关于版权**：以上项目仅用于调研和设计参考，本项目**没有复制、链接或修改它们的代码或文档**；
-对应功能都是按公开的思路另行实现的。GPL-3.0 / AGPL-3.0 项目尤其如此——只借鉴思路、不引入其代码，
-因此本项目仍按 MIT 许可发布。
-
-**与题库来源的区别**：题库的题目文本确实被导入仓库，所以上面的来源表和下面的许可声明必须保留；
-设计思路参考不涉及代码或数据的再分发，列在这里是为了透明，不构成额外的许可义务。
-
-## 许可
-
-本项目代码：MIT License（见 [LICENSE](LICENSE)）。
-
-面试题库只导入**题目**、不复制答案；各来源的许可证（MIT / Apache-2.0 / Unlicense / CC0-1.0）如下：
-
-| 来源 | 版权声明 |
-| ---- | ---- |
-| [haizlin/fe-interview](https://github.com/haizlin/fe-interview) | Copyright (c) 2019 haizhilin |
-| [InterviewForge_GenDS](https://huggingface.co/datasets/Davichick/InterviewForge_GenDS)（Hugging Face） | MIT |
-| [guocong-bincai/ai-interview-guide](https://github.com/guocong-bincai/ai-interview-guide) | Copyright (c) 2026 guocong-bincai |
-| [lf2021/Front-End-Interview](https://github.com/lf2021/Front-End-Interview) | Copyright (c) 2020 Lee |
-| [lengyue1024/BAT_interviews](https://github.com/lengyue1024/BAT_interviews) | Copyright (c) 2018 冰羽 |
-| [FEGuideTeam/FEGuide](https://github.com/FEGuideTeam/FEGuide) | Copyright (c) 2018 古月梦雅 |
-| [bcefghj/ai-agent-interview-guide](https://github.com/bcefghj/ai-agent-interview-guide) | Copyright (c) 2026 |
-| [bcefghj/learn-nanobot](https://github.com/bcefghj/learn-nanobot) | Copyright (c) 2026 bcefghj |
-| [aceliuchanghong/FAQ_Of_LLM_Interview](https://github.com/aceliuchanghong/FAQ_Of_LLM_Interview) | Copyright (c) 2024 Lawrence kraft |
-| [YaxeZhang/Just-Code](https://github.com/YaxeZhang/Just-Code) | MIT |
-| [yongxinz/backend-interview](https://github.com/yongxinz/backend-interview) | Copyright (c) 2022 yongxinz |
-| [JsonChao/Awesome-Android-Interview](https://github.com/JsonChao/Awesome-Android-Interview) | Apache-2.0 |
-| [stormzhang/android-interview-questions-cn](https://github.com/stormzhang/android-interview-questions-cn) | Apache-2.0 |
-| [amitshekhariitbhu/android-interview-questions](https://github.com/amitshekhariitbhu/android-interview-questions) | Apache-2.0 |
-| [dashvlas/awesome-ios-interview](https://github.com/dashvlas/awesome-ios-interview) | MIT |
-| [chassing/linux-sysadmin-interview-questions](https://github.com/chassing/linux-sysadmin-interview-questions) | Unlicense |
-| [landedjobs/ai-pm-interview-prep](https://github.com/landedjobs/ai-pm-interview-prep) | MIT |
-| [SepidehHosseinian/MLOPs-Interview-Questions](https://github.com/SepidehHosseinian/MLOPs-Interview-Questions) | CC0-1.0 |
-| [colinlet/PHP-Interview-QA](https://github.com/colinlet/PHP-Interview-QA) | Apache-2.0 |
-| [Gauthamjm007/Backend-NodeJS-Golang-Interview_QA](https://github.com/Gauthamjm007/Backend-NodeJS-Golang-Interview_QA) | MIT |
-
-导入脚本：`interview/import_dataset.py`（英文）、`interview/import_github_bank.py`（中文与前端）、`interview/import_role_banks.py`（新增岗位）。
+本项目代码采用 [MIT License](LICENSE)。题库中公开来源题目按各自原许可证保留署名（MIT / Apache-2.0 / Unlicense / CC0-1.0），课程笔记生成题仅作为本地学习题库使用，不复制课程原文答案；详见 `interview/data/ROLE_BANKS_SOURCE.md`。
