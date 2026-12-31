@@ -557,3 +557,52 @@ def test_retry_failed_episodes_creates_new_job_with_friendly_errors(tmp_path, mo
         episode = client.get(f"/api/video-jobs/{retry_job['id']}/episodes/2").json()
         assert "第2集" in episode["notes"]
         assert calls == ["1-2", "2"]
+
+
+def test_douyin_cookie_login_endpoint(tmp_path, monkeypatch):
+    import tools.douyin_cookie_login as login_tool
+
+    def fake_login(output=None, timeout_seconds=300, progress=None):
+        progress and progress("正在打开浏览器登录窗口…")
+        Path(output).write_text("# Netscape HTTP Cookie File\n", encoding="utf-8")
+        return {"output": str(output), "count": 3}
+
+    monkeypatch.setattr(login_tool, "login_and_export", fake_login)
+    with TestClient(create_app(tmp_path, FakeAgent(), recognizer=None)) as client:
+        started = client.post("/api/video-cookies/douyin/login")
+        assert started.status_code == 200
+        deadline = time.monotonic() + 5
+        status = {}
+        while time.monotonic() < deadline:
+            status = client.get("/api/video-cookies/status?platform=douyin").json()
+            if status["status"] in ("done", "error"):
+                break
+            time.sleep(0.02)
+        assert status["status"] == "done"
+        assert status["saved"] is True
+        assert client.get("/api/video-cookies/status?platform=nope").status_code == 400
+
+
+def test_saved_douyin_cookie_is_used_automatically(tmp_path, monkeypatch):
+    seen = {}
+
+    def fake_process(source, output, **kwargs):
+        seen.update(kwargs, source=source)
+        output.parent.mkdir(parents=True, exist_ok=True)
+        output.write_text("# 抖音笔记", encoding="utf-8")
+        return {"title": "抖音视频", "duration": 10,
+                "transcript_kind": "语音转写", "notes": "# 抖音笔记"}
+
+    monkeypatch.setattr(video_to_notes, "process_video", fake_process)
+    app = create_app(tmp_path, FakeAgent(), recognizer=None)
+    with TestClient(app) as client:
+        manager = client.app.state.video_jobs
+        manager.cookie_files["douyin"].write_text(
+            "# Netscape HTTP Cookie File\n", encoding="utf-8")
+        created = client.post("/api/video-jobs", data={
+            "url": "https://www.douyin.com/jingxuan/search/x?modal_id=7626399604887637290"})
+        assert created.status_code == 200
+        job = _wait_done(client, created.json()["id"])
+        assert job["status"] == "done"
+        assert seen.get("source") == "https://www.douyin.com/video/7626399604887637290"
+        assert seen.get("cookies_file", "").endswith("douyin.txt")

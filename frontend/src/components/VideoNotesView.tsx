@@ -12,7 +12,7 @@ import {
   pauseVideoJob,
   resumeVideoJob,
   retryFailedVideoJob,
-  startBilibiliCookieLogin,
+  startVideoCookieLogin,
   startVideoJob,
   type VideoCookieStatus,
   type VideoHistoryEntry,
@@ -94,6 +94,8 @@ export default function VideoNotesView() {
   }, []);
   const [cookieStatus, setCookieStatus] = useState<VideoCookieStatus | null>(null);
   const [cookieStarting, setCookieStarting] = useState(false);
+  const [douyinCookieStatus, setDouyinCookieStatus] = useState<VideoCookieStatus | null>(null);
+  const [douyinCookieStarting, setDouyinCookieStarting] = useState(false);
   const [starting, setStarting] = useState(false);
   const [job, setJob] = useState<PlatformJob | null>(null);
   const [recent, setRecent] = useState<RecentJob[]>([]);
@@ -266,14 +268,15 @@ export default function VideoNotesView() {
   }, [jobId, jobStatus]);
 
   useEffect(() => {
-    void getVideoCookieStatus().then(setCookieStatus).catch(() => undefined);
+    void getVideoCookieStatus("bilibili").then(setCookieStatus).catch(() => undefined);
+    void getVideoCookieStatus("douyin").then(setDouyinCookieStatus).catch(() => undefined);
   }, []);
 
   const cookieRunning = cookieStatus?.status === "running";
   useEffect(() => {
     if (!cookieRunning) return;
     const timer = window.setInterval(() => {
-      void getVideoCookieStatus().then(setCookieStatus).catch(() => undefined);
+      void getVideoCookieStatus("bilibili").then(setCookieStatus).catch(() => undefined);
     }, 2000);
     return () => window.clearInterval(timer);
   }, [cookieRunning]);
@@ -285,16 +288,44 @@ export default function VideoNotesView() {
     }
   }, [cookieStatus?.status, cookieStatus?.saved, clearManualCookies]);
 
+  const douyinCookieRunning = douyinCookieStatus?.status === "running";
+  useEffect(() => {
+    if (!douyinCookieRunning) return;
+    const timer = window.setInterval(() => {
+      void getVideoCookieStatus("douyin").then(setDouyinCookieStatus).catch(() => undefined);
+    }, 2000);
+    return () => window.clearInterval(timer);
+  }, [douyinCookieRunning]);
+
+  useEffect(() => {
+    if (douyinCookieStatus?.status === "done" && douyinCookieStatus.saved) {
+      clearManualCookies();
+    }
+  }, [douyinCookieStatus?.status, douyinCookieStatus?.saved, clearManualCookies]);
+
   const startCookieLogin = async () => {
     if (cookieStarting || cookieRunning) return;
     setCookieStarting(true);
     setError("");
     try {
-      setCookieStatus(await startBilibiliCookieLogin());
+      setCookieStatus(await startVideoCookieLogin("bilibili"));
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : "无法打开 B 站登录窗口");
     } finally {
       setCookieStarting(false);
+    }
+  };
+
+  const startDouyinCookieLogin = async () => {
+    if (douyinCookieStarting || douyinCookieRunning) return;
+    setDouyinCookieStarting(true);
+    setError("");
+    try {
+      setDouyinCookieStatus(await startVideoCookieLogin("douyin"));
+    } catch (reason) {
+      setError(reason instanceof Error ? reason.message : "无法打开抖音登录窗口");
+    } finally {
+      setDouyinCookieStarting(false);
     }
   };
 
@@ -702,6 +733,31 @@ export default function VideoNotesView() {
                   点击后会在这台电脑弹出一个浏览器窗口，用 B 站 App 扫码登录；成功后自动保存 Cookie，
                   之后提交 B 站链接会自动使用它，不用再选浏览器或上传文件。
                   {cookieStatus?.message ? ` 当前：${cookieStatus.message}` : ""}
+                </p>
+              </div>
+              <div className="cookie-login">
+                <div className="cookie-login-head">
+                  <div>
+                    <strong>抖音扫码登录（可选）</strong>
+                    <small>
+                      {douyinCookieStatus?.saved
+                        ? `已保存 Cookie（${(douyinCookieStatus.saved_at || "").replace("T", " ").slice(0, 16)}）`
+                        : "尚未保存抖音 Cookie"}
+                    </small>
+                  </div>
+                  <button
+                    type="button"
+                    className="secondary"
+                    onClick={() => void startDouyinCookieLogin()}
+                    disabled={busy || douyinCookieStarting || douyinCookieRunning}
+                  >
+                    {douyinCookieRunning || douyinCookieStarting ? "等待扫码登录…" : "扫码登录抖音"}
+                  </button>
+                </div>
+                <p className="optional">
+                  点击后会在这台电脑弹出浏览器窗口，在页面中打开登录并用抖音 App 扫码；成功后自动保存 Cookie，
+                  之后提交抖音链接会自动使用它。
+                  {douyinCookieStatus?.message ? ` 当前：${douyinCookieStatus.message}` : ""}
                 </p>
               </div>
             </>

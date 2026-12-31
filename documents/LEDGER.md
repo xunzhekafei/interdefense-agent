@@ -2481,3 +2481,23 @@ DevOps 工程师 159 → **259**。前端岗位下拉与固定题岗位选项已
 - README 已同步 YouTube/TikTok 支持、相关环境变量与文档入口。
 
 **说明**：本地 main 已合并并推送到 origin/main；服务器未更新。
+
+## 2026-12-31 视频转笔记：YouTube PO Token 可选支持 + 抖音扫码登录/分享页适配
+
+**YouTube PO Token（可选）**
+- 将 `bgutil-ytdlp-pot-provider` 仓库放在 `D:\刘宇童\2026软件创新大赛\bgutil-ytdlp-pot-provider`（避免占用 C 盘）；
+- 在 `server` 执行 `npm ci && npx tsc`，Python 环境安装 `bgutil-ytdlp-pot-provider==2.0.2`；
+- `tools/video_platforms.py` 的 `ytdlp_opts` 支持可选配置：`YTDLP_POT_SERVER_HOME`，未配置时自动探测仓库同级
+  `../bgutil-ytdlp-pot-provider/server/build/main.js`；实测 yt-dlp 可加载 `bgutil:script-node-2.0.2`；
+- YouTube 有字幕视频已验证走平台人工字幕（不再误降级 Whisper）；本地网络需要代理时通过 `VIDEO_PROXY` 指定。
+
+**抖音支持**
+- 前端新增「扫码登录抖音」，后端通用化 `/api/video-cookies/{platform}/login` 与 `/api/video-cookies/status?platform=`，
+  保存到 `.web-data/video-cookies/douyin.txt`，抖音任务自动使用；
+- 抖音搜索/分享页的 `modal_id=<id>` 自动归一为标准视频页；历史记录与去重同样按归一后的视频 ID；
+- 实测 yt-dlp 的抖音 web detail 接口对公开视频也返回 403（缺 `a_bogus` 签名），因此新增分享页适配：
+  `www.iesdouyin.com/share/video/<id>/` 解析 `_ROUTER_DATA` 拿标题/播放地址（`playwm` 改 `play` 去水印），
+  下载媒体后走 Whisper；公开视频通常无需 Cookie；
+- 新增对应单元测试（链接归一、分享页解析与异常、下载/转写路径、抖音扫码登录接口），全量后端测试与 ruff 通过。
+
+**抖音补充（2026-12-31 晚）**：抖音分享页/媒体请求改为**直连并绕过系统 HTTP(S) 代理**（`ProxyHandler({})`），同时把已保存的 `douyin.txt` 中 douyin.com Cookie 显式附带到请求头；新增测试链接 `modal_id=7532081271401975076` 与原 `7626399604887637290` 均能成功解析标题与播放地址。公开抖音视频不强制需要 Cookie；扫码登录保留为可选能力。用户反馈抖音短视频平台课程内容有限，该功能作为可选支持保留，不继续投入重点适配。

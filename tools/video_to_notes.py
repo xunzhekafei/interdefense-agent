@@ -212,7 +212,11 @@ def friendly_video_error(error) -> str:
     if "http error 412" in low or "status code 412" in low or " 412 " in text:
         return "平台拒绝了请求（HTTP 412）：访问可能被风控拦截，请稍后重试或更新 Cookie"
     if "http error 403" in low or "status code 403" in low:
+        if "抖音" in text:
+            return "抖音页面拒绝访问（HTTP 403）：可能触发风控或链接已失效，请稍后重试或更新抖音扫码 Cookie"
         return "平台拒绝访问（HTTP 403）：可能需要登录 Cookie，或该分P受限"
+    if "fresh cookies" in low or ("cookie" in low and ("needed" in low or "required" in low)):
+        return "该平台需要登录 Cookie：请上传 cookies.txt、读取本机浏览器 Cookie 或保存平台 Cookie 后重试"
     if "http error 404" in low or "status code 404" in low or "not found" in low and "video" in low:
         return "视频不存在或已下架（HTTP 404）"
     if ("got error" in low and "bytes read" in low or "incompleteread" in low
@@ -1165,9 +1169,16 @@ def _process_single(source: str, output: Path, *, language: str, model: str,
     transcript_kind = ""
     metadata = {}
     if source_is_url:
-        if not force_asr:
+        platform_name = platforms.detect_platform(source)
+        if platform_name == "douyin":
+            info = platforms.douyin_video_info(source, cookies_file)
+            title, duration = info["title"], info["duration"]
+            metadata["video_id"] = info["video_id"]
+            if not force_asr:
+                report("提取字幕", "抖音视频暂无可直接获取的平台字幕，将使用语音转写…")
+        elif not force_asr:
             report("提取字幕", "检查平台字幕…")
-            if platforms.detect_platform(source) in platforms.NEW_PLATFORMS:
+            if platform_name in platforms.NEW_PLATFORMS:
                 data = platforms.download_subtitle(source, workdir, cookies_from_browser, cookies_file)
                 title, duration, segments = data["title"], data["duration"], data["segments"]
                 metadata["video_id"] = data["video_id"]
@@ -1183,9 +1194,16 @@ def _process_single(source: str, output: Path, *, language: str, model: str,
                 report("提取字幕", f"已获取{transcript_kind}（{len(segments)} 段）")
         if not segments:
             report("下载音频", "下载音频中…")
-            extra = {"metadata": metadata} if platforms.detect_platform(source) in platforms.NEW_PLATFORMS else {}
-            audio, title, duration = download_audio(
-                source, workdir, cookies_from_browser, cookies_file, **extra)
+            if platform_name == "douyin":
+                downloaded = platforms.download_douyin_audio(
+                    source, workdir, cookies_file=cookies_file, progress=progress)
+                audio, title, duration = (downloaded["path"], downloaded["title"],
+                                          downloaded["duration"])
+                metadata["video_id"] = downloaded["video_id"]
+            else:
+                extra = {"metadata": metadata} if platform_name in platforms.NEW_PLATFORMS else {}
+                audio, title, duration = download_audio(
+                    source, workdir, cookies_from_browser, cookies_file, **extra)
             metadata.update(kind="whisper", lang=language)
             report("语音转写", "使用 faster-whisper 转写（首次会加载/下载模型）…")
             segments = transcribe_audio(audio, language, model,
@@ -1263,6 +1281,8 @@ def process_video(source: str, output: Path, *, language: str = "zh", model: str
             progress(stage, message)
 
     source_is_url = bool(re.match(r"^https?://", str(source)))
+    if source_is_url:
+        source = platforms.normalize_url(source)
     check_cancel()
     if source_is_url:
         platforms.validate_url(source, parts)

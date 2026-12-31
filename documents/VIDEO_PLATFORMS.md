@@ -35,6 +35,9 @@ python tools/video_to_notes.py "https://www.tiktok.com/t/ZTMJFKMno/" --language 
 - TikTok 按平台 Source 字段识别 LC 人工、ASR 自动、MT 过滤。无充分证据时保留 unknown 或空值。工具在单个 yt-dlp 实例中补回可能丢失的 Source，不修改系统安装的库。
 - 用户选的 `language` 用于语音识别，无法强制平台提供该语言的字幕。单集读取 `metadata.kind/lang/key/translated`，分集读取 `episodes[].metadata`。`summary_mode` 在本地模式下为 qwen、extract 或 mixed。时间点取自原文，模型摘要仍需复核。
 - 自动字幕为空时使用 Whisper。显式 `force_asr=true` 直接走音频流程。遇到真人验证、限流、私有或受保护内容时检查错误提示，避免盲目重试。
+- YouTube 2026 年起部分字幕轨道需要 PO Token：若当前环境没有配置 PO Token provider，yt-dlp 会丢弃字幕轨道，任务会按“无可用字幕”回退 Whisper。此时需要在环境中安装/运行 `bgutil-ytdlp-pot-provider` 等 provider，或用带有效登录态的方式重试；不能把这种情况当成视频没有字幕。
+  - 可选配置：`pip install bgutil-ytdlp-pot-provider==2.0.2`，并按该插件文档克隆/构建 `server`（Node >= 22，`npm ci && npx tsc`）。脚本模式默认从 `%USERPROFILE%\bgutil-ytdlp-pot-provider\server` 加载；放在其他目录时设置 `YTDLP_POT_SERVER_HOME`。本项目也会自动探测仓库同级目录 `../bgutil-ytdlp-pot-provider/server`（需已构建 `build/main.js`）。
+- 抖音链接支持标准视频页 `https://www.douyin.com/video/<id>` 以及带 `modal_id=<id>` 的页面（会自动归一成标准视频页）；抖音通过 `www.iesdouyin.com/share/video/<id>/` 的 SSR 数据解析视频信息与播放地址（不依赖 yt-dlp 的 web detail 签名接口），再下载媒体走 Whisper 转写；公开视频通常无需 Cookie，扫码登录/Cookie 作为可选能力保留。
 
 ### 可选的课程发布方字幕
 
@@ -69,6 +72,7 @@ python tools/video_to_notes.py "https://www.tiktok.com/t/ZTMJFKMno/" --language 
 - TikTok 仅支持单条和分享短链。短链成功后登记视频 ID，后续同设置的作者长链可复用。首次遇到的不同短链在解析前无法保证命中。需要重新生成时显式传 `repeat=true`。
 - 本地服务未开启鉴权时，匿名访问共享同一身份。服务重启会从磁盘恢复保留期内已结束的任务及笔记，不续跑中断的进程。删除任务同时删除对应正文、分集文件、元数据和仍指向本任务的历史条目。
 - 网页每次查询结束后等待 2.5 秒再轮询，连续 3 次失败停止查询并保留任务 ID，后台不会因此取消。刷新页面时先查找活跃任务，再尝试上次在本机打开的任务。
+- 抖音可在视频页使用「扫码登录抖音」按钮保存 `.web-data/video-cookies/douyin.txt`，B 站对应 `.web-data/video-cookies/bilibili.txt`；两者也可通过 cookies.txt 上传或浏览器 Cookie 提供。
 - 凭据优先级为单次上传的 cookies_file、明确选择的 cookies_from_browser、服务数据目录下 video-cookies 中的同平台文件。单次工作目录会清理，服务默认文件跨任务共享，请勿在多人环境放置个人凭据。新平台历史和笔记来源仅保留重开视频必需的链接信息。
 
 ## 4. 回归与验收

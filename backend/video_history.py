@@ -14,7 +14,7 @@ from datetime import datetime
 from pathlib import Path
 from urllib.parse import parse_qsl, parse_qs, urlencode, urlparse, urlsplit
 
-from tools.video_platforms import detect_platform, youtube_ids
+from tools.video_platforms import detect_platform, normalize_url, youtube_ids
 
 TRACKING_QUERY_KEYS = {
     "spm_id_from", "vd_source", "share_source", "share_medium", "share_plat",
@@ -30,6 +30,7 @@ def _now() -> str:
 def canonical_key(url, parts="", video_id=""):
     from tools.video_to_notes import parse_parts
 
+    url = normalize_url(url)
     parsed = urlsplit(url)
     platform = detect_platform(url)
     numbers = ",".join(map(str, parse_parts(parts)))
@@ -59,6 +60,7 @@ def canonical_video_key(url: str) -> str:
         return ""
     if "://" not in raw:
         raw = "https://" + raw
+    raw = normalize_url(raw)
     try:
         parsed = urlparse(raw)
     except ValueError:

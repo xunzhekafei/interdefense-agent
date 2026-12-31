@@ -17,7 +17,7 @@ from pathlib import Path
 
 from settings import env_int
 
-from tools.video_platforms import NEW_PLATFORMS, detect_platform, public_error, public_source
+from tools.video_platforms import NEW_PLATFORMS, detect_platform, normalize_url, public_error, public_source
 
 from .video_history import VideoHistoryStore, canonical_key
 
@@ -53,7 +53,11 @@ class VideoJobManager:
         self.notes_dir = data_dir / "video-notes"
         self.meta_dir = data_dir / "video-jobs-meta"
         self.cookie_dir = data_dir / "video-cookies"
-        self.cookie_file = self.cookie_dir / "bilibili.txt"
+        self.cookie_files = {
+            "bilibili": self.cookie_dir / "bilibili.txt",
+            "douyin": self.cookie_dir / "douyin.txt",
+        }
+        self.cookie_file = self.cookie_files["bilibili"]
         self._history_store = VideoHistoryStore(data_dir)
         self.root.mkdir(parents=True, exist_ok=True)
         self.notes_dir.mkdir(parents=True, exist_ok=True)
@@ -63,7 +67,10 @@ class VideoJobManager:
         self.jobs: dict[str, dict] = {}
         self.cancel_events: dict[str, threading.Event] = {}
         self.pause_events: dict[str, threading.Event] = {}
-        self.cookie_state = {"status": "idle", "message": "", "updated_at": ""}
+        self.cookie_states = {
+            platform: {"status": "idle", "message": "", "updated_at": ""}
+            for platform in self.cookie_files
+        }
         self.executor = ThreadPoolExecutor(
             max_workers=max(1, env_int("VIDEO_MAX_CONCURRENT", 1)),
             thread_name_prefix="video")
@@ -327,6 +334,7 @@ class VideoJobManager:
     def submit_url(self, owner, url: str, *, language="zh", force_asr=False,
                    title="", parts: str = "", cookies_from_browser: str = "",
                    cookies_bytes: bytes | None = None, repeat=False) -> dict:
+        url = normalize_url(url)
         job_id = uuid.uuid4().hex
         workdir = self.root / job_id
         platform = detect_platform(url)
@@ -372,7 +380,7 @@ class VideoJobManager:
                 path = workdir / "cookies.txt"
                 path.write_bytes(cookies_bytes)
                 cookies_path = str(path)
-            elif not cookies_from_browser and platform in ("bilibili", *NEW_PLATFORMS):
+            elif not cookies_from_browser and platform in ("bilibili", "douyin", *NEW_PLATFORMS):
                 saved = self.cookie_dir / f"{platform}.txt"
                 if saved.is_file() and saved.stat().st_size > 0:
                     cookies_path = str(saved)
@@ -421,18 +429,21 @@ class VideoJobManager:
                     cancel_event=cancel_event, pause_event=pause_event, on_part=on_part,
                     on_plan=on_plan, display_name=source_name if source_name != source else "")
             except RuntimeError as error:
-                saved_cookie = (self.cookie_file.is_file()
-                                and self.cookie_file.stat().st_size > 0)
+                source_platform = detect_platform(source)
+                saved_file = self.cookie_files.get(source_platform)
+                saved_cookie = bool(saved_file and saved_file.is_file()
+                                    and saved_file.stat().st_size > 0)
                 if ("Cookie 数据库" in str(error) and cookies_from_browser
                         and not cookies_file and saved_cookie
-                        and detect_platform(source) == "bilibili"
+                        and source_platform in ("bilibili", "douyin")
                         and not cancel_event.is_set()):
-                    # 页面里还选着手动浏览器 Cookie，但已扫码保存过 B 站 Cookie：
+                    # 页面里还选着手动浏览器 Cookie，但已扫码保存过平台 Cookie：
                     # 浏览器库读不出来时改用已保存的扫码 Cookie 重试一次。
-                    self._update(job_id, message="浏览器 Cookie 读取失败，改用已保存的 B 站扫码 Cookie 重试…")
+                    label = "B 站" if source_platform == "bilibili" else "抖音"
+                    self._update(job_id, message=f"浏览器 Cookie 读取失败，改用已保存的 {label} 扫码 Cookie 重试…")
                     result = video_to_notes.process_video(
                         source, notes_path, language=language, force_asr=force_asr,
-                        cookies_from_browser="", cookies_file=str(self.cookie_file),
+                        cookies_from_browser="", cookies_file=str(saved_file),
                         parts=parts, workdir=workdir, progress=progress,
                         cancel_event=cancel_event, pause_event=pause_event,
                         on_part=on_part, on_plan=on_plan)
@@ -836,43 +847,59 @@ class VideoJobManager:
             del self.jobs[job_id]
             return True
 
-    def cookie_status(self) -> dict:
+    def _check_cookie_platform(self, platform: str) -> str:
+        value = str(platform or "bilibili").strip().lower()
+        if value not in self.cookie_files:
+            raise ValueError(f"不支持的扫码登录平台：{platform}")
+        return value
+
+    def cookie_status(self, platform: str = "bilibili") -> dict:
+        platform = self._check_cookie_platform(platform)
+        cookie_file = self.cookie_files[platform]
         with self.lock:
-            state = dict(self.cookie_state)
-        saved = self.cookie_file.is_file() and self.cookie_file.stat().st_size > 0
+            state = dict(self.cookie_states[platform])
+        saved = cookie_file.is_file() and cookie_file.stat().st_size > 0
         saved_at = ""
         if saved:
             saved_at = datetime.fromtimestamp(
-                self.cookie_file.stat().st_mtime).isoformat(timespec="seconds")
+                cookie_file.stat().st_mtime).isoformat(timespec="seconds")
         return {**state, "saved": saved, "saved_at": saved_at}
 
-    def start_cookie_login(self, timeout_seconds: int = 300) -> dict:
-        """在本机打开浏览器窗口扫码登录 B 站，成功后保存到 data_dir/video-cookies。"""
+    def start_cookie_login(self, platform: str = "bilibili", timeout_seconds: int = 300) -> dict:
+        """在本机打开浏览器窗口扫码登录平台，成功后保存到 data_dir/video-cookies。"""
+        platform = self._check_cookie_platform(platform)
         with self.lock:
-            if self.cookie_state.get("status") == "running":
-                return self.cookie_status()
-            self.cookie_state = {"status": "running", "message": "正在打开浏览器登录窗口…",
-                                 "updated_at": _now()}
-        threading.Thread(target=self._run_cookie_login, args=(timeout_seconds,),
-                         daemon=True, name="bili-cookie-login").start()
-        return self.cookie_status()
+            if self.cookie_states[platform].get("status") == "running":
+                return self.cookie_status(platform)
+            self.cookie_states[platform] = {
+                "status": "running", "message": "正在打开浏览器登录窗口…",
+                "updated_at": _now(),
+            }
+        threading.Thread(target=self._run_cookie_login, args=(platform, timeout_seconds),
+                         daemon=True, name=f"{platform}-cookie-login").start()
+        return self.cookie_status(platform)
 
-    def _update_cookie(self, **fields) -> None:
+    def _update_cookie(self, platform: str, **fields) -> None:
         with self.lock:
-            self.cookie_state.update(fields)
-            self.cookie_state["updated_at"] = _now()
+            self.cookie_states[platform].update(fields)
+            self.cookie_states[platform]["updated_at"] = _now()
 
-    def _run_cookie_login(self, timeout_seconds: int) -> None:
+    def _run_cookie_login(self, platform: str, timeout_seconds: int) -> None:
+        label = "B 站" if platform == "bilibili" else "抖音"
         try:
-            from tools import browser_cookie_login
-            result = browser_cookie_login.login_and_export(
-                output=self.cookie_file, timeout_seconds=timeout_seconds,
-                progress=lambda message: self._update_cookie(message=message))
-            self._update_cookie(status="done",
-                                message=f"已保存 B 站 Cookie（{result.get('count', 0)} 条）")
+            if platform == "bilibili":
+                from tools import browser_cookie_login as login_tool
+            else:
+                from tools import douyin_cookie_login as login_tool
+            result = login_tool.login_and_export(
+                output=self.cookie_files[platform], timeout_seconds=timeout_seconds,
+                progress=lambda message: self._update_cookie(platform, message=message))
+            self._update_cookie(platform, status="done",
+                                message=f"已保存 {label} Cookie（{result.get('count', 0)} 条）")
         except Exception as error:
-            logger.exception("B 站扫码登录失败")
-            self._update_cookie(status="error", message=str(error)[:240] or "登录失败")
+            logger.exception("%s扫码登录失败", label)
+            self._update_cookie(platform, status="error",
+                                message=str(error)[:240] or "登录失败")
 
     def close(self) -> None:
         self.executor.shutdown(wait=False, cancel_futures=True)

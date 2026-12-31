@@ -618,14 +618,20 @@ def create_app(directory=None, adapter=None, recognizer=_AUTO):
         return value
 
     @app.get("/api/video-cookies/status")
-    def video_cookie_status():
-        """本机保存的 B 站登录 Cookie 状态（不返回 Cookie 内容）。"""
-        return app.state.video_jobs.cookie_status()
+    def video_cookie_status(platform: str = "bilibili"):
+        """本机保存的平台登录 Cookie 状态（不返回 Cookie 内容）。"""
+        try:
+            return app.state.video_jobs.cookie_status(platform)
+        except ValueError as error:
+            raise HTTPException(400, str(error)) from error
 
-    @app.post("/api/video-cookies/bilibili/login")
-    def video_cookie_login():
-        """在本机弹出浏览器窗口扫码登录 B 站，登录成功后自动保存 cookies.txt。"""
-        return app.state.video_jobs.start_cookie_login()
+    @app.post("/api/video-cookies/{platform}/login")
+    def video_cookie_login(platform: str):
+        """在本机弹出浏览器窗口扫码登录，登录成功后自动保存 cookies.txt。"""
+        try:
+            return app.state.video_jobs.start_cookie_login(platform)
+        except ValueError as error:
+            raise HTTPException(400, str(error)) from error
 
     @app.post("/api/video-jobs")
     async def create_video_job(
@@ -657,7 +663,8 @@ def create_app(directory=None, adapter=None, recognizer=_AUTO):
             if file is not None:
                 raise HTTPException(400, "链接和文件只能选一个")
             checked = _check_video_url(url)
-            from tools.video_platforms import validate_url
+            from tools.video_platforms import normalize_url, validate_url
+            checked = normalize_url(checked)
             try:
                 validate_url(checked, parts.strip())
             except ValueError as error:

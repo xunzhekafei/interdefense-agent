@@ -262,6 +262,9 @@ def test_config(monkeypatch):
     assert opts["js_runtimes"]["node"]["path"] == "D:/node.exe"
     assert opts["proxy"] == vp.ytdlp_opts("tiktok")["proxy"]
     assert "proxy" not in vp.ytdlp_opts("bilibili")
+    monkeypatch.setenv("YTDLP_POT_SERVER_HOME", "D:/pot/server")
+    pot = vp.ytdlp_opts("youtube")["extractor_args"]["youtubepot-bgutilscript"]
+    assert pot["server_home"] == ["D:/pot/server"]
 
 
 def wait_for(manager, job):
@@ -675,3 +678,95 @@ def test_playlist_episode_files_retry_and_delete(monkeypatch, tmp_path):
         assert manager.get_episode(retried["id"], 2, "a")["notes"] == "body"
     finally:
         manager.executor.shutdown(wait=True)
+
+
+def test_douyin_modal_url_normalized():
+    modal = ("https://www.douyin.com/jingxuan/search/%E7%AE%97%E6%B3%95"
+             "?aid=abc&modal_id=7626399604887637290&type=general")
+    standard = "https://www.douyin.com/video/7626399604887637290"
+    assert vp.detect_platform(modal) == "douyin"
+    assert vp.normalize_url(modal) == standard
+    assert vp.public_source(modal) == standard
+    vp.validate_url(modal)
+    assert canonical_key(modal) == canonical_key(standard) == "douyin:7626399604887637290"
+    with pytest.raises(ValueError):
+        vp.validate_url("https://www.douyin.com/jingxuan/search/x")
+    with pytest.raises(ValueError):
+        vp.validate_url(standard, "1")
+    assert "Cookie" in notes.friendly_video_error(
+        "ERROR: Fresh cookies (not necessarily logged in) are needed")
+
+
+def test_douyin_share_page_parse(monkeypatch):
+    payload = (
+        '<script>window._ROUTER_DATA = {"loaderData":{"video_layout":null,'
+        '"video_(id)/page":{"videoInfoRes":{"item_list":[{"aweme_id":"7626399604887637290",'
+        '"desc":"决策树 讲解","duration":1024000,"video":{"play_addr":{"url_list":'
+        '["https://aweme.snssdk.com/aweme/v1/playwm/?video_id=abc&ratio=720p&line=0"]}}}]}}}}</script>'
+    ).encode("utf-8")
+
+    def fake_urlopen(request, cookies_file="", timeout=20):
+        class Response(io.BytesIO):
+            def __enter__(self):
+                return self
+
+            def __exit__(self, *args):
+                return False
+
+        return Response(payload)
+
+    monkeypatch.setattr(vp, "_douyin_open", fake_urlopen)
+    info = vp.douyin_video_info("https://www.douyin.com/video/7626399604887637290")
+    assert info["video_id"] == "7626399604887637290"
+    assert info["title"] == "决策树 讲解"
+    assert info["duration"] == 1024.0
+    assert info["has_subtitle"] is False
+    assert info["urls"] == ["https://aweme.snssdk.com/aweme/v1/play/?video_id=abc&ratio=720p&line=0"]
+
+
+def test_douyin_share_page_errors(monkeypatch):
+    for body, hint in [
+        ("<html>no data</html>", "解析失败"),
+        ('<script>window._ROUTER_DATA = {"loaderData":{"x":{"videoInfoRes":{"item_list":[]}}}}</script>', "不存在"),
+        ('<script>window._ROUTER_DATA = {"loaderData":{"x":{"videoInfoRes":{"item_list":[{"images":[1]}]}}}}</script>', "图文"),
+    ]:
+        def fake_urlopen(request, cookies_file="", timeout=20, _body=body.encode("utf-8")):
+            class Response(io.BytesIO):
+                def __enter__(self):
+                    return self
+
+                def __exit__(self, *args):
+                    return False
+
+            return Response(_body)
+
+        monkeypatch.setattr(vp, "_douyin_open", fake_urlopen)
+        with pytest.raises(RuntimeError) as excinfo:
+            vp.douyin_video_info("https://www.douyin.com/video/7626399604887637290")
+        assert hint in str(excinfo.value)
+
+
+def test_douyin_process_uses_share_adapter_and_asr(monkeypatch, tmp_path):
+    monkeypatch.setenv("VIDEO_NOTES_MODE", "extract")
+    monkeypatch.setattr(vp, "douyin_video_info", lambda url, cookies_file="": {
+        "video_id": "7626399604887637290", "title": "决策树", "duration": 10,
+        "has_subtitle": False, "lang": "", "kind": "", "urls": [],
+    })
+    downloaded = {}
+
+    def fake_download(url, workdir, cookies_file="", progress=None):
+        path = Path(workdir) / "audio.mp4"
+        path.write_bytes(b"audio")
+        downloaded["path"] = path
+        return {"path": path, "title": "决策树", "duration": 10,
+                "video_id": "7626399604887637290"}
+
+    monkeypatch.setattr(vp, "download_douyin_audio", fake_download)
+    monkeypatch.setattr(notes, "transcribe_audio", lambda *a, **k: [(0.0, 2.0, "你好世界")])
+    result = notes.process_video(
+        "https://www.douyin.com/jingxuan/search/x?modal_id=7626399604887637290",
+        tmp_path / "out.md", workdir=tmp_path)
+    assert downloaded["path"].exists()
+    assert result["title"] == "决策树"
+    assert result["metadata"]["video_id"] == "7626399604887637290"
+    assert "你好世界" in (tmp_path / "out.md").read_text(encoding="utf-8")

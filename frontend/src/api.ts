@@ -428,12 +428,16 @@ export type VideoCookieStatus = {
   updated_at?: string;
 };
 
-export async function getVideoCookieStatus(): Promise<VideoCookieStatus> {
-  return api("/video-cookies/status", undefined, 10_000);
+export async function getVideoCookieStatus(
+  platform: "bilibili" | "douyin" = "bilibili",
+): Promise<VideoCookieStatus> {
+  return api(`/video-cookies/status?platform=${platform}`, undefined, 10_000);
 }
 
-export async function startBilibiliCookieLogin(): Promise<VideoCookieStatus> {
-  return api("/video-cookies/bilibili/login", {}, 60_000);
+export async function startVideoCookieLogin(
+  platform: "bilibili" | "douyin",
+): Promise<VideoCookieStatus> {
+  return api(`/video-cookies/${platform}/login`, {}, 60_000);
 }
 
 export async function retryFailedVideoJob(id: string): Promise<VideoJob> {

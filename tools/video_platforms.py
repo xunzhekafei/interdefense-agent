@@ -6,7 +6,8 @@ import math
 import os
 import re
 from http.client import HTTPException
-from urllib.request import HTTPRedirectHandler, build_opener
+from pathlib import Path
+from urllib.request import HTTPRedirectHandler, ProxyHandler, Request, build_opener
 from urllib.parse import parse_qs, urlsplit
 
 _DOMAINS = {
@@ -42,6 +43,212 @@ def youtube_ids(url):
     return tuple(v if re.fullmatch(r"[\w-]+", v, re.ASCII) else "" for v in (video, playlist))
 
 
+def douyin_video_id(url):
+    """从抖音视频页、分享页或带 modal_id 的搜索页中提取纯数字视频 ID。"""
+    if detect_platform(url) != "douyin":
+        return ""
+    parsed = urlsplit(url)
+    fields = parse_qs(parsed.query)
+    for key in ("modal_id", "vid", "video_id"):
+        value = str(fields.get(key, [""])[0]).strip()
+        if re.fullmatch(r"\d{5,}", value):
+            return value
+    match = re.search(r"/(?:video|note|share/video)/(\d{5,})", parsed.path)
+    return match.group(1) if match else ""
+
+
+def normalize_url(url):
+    """把抖音带 modal_id 的页面链接归一成标准视频页链接，其他平台原样返回。"""
+    value = str(url or "").strip()
+    try:
+        platform = detect_platform(value)
+    except ValueError:
+        return value
+    if platform == "douyin":
+        video_id = douyin_video_id(value)
+        if video_id:
+            return "https://www.douyin.com/video/" + video_id
+    return value
+
+
+_DOUYIN_UA = (
+    "Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) "
+    "AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 "
+    "Mobile/15E148 Safari/604.1"
+)
+_DOUYIN_MAX_MEDIA_BYTES = 500 * 1024 * 1024
+
+
+def _json_after_assignment(text, marker="window._ROUTER_DATA = "):
+    start = text.find(marker)
+    if start < 0:
+        return None
+    start = text.find("{", start + len(marker) - 1)
+    if start < 0:
+        return None
+    depth = 0
+    in_string = False
+    escaped = False
+    for index in range(start, len(text)):
+        char = text[index]
+        if in_string:
+            if escaped:
+                escaped = False
+            elif char == "\\":
+                escaped = True
+            elif char == '"':
+                in_string = False
+            continue
+        if char == '"':
+            in_string = True
+        elif char == "{":
+            depth += 1
+        elif char == "}":
+            depth -= 1
+            if depth == 0:
+                return json.loads(text[start:index + 1])
+    return None
+
+
+def _netscape_cookie_header(cookies_file):
+    """读取 Netscape cookies.txt，返回仅包含 douyin.com 的 Cookie 请求头。"""
+    path = Path(str(cookies_file or ""))
+    if not cookies_file or not path.is_file():
+        return ""
+    pairs = []
+    try:
+        for line in path.read_text(encoding="utf-8", errors="ignore").splitlines():
+            if line.startswith("#HttpOnly_"):
+                line = line[len("#HttpOnly_"):]
+            elif not line.strip() or line.startswith("#"):
+                continue
+            parts = line.split("\t")
+            if len(parts) >= 7 and "douyin.com" in parts[0]:
+                pairs.append(f"{parts[5]}={parts[6]}")
+    except OSError:
+        return ""
+    return "; ".join(pairs)
+
+
+def _douyin_open(request, cookies_file="", timeout=20):
+    """抖音站点直连（不跟随 HTTP(S)_PROXY，避免国内视频被海外代理拒绝）。"""
+    cookie = _netscape_cookie_header(cookies_file)
+    if cookie:
+        request.add_header("Cookie", cookie)
+    opener = build_opener(ProxyHandler({}))
+    return opener.open(request, timeout=timeout)
+
+
+def douyin_video_info(url, cookies_file=""):
+    """读取抖音分享页 SSR 数据，返回标题、视频 ID、播放地址（不需要 web API 签名）。"""
+    video_id = douyin_video_id(url)
+    if not video_id:
+        raise ValueError("请使用抖音视频页链接，例如 https://www.douyin.com/video/<视频ID>")
+    share_url = f"https://www.iesdouyin.com/share/video/{video_id}/"
+    page = None
+    last_error = None
+    for attempt in range(2):
+        request = Request(share_url, headers={
+            "User-Agent": _DOUYIN_UA,
+            "Accept-Language": "zh-CN,zh;q=0.9",
+            "Referer": "https://www.douyin.com/",
+        })
+        try:
+            with _douyin_open(request, cookies_file, timeout=20) as response:
+                page = response.read(4 * 1024 * 1024).decode("utf-8", errors="ignore")
+            break
+        except Exception as error:
+            last_error = error
+            if attempt == 0:
+                continue
+    if page is None:
+        raise RuntimeError(f"无法访问抖音分享页：{str(last_error)[:120]}") from None
+    try:
+        data = _json_after_assignment(page)
+        if not isinstance(data, dict):
+            raise ValueError
+        loader = data.get("loaderData") or {}
+        page_data = next(
+            (value for value in loader.values()
+             if isinstance(value, dict) and isinstance(value.get("videoInfoRes"), dict)),
+            {},
+        )
+        info = page_data.get("videoInfoRes") or {}
+        items = info.get("item_list") or []
+        if not items:
+            raise RuntimeError("抖音视频不存在、已删除，或该视频不允许访问")
+        item = items[0]
+    except RuntimeError:
+        raise
+    except Exception:
+        raise RuntimeError("抖音视频信息解析失败，视频可能已删除或页面结构已变化") from None
+    if item.get("images") or item.get("image_infos"):
+        raise RuntimeError("抖音图文笔记暂不支持，请使用视频链接")
+    video = item.get("video") or {}
+    urls = []
+    for field in ("play_addr", "download_addr"):
+        block = video.get(field)
+        if isinstance(block, dict):
+            urls.extend(str(u) for u in (block.get("url_list") or []) if u)
+    if not urls:
+        bit_rates = video.get("bit_rate") or []
+        for bit_rate in bit_rates:
+            block = (bit_rate or {}).get("play_addr") or {}
+            urls.extend(str(u) for u in (block.get("url_list") or []) if u)
+    urls = list(dict.fromkeys(u.replace("/playwm/", "/play/") for u in urls))
+    if not urls:
+        raise RuntimeError("抖音视频没有返回可用的播放地址")
+    duration = 0.0
+    for candidate in (item.get("duration"), video.get("duration")):
+        try:
+            if candidate and float(candidate) > 0:
+                duration = float(candidate)
+                break
+        except (TypeError, ValueError):
+            pass
+    return {
+        "video_id": video_id,
+        "title": str(item.get("desc") or "抖音视频").strip(),
+        "duration": duration if duration < 100000 else duration / 1000,
+        "urls": urls,
+        "has_subtitle": False,
+        "lang": "",
+        "kind": "",
+    }
+
+
+def download_douyin_audio(url, workdir, cookies_file="", progress=None) -> dict:
+    """下载抖音视频的音频/视频流供 Whisper 转写；使用分享页直链，不依赖 yt-dlp 签名接口。"""
+    info = douyin_video_info(url, cookies_file)
+    target = Path(workdir) / "audio.mp4"
+    last_error = None
+    for media_url in info["urls"]:
+        try:
+            request = Request(media_url, headers={
+                "User-Agent": _DOUYIN_UA,
+                "Referer": "https://www.douyin.com/",
+            })
+            with _douyin_open(request, cookies_file, timeout=60) as response, target.open("wb") as handle:
+                total = 0
+                while True:
+                    chunk = response.read(1024 * 1024)
+                    if not chunk:
+                        break
+                    total += len(chunk)
+                    if total > _DOUYIN_MAX_MEDIA_BYTES:
+                        raise RuntimeError("抖音视频文件过大")
+                    handle.write(chunk)
+            if target.stat().st_size == 0:
+                raise RuntimeError("抖音视频下载为空")
+            return {"path": target, "title": info["title"],
+                    "duration": info["duration"], "video_id": info["video_id"]}
+        except Exception as error:
+            last_error = error
+            target.unlink(missing_ok=True)
+            continue
+    raise RuntimeError(f"抖音视频下载失败：{str(last_error)[:160] if last_error else '未知错误'}")
+
+
 def public_source(url, parts=""):
     """Keep only the fields needed to reopen a submitted YouTube or TikTok link."""
     platform = detect_platform(url)
@@ -54,6 +261,8 @@ def public_source(url, parts=""):
     if platform == "tiktok":
         parsed = urlsplit(url)
         return "https://" + parsed.hostname + parsed.path
+    if platform == "douyin":
+        return normalize_url(url)
     return url
 
 
@@ -77,6 +286,11 @@ def validate_url(url, parts=""):
         short = parsed.hostname in ("vm.tiktok.com", "vt.tiktok.com") and re.fullmatch(r"/[\w-]+", path)
         if not short and not re.fullmatch(r"/(?:@[^/]+/video/\d+|t/[\w-]+)", path):
             raise ValueError("请提供 TikTok 单视频或分享短链，不支持主页、合集或标签页")
+    elif platform == "douyin":
+        if parts:
+            raise ValueError("抖音只支持单视频，请清空分集范围")
+        if not douyin_video_id(url):
+            raise ValueError("请使用抖音视频页链接，例如 https://www.douyin.com/video/<视频ID>")
 
 
 _HUMAN_CHECK = "YouTube 要求真人验证，匿名访问受阻。可使用发布方提供的公开字幕或上传已获授权的视频"
@@ -215,6 +429,21 @@ def ytdlp_opts(platform, cookies_from_browser="", cookies_file=""):
         if runtime not in {"node", "deno", "bun", "quickjs"}:
             raise ValueError("YTDLP_JS_RUNTIME 应使用 node、deno、bun 或 quickjs")
         opts["js_runtimes"] = {runtime: {"path": path} if path else {}}
+        # 可选：bgutil-ytdlp-pot-provider 插件提供 YouTube 字幕/播放所需的 PO Token。
+        # 脚本模式默认在 %USERPROFILE%\bgutil-ytdlp-pot-provider\server 查找；
+        # 若安装到其他位置，可用 YTDLP_POT_SERVER_HOME 指定。
+        pot_home = (os.getenv("YTDLP_POT_SERVER_HOME") or "").strip()
+        if not pot_home:
+            sibling = (Path(__file__).resolve().parent.parent.parent
+                       / "bgutil-ytdlp-pot-provider" / "server")
+            if (sibling / "build" / "main.js").is_file():
+                pot_home = str(sibling)
+        if pot_home:
+            extractor_args = dict(opts.get("extractor_args") or {})
+            script_args = dict(extractor_args.get("youtubepot-bgutilscript") or {})
+            script_args["server_home"] = [pot_home]
+            extractor_args["youtubepot-bgutilscript"] = script_args
+            opts["extractor_args"] = extractor_args
     return opts
 
 
