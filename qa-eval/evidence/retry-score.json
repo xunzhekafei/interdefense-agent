@@ -1,0 +1,45 @@
+{
+  "before": {
+    "status": "ready",
+    "error": "本轮处理失败，请检查后端日志后重试。已保留问答记录。",
+    "messages": 3,
+    "answers": 1,
+    "last": "全部题目已答完，点击「结束并生成报告」查看结果。"
+  },
+  "after": {
+    "status": "completed",
+    "error": null,
+    "messages": 3,
+    "answers": 1,
+    "last": "全部题目已答完，点击「结束并生成报告」查看结果。"
+  },
+  "time_s": 8.28,
+  "same_messages": true,
+  "report": {
+    "per_question": [
+      {
+        "question": "请说说在Angular中的服务是什么？如何创建一个服务？",
+        "unit_ref": [],
+        "技术正确性": 9,
+        "深度与原理": 8,
+        "工程与场景思考": 7,
+        "表达与结构": 6,
+        "evidence": "请说说在Angular中的服务是什么？如何创建一个服务？",
+        "suggestion": "回答中需要更详细地解释Angular服务的用途、创建过程以及在实际项目中的应用场景，同时可以补充一些使用服务时的注意事项和最佳实践。",
+        "evidence_verified": false
+      }
+    ],
+    "skipped_questions": [],
+    "target_rounds": 1,
+    "scoring_version": 6,
+    "overall": null,
+    "dimension_scores": {},
+    "strengths": [],
+    "weaknesses": [],
+    "recommendations": [
+      "按同一份讲稿至少再答 3 轮，再生成报告。"
+    ],
+    "summary": "本次只完成了 1 题（计划约 1 轮），有效回答少于 3 题，暂不给出维度评分——用一两次回答打四个维度分只会制造噪声。\n下面保留了已答题目的逐题反馈；至少答满 3 轮后再生成报告，那时的分数才有参考价值。",
+    "incomplete": true
+  }
+}

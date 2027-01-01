@@ -1,0 +1,73 @@
+{
+  "history": true,
+  "history_counts": {
+    "done_parts": 2,
+    "total_parts": 2,
+    "parts": "2-3",
+    "status": "done"
+  },
+  "parts": [
+    {
+      "part": 2,
+      "title": "Shell vs. Editor",
+      "duration": 80.0,
+      "metadata": {
+        "video_id": "Y6J8I056Ffw",
+        "lang": "en",
+        "kind": "manual",
+        "translated": false,
+        "summary_mode": "extract"
+      },
+      "length": 976,
+      "hash": "8f9128b75adb631915c64417ed033349fc91714157ea05c7166acbc1882db3e7",
+      "timestamps": [
+        "00:22",
+        "00:38",
+        "00:40",
+        "00:49",
+        "00:51",
+        "01:04",
+        "01:14"
+      ],
+      "mentions": [
+        "shell",
+        "editor",
+        "print"
+      ]
+    },
+    {
+      "part": 3,
+      "title": "Python vs. Math",
+      "duration": 96.0,
+      "metadata": {
+        "video_id": "F-_PKUUM-qY",
+        "lang": "en",
+        "kind": "manual",
+        "translated": false,
+        "summary_mode": "extract"
+      },
+      "length": 881,
+      "hash": "259a3d40e4c72ee13150bc2ce82ed756029cdade94713e4a3ccd527889986e29",
+      "timestamps": [
+        "00:30",
+        "00:40",
+        "00:50",
+        "00:53",
+        "00:57",
+        "01:17"
+      ],
+      "mentions": [
+        "expression",
+        "math",
+        "variable"
+      ]
+    }
+  ],
+  "same_id": true,
+  "duplicate": true,
+  "same_body": true,
+  "no_failed_retry": [
+    400,
+    "这个任务没有失败的分集需要重试"
+  ]
+}

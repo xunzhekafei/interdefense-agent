@@ -1,0 +1,18 @@
+[
+  [
+    1,
+    "runtime.errors.WorkflowInputError: 子 agent(score:0:retry2) 的结构化输出不合法：$ 缺少字段 技术正确性"
+  ],
+  [
+    2,
+    "AttributeError: 'str' object has no attribute 'get'"
+  ],
+  [
+    3,
+    "runtime.errors.WorkflowInputError: 子 agent(score:0) 的结构化输出不合法：$ 缺少字段 工程与场景思考"
+  ],
+  [
+    4,
+    "runtime.errors.WorkflowInputError: 子 agent(score:0:retry2) 的结构化输出不合法：$ 缺少字段 技术正确性"
+  ]
+]

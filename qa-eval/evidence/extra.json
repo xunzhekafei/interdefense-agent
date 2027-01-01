@@ -1,0 +1,24 @@
+{
+  "rounds": 1,
+  "before": {
+    "status": "ready",
+    "error": null,
+    "messages": 3,
+    "answers": 1,
+    "last": "全部题目已答完，点击「结束并生成报告」查看结果。"
+  },
+  "command": {
+    "status": "ready",
+    "error": null,
+    "messages": 5,
+    "answers": 2,
+    "last": "全部题目已答完，点击「结束并生成报告」查看结果。"
+  },
+  "after": {
+    "status": "ready",
+    "error": null,
+    "messages": 5,
+    "answers": 2,
+    "last": "全部题目已答完，点击「结束并生成报告」查看结果。"
+  }
+}

@@ -1,0 +1,47 @@
+{
+  "url": "https://www.tiktok.com/@nasa/video/7715524278552235278",
+  "time_s": 1.23,
+  "probe": {
+    "title": "",
+    "duration": 0,
+    "video_id": "",
+    "has_subtitle": false,
+    "lang": "",
+    "kind": "",
+    "translated": null,
+    "error": "平台拒绝访问，请确认视频公开且当前账号有权限，必要时更新该平台 Cookie"
+  },
+  "job_result": {
+    "url": "https://www.tiktok.com/@nasa/video/7715524278552235278",
+    "parts": "",
+    "status_code": 200,
+    "repeat": [
+      200,
+      true,
+      true
+    ],
+    "times_s": 1.78,
+    "stages": [
+      [
+        "提取字幕",
+        "检查平台字幕…"
+      ],
+      [
+        "失败",
+        "平台拒绝访问，请确认视频公开且当前账号有权限，必要时更新该平台 Cookie"
+      ]
+    ],
+    "status": "error",
+    "error": "平台拒绝访问，请确认视频公开且当前账号有权限，必要时更新该平台 Cookie",
+    "message": "平台拒绝访问，请确认视频公开且当前账号有权限，必要时更新该平台 Cookie",
+    "duration": 0.0,
+    "title": "视频笔记",
+    "failed": 0,
+    "metadata": {},
+    "history_visible": true,
+    "chars": 0,
+    "hash": null,
+    "timestamps": 0,
+    "readback": true
+  }
+}

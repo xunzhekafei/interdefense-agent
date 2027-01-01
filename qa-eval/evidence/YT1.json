@@ -1,0 +1,47 @@
+{
+  "url": "https://www.youtube.com/watch?v=Y6J8I056Ffw",
+  "time_s": 2.17,
+  "probe": {
+    "title": "",
+    "duration": 0,
+    "video_id": "",
+    "has_subtitle": false,
+    "lang": "",
+    "kind": "",
+    "translated": null,
+    "error": "YouTube 要求真人验证，匿名访问受阻。可使用发布方提供的公开字幕或上传已获授权的视频"
+  },
+  "job_result": {
+    "url": "https://www.youtube.com/watch?v=Y6J8I056Ffw",
+    "parts": "",
+    "status_code": 200,
+    "repeat": [
+      200,
+      true,
+      true
+    ],
+    "times_s": 2.4,
+    "stages": [
+      [
+        "提取字幕",
+        "检查平台字幕…"
+      ],
+      [
+        "失败",
+        "视频平台处理失败，请检查公开链接、访问权限和 yt-dlp 版本"
+      ]
+    ],
+    "status": "error",
+    "error": "视频平台处理失败，请检查公开链接、访问权限和 yt-dlp 版本",
+    "message": "视频平台处理失败，请检查公开链接、访问权限和 yt-dlp 版本",
+    "duration": 0.0,
+    "title": "视频笔记",
+    "failed": 0,
+    "metadata": {},
+    "history_visible": true,
+    "chars": 0,
+    "hash": null,
+    "timestamps": 0,
+    "readback": true
+  }
+}

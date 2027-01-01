@@ -1,0 +1,25 @@
+{
+  "source": "temporary three items; two unique",
+  "options": [
+    {
+      "role": "边界测试岗",
+      "count": 3
+    }
+  ],
+  "requested": 10,
+  "assigned": 2,
+  "questions": [
+    {
+      "question": "Explain how a queue works, and give a small example.",
+      "role": "边界测试岗",
+      "category": "模拟",
+      "level": "2"
+    },
+    {
+      "question": "在处理自拟的三种输入时，如何核对边界条件？",
+      "role": "边界测试岗",
+      "category": "模拟",
+      "level": "1"
+    }
+  ]
+}

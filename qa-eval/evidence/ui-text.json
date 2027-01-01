@@ -1,0 +1,138 @@
+{
+  "edge": "159.0.4402.78",
+  "events": [
+    [
+      "session.snapshot",
+      0,
+      "ready"
+    ],
+    [
+      "session.snapshot",
+      1,
+      "ready"
+    ],
+    [
+      "command.accepted"
+    ],
+    [
+      "session.snapshot",
+      3,
+      "ready"
+    ],
+    [
+      "command.accepted"
+    ],
+    [
+      "session.snapshot",
+      5,
+      "ready"
+    ],
+    [
+      "command.accepted"
+    ],
+    [
+      "session.snapshot",
+      5,
+      "ready"
+    ],
+    [
+      "session.snapshot",
+      5,
+      "ready"
+    ],
+    [
+      "session.snapshot",
+      7,
+      "ready"
+    ],
+    [
+      "command.accepted"
+    ],
+    [
+      "session.snapshot",
+      9,
+      "ready"
+    ],
+    [
+      "command.accepted"
+    ],
+    [
+      "session.snapshot",
+      11,
+      "ready"
+    ],
+    [
+      "command.accepted"
+    ],
+    [
+      "session.snapshot",
+      13,
+      "ready"
+    ],
+    [
+      "command.accepted"
+    ]
+  ],
+  "free": [
+    "AI / ML 工程师",
+    "数据科学家",
+    "AI Agent 开发",
+    "前端工程师",
+    "后端开发工程师",
+    "Android 工程师",
+    "iOS 工程师",
+    "DevOps 工程师",
+    "数据工程师",
+    "PHP 工程师",
+    "Node.js 工程师",
+    "算法工程师",
+    "产品经理"
+  ],
+  "fixed": [
+    "前端工程师（6160 题）",
+    "Android 工程师（1312 题）",
+    "数据工程师（1152 题）",
+    "AI Agent 开发（815 题）",
+    "算法工程师（777 题）",
+    "AI 应用开发（748 题）",
+    "PHP 工程师（705 题）",
+    "iOS 工程师（691 题）",
+    "DevOps 工程师（659 题）",
+    "Node.js 工程师（619 题）",
+    "产品经理（587 题）",
+    "AI/ML Engineer（576 题）",
+    "Data Scientist（495 题）",
+    "后端开发工程师（492 题）"
+  ],
+  "default": "前端工程师",
+  "switch": "PHP 工程师",
+  "counts": [
+    "5 题 — 快速热身",
+    "10 题 — 标准",
+    "15 题 — 深入",
+    "20 题 — 完整一套"
+  ],
+  "first": [
+    "text",
+    "Node.js 工程师",
+    "为什么说 Node.js 的模块作用域能防止全局变量污染？可以结合浏览器多个脚本定义同名变量的现象说明。",
+    true,
+    true
+  ],
+  "denied": "\n认真练习，从容表达。\n\n练习 / 模拟面试\n● 已连接\n麦克风权限被拒绝。请在地址栏的站点设置里允许麦克风后重试。\n×\nYOUR PRACTICE SESSION\nNode.js 工程师\n\n网页实测 · 01/01 · 待继续· 固定题目· 目标 5 题\n\n 模拟面试官\n第 1 / 5 题 · 一次一题\ni.\n面试官\n\n为什么说 Node.js 的模块作用域能防止全局变量污染？可以结合浏览器多个脚本定义同名变量的现象说明。\n\nCtrl / ⌘ + Enter 发送 · Enter 换行\n语音输入\n立即结束\n发送回答 ↑\nINTERDEFENSE STUDIO\n每一场练习，都更接近理想的自己。",
+  "pre_reload": 5,
+  "restored": [
+    true,
+    true,
+    true,
+    true
+  ],
+  "done": "面试官\n\n把用户输入中的小于号和大于号替换成对应的 HTML 实体引用之后，这段内容在浏览器里显示的效果和替换前有什么区别？为什么这样就降低了风险？\n\n网\n网页实测\n\n这是第5次作答，我会针对异常路径编写独立的回归测试并核对日志。\n\ni.\n面试官\n\n全部题目已答完，点击「结束并生成报告」查看结果。\n\nCtrl / ⌘ + Enter 发送 · Enter 换行\n语音输入\n立即结束\n发送回答 ↑\nINTERDEFENSE STUDIO\n每一场练习，都更接近理想的自己。",
+  "after_extra": [
+    6,
+    13,
+    5
+  ],
+  "history": "Node.js 工程师\n网页实测 · 01/01 · 待继续\n求职面试 · 5 轮",
+  "detail_fixed": true
+}

@@ -1,0 +1,58 @@
+[
+  {
+    "role": "前端工程师",
+    "question": "使用CSS3实现星系轨道旋转特效",
+    "locations": [
+      [
+        "fe_questions.json",
+        2055
+      ],
+      [
+        "fe_questions.json",
+        2079
+      ]
+    ]
+  },
+  {
+    "role": "前端工程师",
+    "question": "使用canvas画一个军棋的棋盘",
+    "locations": [
+      [
+        "fe_questions.json",
+        2190
+      ],
+      [
+        "fe_questions.json",
+        3030
+      ]
+    ]
+  },
+  {
+    "role": "前端工程师",
+    "question": "JS中把其它类型转成字符串的方法及规则是什么？",
+    "locations": [
+      [
+        "fe_questions.json",
+        2478
+      ],
+      [
+        "fe_questions.json",
+        2482
+      ]
+    ]
+  },
+  {
+    "role": "前端工程师",
+    "question": "为什么要有同源限制？",
+    "locations": [
+      [
+        "fe_questions.json",
+        3131
+      ],
+      [
+        "fe_questions.json",
+        5989
+      ]
+    ]
+  }
+]

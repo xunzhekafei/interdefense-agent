@@ -1,0 +1,52 @@
+{
+  "start_match": true,
+  "start_ms": 11.58,
+  "no_answer": {
+    "response": {
+      "status": null,
+      "error": {
+        "message": "至少回答一次后才能生成报告"
+      },
+      "messages": 0,
+      "answers": 0,
+      "last": ""
+    },
+    "messages_after": 1
+  },
+  "empty": {
+    "response": {
+      "status": null,
+      "error": {
+        "message": "回答需为 1–12000 个字符"
+      },
+      "messages": 0,
+      "answers": 0,
+      "last": ""
+    },
+    "messages_after": 1
+  },
+  "copied": {
+    "response": {
+      "status": null,
+      "error": {
+        "message": "这段回答和面试官的问题几乎一样，可能是误触。请直接回答上面的问题。"
+      },
+      "messages": 0,
+      "answers": 0,
+      "last": ""
+    },
+    "messages_after": 1
+  },
+  "hello": {
+    "response": {
+      "status": null,
+      "error": {
+        "message": "这只是问候，请直接回答上面的问题。"
+      },
+      "messages": 0,
+      "answers": 0,
+      "last": ""
+    },
+    "messages_after": 1
+  }
+}

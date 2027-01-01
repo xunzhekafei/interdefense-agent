@@ -1,0 +1,191 @@
+{
+  "files": 25,
+  "raw": 15788,
+  "role_counts": [
+    {
+      "role": "前端工程师",
+      "count": 6160
+    },
+    {
+      "role": "Android 工程师",
+      "count": 1312
+    },
+    {
+      "role": "数据工程师",
+      "count": 1152
+    },
+    {
+      "role": "AI Agent 开发",
+      "count": 815
+    },
+    {
+      "role": "算法工程师",
+      "count": 777
+    },
+    {
+      "role": "AI 应用开发",
+      "count": 748
+    },
+    {
+      "role": "PHP 工程师",
+      "count": 705
+    },
+    {
+      "role": "iOS 工程师",
+      "count": 691
+    },
+    {
+      "role": "DevOps 工程师",
+      "count": 659
+    },
+    {
+      "role": "Node.js 工程师",
+      "count": 619
+    },
+    {
+      "role": "产品经理",
+      "count": 587
+    },
+    {
+      "role": "AI/ML Engineer",
+      "count": 576
+    },
+    {
+      "role": "Data Scientist",
+      "count": 495
+    },
+    {
+      "role": "后端开发工程师",
+      "count": 492
+    }
+  ],
+  "match": true,
+  "warm_ms": [
+    28.22,
+    11.4,
+    11.51,
+    13.7,
+    10.91,
+    11.75,
+    18.14,
+    10.36,
+    11.44,
+    13.86,
+    9.86,
+    14.55
+  ],
+  "median_ms": 11.63,
+  "max_ms": 28.22,
+  "empty": 0,
+  "empty_category": 0,
+  "empty_role": 0,
+  "exact_extra": 4,
+  "norm_groups": 25,
+  "near_examples": [
+    [
+      [
+        "algorithm_questions.json",
+        67,
+        "买卖股票的最佳时机 II"
+      ],
+      [
+        "algorithm_questions.json",
+        97,
+        "买卖股票的最佳时机II"
+      ]
+    ],
+    [
+      [
+        "android_questions.json",
+        306,
+        "B-Tree"
+      ],
+      [
+        "android_questions.json",
+        307,
+        "B+Tree"
+      ]
+    ],
+    [
+      [
+        "android_questions.json",
+        643,
+        "堆和树的区别？"
+      ],
+      [
+        "android_questions.json",
+        674,
+        "堆和树的区别"
+      ]
+    ],
+    [
+      [
+        "android_questions.json",
+        644,
+        "求1000以内的水仙花数以及40亿以内的水仙花数；"
+      ],
+      [
+        "android_questions.json",
+        695,
+        "求1000以内的水仙花数以及40亿以内的水仙花数"
+      ]
+    ],
+    [
+      [
+        "android_questions.json",
+        645,
+        "子串包含问题(KMP 算法)写代码实现；"
+      ],
+      [
+        "android_questions.json",
+        705,
+        "子串包含问题(KMP 算法)写代码实现"
+      ]
+    ]
+  ],
+  "longest": [
+    "ai_questions.json",
+    1107,
+    1068,
+    "数据工程师"
+  ],
+  "over1200": 0,
+  "examples": [
+    [
+      "fe_questions.json",
+      4288,
+      "前端工程师",
+      "用不同的方法改装下面的代码，使它的结果输出为0-4"
+    ],
+    [
+      "zh_questions.json",
+      1035,
+      "算法工程师",
+      "下图是两个不同 β0、β1 对应的逻辑回归模型（绿色和黑色）"
+    ],
+    [
+      "zh_questions.json",
+      1061,
+      "算法工程师",
+      "下图中，主成分的最佳数目是多少？"
+    ],
+    [
+      "zh_questions.json",
+      1072,
+      "算法工程师",
+      "如下图所示，对同一数据集进行训练，得到 3 个模型。对于这 3 个模型的评估，下列说法正确的是？（多选）"
+    ],
+    [
+      "zh_questions.json",
+      1104,
+      "AI 应用开发",
+      "阅读下面的代码，写出A0，A1至An的最终值。"
+    ],
+    [
+      "zh_questions.json",
+      1108,
+      "AI 应用开发",
+      "阅读下面的代码，它的输出结果是什么？"
+    ]
+  ]
+}

@@ -1,0 +1,24 @@
+{
+  "url": "https://www.youtube.com/watch?v=jNQXAC9IVRw",
+  "time_s": 3.84,
+  "probe": {
+    "title": "",
+    "duration": 0,
+    "video_id": "",
+    "has_subtitle": false,
+    "lang": "",
+    "kind": "",
+    "translated": null,
+    "error": "YouTube 要求真人验证，匿名访问受阻。可使用发布方提供的公开字幕或上传已获授权的视频"
+  },
+  "initial_observation": {
+    "time_s": 4.35,
+    "probe": {
+      "has_subtitle": true,
+      "kind": "manual",
+      "lang": "en",
+      "translated": false
+    },
+    "job_http": 429
+  }
+}

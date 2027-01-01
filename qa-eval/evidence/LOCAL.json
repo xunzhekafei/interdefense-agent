@@ -1,0 +1,35 @@
+{
+  "url": "",
+  "parts": "",
+  "status_code": 200,
+  "times_s": 2.54,
+  "stages": [
+    [
+      "语音转写",
+      "使用 faster-whisper 转写…"
+    ],
+    [
+      "完成",
+      "笔记已生成"
+    ]
+  ],
+  "status": "done",
+  "error": null,
+  "message": "笔记已生成",
+  "duration": 13.0,
+  "title": "local",
+  "failed": 0,
+  "metadata": {
+    "summary_mode": "extract"
+  },
+  "history_visible": true,
+  "chars": 178,
+  "hash": "099f709083cdaa816864f426ecf85273f1d4ba1372ca21a1016437ca28680b95",
+  "timestamps": 3,
+  "readback": true,
+  "delete": [
+    200,
+    404,
+    false
+  ]
+}

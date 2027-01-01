@@ -1,0 +1,14 @@
+{
+  "url": "https://www.youtube.com/watch?v=YYXdXT2l-Gg",
+  "time_s": 1.74,
+  "probe": {
+    "title": "",
+    "duration": 0,
+    "video_id": "",
+    "has_subtitle": false,
+    "lang": "",
+    "kind": "",
+    "translated": null,
+    "error": "YouTube 要求真人验证，匿名访问受阻。可使用发布方提供的公开字幕或上传已获授权的视频"
+  }
+}

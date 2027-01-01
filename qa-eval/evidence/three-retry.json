@@ -1,0 +1,11 @@
+{
+  "after": {
+    "status": "ready",
+    "error": "本轮处理失败，请检查后端日志后重试。已保留问答记录。",
+    "messages": 7,
+    "answers": 3,
+    "last": "全部题目已答完，点击「结束并生成报告」查看结果。"
+  },
+  "report": {},
+  "matched": false
+}

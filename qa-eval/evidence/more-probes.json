@@ -1,0 +1,46 @@
+{
+  "A1": {
+    "url": "https://www.youtube.com/watch?v=rfscVS0vtbw",
+    "seconds": 3.98,
+    "title": "",
+    "duration": 0,
+    "has_subtitle": false,
+    "kind": "",
+    "lang": "",
+    "translated": null,
+    "error": "YouTube 要求真人验证，匿名访问受阻。可使用发布方提供的公开字幕或上传已获授权的视频"
+  },
+  "A3": {
+    "url": "https://www.youtube.com/watch?v=kqtD5dpn9C8",
+    "seconds": 1.88,
+    "title": "",
+    "duration": 0,
+    "has_subtitle": false,
+    "kind": "",
+    "lang": "",
+    "translated": null,
+    "error": "YouTube 要求真人验证，匿名访问受阻。可使用发布方提供的公开字幕或上传已获授权的视频"
+  },
+  "A4": {
+    "url": "https://www.youtube.com/watch?v=_uQrJ0TkZlc",
+    "seconds": 4.32,
+    "title": "Python Full Course for Beginners",
+    "duration": 22447.0,
+    "has_subtitle": true,
+    "kind": "manual",
+    "lang": "en",
+    "translated": false,
+    "error": ""
+  },
+  "Y4": {
+    "url": "https://www.youtube.com/watch?v=F-_PKUUM-qY",
+    "seconds": 1.85,
+    "title": "",
+    "duration": 0,
+    "has_subtitle": false,
+    "kind": "",
+    "lang": "",
+    "translated": null,
+    "error": "YouTube 要求真人验证，匿名访问受阻。可使用发布方提供的公开字幕或上传已获授权的视频"
+  }
+}

@@ -1,0 +1,80 @@
+{
+  "time_sec": 4.22,
+  "rounds": 10,
+  "question": "请说下TypeScript中的类型断言是什么？",
+  "answer": "我的思路是先划分浏览器和服务端各自的职责，定位复现条件，在开发者工具中查看请求耗时和执行栈，再做最小化对照验证，确保修复后性能没有回退。",
+  "after_answer": {
+    "status": "ready",
+    "error": null,
+    "messages": 3,
+    "answers": 1,
+    "last": "写一个方法判断在一个一维数组里，有且只有一个数等于给定的值"
+  },
+  "after_finish": {
+    "status": "completed",
+    "error": null,
+    "messages": 3,
+    "answers": 1,
+    "last": "写一个方法判断在一个一维数组里，有且只有一个数等于给定的值"
+  },
+  "report": {
+    "per_question": [
+      {
+        "question": "请说下TypeScript中的类型断言是什么？",
+        "unit_ref": [],
+        "技术正确性": 1,
+        "深度与原理": 2,
+        "工程与场景思考": 1,
+        "表达与结构": 1,
+        "evidence": "验证，确保修复后性能没有回退",
+        "suggestion": "请准确解释TypeScript中的类型断言是什么，并说明其原理、使用场景及注意事项。",
+        "evidence_verified": true
+      }
+    ],
+    "skipped_questions": [],
+    "target_rounds": 10,
+    "scoring_version": 6,
+    "overall": null,
+    "dimension_scores": {},
+    "strengths": [],
+    "weaknesses": [],
+    "recommendations": [
+      "按同一份讲稿至少再答 3 轮，再生成报告。"
+    ],
+    "summary": "本次只完成了 1 题（计划约 10 轮），有效回答少于 3 题，暂不给出维度评分——用一两次回答打四个维度分只会制造噪声。\n下面保留了已答题目的逐题反馈；至少答满 3 轮后再生成报告，那时的分数才有参考价值。",
+    "incomplete": true
+  },
+  "history_fields": [
+    "id",
+    "candidate",
+    "role",
+    "created_at",
+    "status",
+    "mode",
+    "rounds",
+    "pressure",
+    "scene",
+    "owner"
+  ],
+  "history_mode": null,
+  "detail_mode": "fixed",
+  "/report": [
+    200,
+    912,
+    "application/json",
+    null
+  ],
+  "/report.md": [
+    200,
+    665,
+    "text/markdown; charset=utf-8",
+    null
+  ],
+  "/report.pdf": [
+    200,
+    3274,
+    "application/pdf",
+    true
+  ],
+  "persistent": true
+}

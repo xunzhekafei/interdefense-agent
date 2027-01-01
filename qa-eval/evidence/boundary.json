@@ -1,0 +1,58 @@
+{
+  "0": {
+    "http": 422,
+    "detail": [
+      {
+        "type": "greater_than_equal",
+        "loc": [
+          "body",
+          "fixed_count"
+        ],
+        "msg": "Input should be greater than or equal to 1",
+        "input": 0,
+        "ctx": {
+          "ge": 1
+        }
+      }
+    ]
+  },
+  "51": {
+    "http": 422,
+    "detail": [
+      {
+        "type": "less_than_equal",
+        "loc": [
+          "body",
+          "fixed_count"
+        ],
+        "msg": "Input should be less than or equal to 50",
+        "input": 51,
+        "ctx": {
+          "le": 50
+        }
+      }
+    ]
+  },
+  "1": {
+    "http": 201,
+    "rounds": 1,
+    "distinct": 1,
+    "in_bank": true
+  },
+  "10": {
+    "http": 201,
+    "rounds": 10,
+    "distinct": 10,
+    "in_bank": true
+  },
+  "50": {
+    "http": 201,
+    "rounds": 50,
+    "distinct": 50,
+    "in_bank": true
+  },
+  "-1": {
+    "http": 400,
+    "detail": "题库里没有找到这个岗位的题目，请换一个岗位"
+  }
+}

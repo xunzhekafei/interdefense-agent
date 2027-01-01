@@ -1,0 +1,46 @@
+{
+  "time_s": 13.34,
+  "probe": {
+    "title": "",
+    "duration": 0,
+    "video_id": "",
+    "has_subtitle": false,
+    "lang": "",
+    "kind": "",
+    "translated": null,
+    "error": "视频不存在、已下架或链接格式不受支持"
+  },
+  "job_result": {
+    "parts": "",
+    "status_code": 200,
+    "repeat": [
+      200,
+      true,
+      true
+    ],
+    "times_s": 7.65,
+    "stages": [
+      [
+        "提取字幕",
+        "检查平台字幕…"
+      ],
+      [
+        "失败",
+        "视频不存在、已下架或链接格式不受支持"
+      ]
+    ],
+    "status": "error",
+    "error": "视频不存在、已下架或链接格式不受支持",
+    "message": "视频不存在、已下架或链接格式不受支持",
+    "duration": 0.0,
+    "title": "视频笔记",
+    "failed": 0,
+    "metadata": {},
+    "history_visible": true,
+    "chars": 0,
+    "hash": null,
+    "timestamps": 0,
+    "readback": true
+  },
+  "source_type": "TikTok 分享短链（地址已隐去）"
+}

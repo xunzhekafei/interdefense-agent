@@ -1,0 +1,54 @@
+{
+  "time_sec": 14.68,
+  "rounds": 1,
+  "question": "请说说在Angular中的服务是什么？如何创建一个服务？",
+  "answer": "我的思路是先划分浏览器和服务端各自的职责，定位复现条件，在开发者工具中查看请求耗时和执行栈，再做最小化对照验证，确保修复后性能没有回退。",
+  "after_answer": {
+    "status": "ready",
+    "error": null,
+    "messages": 3,
+    "answers": 1,
+    "last": "全部题目已答完，点击「结束并生成报告」查看结果。"
+  },
+  "after_finish": {
+    "status": "ready",
+    "error": "本轮处理失败，请检查后端日志后重试。已保留问答记录。",
+    "messages": 3,
+    "answers": 1,
+    "last": "全部题目已答完，点击「结束并生成报告」查看结果。"
+  },
+  "report": {},
+  "history_fields": [
+    "id",
+    "candidate",
+    "role",
+    "created_at",
+    "status",
+    "mode",
+    "rounds",
+    "pressure",
+    "scene",
+    "owner"
+  ],
+  "history_mode": null,
+  "detail_mode": "fixed",
+  "/report": [
+    404,
+    31,
+    "application/json",
+    null
+  ],
+  "/report.md": [
+    404,
+    31,
+    "application/json",
+    null
+  ],
+  "/report.pdf": [
+    404,
+    31,
+    "application/json",
+    false
+  ],
+  "persistent": false
+}

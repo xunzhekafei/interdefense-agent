@@ -1,0 +1,54 @@
+{
+  "calls_before_finish": [],
+  "limit": 1,
+  "concurrent": 1,
+  "first_failure": {
+    "status": "ready",
+    "error": "本轮处理失败，请检查后端日志后重试。已保留问答记录。",
+    "last_action": "finish",
+    "report": false,
+    "count": 1
+  },
+  "same_retry": "这个账号今天的报告次数已用完（1 场/天），请明天再试",
+  "calls_after_retry": [
+    "report"
+  ],
+  "busy": {
+    "status": "scoring",
+    "error": null,
+    "last_action": "finish",
+    "report": false,
+    "count": 1
+  },
+  "second_concurrent": "当前正在生成的报告较多，请等一两分钟再点「生成报告」",
+  "after_release": {
+    "status": "completed",
+    "error": null,
+    "last_action": "finish",
+    "report": true,
+    "count": 1
+  },
+  "second_daily": "这个账号今天的报告次数已用完（1 场/天），请明天再试",
+  "calls": [
+    "report",
+    "report",
+    "report"
+  ],
+  "admin": [
+    {
+      "status": "completed",
+      "error": null,
+      "last_action": "finish",
+      "report": true,
+      "count": 1
+    },
+    {
+      "status": "completed",
+      "error": null,
+      "last_action": "finish",
+      "report": true,
+      "count": 1
+    }
+  ],
+  "again_after_done": "这场面试已完成，请新建面试"
+}

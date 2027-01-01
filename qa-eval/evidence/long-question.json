@@ -1,0 +1,53 @@
+{
+  "length": 1068,
+  "start": "Scenario: A critical data pipeline for our flagship product is ex",
+  "end": "munication strategy with cross-functional teams and stakeholders?",
+  "category": "Incident Response & Ownership",
+  "level": "Level 3: Edge Case & Conflict",
+  "index": 38,
+  "entire": true,
+  "edge_mobile": {
+    "width": 390,
+    "body": 390,
+    "box": [
+      364,
+      364,
+      473,
+      7767
+    ],
+    "text": 7662,
+    "heap": 11237243,
+    "active": [
+      "PPT 记录",
+      "练习记录",
+      "成长画像",
+      "结束并生成报告 ↗",
+      "加载更早的 35 条",
+      "语音输入",
+      "立即结束",
+      "发送回答 ↑"
+    ]
+  },
+  "edge_desktop": {
+    "width": 1366,
+    "body": 1366,
+    "box": [
+      1018,
+      1018,
+      337,
+      4377
+    ],
+    "text": 7662,
+    "heap": 11281761,
+    "active": [
+      "PPT 记录\n▦",
+      "练习记录\n12",
+      "成长画像\n↗",
+      "结束并生成报告 ↗",
+      "加载更早的 35 条",
+      "语音输入",
+      "立即结束",
+      "发送回答 ↑"
+    ]
+  }
+}

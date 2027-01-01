@@ -1,0 +1,7 @@
+{
+  "media": "fake-device with synthetic WAV, no physical mic",
+  "text": "今天介绍三个步骤。首先准备讲稿,然后生成患灯片,最后检查读表中的数据。每个步骤都要记录测试结果。",
+  "stored": true,
+  "next": true,
+  "input_mode": "voice"
+}

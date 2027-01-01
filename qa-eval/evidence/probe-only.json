@@ -1,0 +1,15 @@
+{
+  "url": "https://www.youtube.com/watch?v=Z1Yd7upQsXY",
+  "ms": 2628.31,
+  "fields": {
+    "title": "",
+    "duration": 0,
+    "has_subtitle": false,
+    "kind": "",
+    "lang": "",
+    "translated": null,
+    "error": "YouTube 要求真人验证，匿名访问受阻。可使用发布方提供的公开字幕或上传已获授权的视频"
+  },
+  "media_opens": [],
+  "files_in_empty_directory_after": 0
+}

@@ -1,0 +1,25 @@
+{
+  "prompt": "这个视频之前处理过\n\nShell vs. Editor · 分P：2-3 · 状态：已完成 · 已完成 2/2 集 · 最近：2027-01-01 21:46\n\n可填写缺失集数补跑。YouTube 和 TikTok 的相同任务会先打开已有记录，可再选择重新整理。",
+  "before": {
+    "duplicate": true,
+    "titles": [
+      true,
+      true
+    ],
+    "notes": [
+      881
+    ],
+    "completed": true
+  },
+  "after": {
+    "duplicate": false,
+    "titles": [
+      true,
+      true
+    ],
+    "notes": [
+      881
+    ],
+    "completed": true
+  }
+}

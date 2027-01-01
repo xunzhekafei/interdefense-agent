@@ -1,0 +1,45 @@
+{
+  "interview": {
+    "first": {
+      "status": "ready",
+      "error": null,
+      "messages": 1,
+      "answers": 0,
+      "last": "请开始你的自我介绍。"
+    },
+    "seconds": 4.45,
+    "practice": "free",
+    "scene": "interview",
+    "followup": {
+      "status": "ready",
+      "error": null,
+      "messages": 3,
+      "answers": 1,
+      "last": "好的，我理解您的背景。让我们深入探讨您提到的“读书会的文章查找应用”项目。请问，在这个项目中，您具体负责哪部分工作？以及您是如何设计和实现关键词匹配与文章摘要展示功能的？"
+    }
+  },
+  "defense": {
+    "first": {
+      "status": "ready",
+      "error": null,
+      "messages": 1,
+      "answers": 0,
+      "last": "</think>\n\n{\"name\": \"defense-coach\", \"arguments\": {\"query\": \"开始答辩复盘，决策权在【手上？两个项目的成果提问。\"}}}"
+    },
+    "seconds": 3.5,
+    "practice": "free",
+    "scene": "defense"
+  },
+  "presentation": {
+    "first": {
+      "status": "ready",
+      "error": null,
+      "messages": 1,
+      "answers": 0,
+      "last": "请直接针对【陈述单元】中的内容提问，我会根据你提供的陈述单元进行追问。请问你愿意开始吗？"
+    },
+    "seconds": 1.91,
+    "practice": "free",
+    "scene": "presentation"
+  }
+}

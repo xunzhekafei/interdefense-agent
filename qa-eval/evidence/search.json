@@ -1,0 +1,4 @@
+{
+  "query": "缓存",
+  "result": "找到 5 道匹配，返回前 3 道：\n\n- [后端开发工程师 | Redis | ] Redis 跟 MySQL 缓存一致性\n  关键词：Redis, MySQL, 缓存一致性\n\n- [后端开发工程师 | Redis | ] 缓存雪崩、击穿、穿透\n  关键词：缓存雪崩, 击穿, 穿透, Redis\n\n- [后端开发工程师 | Redis | ] redis和Memcache都是将数据存放在内存中，都是内存数据库。不过memcache还可以用于缓存其他东西，例如图片，视频等等\n  关键词：redis, Memcache, memcache, 都是内存数据库, 例如图片, 视频等等"
+}
