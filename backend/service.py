@@ -80,6 +80,7 @@ class InterviewService:
         self.cancels = {}
         self.runs = {}
         self.listeners = {}
+        self.report_charges = {}
         # No process-local job survives a restart; retain partial output for review.
         for session in self.store.list():
             if session["active_turn"]:
@@ -204,28 +205,40 @@ class InterviewService:
         questions = session.get("fixed_questions") or []
         if not questions:
             raise ValueError("这场固定题目练习没有题目，请重新创建")
+        answered = sum(1 for m in session["messages"]
+                       if m["role"] == "user" and m["status"] == "completed")
+        if action == "answer" and answered >= len(questions):
+            raise ValueError("全部题目已答完，请点击「结束并生成报告」")
         turn_id = uuid.uuid4().hex
         if request_id:
             session["requests"].append(request_id)
+        spoken = ""
         if action == "start":
-            self._add_message(session, turn_id, "assistant", questions[0]["question"], "completed")
+            question_text = questions[0]["question"]
+            self._add_message(session, turn_id, "assistant", question_text, "completed")
             session.update(status="ready", error=None, last_action="start")
             self.store.save(session, "fixed.question",
-                            {"index": 0, "text": questions[0]["question"]}, turn_id)
+                            {"index": 0, "text": question_text}, turn_id)
+            spoken = question_text
         else:
             self._add_message(session, turn_id, "user", text.strip(), "completed", input_mode)
-            answered = sum(1 for m in session["messages"]
-                           if m["role"] == "user" and m["status"] == "completed")
+            answered += 1
             if answered < len(questions):
                 next_question = questions[answered]["question"]
                 self._add_message(session, turn_id, "assistant", next_question, "completed")
                 payload = {"index": answered, "text": next_question}
+                spoken = next_question
             else:
                 done_text = "全部题目已答完，点击「结束并生成报告」查看结果。"
                 self._add_message(session, turn_id, "assistant", done_text, "completed")
                 payload = {"index": answered, "text": done_text, "done": True}
             session.update(status="ready", error=None, last_action="answer")
             self.store.save(session, "fixed.answered", payload, turn_id)
+        if spoken and session.get("mode") == "voice":
+            self._publish(session["id"], {
+                "type": "reply.completed", "session_id": session["id"],
+                "turn_id": turn_id, "seq": session.get("seq", 0),
+                "data": {"text": spoken}})
         self._publish_snapshot(session)
         return session
 
@@ -321,6 +334,8 @@ class InterviewService:
             if session.get("practice_mode") == "fixed" and action in ("start", "answer") and not retry:
                 return self._submit_fixed(session, action, text, request_id, input_mode)
             report_slot = False
+            report_charge = None
+            turn_id = ""
             if action == "finish":
                 if not self.report_slots.acquire(blocking=False):
                     raise ValueError(
@@ -330,13 +345,17 @@ class InterviewService:
                 if action == "finish":
                     owner = session.get("owner")
                     limit = env_int("DAILY_REPORT_LIMIT", 10)
-                    if (owner and not is_admin(owner)
-                            and not self.store.consume_quota(owner, "reports", limit)):
-                        raise ValueError(
-                            f"这个账号今天的报告次数已用完（{limit} 场/天），请明天再试")
+                    day = datetime.now().strftime("%Y-%m-%d")
+                    if owner and not is_admin(owner) and limit > 0:
+                        if not self.store.consume_quota(owner, "reports", limit, day):
+                            raise ValueError(
+                                f"这个账号今天的报告次数已用完（{limit} 场/天），请明天再试")
+                        report_charge = (owner, day)
                 turn_id = uuid.uuid4().hex
                 cancel = threading.Event()
                 self.cancels[turn_id] = cancel
+                if report_charge:
+                    self.report_charges[turn_id] = report_charge
                 # Retry retains the original user answer; never inserts it a second time.
                 if action == "answer" and not retry:
                     self._add_message(session, turn_id, "user", text.strip(), "completed", input_mode)
@@ -353,11 +372,26 @@ class InterviewService:
             except BaseException:
                 if report_slot:
                     self.report_slots.release()
+                if report_charge:
+                    self.store.refund_quota(report_charge[0], "reports", report_charge[1])
+                    if turn_id:
+                        self.report_charges.pop(turn_id, None)
                 raise
             if report_slot:
-                # 无论报告成功、失败还是被取消，future 结束时都归还名额。
-                future.add_done_callback(lambda _: self.report_slots.release())
+                # 无论报告成功、失败还是被取消，future 结束时都归还名额；
+                # 未成功交付报告时退回本次占用的配额。
+                def _finish_report_turn(_future, _turn_id=turn_id, _charged=bool(report_charge)):
+                    self.report_slots.release()
+                    if _charged:
+                        self._refund_report_charge(_turn_id)
+                future.add_done_callback(_finish_report_turn)
             return session
+
+    def _refund_report_charge(self, turn_id):
+        with self.lock:
+            charge = self.report_charges.pop(turn_id, None)
+        if charge:
+            self.store.refund_quota(charge[0], "reports", charge[1])
 
     @staticmethod
     def _add_message(session, turn_id, role, text, status, input_mode="text"):
@@ -422,6 +456,7 @@ class InterviewService:
                     session["report"] = result
                     session["status"] = "completed"
                     self.store.save(session, "report.completed", {"report": result}, turn_id)
+                    self.report_charges.pop(turn_id, None)
                 else:
                     message = session["messages"][-1]
                     message["text"] = message["text"] or result

@@ -3,6 +3,7 @@
 import json
 import time
 
+import pytest
 from fastapi.testclient import TestClient
 
 import backend.service as service_module
@@ -94,3 +95,106 @@ def test_fixed_session_api(tmp_path, monkeypatch):
         body = created.json()
         assert body["practice_mode"] == "fixed"
         assert body["rounds"] == 2
+
+
+def test_fixed_rejects_extra_answer_after_all_answered(tmp_path, monkeypatch):
+    _use_bank(tmp_path, monkeypatch)
+    service = InterviewService(tmp_path, FakeAgent())
+    try:
+        session = service.create("甲", "测试工程师", "", practice_mode="fixed", fixed_count=2)
+        service.submit(session["id"], "start", request_id="start-1")
+        service.submit(session["id"], "answer", text="第一题回答", request_id="a-1")
+        service.submit(session["id"], "answer", text="第二题回答", request_id="a-2")
+        with pytest.raises(ValueError, match="全部题目已答完"):
+            service.submit(session["id"], "answer", text="多余回答", request_id="a-3")
+        state = service.store.get(session["id"])
+        assert sum(1 for m in state["messages"]
+                   if m["role"] == "user" and m["status"] == "completed") == 2
+    finally:
+        service.close()
+
+
+def test_fixed_voice_mode_emits_reply_completed_for_questions(tmp_path, monkeypatch):
+    _use_bank(tmp_path, monkeypatch)
+    service = InterviewService(tmp_path, FakeAgent())
+    try:
+        session = service.create("甲", "测试工程师", "", mode="voice",
+                                 practice_mode="fixed", fixed_count=2)
+        events = []
+        service.listen(session["id"], events.append)
+        service.submit(session["id"], "start", request_id="start-1")
+        spoken = [e["data"]["text"] for e in events if e.get("type") == "reply.completed"]
+        state = service.store.get(session["id"])
+        assert spoken == [state["messages"][0]["text"]]
+
+        events.clear()
+        service.submit(session["id"], "answer", text="回答一", request_id="a-1")
+        spoken = [e["data"]["text"] for e in events if e.get("type") == "reply.completed"]
+        state = service.store.get(session["id"])
+        assert spoken == [state["messages"][-1]["text"]]
+    finally:
+        service.close()
+
+
+class FlakyReportAgent(FakeAgent):
+    def __init__(self):
+        self.fail = True
+        self.calls = 0
+
+    def report(self, session, emit, cancel, directory):
+        self.calls += 1
+        if self.fail:
+            raise RuntimeError("评分失败")
+        return super().report(session, emit, cancel, directory)
+
+
+def _wait_idle(service, session_id, timeout=5):
+    deadline = time.monotonic() + timeout
+    while time.monotonic() < deadline:
+        state = service.store.get(session_id)
+        if not state.get("active_turn") and state.get("status") != "scoring":
+            return state
+        time.sleep(0.02)
+    raise AssertionError("等待评分结束超时")
+
+
+def test_failed_report_refunds_quota_and_retry_uses_one(tmp_path, monkeypatch):
+    _use_bank(tmp_path, monkeypatch)
+    monkeypatch.setattr(
+        service_module, "env_int",
+        lambda name, default: 1 if name == "DAILY_REPORT_LIMIT" else default)
+    agent = FlakyReportAgent()
+    service = InterviewService(tmp_path, agent)
+    try:
+        session = service.create("甲", "测试工程师", "", owner="user-1",
+                                 practice_mode="fixed", fixed_count=1)
+        service.submit(session["id"], "start", request_id="s-1")
+        service.submit(session["id"], "answer", text="我的回答", request_id="a-1")
+        service.submit(session["id"], "finish", request_id="f-1")
+        state = _wait_idle(service, session["id"])
+        assert state.get("report") is None and state.get("error")
+        assert service.store.quota_used("user-1", "reports") == 0
+
+        agent.fail = False
+        service.submit(session["id"], "retry", request_id="r-1")
+        state = _wait_idle(service, session["id"])
+        assert state["report"]["overall"] == 8.0
+        assert service.store.quota_used("user-1", "reports") == 1
+        assert agent.calls == 2
+    finally:
+        service.close()
+
+
+def test_fixed_summary_lists_practice_mode(tmp_path, monkeypatch):
+    monkeypatch.setattr(service_module, "pick_fixed_questions", lambda role, count: [
+        {"question": "Q1", "role": role, "category": "", "level": ""},
+    ])
+    with TestClient(create_app(tmp_path, FakeAgent(), recognizer=None)) as client:
+        created = client.post("/api/sessions", json={
+            "candidate": "甲", "role": "测试工程师", "scene": "interview",
+            "practice_mode": "fixed", "fixed_count": 1,
+        })
+        assert created.status_code == 201
+        listed = client.get("/api/sessions").json()
+        assert any(item["id"] == created.json()["id"]
+                   and item.get("practice_mode") == "fixed" for item in listed)

@@ -61,7 +61,10 @@ export default function HistoryView({
                     : session.scene === "presentation"
                       ? "课程汇报"
                       : "求职面试"}
-                  {session.rounds ? ` · ${session.rounds} 轮` : ""}
+                  {session.practice_mode === "fixed" ? " · 固定题目" : ""}
+                  {session.rounds
+                    ? ` · ${session.rounds} ${session.practice_mode === "fixed" ? "题" : "轮"}`
+                    : ""}
                 </small>
               </button>
               <button

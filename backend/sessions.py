@@ -15,13 +15,14 @@ SCHEMA_VERSION = 5
 
 # 列表页只需要这些字段；完整问答和报告留在 payload 里，按需读取。
 SUMMARY_FIELDS = ("id", "candidate", "role", "created_at", "status",
-                  "mode", "rounds", "pressure", "scene", "owner")
+                  "mode", "rounds", "pressure", "scene", "owner", "practice_mode")
 
 
 def _summary(session):
     summary = {key: session.get(key) for key in SUMMARY_FIELDS}
     summary["mode"] = session.get("mode") or "text"
     summary["rounds"] = session.get("rounds") or 15
+    summary["practice_mode"] = session.get("practice_mode") or "free"
     return summary
 
 
@@ -363,7 +364,15 @@ class SessionStore:
             rows = self.db.execute(query, params).fetchall()
         result = []
         for summary, payload, row_owner in rows:
-            item = json.loads(summary) if summary else _summary(json.loads(payload))
+            if summary:
+                item = json.loads(summary)
+            else:
+                item = _summary(json.loads(payload))
+            if "practice_mode" not in item:
+                try:
+                    item["practice_mode"] = json.loads(payload).get("practice_mode") or "free"
+                except (TypeError, ValueError):
+                    item["practice_mode"] = "free"
             item["owner"] = row_owner
             result.append(item)
         return result

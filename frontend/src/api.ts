@@ -160,7 +160,9 @@ export type AuthState = { user: string | null; enabled: boolean; admin?: boolean
 export async function me(): Promise<AuthState> {
   const response = await request("/api/me", {}, 10_000);
   if (response.status === 401) return { user: null, enabled: true };
-  if (!response.ok) throw new Error("无法检查登录状态");
+  if (!response.ok) {
+    throw new Error(await readError(response, "无法检查登录状态"));
+  }
   return response.json();
 }
 

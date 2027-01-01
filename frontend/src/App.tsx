@@ -190,6 +190,8 @@ export default function App() {
   const [summaryError, setSummaryError] = useState<string | null>(null);
   // null = 正在检查；enabled 且 user 为空 = 需要登录
   const [auth, setAuth] = useState<{ user: string | null; enabled: boolean } | null>(null);
+  const [authError, setAuthError] = useState("");
+  const [authAttempt, setAuthAttempt] = useState(0);
   const [creating, setCreating] = useState(false);
   const [pending, setPending] = useState(false);
   const [view, setView] = useState<"chat" | "report">("chat");
@@ -465,10 +467,23 @@ export default function App() {
     sessionModeRef.current = session?.mode === "voice" ? "voice" : "text";
   }, [session?.mode]);
   useEffect(() => {
+    let active = true;
+    setAuthError("");
     me()
-      .then(setAuth)
-      .catch(() => setAuth({ user: null, enabled: true }));
-  }, []);
+      .then((state) => {
+        if (active) setAuth(state);
+      })
+      .catch((reason) => {
+        if (active) {
+          setAuthError(
+            reason instanceof Error ? reason.message : "无法检查登录状态，请稍后重试",
+          );
+        }
+      });
+    return () => {
+      active = false;
+    };
+  }, [authAttempt]);
   useEffect(() => {
     // 登录前那次拉列表会 401，登录成功后要重新拉一遍
     if (auth && (!auth.enabled || auth.user)) void refresh();
@@ -835,8 +850,34 @@ export default function App() {
   const answered = !!session?.messages.some(
     (message) => message.role === "user" && message.status === "completed",
   );
+  const fixedTotal =
+    session?.practice_mode === "fixed"
+      ? (session.fixed_questions?.length ?? session.rounds ?? 0)
+      : 0;
+  const fixedAnswered = session
+    ? session.messages.filter(
+        (message) => message.role === "user" && message.status === "completed",
+      ).length
+    : 0;
+  const fixedDone = fixedTotal > 0 && fixedAnswered >= fixedTotal;
 
   if (auth === null) {
+    if (authError) {
+      return (
+        <div className="login-page">
+          <div className="login-card">
+            <h1>暂时无法连接</h1>
+            <p>{authError}</p>
+            <button
+              className="primary"
+              onClick={() => setAuthAttempt((count) => count + 1)}
+            >
+              重试
+            </button>
+          </div>
+        </div>
+      );
+    }
     return <div className="loading">正在检查登录状态…</div>;
   }
   if (auth.enabled && !auth.user) {
@@ -1514,6 +1555,7 @@ export default function App() {
                       disabled={
                         transcribing ||
                         busy ||
+                        fixedDone ||
                         (!recording && (!connected || !available))
                       }
                       onClick={() => {
@@ -1536,15 +1578,17 @@ export default function App() {
                     <p className="voice-status">
                       {!connected
                         ? "正在连接…"
-                        : busy
-                          ? `${examinerName}正在组织回答…`
-                          : speaking
-                            ? `${examinerName}正在说，点麦克风可以打断`
-                            : transcribing
-                              ? "正在识别…"
-                              : recording
-                                ? "正在听…说完点一下停止"
-                                : "点一下开始说话，说完再点一下提交"}
+                        : fixedDone
+                          ? "全部题目已答完，请点击「立即结束」生成报告"
+                          : busy
+                            ? `${examinerName}正在组织回答…`
+                            : speaking
+                              ? `${examinerName}正在说，点麦克风可以打断`
+                              : transcribing
+                                ? "正在识别…"
+                                : recording
+                                  ? "正在听…说完点一下停止"
+                                  : "点一下开始说话，说完再点一下提交"}
                     </p>
                     <div className="voice-actions">
                       <button
@@ -1561,14 +1605,16 @@ export default function App() {
                     <textarea
                       aria-label="你的回答"
                       placeholder={
-                        session.messages.length
-                          ? "写下你的思考，不必急于给出完美答案…"
-                          : `开始${session.scene === "interview" ? "面试" : "复盘"}后，在这里回答`
+                        fixedDone
+                          ? "全部题目已答完，请点击「结束并生成报告」"
+                          : session.messages.length
+                            ? "写下你的思考，不必急于给出完美答案…"
+                            : `开始${session.scene === "interview" ? "面试" : "复盘"}后，在这里回答`
                       }
                       maxLength={12000}
                       value={draft}
                       onChange={(e) => setDraft(e.target.value)}
-                      disabled={!session.messages.length}
+                      disabled={!session.messages.length || fixedDone}
                       onKeyDown={(e) => {
                         if (
                           (e.ctrlKey || e.metaKey) &&
@@ -1576,7 +1622,8 @@ export default function App() {
                           !e.nativeEvent.isComposing &&
                           draft.trim() &&
                           available &&
-                          !busy
+                          !busy &&
+                          !fixedDone
                         ) {
                           e.preventDefault();
                           send("answer");
@@ -1602,6 +1649,7 @@ export default function App() {
                             disabled={
                               !connected ||
                               transcribing ||
+                              fixedDone ||
                               !session.messages.length ||
                               (!recording && (busy || !available))
                             }
@@ -1631,7 +1679,8 @@ export default function App() {
                             disabled={
                               !draft.trim() ||
                               !available ||
-                              !session.messages.length
+                              !session.messages.length ||
+                              fixedDone
                             }
                             onClick={() => send("answer")}
                           >

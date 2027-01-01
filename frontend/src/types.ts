@@ -118,6 +118,8 @@ export type SessionSummary = {
   rounds?: number;
   /** 老场次没有场景字段，按求职面试处理 */
   scene?: Scene;
+  /** free = AI 追问；fixed = 从题库抽固定题目 */
+  practice_mode?: "free" | "fixed";
 };
 export type Session = SessionSummary & {
   background: string;
