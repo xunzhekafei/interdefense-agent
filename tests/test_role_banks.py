@@ -82,3 +82,26 @@ def test_data_analyst_merged_into_data_engineer():
     assert "Data Analyst" not in roles
     assert roles["数据工程师"] >= 600
     assert roles["Data Scientist"] >= 400
+
+
+def test_question_bank_has_no_exact_duplicates_or_missing_material():
+    """B09 回归：同岗位不重复收录题干；不保留依赖缺失图片/代码的题。"""
+    import re
+    seen: set[tuple[str, str]] = set()
+    for path in sorted(DATA.glob("*.json")):
+        records = json.loads(path.read_text(encoding="utf-8"))
+        if not isinstance(records, list):
+            continue
+        for index, record in enumerate(records, 1):
+            if not isinstance(record, dict):
+                continue
+            role = str(record.get("role", "")).strip()
+            question = str(record.get("question", "")).strip()
+            if not question:
+                continue
+            key = (role, question)
+            assert key not in seen, f"{path.name} 第 {index} 项与已有题目重复：{question[:40]}"
+            seen.add(key)
+            assert "下图" not in question, f"{path.name} 第 {index} 项引用缺失图片：{question[:40]}"
+            assert not re.search(r"(如下|下面的|以下的?)代码", question), (
+                f"{path.name} 第 {index} 项引用缺失代码：{question[:40]}")

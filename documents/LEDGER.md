@@ -2523,3 +2523,10 @@ DevOps 工程师 159 → **259**。前端岗位下拉与固定题岗位选项已
 
 **验证**：后端全量 `pytest` 通过；`ruff` 通过；前端 `vitest` 12 passed、`eslint`、`tsc + vite build` 通过。
 **待办**：B05–B07 需换团队正式模型复测；B09 题库重复/指代题清理；TikTok 等平台真实样例补测。
+
+## 2027-01-02 清理题库 B09：去除重复题与缺材料题（15,788 → 15,774）
+
+- `interview/data/fe_questions.json` 删除 8 条：4 组同岗完全重复题的副本、4 条依赖缺失代码的题；
+- `interview/data/zh_questions.json` 删除 6 条依赖缺失图片/代码的题（算法工程师 4、AI 应用开发 2）；
+- 题库总数 15,788 → **15,774**（前端 6152、算法 773、AI 应用 746，其余岗位不变）；
+- 新增 `test_question_bank_has_no_exact_duplicates_or_missing_material` 防回归，README 题量同步。

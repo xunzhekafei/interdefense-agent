@@ -475,8 +475,12 @@ export default function App() {
       })
       .catch((reason) => {
         if (active) {
+          const message =
+            reason instanceof Error ? reason.message : "无法检查登录状态，请稍后重试";
           setAuthError(
-            reason instanceof Error ? reason.message : "无法检查登录状态，请稍后重试",
+            /failed to fetch|networkerror|load failed/i.test(message)
+              ? "无法连接后端服务，请检查服务是否已启动后重试"
+              : message,
           );
         }
       });

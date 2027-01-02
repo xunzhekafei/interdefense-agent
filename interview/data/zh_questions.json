@@ -10340,16 +10340,6 @@
     "source": "lengyue1024/BAT_interviews"
   },
   {
-    "question": "下图是两个不同 β0、β1 对应的逻辑回归模型（绿色和黑色）",
-    "keywords": [],
-    "role": "算法工程师",
-    "category": "机器学习",
-    "level": "",
-    "stage": "",
-    "lang": "zh",
-    "source": "lengyue1024/BAT_interviews"
-  },
-  {
     "question": "在 n 维空间中（n 1），下列哪种方法最适合用来检测异常值？",
     "keywords": [],
     "role": "算法工程师",
@@ -10480,16 +10470,6 @@
     "source": "lengyue1024/BAT_interviews"
   },
   {
-    "question": "假设我们使用 kNN 训练模型，其中训练数据具有较少的观测数据（下图是两个属性 x、y 和两个标记为 “+” 和 “o” 的训练数据）。现在令 k = 1，则图中的 Leave One Out 交叉验证错误率是多少？",
-    "keywords": [],
-    "role": "算法工程师",
-    "category": "机器学习",
-    "level": "",
-    "stage": "",
-    "lang": "zh",
-    "source": "lengyue1024/BAT_interviews"
-  },
-  {
     "question": "如果在大型数据集上训练决策树。为了花费更少的时间来训练这个模型，下列哪种做法是正确的？",
     "keywords": [],
     "role": "算法工程师",
@@ -10600,16 +10580,6 @@
     "source": "lengyue1024/BAT_interviews"
   },
   {
-    "question": "下图中，主成分的最佳数目是多少？",
-    "keywords": [],
-    "role": "算法工程师",
-    "category": "机器学习",
-    "level": "",
-    "stage": "",
-    "lang": "zh",
-    "source": "lengyue1024/BAT_interviews"
-  },
-  {
     "question": "数据科学家经常使用多个算法进行预测，并将多个机器学习算法的输出（称为“集成学习”）结合起来，以获得比所有个体模型都更好的更健壮的输出。则下列说法正确的是？",
     "keywords": [],
     "role": "算法工程师",
@@ -10701,16 +10671,6 @@
   },
   {
     "question": "如果在线性回归模型中额外增加一个变量特征之后，下列说法正确的是？",
-    "keywords": [],
-    "role": "算法工程师",
-    "category": "机器学习",
-    "level": "",
-    "stage": "",
-    "lang": "zh",
-    "source": "lengyue1024/BAT_interviews"
-  },
-  {
-    "question": "如下图所示，对同一数据集进行训练，得到 3 个模型。对于这 3 个模型的评估，下列说法正确的是？（多选）",
     "keywords": [],
     "role": "算法工程师",
     "category": "机器学习",
@@ -11030,16 +10990,6 @@
     "source": "lengyue1024/BAT_interviews"
   },
   {
-    "question": "阅读下面的代码，写出A0，A1至An的最终值。",
-    "keywords": [],
-    "role": "AI 应用开发",
-    "category": "Python",
-    "level": "",
-    "stage": "",
-    "lang": "zh",
-    "source": "lengyue1024/BAT_interviews"
-  },
-  {
     "question": "下面代码会输出什么",
     "keywords": [],
     "role": "AI 应用开发",
@@ -11061,16 +11011,6 @@
   },
   {
     "question": "“猴子补丁”（monkey patching）指的是什么？这种做法好吗？",
-    "keywords": [],
-    "role": "AI 应用开发",
-    "category": "Python",
-    "level": "",
-    "stage": "",
-    "lang": "zh",
-    "source": "lengyue1024/BAT_interviews"
-  },
-  {
-    "question": "阅读下面的代码，它的输出结果是什么？",
     "keywords": [],
     "role": "AI 应用开发",
     "category": "Python",

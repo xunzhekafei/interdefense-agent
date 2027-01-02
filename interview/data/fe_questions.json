@@ -22858,17 +22858,6 @@
   "url": "https://github.com/haizlin/fe-interview/issues/4227"
  },
  {
-  "question": "使用CSS3实现星系轨道旋转特效",
-  "keywords": [],
-  "role": "前端工程师",
-  "category": "css",
-  "level": "",
-  "stage": "",
-  "lang": "zh",
-  "source": "haizlin/fe-interview",
-  "url": "https://github.com/haizlin/fe-interview/issues/4228"
- },
- {
   "question": "为什么会有同源策略？",
   "keywords": [],
   "role": "前端工程师",
@@ -27289,17 +27278,6 @@
   "lang": "zh",
   "source": "haizlin/fe-interview",
   "url": "https://github.com/haizlin/fe-interview/issues/3798"
- },
- {
-  "question": "JS中把其它类型转成字符串的方法及规则是什么？",
-  "keywords": [],
-  "role": "前端工程师",
-  "category": "js",
-  "level": "",
-  "stage": "",
-  "lang": "zh",
-  "source": "haizlin/fe-interview",
-  "url": "https://github.com/haizlin/fe-interview/issues/3799"
  },
  {
   "question": "你上班一般是准时到还是提前到呢？",
@@ -33319,17 +33297,6 @@
   "url": "https://github.com/haizlin/fe-interview/issues/3226"
  },
  {
-  "question": "使用canvas画一个军棋的棋盘",
-  "keywords": [],
-  "role": "前端工程师",
-  "category": "html",
-  "level": "",
-  "stage": "",
-  "lang": "zh",
-  "source": "haizlin/fe-interview",
-  "url": "https://github.com/haizlin/fe-interview/issues/3219"
- },
- {
   "question": "解释下使用2倍图片，有什么优缺点？",
   "keywords": [],
   "role": "前端工程师",
@@ -33383,17 +33350,6 @@
   "lang": "zh",
   "source": "haizlin/fe-interview",
   "url": "https://github.com/haizlin/fe-interview/issues/3216"
- },
- {
-  "question": "解释如下代码的输出结果，并改造代码使得按顺序输出i",
-  "keywords": [],
-  "role": "前端工程师",
-  "category": "js",
-  "level": "",
-  "stage": "",
-  "lang": "zh",
-  "source": "haizlin/fe-interview",
-  "url": "https://github.com/haizlin/fe-interview/issues/3217"
  },
  {
   "question": "使用canvas画一个五子棋的棋盘",
@@ -44308,17 +44264,6 @@
   "url": "https://github.com/haizlin/fe-interview/issues/2086"
  },
  {
-  "question": "解释下如下代码的意图：Array.prototype.slice.apply(arguments)",
-  "keywords": [],
-  "role": "前端工程师",
-  "category": "js",
-  "level": "",
-  "stage": "",
-  "lang": "zh",
-  "source": "haizlin/fe-interview",
-  "url": "https://github.com/haizlin/fe-interview/issues/2087"
- },
- {
   "question": "你为什么希望到我们公司工作？",
   "keywords": [],
   "role": "前端工程师",
@@ -47155,17 +47100,6 @@
   "lang": "zh",
   "source": "haizlin/fe-interview",
   "url": "https://github.com/haizlin/fe-interview/issues/1768"
- },
- {
-  "question": "用不同的方法改装下面的代码，使它的结果输出为0-4",
-  "keywords": [],
-  "role": "前端工程师",
-  "category": "js",
-  "level": "",
-  "stage": "",
-  "lang": "zh",
-  "source": "haizlin/fe-interview",
-  "url": "https://github.com/haizlin/fe-interview/issues/1769"
  },
  {
   "question": "备案指的是域名备案还是空间备案呢？",
@@ -53216,17 +53150,6 @@
   "lang": "zh",
   "source": "haizlin/fe-interview",
   "url": "https://github.com/haizlin/fe-interview/issues/1121"
- },
- {
-  "question": "请写出如下代码运行的结果并解释为什么？",
-  "keywords": [],
-  "role": "前端工程师",
-  "category": "js",
-  "level": "",
-  "stage": "",
-  "lang": "zh",
-  "source": "haizlin/fe-interview",
-  "url": "https://github.com/haizlin/fe-interview/issues/1122"
  },
  {
   "question": "你在工作中有用到过websocket吗？用它来解决什么问题？",
@@ -65340,16 +65263,6 @@
  },
  {
   "question": "请解释一下 JavaScript 的同源策略",
-  "keywords": [],
-  "role": "前端工程师",
-  "category": "JavaScript",
-  "level": "",
-  "stage": "",
-  "lang": "zh",
-  "source": "FEGuideTeam/FEGuide"
- },
- {
-  "question": "为什么要有同源限制？",
   "keywords": [],
   "role": "前端工程师",
   "category": "JavaScript",
