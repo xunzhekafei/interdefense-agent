@@ -1,0 +1,221 @@
+{
+  "S1-A": [
+    {
+      "page": 2,
+      "field": "note",
+      "code": "note.unmatched",
+      "reason": "去除空白后未找到连续原句。"
+    },
+    {
+      "page": 2,
+      "field": "note",
+      "code": "number.source",
+      "reason": "原稿未找到同值和单位，请核对 120秒。"
+    },
+    {
+      "page": 2,
+      "field": "bullets[0]",
+      "code": "number.source",
+      "reason": "原稿未找到同值和单位，请核对 120秒。"
+    },
+    {
+      "page": 3,
+      "field": "note",
+      "code": "note.unmatched",
+      "reason": "去除空白后未找到连续原句。"
+    },
+    {
+      "page": 4,
+      "field": "note",
+      "code": "note.unmatched",
+      "reason": "去除空白后未找到连续原句。"
+    },
+    {
+      "page": 4,
+      "field": "note",
+      "code": "number.source",
+      "reason": "原稿未找到同值和单位，请核对 80秒、99秒。"
+    },
+    {
+      "page": 4,
+      "field": "bullets[0]",
+      "code": "number.source",
+      "reason": "原稿未找到同值和单位，请核对 80秒。"
+    },
+    {
+      "page": 4,
+      "field": "bullets[2]",
+      "code": "number.source",
+      "reason": "原稿未找到同值和单位，请核对 99秒。"
+    },
+    {
+      "page": 5,
+      "field": "note",
+      "code": "note.unmatched",
+      "reason": "去除空白后未找到连续原句。"
+    },
+    {
+      "page": 6,
+      "field": "note",
+      "code": "note.unmatched",
+      "reason": "去除空白后未找到连续原句。"
+    }
+  ],
+  "S2-A": [
+    {
+      "page": 2,
+      "field": "heading",
+      "code": "heading.generic",
+      "reason": "标题只有栏目名称，建议说明对象和发现。"
+    },
+    {
+      "page": 2,
+      "field": "note",
+      "code": "note.unmatched",
+      "reason": "去除空白后未找到连续原句。"
+    },
+    {
+      "page": 3,
+      "field": "heading",
+      "code": "heading.generic",
+      "reason": "标题只有栏目名称，建议说明对象和发现。"
+    },
+    {
+      "page": 3,
+      "field": "note",
+      "code": "note.unmatched",
+      "reason": "去除空白后未找到连续原句。"
+    },
+    {
+      "page": 4,
+      "field": "note",
+      "code": "note.unmatched",
+      "reason": "去除空白后未找到连续原句。"
+    },
+    {
+      "page": 4,
+      "field": "note",
+      "code": "negation.review",
+      "reason": "与原稿相似短语的否定形式不同，请复核。"
+    },
+    {
+      "page": 4,
+      "field": "bullets[2]",
+      "code": "negation.review",
+      "reason": "与依据中相似短语的否定形式不同，请人工对照。"
+    },
+    {
+      "page": 5,
+      "field": "heading",
+      "code": "heading.generic",
+      "reason": "标题只有栏目名称，建议说明对象和发现。"
+    },
+    {
+      "page": 5,
+      "field": "note",
+      "code": "note.unmatched",
+      "reason": "去除空白后未找到连续原句。"
+    },
+    {
+      "page": 5,
+      "field": "note",
+      "code": "number.source",
+      "reason": "原稿未找到同值和单位，请核对 10人、6人、8人。"
+    },
+    {
+      "page": 5,
+      "field": "bullets[0]",
+      "code": "number.source",
+      "reason": "原稿未找到同值和单位，请核对 10人、6人。"
+    },
+    {
+      "page": 5,
+      "field": "bullets[1]",
+      "code": "number.source",
+      "reason": "原稿未找到同值和单位，请核对 10人、8人。"
+    },
+    {
+      "page": 6,
+      "field": "note",
+      "code": "note.unmatched",
+      "reason": "去除空白后未找到连续原句。"
+    },
+    {
+      "page": 6,
+      "field": "note",
+      "code": "number.source",
+      "reason": "原稿未找到同值和单位，请核对 24秒。"
+    },
+    {
+      "page": 6,
+      "field": "bullets[0]",
+      "code": "number.source",
+      "reason": "原稿未找到同值和单位，请核对 24秒。"
+    },
+    {
+      "page": 7,
+      "field": "note",
+      "code": "note.unmatched",
+      "reason": "去除空白后未找到连续原句。"
+    },
+    {
+      "page": 8,
+      "field": "heading",
+      "code": "heading.generic",
+      "reason": "标题只有栏目名称，建议说明对象和发现。"
+    },
+    {
+      "page": 8,
+      "field": "note",
+      "code": "note.unmatched",
+      "reason": "去除空白后未找到连续原句。"
+    },
+    {
+      "page": 9,
+      "field": "note",
+      "code": "note.unmatched",
+      "reason": "去除空白后未找到连续原句。"
+    }
+  ],
+  "S3-B": [
+    {
+      "page": 2,
+      "field": "note",
+      "code": "note.unmatched",
+      "reason": "去除空白后未找到连续原句。"
+    },
+    {
+      "page": 3,
+      "field": "note",
+      "code": "note.unmatched",
+      "reason": "去除空白后未找到连续原句。"
+    },
+    {
+      "page": 4,
+      "field": "note",
+      "code": "note.unmatched",
+      "reason": "去除空白后未找到连续原句。"
+    },
+    {
+      "page": 4,
+      "field": "note",
+      "code": "negation.review",
+      "reason": "与原稿相似短语的否定形式不同，请复核。"
+    },
+    {
+      "page": 4,
+      "field": "bullets[2]",
+      "code": "negation.review",
+      "reason": "与依据中相似短语的否定形式不同，请人工对照。"
+    },
+    {
+      "page": 5,
+      "field": "note",
+      "code": "note.unmatched",
+      "reason": "去除空白后未找到连续原句。"
+    }
+  ],
+  "S1-D": [],
+  "S2-D": [],
+  "S3-D": []
+}

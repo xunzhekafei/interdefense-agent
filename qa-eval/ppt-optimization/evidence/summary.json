@@ -1,0 +1,21 @@
+{
+  "commit": "3c12de3ba80981380dcdbe21fb5ba886f52df96f",
+  "exports": 28,
+  "attempted": 28,
+  "p50_first_ten_ms": 272.65,
+  "p50_render_ms": 255.82,
+  "editable_pages": 168,
+  "rendered_pages": 72,
+  "preview_median_ms": 311.5,
+  "shape_count": 357,
+  "height_warnings": 0,
+  "audit_count": 28,
+  "audit_problems": {
+    "LowContrast": 313,
+    "font_warnings": 168,
+    "ShapeCollision": 7
+  },
+  "audit_errors": 0,
+  "crosscheck_ok": 28,
+  "read_errors": []
+}

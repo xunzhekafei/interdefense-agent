@@ -1,0 +1,19 @@
+{
+  "title": "课堂练习",
+  "subtitle": "",
+  "slides": [
+    {
+      "heading": "带编号组找对的人更多但用时更长",
+      "bullets": [
+        "带编号组有 **8 人** 找对",
+        "中位用时为 **62 秒**"
+      ],
+      "note": "带编号组有8人找对，中位用时为62秒。",
+      "layout": "bullets",
+      "background": {
+        "type": "gradient",
+        "scrim": 0.55
+      }
+    }
+  ]
+}

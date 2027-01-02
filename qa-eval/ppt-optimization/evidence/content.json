@@ -1,0 +1,247 @@
+{
+  "S1": {
+    "version": 1,
+    "ghost_deck": [
+      {
+        "page": 2,
+        "index": 0,
+        "heading": "只有摘要时证据很难找"
+      },
+      {
+        "page": 3,
+        "index": 1,
+        "heading": "两组按原座位分组"
+      },
+      {
+        "page": 4,
+        "index": 2,
+        "heading": "带编号组找对的人更多但用时更长"
+      },
+      {
+        "page": 5,
+        "index": 3,
+        "heading": "现有结果不能证明编号有效"
+      }
+    ],
+    "pages": [
+      {
+        "page": 2,
+        "source_lines": [
+          1,
+          1
+        ]
+      },
+      {
+        "page": 3,
+        "source_lines": [
+          3,
+          3
+        ]
+      },
+      {
+        "page": 4,
+        "source_lines": [
+          5,
+          5
+        ]
+      },
+      {
+        "page": 5,
+        "source_lines": [
+          7,
+          7
+        ]
+      }
+    ],
+    "issues": []
+  },
+  "S2": {
+    "version": 1,
+    "ghost_deck": [
+      {
+        "page": 2,
+        "index": 0,
+        "heading": "展板需要区分口述和解释"
+      },
+      {
+        "page": 3,
+        "index": 1,
+        "heading": "方法"
+      },
+      {
+        "page": 4,
+        "index": 2,
+        "heading": "两段回忆给出不同顺序"
+      },
+      {
+        "page": 5,
+        "index": 3,
+        "heading": "原始录音只供授权人员查阅"
+      }
+    ],
+    "pages": [
+      {
+        "page": 2,
+        "source_lines": [
+          1,
+          1
+        ]
+      },
+      {
+        "page": 3,
+        "source_lines": [
+          3,
+          3
+        ]
+      },
+      {
+        "page": 4,
+        "source_lines": [
+          5,
+          5
+        ]
+      },
+      {
+        "page": 5,
+        "source_lines": [
+          7,
+          7
+        ]
+      }
+    ],
+    "issues": [
+      {
+        "page": 3,
+        "field": "heading",
+        "code": "heading.generic",
+        "reason": "标题只有栏目名称，建议说明对象和发现。"
+      }
+    ]
+  },
+  "S3": {
+    "version": 1,
+    "ghost_deck": [
+      {
+        "page": 2,
+        "index": 0,
+        "heading": "排练需要逐项对账"
+      },
+      {
+        "page": 3,
+        "index": 1,
+        "heading": "演示环节占用时间最多"
+      },
+      {
+        "page": 4,
+        "index": 2,
+        "heading": "八个步骤合计480秒"
+      },
+      {
+        "page": 5,
+        "index": 3,
+        "heading": "漏掉最后两步会少175秒"
+      }
+    ],
+    "pages": [
+      {
+        "page": 2,
+        "source_lines": [
+          1,
+          1
+        ]
+      },
+      {
+        "page": 3,
+        "source_lines": [
+          3,
+          3
+        ]
+      },
+      {
+        "page": 4,
+        "source_lines": [
+          5,
+          5
+        ]
+      },
+      {
+        "page": 5,
+        "source_lines": [
+          7,
+          7
+        ]
+      }
+    ],
+    "issues": [
+      {
+        "page": 4,
+        "field": "bullets",
+        "code": "capacity.limit",
+        "reason": "输入 8，基线上限 6。建议先拆页或精简，保留原稿供确认。"
+      }
+    ]
+  },
+  "S4": {
+    "version": 1,
+    "ghost_deck": [
+      {
+        "page": 2,
+        "index": 0,
+        "heading": "图标在圆形裁切中可能丢失细节"
+      },
+      {
+        "page": 3,
+        "index": 1,
+        "heading": "同一对图标接受相同裁切"
+      },
+      {
+        "page": 4,
+        "index": 2,
+        "heading": "留白版少出现两次遮挡"
+      },
+      {
+        "page": 5,
+        "index": 3,
+        "heading": "还需覆盖更多设备"
+      }
+    ],
+    "pages": [
+      {
+        "page": 2,
+        "source_lines": [
+          1,
+          1
+        ]
+      },
+      {
+        "page": 3,
+        "source_lines": [
+          3,
+          3
+        ]
+      },
+      {
+        "page": 4,
+        "source_lines": [
+          5,
+          5
+        ]
+      },
+      {
+        "page": 5,
+        "source_lines": [
+          7,
+          7
+        ]
+      }
+    ],
+    "issues": [
+      {
+        "page": 4,
+        "field": "bullets",
+        "code": "capacity.layout",
+        "reason": "当前版式最多显示 1 条，实际 4 条。请复查导出时有无遗漏。"
+      }
+    ]
+  }
+}
